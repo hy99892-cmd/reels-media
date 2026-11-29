@@ -1,0 +1,16 @@
+[
+["At sixty-five, he was broke.", 0.88, "At 65, he was broke.", "بعمر 65، چان مفلس.", ["broke."]],
+["A new highway took all his customers.", 0.92, "A new highway took all his customers.", "طريق جديد أخذ كل زبائنه.", ["highway"]],
+["His first pension check? One hundred and five dollars.", 0.92, "His first pension check? $105.", "أول راتب تقاعد إله؟ 105 دولار.", ["$105."]],
+["Most men would sit down... and wait to die.", 0.88, "Most men would sit down... and wait to die.", "أغلب الرجال چانوا گعدوا... ينتظرون الموت.", ["die."]],
+["He packed one recipe... and hit the road.", 0.9, "He packed one recipe... and hit the road.", "شال وصفة وحدة... وطلع للطريق.", ["road."]],
+["Door after door. No. No. No.", 0.85, "Door after door. No. No. No.", "باب ورا باب. لا. لا. لا.", ["No."]],
+["He slept in his car... and knocked again.", 0.88, "He slept in his car... and knocked again.", "نام بسيارته... ورجع دگ الباب.", ["again."]],
+["Today, that recipe sells in nearly one hundred and fifty countries.", 0.95, "Today, that recipe sells in nearly 150 countries.", "اليوم، هاي الوصفة تنباع بحوالي 150 دولة.", ["150"]],
+["And you? You're in your twenties...", 0.88, "And you? You're in your twenties...", "وانت؟ بعدك بالعشرينات...", ["you?"]],
+["and you think it's too late?", 0.88, "...and you think it's too late?", "...وتحس فات الأوان؟", ["late?"]],
+["You're not too old. You're not too late.", 0.88, "You're not too old. You're not too late.", "انت مو كبير. ومو متأخر.", ["old.","late."]],
+["You're just scared to knock.", 0.85, "You're just scared to knock.", "انت بس خايف تدگ الباب.", ["scared"]],
+["Get up. Knock again.", 0.82, "Get up. Knock again.", "گوم. ودگ مرة لخ.", ["Knock","again."]],
+["Follow if you needed this.", 0.95, "", "", []]
+]
