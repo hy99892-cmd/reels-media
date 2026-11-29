@@ -25,3 +25,12 @@ Chrome: /usr/bin/google-chrome; Python playwright; ffmpeg.
 
 ## Content log
 See LOG.md (what was published, when, and the ideas queue). Never repeat a story.
+
+## Visual quality bar (user feedback 2026-11-30: loved reel_02, wants richer drawings)
+Each new reel must look a step better than the last one. Keep the black/glow style, but add more:
+- Richer stick figures: facial expression hints (eyes/mouth lines), hands, simple props (phone, bag, cup), clothing hints.
+- Real environments, not empty floor: city skyline silhouette, room with window and lamp, rain, night sky, road with lights, mountains.
+- Camera motion: slow push-in/zoom on key lines, gentle shake on hits, parallax between background and foreground layers.
+- Transitions between scenes: light flashes, wipes, shatter/glitch on dramatic beats.
+- Particles and light: sparks, rain, floating dust, light beams, glow pulses synced to the music hits.
+- Try one new visual idea per reel and note it in LOG.md under "# Notes" so the next reel builds on it.
