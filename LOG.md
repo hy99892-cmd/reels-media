@@ -2,7 +2,7 @@
 - reel_01 — "Nobody is coming to save you" (abandonment, rebuilt alone, don't open the door) — 2026-11-30 02:42 Baghdad
 - reel_02 — "Knock again" (Colonel Sanders: broke at 65, $105 check, doors said no, ~150 countries; you're just scared to knock) — 2026-11-30 13:00 Baghdad
 - reel_03 — "There is no wormhole" (dreams of a wormhole to a better self; better you is behind the wall of excuses; one hard day at a time) — 2026-11-30 18:00 Baghdad
-- reel_04 — "Break the shadow" (ego: couldn't say sorry, lost friend/job/love, ego keeps you small, break it) — 2026-11-30 22:00 Baghdad
+- reel_04 — "Break the shadow" (ego: couldn't say sorry, lost friend/job/love, ego keeps you small, break it) — 2026-11-30 22:26 Baghdad (22:00 failed: Instagram disconnected; user reconnected)
 
 - reel_05 — "Future you" (time machine, two doors: the you who quit / didn't; grabs your collar: start today) — 2026-12-01 13:00 Baghdad (made in advance, af_bella)
 - reel_06 — "The dragon of fear" (grows when you step back, shrinks to a lizard when you walk toward it) — 2026-12-01 18:00 Baghdad (made in advance, af_bella)
