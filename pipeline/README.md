@@ -42,3 +42,11 @@ Tone stays the same: firm, experienced, fed up with the viewer, pushes and tough
 ## Content rule (user 2026-11-30): never boring
 Prefer imaginative / fantasy stories (time travel, space, dragons, other worlds, giant symbolic creatures, dreams) — they pull more attention.
 Every reel needs a strong visual hook in the first 2 seconds and a twist. Real stories only when they are surprising.
+
+## Content rule update (user 2026-11-30, afternoon): wider, weirder, more addictive
+Stories don't have to be motivational. Invent original sci-fi / space / strange / mysterious stories that make people stop scrolling:
+e.g. a signal from a dead star, a man who wakes up 1000 years later, a planet where time runs backwards, a city that forgets every night,
+a door in the ocean floor, a message from your future self, the last human on a spaceship, a mirror that shows what you could have been.
+Structure: hook in 2 s (a strange claim or image) -> mystery builds -> twist -> a short line at the end that links it to the viewer's life
+(a lesson, a question, or a chill) so the account still feels like one voice. Mix roughly: 1 strange/sci-fi story, 1 imaginative motivational, 1 free choice per day.
+Visuals: invent new worlds each time (alien skies, ships, ruins, deep ocean, glitching reality) — never repeat a scene layout.
