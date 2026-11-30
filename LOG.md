@@ -10,6 +10,16 @@
 - reel_08 — "Signal from a dead star" (sci-fi: 2091 signal from a star dead 3,000 years, one sentence of regret; their light still shines though they're gone; live now) — 2026-12-01 22:00 Baghdad (af_bella)
 
 # Ideas queue
+## PRIORITY — from the user's own reels (sent 2026-11-30 evening). Use these first, in this order:
+- [PRIORITY] Red-lines head (ref: redmind.ma): a character's head in profile, red scribble lines swirling around/through it like thoughts; then a monster face (ego/fear) emerges from the red lines. Our style, but upgrade drawings: real facial features for character AND monster (eyes, brows, mouth, teeth), fast camera angles, snappy transitions.
+- [PRIORITY] The wanderer in the fog (ref: hwoarrangg): a lone figure walks through thick fog/empty field; slow, mysterious; ends on the reveal of a masked figure — STOP at the masked-person shot (user: copy only up to the masked person, drop the rest). Our characters/drawings.
+- [PRIORITY] The digger (ref: imagine.brandlab, olidark01): intro shots about passion — a figure digging alone in the dark with a lantern, wall of rock, keeps going; use our own new lines (user liked the 'definition of passion' shots).
+- [PRIORITY] EGO (ref: lkanimator 'EGO won't...'): same concept (what ego won't let you do), different drawings and voice, with English words + Arabic translation.
+- Every crack made you rare (ref: stikmindset): a broken bowl repaired with gold (kintsugi) = your scars.
+- LIFE boulder (ref: risoofwithin): figure pushing a huge boulder labeled LIFE uphill, 'help me'.
+- Trust no one (ref: thequietfloo): figures climbing a ladder in a dark shaft, one pulls the other down.
+- Un paso de luz (ref: zoa.studio_): one step of light — a red glowing figure, each step lights the ground.
+- 5am secrets (ref: 5am.secrets 'What's holding you back'): stick figure walking toward a light, chains.
 ## Backlog
 - Chinese bamboo: years of roots underground then grows fast ("You're not failing. You're growing roots.") — make it fantasy (a seed on a dead planet).
 - Edison's 1914 factory fire at 67 ("a clean start") — fact-check first.

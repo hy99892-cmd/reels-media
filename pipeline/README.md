@@ -53,3 +53,8 @@ Visuals: invent new worlds each time (alien skies, ships, ruins, deep ocean, gli
 
 ## Never waste a design (user 2026-11-30)
 Every finished reel must get published. If one is replaced/bumped, move it to the next free 13:00/18:00/22:00 slot (a later day is fine) instead of dropping it. Check LOG.md for bumped reels first and give them the earliest free slot before making new ones.
+
+## Music (user 2026-11-30): music decides retention
+Use epic, energetic, cinematic music that BUILDS (pulsing low drums/heartbeat -> rising strings/synth -> big hit at the climax), like popular 'pureobsession.animated'-style edits.
+Synthesize it richer: layered drums (kick on every beat in the build), sub bass, staccato string-like ostinato, risers into every big line, and a big drop at the twist. Keep voice clear (ducking).
+Trending Instagram songs can't be added: audioConfiguration needs the IG account linked to a Facebook Page (not done yet).
