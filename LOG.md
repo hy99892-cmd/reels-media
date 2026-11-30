@@ -20,3 +20,4 @@
 - reel_03 new visuals: figures with faces (eyes/mouth moods), hands, collar/belt; bedroom with moon window + lamp; animated wormhole; camera push-ins/shake (cam()); global 1.15 scene scale so visuals fill more of the frame; glass-shard shatter; brick wall of excuses falling; gold "better you" color.
 - reel_04 new visuals: smoky shadow monster with red rim + red eyes, rain + city skyline, speech bubble that cracks, breaking heart/briefcase icons, cage bars, punch -> shatter + dawn glow. CAPY can be moved per scene when big visuals reach the caption area.
 - Next idea to try: real parallax layers (foreground/background moving at different speeds) and a light-wipe transition.
+- 2026-11-30: user picked the female voice af_bella (not af_heart). Use af_bella for every reel.

@@ -36,7 +36,7 @@ Each new reel must look a step better than the last one. Keep the black/glow sty
 - Try one new visual idea per reel and note it in LOG.md under "# Notes" so the next reel builds on it.
 
 ## Narrator voice (user change 2026-11-30): FEMALE voice now
-Use Kokoro voice `af_heart` (unless LOG.md Notes says the user picked another: af_bella / af_nicole). Speed ~0.88–0.95.
+Use Kokoro voice `af_bella` (the user picked it on 2026-11-30). Speed ~0.88–0.95.
 Tone stays the same: firm, experienced, fed up with the viewer, pushes and toughens them. No more am_michael.
 
 ## Content rule (user 2026-11-30): never boring
