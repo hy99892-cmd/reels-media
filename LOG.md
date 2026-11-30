@@ -5,10 +5,14 @@
 - reel_04 — "Break the shadow" (ego: couldn't say sorry, lost friend/job/love, ego keeps you small, break it) — 2026-11-30 22:00 Baghdad
 
 # Ideas queue
-## Planned for 2026-12-01 (use these first, in this order: 13:00, 18:00, 22:00)
-- Chinese bamboo (13:00): seed planted, watered for years, nothing shows; underground roots grow; then it shoots up fast. Viewer: 'everyone sees you as failing'. End: "You're not failing. You're growing roots." (state the bamboo facts loosely/verify: Moso bamboo grows very fast once it emerges)
-- Crab bucket (18:00): crabs in a bucket pull down any crab that tries to climb out = people who mock you when you start changing (gym, studying, quitting bad habits). End: "If they pull you down, you were climbing. Keep climbing."
-- Edison's fire (22:00): Dec 1914, aged 67, his West Orange factory burned; per his son's account he said it burned up their mistakes so they could start fresh, and he rebuilt. Fact-check details before using. End: "Your fire isn't the end. It's a clean start."
+## Planned for 2026-12-01 (use these first, in this order: 13:00, 18:00, 22:00) — imaginative, female narrator
+- Future you (13:00): a time machine throws you 10 years ahead; two doors, two future versions of you: one who quit (tired, empty room, phone) and one who didn't (strong, bright city). The strong one grabs your collar: "Go back. Start today." End: "Ten years from now, someone is either thanking you... or blaming you. It's you."
+- The dragon of fear (18:00): a huge dragon guards the mountain where your dream is (glowing star). Every step back makes it bigger; when you walk toward it, it shrinks until it's a tiny lizard. End: "Fear feeds on distance. Walk toward it."
+- The pit of hands (22:00): you climb out of a deep pit; shadow hands (people who mock your change — gym, study, quitting habits) pull you down, like crabs in a bucket. You climb anyway; at the top, sunrise. End: "If they pull you down, you were climbing. Keep climbing."
+
+## Backlog
+- Chinese bamboo: years of roots underground then grows fast ("You're not failing. You're growing roots.") — make it fantasy (a seed on a dead planet).
+- Edison's 1914 factory fire at 67 ("a clean start") — fact-check first.
 
 # Notes
 - pipeline/reel_02 is the better template: scenes are driven by caption index (ST starts built from voice durations in timeline.json), Arabic auto-shrinks to fit, SFX helpers (knock, tick, ding, whoosh).
