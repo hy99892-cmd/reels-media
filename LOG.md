@@ -4,12 +4,11 @@
 - reel_03 — "There is no wormhole" (dreams of a wormhole to a better self; better you is behind the wall of excuses; one hard day at a time) — 2026-11-30 18:00 Baghdad
 - reel_04 — "Break the shadow" (ego: couldn't say sorry, lost friend/job/love, ego keeps you small, break it) — 2026-11-30 22:00 Baghdad
 
-# Ideas queue
-## Planned for 2026-12-01 (use these first, in this order: 13:00, 18:00, 22:00) — imaginative, female narrator
-- Future you (13:00): a time machine throws you 10 years ahead; two doors, two future versions of you: one who quit (tired, empty room, phone) and one who didn't (strong, bright city). The strong one grabs your collar: "Go back. Start today." End: "Ten years from now, someone is either thanking you... or blaming you. It's you."
-- The dragon of fear (18:00): a huge dragon guards the mountain where your dream is (glowing star). Every step back makes it bigger; when you walk toward it, it shrinks until it's a tiny lizard. End: "Fear feeds on distance. Walk toward it."
-- The pit of hands (22:00): you climb out of a deep pit; shadow hands (people who mock your change — gym, study, quitting habits) pull you down, like crabs in a bucket. You climb anyway; at the top, sunrise. End: "If they pull you down, you were climbing. Keep climbing."
+- reel_05 — "Future you" (time machine, two doors: the you who quit / didn't; grabs your collar: start today) — 2026-12-01 13:00 Baghdad (made in advance, af_bella)
+- reel_06 — "The dragon of fear" (grows when you step back, shrinks to a lizard when you walk toward it) — 2026-12-01 18:00 Baghdad (made in advance, af_bella)
+- reel_07 — "The pit" (climbing out, shadow hands = people mocking your change, crabs in a bucket; keep climbing) — 2026-12-01 22:00 Baghdad (made in advance, af_bella)
 
+# Ideas queue
 ## Backlog
 - Chinese bamboo: years of roots underground then grows fast ("You're not failing. You're growing roots.") — make it fantasy (a seed on a dead planet).
 - Edison's 1914 factory fire at 67 ("a clean start") — fact-check first.
@@ -21,3 +20,4 @@
 - reel_04 new visuals: smoky shadow monster with red rim + red eyes, rain + city skyline, speech bubble that cracks, breaking heart/briefcase icons, cage bars, punch -> shatter + dawn glow. CAPY can be moved per scene when big visuals reach the caption area.
 - Next idea to try: real parallax layers (foreground/background moving at different speeds) and a light-wipe transition.
 - 2026-11-30: user picked the female voice af_bella (not af_heart). Use af_bella for every reel.
+- reel_05/06/07 new: lib2.js (parallax city/mountain layers paraCity()/mountains(), lightWipe() transition, portal(), streaks(), bigDoor(), couch/phoneGlow/web, sun(), calendar()); dragon + lizard (reel_06), pit walls with parallax rock + shadow hands + crab bucket (reel_07). Keep big visuals below y≈900 (screen) so captions stay clean; labels go under the floor (BY+100).

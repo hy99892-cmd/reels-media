@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="lib2.js"></script>
+<script>
+// ---------- reel_05: "Future you" ----------
+const BLUE='#9fc2ff';
+function render(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;
+ const i=sceneIdx(t),k=t-ST[i],fin=cl(k/.35),cx=W/2;
+ bg(i>=5&&i<=7?'#14110b':i===0?'#0b0e16':'#0d0b0c');g.save();g.translate(540,780);g.scale(1.15,1.15);g.translate(-540,-780);
+ if(i===0){ // time machine
+  stars(t,1,140,0,-t*40);const pull=ease(cl((k-1.6)/1.6));
+  cam(lerp(1,1.25,pull),cx,1150,pull*6,t);portal(cx,1150,lerp(100,250,ease(cl(k/1.2))),t*2.4,fin);streaks(t,pull,cx,1150);
+  const yr=2026+Math.floor(10*ease(cl((k-1.4)/1.8)));glowText(String(yr),cx,1480,96,yr>=2036?GOLD:BLUE,fin);
+  const fx=lerp(cx-260,cx,pull),fs=lerp(1.5,.3,pull);g.save();g.translate(fx,BY-60);g.rotate(pull*6);g.translate(-fx,-(BY-60));fig(fx,BY-60*pull,fs,pull>0?P.win:P.stand,{face:1,mood:pull>.1?'sad':'neutral',alpha:1-cl((pull-.85)/.15)});g.restore();
+  g.restore();flash(t,ST[1]-.25,.4,.9,'200,225,255');
+ } else if(i===1){ // two doors
+  stars(t,.5,80);floor();cam(lerp(1.1,1,ease(cl(k/1))),cx,BY-300);
+  bigDoor(cx-220,230,420,0,fin);bigDoor(cx+220,230,420,0,fin);
+  glowText('1',cx-220,BY+90,60,'#888',fin);glowText('2',cx+220,BY+90,60,GOLD,fin);
+  [[cx-220,'#666'],[cx+220,GOLD]].forEach(([x,col],j)=>{g.save();g.globalAlpha=cl((k-1-j*.3)/.4)*.55;fig(x,BY-40,1.3,P.stand,{color:col,glow:10,mood:'neutral'});g.restore()});
+  fig(cx,BY,1.55,P.stand,{face:0,mood:'neutral'});g.restore();
+ } else if(i<=4){ // door one: the you who quit
+  const kk=t-ST[2];cam(lerp(1,1.12,cl(kk/8)),cx,BY-250);floor();
+  g.save();g.globalAlpha=.9;stroke('#555',4,0);g.strokeRect(cx+190,BY-450,200,170);g.beginPath();g.moveTo(cx+290,BY-450);g.lineTo(cx+290,BY-280);g.moveTo(cx+190,BY-365);g.lineTo(cx+390,BY-365);g.stroke();g.restore();
+  web(40,BY-520,150,.6);
+  couch(cx-60,1);fig(cx-90,BY-30,1.45,P.sit,{color:'#9a9a9a',glow:6,face:1,mood:'sad',blink:Math.sin(t*1.3)>.97});phoneGlow(cx-40,BY-110,.9);
+  for(let j=0;j<4;j++){g.save();g.globalAlpha=.6;stroke('#666',3,0);rrect(cx+150+j*28,BY-20-j*6,40,20,4);g.stroke();g.restore()}
+  if(i===2)glowText('DOOR 1',cx,BY+100,44,'#777',fin);
+  if(i===3){['ROOM','PHONE','EXCUSES'].forEach((w,j)=>{const a=cl((k-.25-j*.75)/.3);glowText(w,cx-280+j*280,BY+100,j===2?52:42,j===2?RED:'#999',a)})}
+  if(i===4){const pages=Math.floor(ease(cl(k/1.6))*10);calendar(cx+330,BY-420,.6,String(2026+pages),1,pages>=10?RED:'#aaa');dust(t*3,1)}
+  g.restore();if(i===2)lightWipe(t,ST[2]-.3,.6,'170,170,170');
+ } else if(i<=6){ // door two: the you who didn't quit
+  const kk=t-ST[5];sun(cx+220,BY-380,70,ease(cl(kk/1.5)),t);
+  cam(lerp(1.05,1,ease(cl(kk/2))),cx,BY-300);paraCity(kk*140,1,BY,1);floor();
+  const hero=mix(P.stand,P.win,i===6?ease(cl((k-1.2)/.5)):0);
+  spot(cx,BY,1,380,'255,220,150');fig(cx,BY,1.75,hero,{color:GOLD,glow:48,mood:i===6?'happy':'calm',face:0});
+  if(i===5)glowText('DOOR 2',cx,BY+100,44,GOLD,fin);
+  if(i===6){['STRONGER','CALMER','FREE'].forEach((w,j)=>{const a=cl((k-.15-j*.55)/.3);glowText(w,cx-290+j*290,BY+100,46,j===2?RED:GOLD,a)});rays(cx,BY-230,cl((k-1.2)/.5)*.7,t,GOLD)}
+  g.restore();if(i===5)lightWipe(t,ST[5]-.3,.6);
+ } else if(i===7){ // grabs your collar
+  floor();paraCity(t*30,.5,BY,.5);const ap=ease(cl(k/1.6));const gx=lerp(cx+330,cx+90,ap);
+  cam(lerp(1,1.25,ease(cl((k-1.2)/.8))),cx,BY-220,k>1.8&&k<2.1?12:0,t);
+  fig(cx-110,BY,1.55,mix(P.stand,P.sad,.3),{face:1,mood:k>1.8?'sad':'neutral'});
+  const grab={...P.walkA,re:[-36,-140],rh:[-118,-140],le:[-20,-116],lh:[-24,-82]};
+  fig(gx,BY,1.65,k<1.6?walk(k*7):grab,{color:GOLD,glow:40,face:-1,mood:'angry'});
+  g.restore();
+ } else if(i===8){ // go back. start today.
+  const p=.5+.5*Math.sin(k*9);const rg=g.createRadialGradient(cx,1150,50,cx,1150,900);rg.addColorStop(0,`rgba(255,200,110,${.12+.08*p})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+  cam(lerp(1.7,1.85,k/2),cx,BY-180,k<.4?16:2,t);floor();
+  const grab={...P.walkA,re:[-36,-140],rh:[-118,-140],le:[-20,-116],lh:[-24,-82]};
+  fig(cx-110,BY,1.55,P.stand,{face:1,mood:'sad'});fig(cx+90,BY,1.65,grab,{color:GOLD,glow:40,face:-1,mood:'angry'});
+  g.restore();flash(t,ST[8],.25,.6,'255,220,160');
+ } else if(i===9){ // thank or blame: two futures split screen
+  floor();g.save();g.globalAlpha=.9;stroke('#333',3,0);g.beginPath();g.moveTo(cx,BY-900);g.lineTo(cx,BY+150);g.stroke();g.restore();
+  const a1=cl((k-.6)/.4),a2=cl((k-2.2)/.4);
+  g.save();g.globalAlpha=a1;spot(cx-250,BY,1,300,'255,220,150');fig(cx-250,BY,1.5,P.win,{color:GOLD,glow:40,mood:'happy'});glowText('THANK YOU',cx-250,BY+100,46,GOLD);g.restore();
+  g.save();g.globalAlpha=a2;fig(cx+250,BY,1.5,P.point,{color:'#8a8a8a',glow:6,mood:'angry',face:-1});glowText('WHY DIDN\'T YOU?',cx+250,BY+100,40,RED);g.restore();
+ } else if(i===10){ // that someone is you: mirror
+  floor();const m=ease(cl(k/1.2));cam(lerp(1,1.2,m),cx,BY-200);
+  g.save();stroke('#bbb',5,16);rrect(cx-170,BY-560,340,520,20);g.stroke();g.restore();
+  fig(cx-260,BY,1.5,P.stand,{face:1,mood:'neutral'});g.save();g.globalAlpha=.85;fig(cx,BY-50,1.35,P.stand,{color:k>1?GOLD:'#ddd',face:-1,mood:k>1?'calm':'neutral'});g.restore();
+  g.restore();
+ } else if(i===11){ // the machine is called today
+  const kk=k;sun(cx-180,BY-330,lerp(10,80,ease(cl(kk/1.6))),1,t);paraCity(kk*100,1,BY,ease(cl(kk/1.6)));floor();
+  portal(cx+170,BY-190,170,t*2,cl((kk-.8)/.5),'255,200,120');glowText('TODAY',cx,BY+100,70,GOLD,cl((kk-1.3)/.4));
+  fig(cx-200,BY,1.6,walk(kk*7),{face:1,mood:'calm',color:kk>1.5?GOLD:'#fff',glow:30+20*cl(kk-1.5)});
+  g.restore();lightWipe(t,ST[11]-.3,.6);
+ } else { // CTA
+  floor();sun(cx,BY-150,95,1,t);paraCity(t*40,.8,BY,1);spot(cx,BY,1,360,'255,220,150');fig(cx,BY,1.7,P.win,{color:GOLD,glow:50,mood:'happy'});rays(cx,BY-230,.6,t,GOLD);cta(t,k);
+ }
+ g.restore();dust(t,.6);CAPY=560;captions(t);finish(t);
+}
+</script></body></html>

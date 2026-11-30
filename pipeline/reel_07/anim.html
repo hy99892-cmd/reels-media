@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="lib2.js"></script>
+<script>
+// ---------- reel_07: "The pit" ----------
+P.climbA={h:[0,-176],n:[0,-152],hip:[0,-84],le:[-24,-190],re:[22,-170],lh:[-20,-236],rh:[26,-200],lk:[-16,-56],rk:[14,-36],lf:[-10,-14],rf:[18,0]};
+P.climbB={h:[0,-176],n:[0,-152],hip:[0,-84],le:[-22,-170],re:[24,-190],lh:[-26,-200],rh:[20,-236],lk:[-14,-36],rk:[16,-56],lf:[-18,0],rf:[10,-14]};
+function climbPose(ph){return mix(P.climbA,P.climbB,.5+.5*Math.sin(ph))}
+// pit walls with parallax rock lines; scroll = how far up the camera has moved
+function pit(scroll,light){const L=210,R=W-210;
+ g.save();const lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,`rgba(255,215,140,${.12+.5*light})`);lg.addColorStop(.45,`rgba(255,200,120,${.04+.15*light})`);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(L,0,R-L,H);g.restore();
+ for(const [x0,dir] of [[0,1],[R,-1]]){g.save();g.fillStyle='#08080a';g.fillRect(x0,0,L,H);
+  for(const [d,col] of [[.5,'#1a1a20'],[1,'#33333d']]){g.strokeStyle=col;g.lineWidth=3;g.shadowColor=light>.5?'rgba(255,200,120,.4)':'transparent';g.shadowBlur=8;
+   const off=(scroll*d)%220;g.beginPath();const ex=dir>0?L:R;g.moveTo(ex,-240);for(let y=-240;y<H+240;y+=55){const j=Math.floor((y-off+10000)/55);g.lineTo(ex+dir*(-12-rnd(j*3+(d*7|0))*40),y+off)}g.stroke();
+   for(let j=0;j<10;j++){const y=((j*210+scroll*d)%(H+200))-100;g.beginPath();g.moveTo(x0+(dir>0?20:30),y);g.lineTo(x0+(dir>0?L-60:L-20),y+30*rnd(j));g.stroke()}}
+  g.restore()}}
+function hands(tx,ty,t,a,n=4,grab=0){if(a<=0)return;g.save();g.globalAlpha=a;for(let j=0;j<n;j++){const bx=280+j*(520/(n-1)),by=H+120;const sw=Math.sin(t*2.5+j)*30;
+ const ex=lerp(bx,tx+(j-(n-1)/2)*34,grab)+sw*(1-grab)*.3,ey=lerp(by-360-rnd(j)*200,ty+(j%2)*30,grab);
+ g.strokeStyle='#1c0606';g.lineWidth=34;g.lineCap='round';g.shadowColor='rgba(255,50,40,.8)';g.shadowBlur=24;g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(bx+sw,lerp(by,ey,.5),ex,ey);g.stroke();
+ g.lineWidth=9;for(let f=-2;f<=2;f++){g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+f*12,ey-34+Math.abs(f)*6);g.stroke()}}g.restore()}
+function grayCrowd(y,a,t,look=0){[[-300,.9],[-170,1],[170,1],[300,.9],[-60,.8],[60,.85]].forEach(([dx,s],j)=>{fig(W/2+dx,y,1.05*s,j%2?P.sit:P.sad,{color:'#6a6a70',glow:0,lw:6,alpha:a,mood:look>0?'angry':'neutral',face:dx<0?1:-1})})}
+function bubble2(x,y,txt,a,col='#bbb',w=460){if(a<=0)return;g.save();g.globalAlpha=a;stroke(col,4,10);rrect(x-w/2,y-55,w,100,36);g.stroke();g.beginPath();g.moveTo(x-10,y+45);g.lineTo(x-30,y+85);g.lineTo(x+14,y+45);g.stroke();glowText(txt,x,y-5,44,col);g.restore()}
+function bucket(x,y,a,t,k){g.save();g.globalAlpha=a;stroke('#ccc',6,16);g.beginPath();g.moveTo(x-200,y-260);g.lineTo(x-160,y);g.lineTo(x+160,y);g.lineTo(x+200,y-260);g.stroke();g.beginPath();g.ellipse(x,y-260,200,30,0,0,7);g.stroke();
+ for(let j=0;j<6;j++)crab(x-110+j*45,y-30-(j%2)*30,.9,t+j);
+ const up=Math.sin(k*2.2)*.5+.5;const cy=y-120-up*150;crab(x+40,cy,1.1,t*2);
+ g.strokeStyle=RED;g.lineWidth=6;g.shadowColor=RED;g.shadowBlur=14;g.beginPath();g.moveTo(x+10,y-60);g.quadraticCurveTo(x+20,cy+60,x+30,cy+20);g.moveTo(x-30,y-60);g.quadraticCurveTo(x,cy+70,x+50,cy+24);g.stroke();g.restore()}
+function crab(x,y,s,t){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#1a0505';g.strokeStyle=RED;g.lineWidth=3;g.shadowColor=RED;g.shadowBlur=12;g.beginPath();g.ellipse(0,0,22,14,0,0,7);g.fill();g.stroke();
+ for(const sd of [-1,1]){g.beginPath();g.moveTo(sd*18,-6);g.lineTo(sd*30,-22+Math.sin(t*6)*4);g.stroke();g.beginPath();g.arc(sd*32,-26+Math.sin(t*6)*4,6,0,7);g.stroke();for(let l=0;l<3;l++){g.beginPath();g.moveTo(sd*14,4+l*3);g.lineTo(sd*30,12+l*5);g.stroke()}}
+ g.fillStyle='#fff';g.beginPath();g.arc(-6,-12,2.4,0,7);g.arc(6,-12,2.4,0,7);g.fill();g.restore()}
+function icons5(x,y,k){const a1=cl(k/.3),a2=cl((k-1.3)/.3);g.save();g.globalAlpha=a1;stroke(GOLD,5,18);g.beginPath();g.moveTo(x-80,y);g.lineTo(x+80,y);g.stroke();g.fillStyle='#000';for(const sd of[-1,1]){rrect(x+sd*80-14,y-36,28,72,6);g.fill();g.stroke()}glowText('5:00',x,y+70,34,GOLD);g.restore();
+ g.save();g.globalAlpha=a2;stroke(GOLD,5,18);const bx=x+260;g.beginPath();g.moveTo(bx,y-40);g.lineTo(bx,y+40);g.moveTo(bx,y-40);g.quadraticCurveTo(bx-40,y-55,bx-80,y-40);g.lineTo(bx-80,y+40);g.quadraticCurveTo(bx-40,y+25,bx,y+40);g.moveTo(bx,y-40);g.quadraticCurveTo(bx+40,y-55,bx+80,y-40);g.lineTo(bx+80,y+40);g.quadraticCurveTo(bx+40,y+25,bx,y+40);g.stroke();
+ stroke(RED,6,18);const px=x-260;rrect(px-24,y-42,48,84,8);g.stroke();g.beginPath();g.moveTo(px-40,y-50);g.lineTo(px+40,y+50);g.stroke();g.restore()}
+function render(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;
+ const i=sceneIdx(t),k=t-ST[i],fin=cl(k/.35),cx=W/2;
+ bg(i>=12?'#16110a':'#0b0b0d');
+ // climb progress over whole story (camera scroll)
+ const prog=i<2?0:i>=12?1:cl((t-ST[2])/(ST[12]-ST[2]));const fall=i===4?ease(cl(k/.6))*.12:0;
+ const sc=i>=12?lerp(900,1400,ease(cl(k/2))):prog*900-(i>=4&&i<=10?120:0);
+ pit(sc,i>=12?lerp(.5,1,ease(cl(k/1.5))):i>=2?.25+.25*prog:.05);
+ if(i<=1){ // bottom of the pit
+  floor(1,BY+200);cam(lerp(1.15,1,ease(cl(t/2.5))),cx,BY);
+  grayCrowd(BY+200,i===1?fin:cl((k-1)/.5),t);fig(cx,BY+200,1.3,P.sad,{face:0,mood:'neutral'});
+  if(i===1){for(let j=0;j<6;j++){g.save();g.globalAlpha=.5;phoneGlow(cx-300+j*120+(j>2?60:0),BY+70,.5);g.restore()}}
+  g.restore();
+ } else if(i<=3){ // sees the light, starts to climb
+  const y=lerp(BY+200,BY-150,ease(cl((t-ST[2])/5)));
+  if(i===2){g.save();g.globalAlpha=cl(k/.5)*.9;rays(cx,-80,.9,t,GOLD,140);g.restore()}
+  stroke('#777',4,0);g.beginPath();g.moveTo(cx+110,-100);g.lineTo(cx+110,H);g.stroke();
+  fig(cx+90,y,1.35,k>.8||i===3?climbPose(t*6):P.stand,{face:1,mood:i===3?'calm':'neutral'});
+  if(i===3)icons5(cx-130,BY+260,k);
+ } else if(i<=10){ // hands pull
+  const y=BY-80;stroke('#777',4,0);g.beginPath();g.moveTo(cx+110,-100);g.lineTo(cx+110,H);g.stroke();
+  const shake=i===4&&k<.6?14:i===5||i===6?4:0;cam(i===10?lerp(1.3,1.45,k/1.2):1,cx,y-120,shake,t);
+  const grab=i===4?ease(cl(k/.8)):i<=7?1:i<=9?.85:.9;
+  fig(cx+90,y+(i===4?ease(cl(k/.4))*40:40),1.35,i===4&&k<.5?climbPose(t*6):mix(P.climbA,P.sad,.3),{face:1,mood:i>=8?'calm':'sad'});
+  hands(cx+90,y+40,t,i===10?.6:1,5,grab);
+  if(i===5)bubble2(cx-60,BY+150,'WHO DO YOU THINK YOU ARE?',fin,'#ddd',760);
+  if(i===6)bubble2(cx-60,BY+150,"YOU'LL QUIT IN A WEEK.",fin,'#ddd',640);
+  if(i===7){g.save();g.fillStyle='rgba(0,0,0,.75)';g.fillRect(0,BY-420,W,700);g.restore();bucket(cx,BY+200,fin,t,k)}
+  if(i===9){g.save();g.globalAlpha=fin;grayCrowd(BY+420,1,t,1);g.restore()}
+  if(i===10){const p=.5+.5*Math.sin(k*9);const rg=g.createRadialGradient(cx,1150,50,cx,1150,900);rg.addColorStop(0,`rgba(255,59,47,${.12+.08*p})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H)}
+  if(i===10)g.restore(); else g.restore();
+ } else if(i===11){ // you were climbing: break free
+  const y=lerp(BY-40,BY-120,ease(cl((k-.6)/1.8)));stroke('#777',4,0);g.beginPath();g.moveTo(cx+110,-100);g.lineTo(cx+110,H);g.stroke();
+  hands(cx+90,lerp(BY,H+300,ease(cl((k-.4)/1.2))),t,1-cl((k-1)/1),5,lerp(1,.3,cl(k/1)));
+  fig(cx+90,y,1.4,climbPose(t*7),{face:1,mood:'angry',color:k>1?GOLD:'#fff',glow:30+20*cl(k-1)});sparks(cx+90,BY-60,ST[11]+.6,t,30,GOLD,500);
+ } else if(i===12){ // keep climbing -> top, sunrise
+  sun(cx+260,960,lerp(20,80,ease(cl(k/1.4))),1,t);paraCity(k*60,.0,BY);
+  const y=lerp(BY,BY-140,ease(cl(k/1.2)));fig(cx,y,1.6,k<1.2?climbPose(t*7):mix(P.climbA,P.win,ease(cl((k-1.2)/.4))),{color:GOLD,glow:45,mood:'happy'});
+  rays(cx,y-230,cl((k-1.2)/.5)*.7,t,GOLD);lightWipe(t,ST[12]-.3,.6);
+ } else { // CTA
+  sun(cx+260,960,80,1,t);floor(1,BY);spot(cx,BY,1,360,'255,220,150');fig(cx,BY,1.6,P.win,{color:GOLD,glow:50,mood:'happy'});rays(cx,BY-230,.6,t,GOLD);cta(t,k);
+ }
+ dust(t,.6);CAPY=560;captions(t);finish(t);
+}
+</script></body></html>
