@@ -6,7 +6,8 @@
 
 - reel_05 — "Future you" (time machine, two doors: the you who quit / didn't; grabs your collar: start today) — 2026-12-01 13:00 Baghdad (made in advance, af_bella)
 - reel_06 — "The dragon of fear" (grows when you step back, shrinks to a lizard when you walk toward it) — 2026-12-01 18:00 Baghdad (made in advance, af_bella)
-- reel_07 — "The pit" (climbing out, shadow hands = people mocking your change, crabs in a bucket; keep climbing) — 2026-12-01 22:00 Baghdad (made in advance, af_bella)
+- reel_07 — "The pit" (climbing out, shadow hands = people mocking your change, crabs in a bucket; keep climbing) — moved to 2026-12-02 13:00 Baghdad (made in advance, af_bella)
+- reel_08 — "Signal from a dead star" (sci-fi: 2091 signal from a star dead 3,000 years, one sentence of regret; their light still shines though they're gone; live now) — 2026-12-01 22:00 Baghdad (af_bella)
 
 # Ideas queue
 ## Backlog
@@ -21,3 +22,5 @@
 - Next idea to try: real parallax layers (foreground/background moving at different speeds) and a light-wipe transition.
 - 2026-11-30: user picked the female voice af_bella (not af_heart). Use af_bella for every reel.
 - reel_05/06/07 new: lib2.js (parallax city/mountain layers paraCity()/mountains(), lightWipe() transition, portal(), streaks(), bigDoor(), couch/phoneGlow/web, sun(), calendar()); dragon + lizard (reel_06), pit walls with parallax rock + shadow hands + crab bucket (reel_07). Keep big visuals below y≈900 (screen) so captions stay clean; labels go under the floor (BY+100).
+- reel_08 new: RGB glitch() (getImageData band shifts), nebula(), starGlow(), signal waves(), lab screens with live waveforms, alien city silhouettes.
+- RULE (user 2026-11-30): never waste a finished reel. If a reel is replaced or bumped, reschedule it to the next free slot — every design gets published.

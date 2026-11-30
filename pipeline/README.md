@@ -50,3 +50,6 @@ a door in the ocean floor, a message from your future self, the last human on a 
 Structure: hook in 2 s (a strange claim or image) -> mystery builds -> twist -> a short line at the end that links it to the viewer's life
 (a lesson, a question, or a chill) so the account still feels like one voice. Mix roughly: 1 strange/sci-fi story, 1 imaginative motivational, 1 free choice per day.
 Visuals: invent new worlds each time (alien skies, ships, ruins, deep ocean, glitching reality) — never repeat a scene layout.
+
+## Never waste a design (user 2026-11-30)
+Every finished reel must get published. If one is replaced/bumped, move it to the next free 13:00/18:00/22:00 slot (a later day is fine) instead of dropping it. Check LOG.md for bumped reels first and give them the earliest free slot before making new ones.
