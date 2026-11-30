@@ -5,7 +5,10 @@
 - reel_04 — "Break the shadow" (ego: couldn't say sorry, lost friend/job/love, ego keeps you small, break it) — 2026-11-30 22:00 Baghdad
 
 # Ideas queue
-- Chinese bamboo: years of roots underground then grows fast ("You're not failing. You're growing roots.")
+## Planned for 2026-12-01 (use these first, in this order: 13:00, 18:00, 22:00)
+- Chinese bamboo (13:00): seed planted, watered for years, nothing shows; underground roots grow; then it shoots up fast. Viewer: 'everyone sees you as failing'. End: "You're not failing. You're growing roots." (state the bamboo facts loosely/verify: Moso bamboo grows very fast once it emerges)
+- Crab bucket (18:00): crabs in a bucket pull down any crab that tries to climb out = people who mock you when you start changing (gym, studying, quitting bad habits). End: "If they pull you down, you were climbing. Keep climbing."
+- Edison's fire (22:00): Dec 1914, aged 67, his West Orange factory burned; per his son's account he said it burned up their mistakes so they could start fresh, and he rebuilt. Fact-check details before using. End: "Your fire isn't the end. It's a clean start."
 
 # Notes
 - pipeline/reel_02 is the better template: scenes are driven by caption index (ST starts built from voice durations in timeline.json), Arabic auto-shrinks to fit, SFX helpers (knock, tick, ding, whoosh).
