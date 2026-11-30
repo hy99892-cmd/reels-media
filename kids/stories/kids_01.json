@@ -1,0 +1,81 @@
+{
+  "title": "الأرنب اللي عطس للقمر 🐰🚀",
+  "genre": "silly",
+  "actors": {
+    "bunny": {"type": "bunny", "name": "الأرنب"},
+    "chick": {"type": "chick", "name": "الكتكوت"},
+    "cat": {"type": "cat", "name": "القطة"},
+    "flower": {"type": "flower"},
+    "star": {"type": "star", "size": 0.55},
+    "rocket": {"type": "rocket"}
+  },
+  "scenes": [
+    {"start": 0, "end": 6, "set": "garden_day", "music": "happy",
+     "actors": {
+       "bunny": [{"t":0,"pos":[0,1],"action":"idle","face":"happy"},{"t":2.2,"action":"lookdown","face":"smile","pos":[0,1]},{"t":4.0,"action":"idle","face":"sneaky","pos":[0,1],"look":[0.6,0.4]}],
+       "flower": [{"t":0,"pos":[1.0,2.2]}]
+     },
+     "camera": [{"t":0,"pos":[0,3.6,10.5],"look":[0,1.8,1]},{"t":6,"pos":[0.3,2.9,6.8],"look":[0.3,1.9,1]}],
+     "effects": []},
+    {"start": 6, "end": 10.5, "set": "garden_day", "music": "suspense",
+     "actors": {
+       "bunny": [{"t":0,"pos":[0,1],"action":"shiver","face":"shock","scale":1},{"t":3.0,"pos":[0,1],"action":"shiver","face":"shock","scale":1.3},{"t":3.4,"pos":[0,1],"action":"launch","face":"shock","scale":1.3}],
+       "flower": [{"t":0,"pos":[1.0,2.2]}]
+     },
+     "camera": [{"t":0,"pos":[0,2.7,6.2],"look":[0,2.1,1]},{"t":3.3,"pos":[0,2.6,4.4],"look":[0,2.4,1],"roll":4},{"t":3.45,"pos":[0,4,11],"look":[0,6,1]},{"t":4.5,"pos":[0,5,12],"look":[0,13,0]}],
+     "effects": [{"t":3.4,"type":"flash"},{"t":3.4,"type":"shake","amount":0.45,"dur":0.8},{"t":3.4,"type":"title","text":"آتشووو!","size":170,"dur":1.1}]},
+    {"start": 10.5, "end": 19, "set": "moon", "music": "dreamy",
+     "actors": {
+       "bunny": [{"t":0,"pos":[-0.6,0.5],"y":9,"action":"float","face":"shock"},{"t":2.2,"pos":[-0.8,0.5],"y":0,"action":"float","face":"shock"},{"t":2.3,"pos":[-0.8,0.5],"action":"flat","face":"shock"},{"t":2.8,"pos":[-0.8,0.5],"action":"wobble","face":"shock"},{"t":4.5,"pos":[-0.8,0.5],"rot":20,"action":"idle","face":"shock","look":[1,0]}],
+       "chick": [{"t":0,"pos":[2,-1],"rot":-25,"action":"idle","face":"happy"},{"t":3.6,"pos":[2,-1],"rot":-25,"action":"hop","face":"happy"},{"t":5.2,"pos":[2,-1],"rot":-25,"action":"idle","face":"happy"}],
+       "rocket": [{"t":0,"pos":[4.3,-3.5],"rot":-10}]
+     },
+     "camera": [{"t":0,"pos":[0,4.5,13],"look":[0,4,0]},{"t":2.4,"pos":[0.5,3.1,10],"look":[0.5,1.7,0]},{"t":8.5,"pos":[0.6,2.9,8.6],"look":[0.6,1.7,0]}],
+     "effects": [{"t":2.3,"type":"shake","amount":0.3},{"t":2.4,"type":"sparkles","at":"bunny"}]},
+    {"start": 19, "end": 24, "set": "moon", "music": "silly",
+     "actors": {
+       "chick": [{"t":0,"pos":[1.4,-0.2],"rot":-30,"action":"walk","face":"happy"},{"t":1.2,"pos":[1.3,0.1],"rot":-40,"action":"idle","face":"happy"}],
+       "star": [{"t":0,"pos":[0.6,0.6],"y":0.4}],
+       "bunny": [{"t":0,"pos":[-0.6,0.5],"rot":25,"action":"idle","face":"smile"},{"t":1.4,"pos":[-0.6,0.5],"rot":25,"action":"lookdown","face":"sneaky"},{"t":2.4,"pos":[-0.6,0.5],"rot":25,"action":"shake_head","face":"scared"},{"t":3.8,"pos":[-0.6,0.5],"rot":25,"action":"shiver","face":"shock","scale":1.25},{"t":4.5,"pos":[-0.6,0.5],"rot":25,"action":"launch","face":"shock","scale":1.25}],
+       "rocket": [{"t":0,"pos":[4.3,-3.5],"rot":-10}]
+     },
+     "camera": [{"t":0,"pos":[0.2,2.9,7.6],"look":[0.2,1.7,0]},{"t":3.8,"pos":[-0.2,2.8,6.6],"look":[-0.3,2.1,0.5],"roll":-5},{"t":4.55,"pos":[0,4,10],"look":[0,9,0]}],
+     "effects": [{"t":4.5,"type":"flash"},{"t":4.5,"type":"shake","amount":0.45,"dur":0.6},{"t":4.5,"type":"title","text":"آتشووو!","size":170,"dur":0.9}]},
+    {"start": 24, "end": 31, "set": "room", "music": "happy",
+     "actors": {
+       "bunny": [{"t":0,"pos":[0,0.6],"y":13,"action":"float","face":"shock"},{"t":1.2,"pos":[0,0.6],"y":0,"action":"float","face":"shock"},{"t":1.25,"pos":[0,0.6],"action":"flat","face":"shock"},{"t":1.8,"pos":[0,0.6],"action":"wobble","face":"happy"},{"t":3,"pos":[0,0.6],"rot":15,"action":"idle","face":"happy"}],
+       "cat": [{"t":0,"pos":[2.5,1.2],"rot":-35,"action":"idle","face":"smile"},{"t":1.3,"pos":[2.5,1.2],"rot":-35,"action":"jump","face":"shock"},{"t":2,"pos":[2.5,1.2],"rot":-35,"action":"idle","face":"shock","look":[-1,0]}]
+     },
+     "camera": [{"t":0,"pos":[0,6,12],"look":[0,6,0]},{"t":1.3,"pos":[0.6,3.7,10.5],"look":[0.8,1.7,0.5]},{"t":7,"pos":[0.7,3.3,9],"look":[0.9,1.8,0.5]}],
+     "effects": [{"t":1.25,"type":"shake","amount":0.5},{"t":1.6,"type":"sparkles","at":"bunny"}]},
+    {"start": 31, "end": 36.5, "set": "room", "music": "finale",
+     "actors": {
+       "star": [{"t":0,"pos":[1.4,1.8],"y":0.5}],
+       "cat": [{"t":0,"pos":[2.3,1.2],"rot":-35,"action":"lookdown","face":"sneaky"},{"t":1.0,"pos":[2.3,1.2],"rot":-35,"action":"shiver","face":"shock","scale":1.2},{"t":2.0,"pos":[2.3,1.2],"rot":-35,"action":"launch","face":"shock","scale":1.2}],
+       "bunny": [{"t":0,"pos":[-0.3,0.6],"rot":20,"action":"idle","face":"shock"},{"t":2.0,"pos":[-0.3,0.6],"rot":20,"action":"jump","face":"shock"},{"t":2.7,"pos":[-0.3,0.6],"rot":20,"action":"dance","face":"happy"}]
+     },
+     "camera": [{"t":0,"pos":[0.8,3.3,9],"look":[1,1.8,0.5]},{"t":2.0,"pos":[0.8,4,10.5],"look":[1,5,0]},{"t":5.5,"pos":[0.6,4.4,11.5],"look":[0.8,4,0]}],
+     "effects": [{"t":2.0,"type":"flash"},{"t":2.0,"type":"shake","amount":0.4},{"t":2.4,"type":"title","text":"شنو تسوون<br>لو عطستوا للقمر؟","size":105,"dur":3.2}]}
+  ],
+  "lines": [
+    {"t": 0.4, "who": "narrator", "text": "الأرنب لقى وردة حلوة…"},
+    {"t": 3.3, "who": "bunny", "text": "شمّ شمّ… آآ… آآآ…", "mood": "excited"},
+    {"t": 6.2, "who": "bunny", "text": "آآآ… آآآآ…", "mood": "excited"},
+    {"t": 10.8, "who": "narrator", "text": "وطار… لحد القمر!"},
+    {"t": 14.6, "who": "chick", "text": "أهلاً! تريد عصير نجوم؟", "mood": "excited"},
+    {"t": 17.2, "who": "bunny", "text": "وين آني؟!", "mood": "excited"},
+    {"t": 19.2, "who": "narrator", "text": "الكتكوت جابله نجمة يشمها…"},
+    {"t": 21.4, "who": "bunny", "text": "لا لا لا!", "mood": "excited"},
+    {"t": 26.3, "who": "cat", "text": "إنت منين طحت؟!", "mood": "excited"},
+    {"t": 28.4, "who": "bunny", "text": "من القمر… بعطسة!", "mood": "excited"},
+    {"t": 33.4, "who": "narrator", "text": "اكتبولنا بالتعليقات!"}
+  ],
+  "sfx": [
+    {"t": 0.3, "name": "sparkle"}, {"t": 2.4, "name": "pop"}, {"t": 4.2, "name": "boing"},
+    {"t": 6.3, "name": "drumroll", "count": 75}, {"t": 9.4, "name": "crash"}, {"t": 9.45, "name": "rocket"}, {"t": 9.5, "name": "whoosh"},
+    {"t": 10.5, "name": "whoosh"}, {"t": 12.8, "name": "stomp"}, {"t": 12.85, "name": "boing"}, {"t": 12.95, "name": "sparkle"}, {"t": 14.4, "name": "ding"},
+    {"t": 20.2, "name": "ding"}, {"t": 21.2, "name": "honk"}, {"t": 22.3, "name": "drumroll", "count": 50}, {"t": 23.5, "name": "crash"}, {"t": 23.55, "name": "rocket"},
+    {"t": 24.2, "name": "slide_down"}, {"t": 25.25, "name": "crash"}, {"t": 25.3, "name": "boing"}, {"t": 25.7, "name": "sparkle"}, {"t": 25.8, "name": "sad_trombone", "vol": 0.0},
+    {"t": 32.2, "name": "drumroll", "count": 20}, {"t": 33.0, "name": "crash"}, {"t": 33.05, "name": "rocket"}, {"t": 33.4, "name": "chime"}
+  ]
+}
