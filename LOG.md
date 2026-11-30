@@ -20,6 +20,15 @@
 - Trust no one (ref: thequietfloo): figures climbing a ladder in a dark shaft, one pulls the other down.
 - Un paso de luz (ref: zoa.studio_): one step of light — a red glowing figure, each step lights the ground.
 - 5am secrets (ref: 5am.secrets 'What's holding you back'): stick figure walking toward a light, chains.
+## New ideas (research 2026-11-30 evening) — our own scripts, don't copy
+- [TREND FORMAT] Four minds, one storm: Motivation / Discipline / Fear / Ego as 4 colored stick figures climbing the same mountain in a blizzard; Motivation quits at the first wall, Fear turns back, Ego slips fighting the wind, Discipline arrives last but alone at the top. Ending: "The storm doesn't choose who reaches the top. You do." (fiction, no fact-check)
+- [TREND FORMAT] Four minds, one prison cell: same 4 figures locked in; Motivation shouts, Fear sits, Ego bangs the bars, Discipline scratches the wall one line a day until it breaks. Ending: "Freedom is boring. One scratch a day." (fiction)
+- [SERIES] The 7 enemies inside you (1/7 … 7/7): each episode one enemy as a monster (Laziness, Envy, Anger, Lust-for-scrolling, Pride, Greed, Fear); hero beats it with one word ("ENOUGH.", "LATER? NOW.") + a progress counter of 7 dots. Ending per ep: "One down. Six left." (fiction)
+- Learning ≠ doing: a figure carries a growing tower of books/courses on his back, can't move; another with one hammer builds a house. Ending: "Knowledge is weight until you use it." (fiction)
+- Rejection is a numbers game: a figure knocks on 100 glowing doors, a counter ticks up, 99 slam, door 100 opens to light (non-romantic: job/dream). Ending: "You weren't rejected 99 times. You were 99 doors closer." (fiction)
+- Whose pipe? (Arabic angle): one pipe of salary controlled by someone else's hand on a valve vs. a figure building many small pipes (skills). Ending: "كل مهارة تتعلمها… أنبوب إلك محد يگدر يسده." (fiction)
+- Inner child (Arabic psychology trend): the adult figure meets his child self in a dark room, the child is holding all the words people said to him. Ending: "Be the person you needed back then." (fiction)
+- Body-language power (Iraqi audience loves these): 3 quick psychology tricks drawn as stick figures — handshake, eye contact, slow speech. MUST fact-check each claim before use.
 ## Backlog
 - Chinese bamboo: years of roots underground then grows fast ("You're not failing. You're growing roots.") — make it fantasy (a seed on a dead planet).
 - Edison's 1914 factory fire at 67 ("a clean start") — fact-check first.
@@ -34,3 +43,5 @@
 - reel_05/06/07 new: lib2.js (parallax city/mountain layers paraCity()/mountains(), lightWipe() transition, portal(), streaks(), bigDoor(), couch/phoneGlow/web, sun(), calendar()); dragon + lizard (reel_06), pit walls with parallax rock + shadow hands + crab bucket (reel_07). Keep big visuals below y≈900 (screen) so captions stay clean; labels go under the floor (BY+100).
 - reel_08 new: RGB glitch() (getImageData band shifts), nebula(), starGlow(), signal waves(), lab screens with live waveforms, alien city silhouettes.
 - RULE (user 2026-11-30): never waste a finished reel. If a reel is replaced or bumped, reschedule it to the next free slot — every design gets published.
+## Trend notes
+- 2026-11-30: pathlightvisuals "4 minds" format (Motivation/Discipline/Obsession/Ego as colored stick figures racing the same task, "Which one are you? Tag a friend") = 21.9M / 2.3M / 1.4M / 776K views — strongest format right now. wolfofmindstreet "7 deadly sins 5/7 — ENOUGH." series hit 798K vs ~1K avg (series + counter + one-word punch). sqmindset "Stop being scared of rejection" 3.5M (numbers/counter gag, 93K shares). Arabic side: inner child / dark psychology / "are you type X or Y?" identity hooks and body-language tips (Iraqi creator 426K likes) get huge comments. Captions ending in "Which one are you? 👇" drive comments.
