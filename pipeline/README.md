@@ -63,8 +63,11 @@ Trending Instagram songs can't be added: audioConfiguration needs the IG account
 - Captions (Instagram description) from now on: Modern Standard Arabic (فصحى), NOT Iraqi. NO questions to the audience
   ("who would you find…", "have you lived…" — forbidden). Format: English hook line + emoji, then 1–3 Fusha sentences that simply
   describe the video's story, then the English follow CTA, then 3–5 hashtags (Fusha/English, e.g. #استمر not Iraqi words).
-- Video subtitles: reels produced on/after 2026-12-03 use Fusha Arabic translations (not Iraqi). Already-made reels are published as they are — never re-render them.
+- Video subtitles: Fusha Arabic translations (not Iraqi) for every new reel, effective NOW (user corrected 2026-12-01). The end-screen follow line in lib.js is Fusha too: 'تابِع إن كنتَ بحاجةٍ لسماع هذا.' Use lib.js from pipeline/reel_09 or newer.
 
 ## Posting times (user 2026-12-01) — OVERRIDE older slots
 - Saturday–Wednesday: 3 reels at 11:00, 15:00, 21:00 (Asia/Baghdad).
 - Thursday & Friday: 4 reels at 11:00, 14:30, 18:00, 21:00.
+
+## Drawing quality (user 2026-12-01): no primitive scribbles
+Lines must look professional: smooth curves (quadratic smoothing through many points), layered glow passes (wide faint + thin bright), additive blending, organized flow (contours/orbits), never random jagged scribbles. See thoughtLines v2 in pipeline/reel_09/lib3.js.

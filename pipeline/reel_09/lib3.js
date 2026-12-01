@@ -59,3 +59,23 @@ function maskFigure(x,y,s,a,t,{reveal=1}={}){if(a<=0)return;g.save();g.globalAlp
  g.strokeStyle='#555';g.beginPath();g.moveTo(8,-420);g.lineTo(2,-392);g.lineTo(10,-372);g.stroke();
  g.fillStyle='rgba(255,40,40,.9)';g.shadowColor='#f00';g.shadowBlur=20;for(const sd of[-1,1]){g.beginPath();g.arc(sd*15,-380,2.5+Math.sin(t*4)*.5,0,7);g.fill()}
  g.restore();g.restore()}
+
+// ---- v2 (2026-12-01): professional flowing thought-lines (replaces the scribbles) ----
+// smooth contour lines orbiting the mind, layered glow, additive blending; chaos grows with prog
+function thoughtLines(seed,n,prog,t,{cut=0,clip=true,s=1,fall=0}={}){
+ const cx=HX-10*s,cy=HY-70*s,N=clip?Math.max(20,Math.round(n*1.2)):Math.round(n*.8);
+ const chaos=.25+.9*cl(prog);g.save();if(clip){headPath(s);g.clip()}g.globalCompositeOperation='lighter';g.lineCap='round';
+ const keep=Math.floor(N*(1-cut));
+ for(let i=0;i<N;i++){const vis=prog*1.25-(i/N);if(vis<=0)continue;const dead=i>=keep;
+  const r0=(clip?18+i*(280/N):270+i*(150/N))*s;const a0=rnd(seed+i*3)*Math.PI*2;const span=Math.min(1,vis*2.4)*(clip?Math.PI*2*(.55+.45*rnd(seed+i)):Math.PI*(.5+rnd(i)));
+  const ph=rnd(seed+i*7)*6,dir=i%2?1:-1,sp=.25+rnd(i+9)*.35;
+  const pts=[];for(let q=0;q<=72;q++){const th=a0+dir*span*q/72+dir*t*sp;
+   const r=r0*(1+chaos*(.16*Math.sin(3*th+ph+t*.7)+.08*Math.sin(7*th-ph*1.3-t*1.1))+chaos*.05*Math.sin(11*th+t*2+i));
+   pts.push([cx+Math.cos(th)*r*1.02,cy+Math.sin(th)*r*1.18+(dead?fall*fall*900*(.5+rnd(i)):0)])}
+  const hue=i%4===0?'255,120,90':i%3===0?'255,70,60':'255,40,45';const al=(dead?.35*(1-fall):1)*(clip?1:.6);
+  for(const [lw,a] of [[7*s,.05],[3*s,.12],[1.3*s,.75]]){g.strokeStyle=`rgba(${hue},${a*al})`;g.lineWidth=lw;g.beginPath();g.moveTo(...pts[0]);
+   for(let q=1;q<pts.length-1;q++){const mx=(pts[q][0]+pts[q+1][0])/2,my=(pts[q][1]+pts[q+1][1])/2;g.quadraticCurveTo(pts[q][0],pts[q][1],mx,my)}g.stroke()}
+  // travelling spark on a few lines
+  if(!dead&&i%6===0){const q=Math.floor(((t*.5+rnd(i))%1)*(pts.length-1));g.fillStyle='rgba(255,220,200,.9)';g.beginPath();g.arc(pts[q][0],pts[q][1],2.6*s,0,7);g.fill()}
+ }
+ g.restore()}

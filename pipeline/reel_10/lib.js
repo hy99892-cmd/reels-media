@@ -126,7 +126,7 @@ function captions(t){
  }
 }
 function cta(t,k){const a=cl(k/.4);g.save();g.globalAlpha=a;glowText('Follow if you needed this.',W/2,620,60,'#fff');g.restore();
- g.save();g.globalAlpha=a;g.direction='rtl';g.fillStyle='#ccc';g.font='800 52px CairoAR';g.textAlign='center';g.textBaseline='middle';g.fillText('تابع إذا چنت محتاج تسمعها.',W/2,720,940);g.restore();
+ g.save();g.globalAlpha=a;g.direction='rtl';g.fillStyle='#ccc';g.font='800 52px CairoAR';g.textAlign='center';g.textBaseline='middle';g.fillText('تابِع إن كنتَ بحاجةٍ لسماع هذا.',W/2,720,940);g.restore();
  g.save();g.globalAlpha=a*.8;glowText('@stronger_u_ar',W/2,800,34,'#888');g.restore()}
 function sceneIdx(t){let i=ST.length-1;while(i>0&&t<ST[i]-0.15)i--;return i}
 function finish(t){const f=Math.min(cl(t/.3),cl((TOTAL-.1-t)/.5));if(f<1){g.globalAlpha=1-f;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}}

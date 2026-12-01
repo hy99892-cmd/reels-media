@@ -1,13 +1,99 @@
 [
-["He walked for days... and the fog never ended.",0.86,"He walked for days... and the fog never ended.","مشى أيام... والضباب ما خلص.",["fog"]],
-["No map. No voices. Just the sound of his own steps.",0.86,"No map. No voices. Just the sound of his own steps.","لا خريطة. لا أصوات. بس صوت خطواته.",["steps."]],
-["Every direction looked the same.",0.84,"Every direction looked the same.","كل الاتجاهات چانت نفس الشي.",["same."]],
-["And every night... he heard something walking behind him.",0.84,"And every night... he heard something walking behind him.","وكل ليلة... يسمع شي يمشي وراه.",["behind"]],
-["He never turned around.",0.82,"He never turned around.","عمره ما لفّ.",["never"]],
-["Until the night... the steps stopped.",0.82,"Until the night... the steps stopped.","لحد الليلة اللي... الخطوات بيها وگفت.",["stopped."]],
-["Silence.",0.75,"Silence.","سكوت.",["Silence."]],
-["He turned.",0.78,"He turned.","لفّ.",["turned."]],
-["A figure. A mask. Standing exactly where he had stood.",0.84,"A figure. A mask. Standing exactly where he had stood.","شخص. بقناع. واگف بالضبط بالمكان اللي هو چان واگف بيه.",["mask."]],
-["Some things follow you... until you turn and face them.",0.84,"Some things follow you... until you turn and face them.","بعض الأشياء تلاحقك... لحد ما تلفّ وتواجهها.",["face"]],
-["Follow for more stories you can't forget.",0.92,"","",[]]
+[
+"He walked for days... and the fog never ended.",
+0.86,
+"He walked for days... and the fog never ended.",
+"مشى أيامًا... والضباب لا ينتهي.",
+[
+"fog"
+]
+],
+[
+"No map. No voices. Just the sound of his own steps.",
+0.86,
+"No map. No voices. Just the sound of his own steps.",
+"لا خريطة. لا أصوات. فقط صوت خطواته.",
+[
+"steps."
+]
+],
+[
+"Every direction looked the same.",
+0.84,
+"Every direction looked the same.",
+"كل الاتجاهات كانت متشابهة.",
+[
+"same."
+]
+],
+[
+"And every night... he heard something walking behind him.",
+0.84,
+"And every night... he heard something walking behind him.",
+"وفي كل ليلة... كان يسمع شيئًا يمشي خلفه.",
+[
+"behind"
+]
+],
+[
+"He never turned around.",
+0.82,
+"He never turned around.",
+"لم يلتفت أبدًا.",
+[
+"never"
+]
+],
+[
+"Until the night... the steps stopped.",
+0.82,
+"Until the night... the steps stopped.",
+"حتى تلك الليلة... حين توقفت الخطوات.",
+[
+"stopped."
+]
+],
+[
+"Silence.",
+0.75,
+"Silence.",
+"صمت.",
+[
+"Silence."
+]
+],
+[
+"He turned.",
+0.78,
+"He turned.",
+"التفت.",
+[
+"turned."
+]
+],
+[
+"A figure. A mask. Standing exactly where he had stood.",
+0.84,
+"A figure. A mask. Standing exactly where he had stood.",
+"شخصٌ. بقناع. يقف تمامًا حيث كان يقف.",
+[
+"mask."
+]
+],
+[
+"Some things follow you... until you turn and face them.",
+0.84,
+"Some things follow you... until you turn and face them.",
+"بعض الأشياء تلاحقك... حتى تلتفت وتواجهها.",
+[
+"face"
+]
+],
+[
+"Follow for more stories you can't forget.",
+0.92,
+"",
+"",
+[]
+]
 ]
