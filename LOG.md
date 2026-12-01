@@ -45,3 +45,4 @@
 - RULE (user 2026-11-30): never waste a finished reel. If a reel is replaced or bumped, reschedule it to the next free slot — every design gets published.
 ## Trend notes
 - 2026-11-30: pathlightvisuals "4 minds" format (Motivation/Discipline/Obsession/Ego as colored stick figures racing the same task, "Which one are you? Tag a friend") = 21.9M / 2.3M / 1.4M / 776K views — strongest format right now. wolfofmindstreet "7 deadly sins 5/7 — ENOUGH." series hit 798K vs ~1K avg (series + counter + one-word punch). sqmindset "Stop being scared of rejection" 3.5M (numbers/counter gag, 93K shares). Arabic side: inner child / dark psychology / "are you type X or Y?" identity hooks and body-language tips (Iraqi creator 426K likes) get huge comments. Captions ending in "Which one are you? 👇" drive comments.
+- 2026-12-01: captions switched to Fusha, no audience questions; pending captions for reel_06/07/08 already updated. New reels from 2026-12-03 use Fusha subtitles.

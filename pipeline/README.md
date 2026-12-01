@@ -58,3 +58,9 @@ Every finished reel must get published. If one is replaced/bumped, move it to th
 Use epic, energetic, cinematic music that BUILDS (pulsing low drums/heartbeat -> rising strings/synth -> big hit at the climax), like popular 'pureobsession.animated'-style edits.
 Synthesize it richer: layered drums (kick on every beat in the build), sub bass, staccato string-like ostinato, risers into every big line, and a big drop at the twist. Keep voice clear (ducking).
 Trending Instagram songs can't be added: audioConfiguration needs the IG account linked to a Facebook Page (not done yet).
+
+## Language & caption rules (user 2026-12-01) — OVERRIDE older rules
+- Captions (Instagram description) from now on: Modern Standard Arabic (فصحى), NOT Iraqi. NO questions to the audience
+  ("who would you find…", "have you lived…" — forbidden). Format: English hook line + emoji, then 1–3 Fusha sentences that simply
+  describe the video's story, then the English follow CTA, then 3–5 hashtags (Fusha/English, e.g. #استمر not Iraqi words).
+- Video subtitles: reels produced on/after 2026-12-03 use Fusha Arabic translations (not Iraqi). Already-made reels are published as they are — never re-render them.
