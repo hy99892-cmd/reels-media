@@ -64,3 +64,7 @@ Trending Instagram songs can't be added: audioConfiguration needs the IG account
   ("who would you find…", "have you lived…" — forbidden). Format: English hook line + emoji, then 1–3 Fusha sentences that simply
   describe the video's story, then the English follow CTA, then 3–5 hashtags (Fusha/English, e.g. #استمر not Iraqi words).
 - Video subtitles: reels produced on/after 2026-12-03 use Fusha Arabic translations (not Iraqi). Already-made reels are published as they are — never re-render them.
+
+## Posting times (user 2026-12-01) — OVERRIDE older slots
+- Saturday–Wednesday: 3 reels at 11:00, 15:00, 21:00 (Asia/Baghdad).
+- Thursday & Friday: 4 reels at 11:00, 14:30, 18:00, 21:00.
