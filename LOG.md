@@ -10,7 +10,9 @@
 - reel_08 — "Signal from a dead star" (sci-fi: 2091 signal from a star dead 3,000 years, one sentence of regret; their light still shines though they're gone; live now) — 2026-12-01 22:00 Baghdad (af_bella)
 
 - reel_09 — "Red thoughts" (ref redmind: thoughts as red lines tangle in a profile head, an ego/fear monster face grows from them; cut one line at a time) — 2026-12-02 15:00 Baghdad
-- reel_10 — "The wanderer in the fog" (ref hwoarrangg: walks for days in fog, footsteps behind him, turns: a masked figure where he stood; ends at the mask) — 2026-12-02 21:00 Baghdad
+- reel_10 — "The wanderer in the fog" (ref hwoarrangg: walks for days in fog, footsteps behind him, turns: a masked figure where he stood; ends at the mask) — REJECTED by user (no clear idea). Kept as a Metricool DRAFT, do NOT publish or reschedule.
+
+- reel_11 — "The time shop" (free choice: a shop that buys time; young man sells 10 years for gold, comes back old and can't buy back one day; 'every hour you waste, you're selling it') — 2026-12-02 21:00 Baghdad
 
 # Ideas queue
 ## PRIORITY — from the user's own reels (sent 2026-11-30 evening). Use these first, in this order:
@@ -49,3 +51,5 @@
 - 2026-12-01: captions switched to Fusha, no audience questions; pending captions for reel_06/07/08 already updated. New reels from 2026-12-03 use Fusha subtitles.
 - 2026-12-01: new posting times (Sat–Wed 11:00/15:00/21:00; Thu–Fri 11:00/14:30/18:00/21:00). reel_08 moved to 12-01 21:00, reel_07 moved to 12-02 11:00.
 - reel_09/10 new: lib3.js — profile head with real face (eye, brow moods, lips, tape), thoughtLines() red strands that grow/cut/fall, monsterFace() (glowing eyes, angry brows, teeth, talking, crack), slash() blade light, fog()/fogWall(), deadTree(), maskFigure(). sfx.py now has kick/snare/hat/taiko/saw ostinato/drums()/sub() for the epic music rule.
+- reel_11 new: hourglass() with live sand, shop interior with shelves of labelled hourglasses, keeper with beard/hat, coin shower, aging color blend, phone with scrolling feed + draining hourglass. Interior scenes shifted down 150px to keep captions clean.
+- DAILY ORDER (user 2026-12-01): 11:00 motivational, 15:00 imaginative, 21:00 free choice (Thu/Fri: +18:00 free choice). Stories must have a clear point; no vague mood pieces.
