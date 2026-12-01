@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="lib2.js"></script><script src="lib3.js"></script>
+<script>
+// ---------- reel_10: "The wanderer in the fog" (ends at the masked figure) ----------
+function trees(pan,a,seed0=3,y=BY){[[.3,.55,'far'],[.65,.8,'mid'],[1.1,1.15,'near']].forEach(([d,s],L)=>{g.save();g.globalAlpha=a*(.35+L*.3);
+ for(let j=0;j<7;j++){const x=((j*260+seed0*90-pan*d)%(W+520)+W+520)%(W+520)-260;deadTree(x,y+L*30,s*(.8+rnd(j+L*9)*.5),1,seed0+j+L*20)}g.restore()})}
+function moon(x,y,a){g.save();g.globalAlpha=a;const mg=g.createRadialGradient(x,y,10,x,y,220);mg.addColorStop(0,'rgba(230,235,245,.5)');mg.addColorStop(1,'rgba(230,235,245,0)');g.fillStyle=mg;g.fillRect(x-220,y-220,440,440);
+ g.fillStyle='#d8dde6';g.shadowColor='#fff';g.shadowBlur=30;g.beginPath();g.arc(x,y,48,0,7);g.fill();g.restore()}
+function footprints(x0,x1,y,a,t){g.save();g.globalAlpha=a*.5;g.fillStyle='#9aa0aa';for(let x=x0,j=0;x<x1;x+=46,j++){g.beginPath();g.ellipse(x,y+(j%2?10:-4),10,5,0,0,7);g.fill()}g.restore()}
+function render(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;
+ const i=sceneIdx(t),k=t-ST[i],fin=cl(k/.35),cx=W/2;
+ const night=i>=3?1:0;bg(night?'#06070a':'#0d0f13');
+ if(i<=2){ // walking in the fog
+  const kk=t-ST[0];moon(cx+260,820,.5);cam(i===1?lerp(1.6,1.75,k/3.5):i===2?lerp(1.1,1.0,k/2):lerp(1.25,1,ease(cl(kk/4))),i===1?cx-60:cx,i===1?BY-40:BY-200,0,t);
+  fogWall(.55);trees(kk*60,1);floor(.3);fog(t,1,BY-500,4,1);
+  if(i===1)footprints(-200,cx-70,BY+8,1,t);
+  const look=i===2?Math.sin(k*3.2):1;fig(cx,BY,1.4,i===2&&Math.abs(look)<.9?P.stand:walk(t*3.2),{face:i===2?(look>0?1:-1):1,mood:'sad',color:'#d9dde4',glow:14});
+  fog(t+5,.8,BY-120,2,1.4);g.restore();
+ } else if(i<=6){ // night, something behind
+  const kk=t-ST[3];moon(cx+260,760,.35);const stop=i>=5?1:0;
+  cam(i===4?lerp(1.5,1.7,k/2):i===6?lerp(1.2,1.4,k/2):1.15,i===4?cx+40:cx,BY-160,0,t);
+  fogWall(.6);trees(stop?ST[5]*60-ST[3]*0:kk*50,1);floor(.25);fog(t,1.1,BY-480,4,stop?.2:1);
+  const d=i===3?lerp(900,700,cl(k/3)):i===4?lerp(700,520,cl(k/1.4)):i===5?lerp(520,430,ease(cl(k/1.4))):430;
+  const flick=i===3?(.55+.2*Math.sin(t*2)):.85;
+  g.save();g.globalAlpha=flick*(i===6?.5:1);fig(cx-d*.42,BY,1.25,stop&&k>.6||i===6?P.stand:walk(t*3.2),{face:1,color:'#141518',glow:0,lw:10,mood:'neutral'});g.restore();
+  fig(cx+80,BY,1.4,stop&&(i>5||k>.6)?P.stand:walk(t*3.2),{face:1,mood:i>=5?'sad':'neutral',color:'#d9dde4',glow:14,blink:i===6&&Math.sin(t*2)>.95});
+  fog(t+5,.9,BY-120,2,stop?.2:1.4);g.restore();
+  if(i===5&&k>.6)flash(t,ST[5]+.6,.2,.15,'200,210,230');
+ } else if(i===7){ // he turned: whip
+  const w=ease(cl(k/.35));moon(cx+260,760,.35);cam(1.4,cx,BY-160,k<.3?14:0,t);fogWall(.6);trees(ST[5]*60+w*500,1);floor(.25);fog(t,1.1,BY-480,4,.2);
+  fig(cx+80,BY,1.4,P.stand,{face:-1,mood:'sad',color:'#d9dde4',glow:14});g.restore();
+  g.save();g.globalAlpha=(1-w)*.6;g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore();
+ } else { // the mask
+  const kk=t-ST[8];moon(cx+260,760,.3);const z=i===8?lerp(1.0,1.15,ease(cl(kk/3))):i===9?lerp(1.15,1.35,ease(cl(k/3.5))):1.0;
+  cam(z,cx-40,BY-200,kk>.15&&kk<.45?10:0,t);fogWall(.65);trees(ST[5]*60+500,1);floor(.25);fog(t,1.2,BY-520,4,.15);
+  maskFigure(cx-120,BY,1.05,1,t,{reveal:ease(cl((kk-.1)/.6))});
+  fig(cx+250,BY,1.2,P.stand,{face:-1,mood:'sad',color:'#d9dde4',glow:10,alpha:.9});
+  fog(t+5,.7,BY-100,2,.2);g.restore();
+  flash(t,ST[8]+.1,.35,.8,'220,225,235');
+  if(i===10){g.save();g.globalAlpha=cl(k/.5)*.55;g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore();cta(t,k)}
+ }
+ dust(t,.5);CAPY=560;captions(t);finish(t);
+}
+</script></body></html>

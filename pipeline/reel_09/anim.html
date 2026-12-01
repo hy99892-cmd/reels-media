@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="lib2.js"></script><script src="lib3.js"></script>
+<script>
+// ---------- reel_09: "Red thoughts" (ego/fear monster made of thoughts) ----------
+function render(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;
+ const i=sceneIdx(t),k=t-ST[i],fin=cl(k/.3),cx=W/2;
+ bg(i>=4&&i<=7?'#140607':i>=11?'#0f0d09':'#07070a');
+ // tangle density across story
+ const dens=[0.06,0.2,0.36,0.52,0.85,1,1,1,1,1,1,1,1][i]+(i<4?cl(k/1.2)*.1:0);
+ let cut=0,fall=0;if(i===9)cut=ease(cl((k-1.2)/.8))*.3;if(i===10)cut=.3+ease(cl(k/2.6))*.6;if(i>=11)cut=1;fall=i>=9?cl((t-ST[9]-1.2)/2):0;
+ if(i===0){ // 3 AM bedroom, eye close-up
+  stars(t,.4,60);cam(lerp(2.4,1.25,ease(cl(k/2.8))),HX+165,HY-60);
+  head(1,fin,{eyeOpen:.9+.1*Math.sin(t*3),mood:'sad'});thoughtLines(11,40,dens,t);
+  g.restore();g.save();glowText('03:00',cx,BY+330,90,RED,cl((k-.4)/.4)*(.75+.25*Math.sin(t*6)>.6?1:.4));g.restore();
+ } else if(i<=3){ // thoughts multiply
+  const zz=[1.2,1.3,1.45][i-1];cam(lerp(zz-.1,zz,ease(cl(k/.5))),HX+(i-2)*60,HY-60,0,t);
+  head(1,1,{eyeOpen:.9,mood:'sad'});thoughtLines(11,40,dens,t);
+  const words=['WHAT IF I FAIL?','THEY\'RE LAUGHING','NOT ENOUGH'];g.restore();
+  glowText(words[i-1],cx+(i-2)*120,BY+330,48,'#ff5a4a',cl((k-.3)/.3)*.85);
+  flash(t,ST[i],.15,.25,'255,60,40');
+ } else if(i===4){ // tangle
+  cam(lerp(1,1.12,ease(cl(k/2))),HX,HY-80,6,t);g.save();g.translate(HX,HY);g.rotate(Math.sin(t*2)*.03);g.translate(-HX,-HY);
+  head(1,1,{eyeOpen:.7,mood:'sad'});thoughtLines(11,70,dens,t);thoughtLines(77,40,dens,t,{clip:false});g.restore();g.restore();
+ } else if(i<=7){ // monster face appears, talks, you shrink
+  const em=i===5?ease(cl((k-.9)/1.4)):1;const shrink=i===7?ease(cl(k/3.2)):0;
+  cam(i===5?lerp(1,1.35,em):i===6?1.35:lerp(1.35,1.05,shrink),HX-20,HY-80,i===6?3:0,t);
+  head(lerp(1,.78,shrink),1,{eyeOpen:.6,mood:'sad',taped:i===7?cl((k-1)/.4):0});
+  thoughtLines(11,70,1,t,{s:lerp(1,.78,shrink)});thoughtLines(77,50,1,t,{clip:false});
+  const talk=i>=6?(.5+.5*Math.sin(t*16))*(Math.sin(t*3)>-.3?1:0):0;
+  monsterFace(HX-30,HY-90,lerp(1.3,1.6,shrink)*(.8+.2*em),em,t,{talk});
+  g.restore();if(i===5)flash(t,ST[5]+.9,.3,.6,'255,40,30');
+ } else if(i===8){ // listen to me: freeze, gold light
+  const p=ease(cl(k/.6));cam(1.05,HX,HY-80);head(1,1,{eyeOpen:1,mood:'neutral'});thoughtLines(11,70,1,0);thoughtLines(77,50,1,0,{clip:false});monsterFace(HX-30,HY-90,1.35,1,0,{});
+  g.restore();g.save();g.globalAlpha=p*.5;const lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'rgba(255,215,140,.9)');lg.addColorStop(.6,'rgba(255,215,140,0)');g.fillStyle=lg;g.fillRect(0,0,W,H);g.restore();
+  flash(t,ST[8],.25,.7,'255,230,170');
+ } else if(i<=10){ // cut lines
+  const kk=t-ST[9];cam(lerp(1.1,1,ease(cl(kk/4))),HX,HY-80,(kk>1.2&&kk<1.45)||(i===10&&(k%1)<.15)?10:0,t);
+  head(1,1,{eyeOpen:1,mood:i===10?'angry':'neutral'});thoughtLines(11,70,1,t,{cut,fall});thoughtLines(77,50,1,t,{clip:false,cut,fall});
+  monsterFace(HX-30,HY-90,1.35,1-cut*.9,t,{crack:cl(cut*2)});
+  slash(HX-380,HY-420,HX+340,HY+220,(kk-1.2)/.6);
+  if(i===10){[0,1,2].forEach(j=>slash(HX+330,HY-400+j*120,HX-360,HY+60+j*120,(k-.4-j*.9)/.5));glowText(['NAME IT','FACE IT','CUT'][Math.min(2,Math.floor(k/1))],cx,BY+330,56,GOLD,fin)}
+  g.restore();
+ } else if(i===11){ // only your voice
+  const c=ease(cl(k/1.2));cam(lerp(1,1.08,c),HX,HY-80);
+  g.save();g.globalAlpha=c;rays(HX+40,HY-80,.6,t,GOLD,360);g.restore();
+  head(1,1,{col:c>.5?GOLD:'#e8eef7',glow:30+30*c,mood:'calm',mouthOpen:.4+.3*Math.sin(t*10)*cl(k-.5)});sparks(HX,HY-100,ST[11],t,40,GOLD,500);
+  g.restore();lightWipe(t,ST[11]-.3,.6);
+ } else { // CTA
+  cam(1,HX,HY);rays(HX+40,HY-80,.5,t,GOLD,360);head(1,1,{col:GOLD,glow:50,mood:'happy'});g.restore();cta(t,k);
+ }
+ dust(t,.4);CAPY=520;captions(t);finish(t);
+}
+</script></body></html>

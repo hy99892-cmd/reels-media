@@ -9,10 +9,11 @@
 - reel_07 — "The pit" (climbing out, shadow hands = people mocking your change, crabs in a bucket; keep climbing) — moved to 2026-12-02 13:00 Baghdad (made in advance, af_bella)
 - reel_08 — "Signal from a dead star" (sci-fi: 2091 signal from a star dead 3,000 years, one sentence of regret; their light still shines though they're gone; live now) — 2026-12-01 22:00 Baghdad (af_bella)
 
+- reel_09 — "Red thoughts" (ref redmind: thoughts as red lines tangle in a profile head, an ego/fear monster face grows from them; cut one line at a time) — 2026-12-02 15:00 Baghdad
+- reel_10 — "The wanderer in the fog" (ref hwoarrangg: walks for days in fog, footsteps behind him, turns: a masked figure where he stood; ends at the mask) — 2026-12-02 21:00 Baghdad
+
 # Ideas queue
 ## PRIORITY — from the user's own reels (sent 2026-11-30 evening). Use these first, in this order:
-- [PRIORITY] Red-lines head (ref: redmind.ma): a character's head in profile, red scribble lines swirling around/through it like thoughts; then a monster face (ego/fear) emerges from the red lines. Our style, but upgrade drawings: real facial features for character AND monster (eyes, brows, mouth, teeth), fast camera angles, snappy transitions.
-- [PRIORITY] The wanderer in the fog (ref: hwoarrangg): a lone figure walks through thick fog/empty field; slow, mysterious; ends on the reveal of a masked figure — STOP at the masked-person shot (user: copy only up to the masked person, drop the rest). Our characters/drawings.
 - [PRIORITY] The digger (ref: imagine.brandlab, olidark01): intro shots about passion — a figure digging alone in the dark with a lantern, wall of rock, keeps going; use our own new lines (user liked the 'definition of passion' shots).
 - [PRIORITY] EGO (ref: lkanimator 'EGO won't...'): same concept (what ego won't let you do), different drawings and voice, with English words + Arabic translation.
 - Every crack made you rare (ref: stikmindset): a broken bowl repaired with gold (kintsugi) = your scars.
@@ -47,3 +48,4 @@
 - 2026-11-30: pathlightvisuals "4 minds" format (Motivation/Discipline/Obsession/Ego as colored stick figures racing the same task, "Which one are you? Tag a friend") = 21.9M / 2.3M / 1.4M / 776K views — strongest format right now. wolfofmindstreet "7 deadly sins 5/7 — ENOUGH." series hit 798K vs ~1K avg (series + counter + one-word punch). sqmindset "Stop being scared of rejection" 3.5M (numbers/counter gag, 93K shares). Arabic side: inner child / dark psychology / "are you type X or Y?" identity hooks and body-language tips (Iraqi creator 426K likes) get huge comments. Captions ending in "Which one are you? 👇" drive comments.
 - 2026-12-01: captions switched to Fusha, no audience questions; pending captions for reel_06/07/08 already updated. New reels from 2026-12-03 use Fusha subtitles.
 - 2026-12-01: new posting times (Sat–Wed 11:00/15:00/21:00; Thu–Fri 11:00/14:30/18:00/21:00). reel_08 moved to 12-01 21:00, reel_07 moved to 12-02 11:00.
+- reel_09/10 new: lib3.js — profile head with real face (eye, brow moods, lips, tape), thoughtLines() red strands that grow/cut/fall, monsterFace() (glowing eyes, angry brows, teeth, talking, crack), slash() blade light, fog()/fogWall(), deadTree(), maskFigure(). sfx.py now has kick/snare/hat/taiko/saw ostinato/drums()/sub() for the epic music rule.

@@ -66,3 +66,32 @@ def finalize(M,d,fade_at):
     music=mix/np.max(np.abs(mix))*0.55*duck
     out=vo+music; out=out/np.max(np.abs(out))*0.95
     sf.write(f"{d}/mix.wav",np.stack([out,out],1),SR); print("ok", round(float(np.sqrt(np.mean(out**2))),3))
+
+# ---- epic music helpers (2026-12-01): drums, ostinato, build ----
+def kick():
+    n=int(.35*SR); tt=np.arange(n)/SR; fr=50+120*np.exp(-tt*35)
+    return np.sin(2*np.pi*np.cumsum(fr)/SR)*np.exp(-tt*9)
+def snare():
+    n=int(.25*SR); tt=np.arange(n)/SR; b,a=ss.butter(2,[1500/(SR/2),7000/(SR/2)],'band')
+    return (ss.lfilter(b,a,np.random.randn(n))*.7+np.sin(2*np.pi*190*tt)*.5)*np.exp(-tt*18)
+def hat():
+    n=int(.05*SR); tt=np.arange(n)/SR; b,a=ss.butter(2,7000/(SR/2),'high'); return ss.lfilter(b,a,np.random.randn(n))*np.exp(-tt*80)*.5
+def taiko():
+    n=int(.9*SR); tt=np.arange(n)/SR; fr=60+50*np.exp(-tt*12)
+    return (np.sin(2*np.pi*np.cumsum(fr)/SR)+.3*np.random.randn(n)*np.exp(-tt*40))*np.exp(-tt*5)
+def saw_note(m,length,bright=.5):
+    n=int(length*SR); tt=np.arange(n)/SR; fr=f(m); s=2*((tt*fr)%1)-1; s2=2*((tt*fr*1.004)%1)-1
+    b,a=ss.butter(2,(800+3000*bright)/(SR/2)); return ss.lfilter(b,a,(s+s2)*.5)*env(.005,.08,length)
+def ostinato(M,start,length,notes,bpm=120,gain=.12,bright=.5):
+    step=60/bpm/2; t=start; i=0
+    while t<start+length: M.add(saw_note(notes[i%len(notes)],step*.9,bright),t,gain); t+=step; i+=1
+def drums(M,start,length,bpm=120,level=1.0,intensity=1):
+    beat=60/bpm; t=start; i=0
+    while t<start+length:
+        M.add(kick(),t,.55*level)
+        if intensity>=2 and i%2==1: M.add(snare(),t,.3*level)
+        if intensity>=2: M.add(hat(),t+beat/2,.15*level)
+        if intensity>=3: M.add(hat(),t+beat/4,.1*level); M.add(hat(),t+3*beat/4,.1*level)
+        t+=beat; i+=1
+def sub(M,start,length,m=33,gain=.25):
+    n=int(length*SR); tt=np.arange(n)/SR; M.add(np.sin(2*np.pi*f(m)*tt)*env(.3,.5,length),start,gain)
