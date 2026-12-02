@@ -16,7 +16,8 @@
 
 # Ideas queue
 ## PRIORITY — Qubara 3D block-city series (user 2026-12-02 DM, ref zaylento / animates_stickman). 3rd daily reel = this series once he approves ep.1
-- Ep.1 "Every lie costs a block" — BUILT 2026-12-02 night (city/stories/qubara_01.json → videos/qubara_01.mp4), sent to the user for review. NOT scheduled; wait for his OK.
+- NOTE: two pilots exist — the reels-project chat made CUBEVILLE ep01 (pipeline/cubeville, hero Kai, clock stuck at 11:59; reserved 12-03 21:00) and the evening task made QUBARA ep1 (city/, hero Adam, every lie costs a block; videos/qubara_01.mp4). The user picks ONE city for the series; the Qubara ideas below can be moved to Cubeville/Kai if he picks Cubeville. Neither is scheduled except the Cubeville 21:00 reservation (still waiting for approval).
+- Qubara Ep.1 "Every lie costs a block" — BUILT 2026-12-02 night, sent to the user for review. NOT scheduled.
 - [PRIORITY] Ep.2 "The missing block": who took the block from Adam's house? Adam finds it: the night before he told his mom "I'm not scared" (a lie to himself). He admits it out loud, the block flies back. Ending: "The lies we tell ourselves cost the most." Cliffhanger: a light turns on in the dark house on the hill. (fiction)
 - [PRIORITY] Ep.3 "The shadow of tomorrow": in Qubara your shadow grows every time you say "tomorrow"; one man's shadow is so big it blocks the sun over the whole street, plants die. Adam makes him do ONE task tonight — the shadow shrinks to normal. Ending: "Tomorrow is the heaviest word you own." (fiction)
 - [PRIORITY] Ep.4 "The house on the hill": the only house that never lost a block — its owner hasn't spoken in 40 years. No lies… and no truth. The house is perfect, grey and empty; Adam gets him to say one true sentence and the windows light up with color. Ending: "A house with no lies can still have no life." (fiction)
