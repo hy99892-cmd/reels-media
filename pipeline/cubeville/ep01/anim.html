@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="three.min.js"></script><script src="lib.js"></script><script src="world.js"></script>
+<script>
+// ---------- Cubeville — Episode 1: "The clock that stopped" ----------
+buildCity(); const room = clockRoom();
+const kai = blocky({ shirt: '#2f7de1', pants: '#33415e', skin: '#f1c49a', hair: '#4a2c12' });
+const folk = [['#e8604c', '#3a3a4a', '#e0ac7e', '#1d1d1d'], ['#f2b134', '#2b4a3a', '#f3cfa5', '#6b3d1a', '#c23a2a'], ['#7a6fd6', '#2b2b3a', '#8d5a3b', '#151515'], ['#6cc46a', '#4a3a2a', '#f1c49a', '#d9b04a'], ['#f08fb2', '#2b3a55', '#e9b88f', '#2a1a0a', '#6a3ea0'], ['#4cb5ae', '#3a3a3a', '#c98d62', '#3b2614']]
+  .map(([s, p, k, h, hat]) => blocky({ shirt: s, pants: p, skin: k, hair: h, hat }));
+const cube = glowCube(); cube.g.visible = false; const debris = makeDebris(30);
+function loopPos(i, ph) { const a = ph + i * 1.05; return [Math.cos(a) * 9, Math.sin(a) * 9 + 1, -a]; }
+function walkFolk(t, speed = .25, mood = 'blank', show = 6) { folk.forEach((f, i) => { f.g.visible = i < show; const [x, z, r] = loopPos(i, t * speed); place(f, x, z, r); pose(f, 'walk', t + i * .3); f.setMood(mood); }); }
+function hideAll() { [kai, ...folk].forEach(c => c.g.visible = false); cube.g.visible = false; }
+function cubeCta(t, k) { const a = cl(k / .4); g.save(); g.globalAlpha = a; glowText('Follow for part two.', W / 2, 620, 62, '#fff'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#ddd'; g.font = '800 54px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لتشاهد الجزء الثاني.', W / 2, 720, 940); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 800, 34, '#bbb'); g.restore(); }
+let lastMode = '';
+function mode(m) { if (m !== lastMode) { setTime(m); lastMode = m; } }
+function render(t) {
+  const i = sceneIdx(t), k = t - ST[i], cx = W / 2; hideAll(); drawClock(11, 59);
+  room.gears.forEach((gm, j) => gm.rotation.z = 0);
+  if (i === 0) { // establishing: sunset over Cubeville, crane down to the tower
+    mode('sunset'); walkFolk(t, .15, 'blank'); const p = ez(cl(k / 4));
+    camAt(V3(lerp(-30, -10, p), lerp(42, 9, p), lerp(40, 22, p)), V3(0, lerp(4, 12, p), -10), 50);
+  } else if (i === 1) { // close-up on the frozen clock
+    mode('sunset'); const p = ez(cl(k / 3));
+    camAt(V3(lerp(4, 1.2, p), 16.2, lerp(12, 7.5, p)), V3(0, 16, -9), 40);
+  } else if (i === 2) { // time-lapse: same day again and again
+    const f = Math.floor(Math.max(0, k) * 2.2) % 3; mode(['day', 'sunset', 'night'][f]); walkFolk(t * 3, .35, 'blank');
+    camAt(V3(0, 18, 24), V3(0, 2, 0), 48, 0);
+  } else if (i === 3) { // same words, same steps
+    mode('sunset'); walkFolk(t, .3, 'blank'); camAt(V3(Math.sin(t * .2) * 6, 4.5, 15), V3(0, 2.4, 0), 50);
+  } else if (i === 4) { // nobody notices. except Kai
+    mode('sunset'); walkFolk(t, .3, 'blank'); kai.g.visible = true; place(kai, 0, 6, 0); pose(kai, 'idle', t); kai.setMood(k > 1.2 ? 'wow' : 'neutral');
+    const p = ez(cl((k - .8) / 1.6)); camAt(V3(lerp(0, 0, p), lerp(9, 3.3, p), lerp(20, 10.5, p)), V3(0, lerp(2, 3, p), 6), lerp(50, 38, p));
+  } else if (i === 5) { // Kai remembers
+    mode('night'); kai.g.visible = true; place(kai, 0, 6, 0); pose(kai, 'idle', t); kai.setMood('determined');
+    camAt(V3(1.2, 3.4, 10.5), V3(0, 2.9, 6), 30);
+  } else if (i === 6) { // climbs the tower
+    mode('night'); kai.g.visible = true; const h = lerp(0, 13, ez(cl(k / 3.2))); place(kai, 2.6, -8.6, Math.PI, h); pose(kai, 'climb', t); kai.setMood('determined');
+    camAt(V3(11, 3 + h * .5, 2), V3(2.6, h + 1.5, -9), 50);
+  } else if (i <= 8) { // inside the clock: the cube-shaped hole
+    mode('night'); kai.g.visible = true; place(kai, 200 + (i === 8 ? -.6 : -2), (i === 8 ? -2.6 : 1.0), Math.PI, .5); pose(kai, i === 8 ? 'reach' : 'lookup', t); kai.setMood(i === 8 ? 'sad' : 'wow');
+    const p = ez(cl(k / 2.5));
+    if (i === 7) camAt(V3(200 + lerp(-4, -1.5, p), lerp(3.6, 4.2, p), lerp(12, 9, p)), V3(200, 3.4, -5), 52);
+    else camAt(V3(200 + 3, 4.2, lerp(4.5, 3.2, p)), V3(200 - .3, 3.8, -5), 46);
+  } else if (i === 9) { // dig under the fountain, glowing cube
+    mode('night'); kai.g.visible = true; place(kai, 0, 4.6, Math.PI * .75, 0); pose(kai, k < 1.8 ? 'dig' : 'hold', t); kai.setMood(k > 1.8 ? 'wow' : 'determined');
+    debrisAt(debris, 0, .5, 3.8, k - .2);
+    if (k > 1.6) { cube.g.visible = true; const r = ez(cl((k - 1.6) / 1.2)); cube.g.position.set(0, lerp(.2, 2.5, r), lerp(3.6, 4.0, r)); cube.m.rotation.set(t, t * .7, 0); }
+    camAt(V3(-6, 3.6, 10), V3(0, 1.6, 4), 46);
+  } else if (i === 10) { // puts it back; gears start
+    mode('night'); kai.g.visible = true; place(kai, 200 - .6, -2.6, Math.PI, .5); pose(kai, 'reach', t); kai.setMood('determined');
+    cube.g.visible = true; const p = ez(cl(k / 2.2)); cube.g.position.set(200, lerp(3.2, 4.2, p), lerp(-2.6, -4.95, p)); cube.m.rotation.set(0, (1 - p) * 3, 0);
+    room.gears.forEach((gm, j) => gm.rotation.z = (j % 2 ? -1 : 1) * Math.max(0, k - 2) * .8);
+    camAt(V3(200 + 3.6, 4.4, 4.5), V3(200 - .3, 3.8, -5), 48);
+  } else if (i === 11) { // the clock strikes midnight
+    mode('night'); const m = k < .6 ? 59 : 60; drawClock(m === 60 ? 12 : 11, m === 60 ? 0 : 59, cl((k - .6) / .3));
+    camAt(V3(0, 15 + Math.sin(t * 40) * (k > .6 && k < 1 ? .15 : 0), 14), V3(0, 16, -9), 42);
+  } else if (i === 12) { // curse broken... whispering
+    mode('night'); drawClock(12, 1, .6); walkFolk(t, 0, 'happy'); folk.forEach((f, j) => pose(f, 'cheer', t + j)); kai.g.visible = true; place(kai, 0, 5, 0); pose(kai, 'cheer', t); kai.setMood('happy');
+    const p = ez(cl((k - 1.4) / 2)); camAt(V3(0, lerp(6, 15.5, p), lerp(22, 6, p)), V3(0, lerp(4, 16, p), -9), lerp(50, 30, p));
+  } else { // CTA
+    mode('night'); drawClock(12, 1, .8); camAt(V3(0, 15.5, 6), V3(0, 16, -9), 30);
+  }
+  render3d();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.drawImage(C3, 0, 0);
+  // vignette
+  { const vg = g.createRadialGradient(W / 2, H * .55, 400, W / 2, H * .55, 1200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+  if (i === 0) glowText('CUBEVILLE', cx, 1520, 92, GOLD, cl((k - .8) / .5));
+  if (i === 2) glowText('DAY ' + (109000 + Math.floor(k * 260)).toLocaleString('en-US'), cx, 1560, 70, '#fff', cl(k / .3));
+  if (i === 11 && k > .6) { g.save(); g.globalAlpha = (1 - cl((k - .6) / .5)) * .9; g.fillStyle = '#d8fff4'; g.fillRect(0, 0, W, H); g.restore(); }
+  if (i === 12 && k > 2.4) glowText('...K A I...', cx, 1560, 60, '#7fffe0', cl((k - 2.4) / .4) * (.6 + .4 * Math.sin(t * 9)));
+  CAPY = 520; if (i < 13) captions(t); else cubeCta(t, k); finish(t);
+}
+</script></body></html>

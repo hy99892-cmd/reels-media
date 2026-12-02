@@ -5,7 +5,7 @@ d=os.path.abspath(sys.argv[1]); mode=sys.argv[2]
 tl=json.load(open(f"{d}/timeline.json")); open(f"{d}/tl.js","w").write("const TL="+json.dumps(tl,ensure_ascii=False)+";")
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--allow-file-access-from-files"])
+        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--allow-file-access-from-files","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
         pg=await b.new_page(viewport={"width":1080,"height":1920})
         pg.on("console", lambda m: print("console:", m.text)); pg.on("pageerror", lambda e: print("ERR", e))
         await pg.goto(f"file://{d}/anim.html"); await pg.evaluate("window.ready")
