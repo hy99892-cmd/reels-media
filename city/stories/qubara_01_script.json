@@ -1,0 +1,16 @@
+[
+["In the city of Qubara... every lie you tell takes one block from your house.", 0.9, "في مدينة قُبارة... كلُّ كذبةٍ تقولها تنتزع مكعّبًا من بيتك.", "LIE", "narrator"],
+["Great dinner, honey!", 0.95, "\"عشاءٌ رائع يا عزيزتي!\"", "POP", "husband"],
+["That's why every house in Qubara has holes.", 0.9, "لهذا في كلِّ بيتٍ في قُبارة ثقوب.", "HOLES", "narrator"],
+["And the mayor's house... is just a door.", 0.88, "أمّا بيتُ العمدة... فلم يبقَ منه إلا باب.", "DOOR", "narrator"],
+["Only one house in the whole city is complete.", 0.9, "بيتٌ واحدٌ فقط في المدينة كلِّها كامل.", "ONE", "narrator"],
+["It belongs to a boy named Adam. Adam has never told a lie.", 0.9, "بيتُ صبيٍّ اسمه آدم... لم يكذب في حياته قط.", "ADAM", "narrator"],
+["One day, the mayor knocked on his door. Did you like my speech?", 0.9, "وذات يوم، طرق العمدة بابه وسأله: هل أعجبك خطابي؟", "SPEECH", "mayor"],
+["The whole street went silent. Everyone says yes to the mayor.", 0.9, "سكت الشارع كلُّه... فالجميع يقول للعمدة: نعم.", "SILENCE", "narrator"],
+["No. It was boring.", 0.85, "\"لا. كان مملًّا.\"", "NO", "adam"],
+["And for the first time in three hundred years... a block came back.", 0.88, "ولأول مرةٍ منذ ثلاثمئة عام... عاد مكعّب.", "BACK", "narrator"],
+["Not to Adam's house. To the mayor's.", 0.88, "لا إلى بيت آدم... بل إلى بيت العمدة.", "MAYOR", "narrator"],
+["That night, everyone told each other the truth... and it rained blocks.", 0.9, "في تلك الليلة، قال الجميع الحقيقة لبعضهم... فأمطرت السماء مكعّبات.", "TRUTH", "narrator"],
+["A lie takes from your house. The truth someone dares to tell you... builds it back.", 0.86, "الكذبة تهدم بيتك... والحقيقة التي يجرؤ أحدٌ على قولها لك تبنيه من جديد.", "REBUILD", "narrator"],
+["But that night, someone counted the blocks on Adam's house... and one was missing.", 0.86, "لكن في تلك الليلة، عدَّ أحدُهم مكعّبات بيت آدم... وكان واحدٌ منها مفقودًا.", "MISSING", "narrator"]
+]

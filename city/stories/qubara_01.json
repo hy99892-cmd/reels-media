@@ -1,0 +1,1850 @@
+{
+ "title": "Qubara ep.1 — every lie costs a block",
+ "tag": "قُبارة • <b>الحلقة 1</b>",
+ "actors": {
+  "adam": {
+   "shirt": 3835647,
+   "cap": 15087942,
+   "hair": 4860951,
+   "kid": true,
+   "blush": true,
+   "size": 0.8
+  },
+  "mayor": {
+   "shirt": 7091331,
+   "pants": 2890298,
+   "tie": 16766011,
+   "tophat": true,
+   "mustache": true,
+   "medal": true,
+   "hair": 10395294,
+   "size": 1.12
+  },
+  "husband": {
+   "shirt": 3066993,
+   "hair": 1776411
+  },
+  "wife": {
+   "shirt": 16744272,
+   "hairStyle": "long",
+   "hair": 5911060,
+   "blush": true,
+   "pants": 3426654
+  },
+  "c1": {
+   "shirt": 15844367,
+   "hair": 2824718
+  },
+  "c2": {
+   "shirt": 1752220,
+   "hair": 11887901,
+   "pants": 6111287
+  },
+  "c3": {
+   "shirt": 15221651,
+   "hairStyle": "long",
+   "hair": 1118481,
+   "blush": true
+  },
+  "c4": {
+   "shirt": 9807270,
+   "hair": 14540253,
+   "pants": 3622735
+  }
+ },
+ "scenes": [
+  {
+   "start": 0,
+   "end": 5.2,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      34,
+      34
+     ],
+     "look": [
+      0,
+      0,
+      -10
+     ]
+    },
+    {
+     "t": 5.2,
+     "pos": [
+      -2,
+      7,
+      15
+     ],
+     "look": [
+      -4,
+      3,
+      -6
+     ]
+    }
+   ],
+   "actors": {
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       0.3
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -3,
+       0.3
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     }
+    ],
+    "c2": [
+     {
+      "t": 0,
+      "pos": [
+       9,
+       1.2
+      ],
+      "rot": -90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       1,
+       1.2
+      ],
+      "rot": -90,
+      "action": "walk",
+      "face": "smile"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 2.6,
+     "type": "blocks",
+     "house": "h2",
+     "to": 0.34,
+     "dur": 1.3
+    },
+    {
+     "t": 2.6,
+     "type": "blocks",
+     "house": "h5",
+     "to": 0.34,
+     "dur": 1.3
+    }
+   ],
+   "light": "day",
+   "music": "mystery"
+  },
+  {
+   "start": 5.2,
+   "end": 7.4,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      -7,
+      2.8,
+      3.6
+     ],
+     "look": [
+      -7,
+      2.6,
+      -4
+     ]
+    },
+    {
+     "t": 1.15,
+     "pos": [
+      -7,
+      2.8,
+      3.4
+     ],
+     "look": [
+      -7,
+      2.6,
+      -4
+     ]
+    },
+    {
+     "t": 2.2,
+     "pos": [
+      -7,
+      5,
+      5.5
+     ],
+     "look": [
+      -7,
+      5,
+      -7
+     ]
+    }
+   ],
+   "actors": {
+    "husband": [
+     {
+      "t": 0,
+      "pos": [
+       -7.7,
+       -3.2
+      ],
+      "rot": 25,
+      "action": "idle",
+      "face": "happy"
+     },
+     {
+      "t": 1.1,
+      "pos": [
+       -7.7,
+       -3.2
+      ],
+      "rot": 25,
+      "action": "idle",
+      "face": "shock"
+     }
+    ],
+    "wife": [
+     {
+      "t": 0,
+      "pos": [
+       -6.3,
+       -3.2
+      ],
+      "rot": -25,
+      "action": "idle",
+      "face": "smile",
+      "turnHead": -10
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 1.05,
+     "type": "blocks",
+     "house": "h3",
+     "to": 0.345,
+     "dur": 1.0
+    }
+   ],
+   "light": "day",
+   "music": "mystery"
+  },
+  {
+   "start": 7.4,
+   "end": 10.6,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      -22,
+      3.8,
+      6.5
+     ],
+     "look": [
+      -22,
+      3.2,
+      -7
+     ]
+    },
+    {
+     "t": 3.2,
+     "pos": [
+      10,
+      3.8,
+      6.5
+     ],
+     "look": [
+      10,
+      3.2,
+      -7
+     ]
+    }
+   ],
+   "actors": {
+    "c3": [
+     {
+      "t": 0,
+      "pos": [
+       -16,
+       0.2
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 3.2,
+      "pos": [
+       -8,
+       0.2
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     }
+    ],
+    "c4": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       1.2
+      ],
+      "rot": -90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 3.2,
+      "pos": [
+       1,
+       1.2
+      ],
+      "rot": -90,
+      "action": "walk",
+      "face": "smile"
+     }
+    ]
+   },
+   "effects": [],
+   "light": "day",
+   "music": "mystery"
+  },
+  {
+   "start": 10.6,
+   "end": 13.6,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      10,
+      2.4,
+      -10.6
+     ],
+     "look": [
+      10,
+      1.8,
+      -17.5
+     ],
+     "fov": 55
+    },
+    {
+     "t": 1.6,
+     "pos": [
+      10,
+      2.4,
+      -11.2
+     ],
+     "look": [
+      10,
+      2.2,
+      -17.5
+     ],
+     "fov": 55
+    },
+    {
+     "t": 3,
+     "pos": [
+      10,
+      2.0,
+      -11.5
+     ],
+     "look": [
+      10,
+      9,
+      -19
+     ],
+     "fov": 60
+    }
+   ],
+   "actors": {},
+   "effects": [],
+   "light": "day",
+   "music": "mystery"
+  },
+  {
+   "start": 13.6,
+   "end": 21.3,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      6,
+      11
+     ],
+     "look": [
+      0,
+      3.5,
+      -7
+     ]
+    },
+    {
+     "t": 3,
+     "pos": [
+      0,
+      4.5,
+      7
+     ],
+     "look": [
+      0,
+      3,
+      -6
+     ]
+    },
+    {
+     "t": 7.7,
+     "pos": [
+      0,
+      2.7,
+      2.4
+     ],
+     "look": [
+      0,
+      2.0,
+      -3.5
+     ]
+    }
+   ],
+   "actors": {
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       -5.6
+      ],
+      "rot": 0,
+      "action": "idle",
+      "face": "smile"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       0,
+       -5.6
+      ],
+      "rot": 0,
+      "action": "walk",
+      "face": "happy"
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       0,
+       -3.0
+      ],
+      "rot": 0,
+      "action": "walk",
+      "face": "happy"
+     },
+     {
+      "t": 4.7,
+      "pos": [
+       0,
+       -3.0
+      ],
+      "rot": 0,
+      "action": "wave",
+      "face": "happy"
+     }
+    ],
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       -1.6
+      ],
+      "rot": 30,
+      "action": "idle",
+      "face": "shock",
+      "turnHead": 10
+     }
+    ],
+    "c2": [
+     {
+      "t": 0,
+      "pos": [
+       3.4,
+       -1.4
+      ],
+      "rot": -30,
+      "action": "idle",
+      "face": "shock"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 0.2,
+     "type": "spot",
+     "at": [
+      0,
+      -7
+     ],
+     "power": 140
+    },
+    {
+     "t": 0.2,
+     "type": "doorglow",
+     "house": "adam"
+    }
+   ],
+   "light": "day",
+   "music": "wonder"
+  },
+  {
+   "start": 21.3,
+   "end": 25.4,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      -1.5,
+      3.4,
+      5.5
+     ],
+     "look": [
+      0.6,
+      2.3,
+      -3.6
+     ]
+    },
+    {
+     "t": 4.1,
+     "pos": [
+      -1.2,
+      3.0,
+      3.6
+     ],
+     "look": [
+      0.5,
+      2.3,
+      -3.6
+     ]
+    }
+   ],
+   "actors": {
+    "mayor": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       -2.2
+      ],
+      "rot": -90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       0.9,
+       -3.3
+      ],
+      "rot": -160,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 1.25,
+      "pos": [
+       0.9,
+       -3.3
+      ],
+      "rot": -160,
+      "action": "knock",
+      "face": "smile"
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": -110,
+      "action": "idle",
+      "face": "smile"
+     },
+     {
+      "t": 2.3,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": -110,
+      "action": "point",
+      "face": "happy"
+     }
+    ],
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       -6.2
+      ],
+      "rot": 0,
+      "action": "idle",
+      "face": "smile"
+     },
+     {
+      "t": 1.9,
+      "pos": [
+       0,
+       -6.2
+      ],
+      "rot": 0,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       -0.3,
+       -3.9
+      ],
+      "rot": 30,
+      "action": "idle",
+      "face": "think"
+     }
+    ]
+   },
+   "effects": [],
+   "light": "day",
+   "music": "mystery"
+  },
+  {
+   "start": 25.4,
+   "end": 30.0,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      3.6,
+      -4.2
+     ],
+     "look": [
+      0,
+      2.0,
+      4
+     ],
+     "fov": 56
+    },
+    {
+     "t": 4.6,
+     "pos": [
+      0,
+      3.0,
+      -3.0
+     ],
+     "look": [
+      0,
+      2.2,
+      4
+     ],
+     "fov": 52
+    }
+   ],
+   "actors": {
+    "husband": [
+     {
+      "t": 0,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ],
+    "wife": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ],
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ],
+    "c2": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ],
+    "c3": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ],
+    "c4": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "scared"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 180,
+      "action": "shiver",
+      "face": "scared"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 180,
+      "action": "nod",
+      "face": "scared"
+     }
+    ]
+   },
+   "effects": [],
+   "light": "day",
+   "music": "suspense"
+  },
+  {
+   "start": 30.0,
+   "end": 32.6,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0.6,
+      2.25,
+      -1.1
+     ],
+     "look": [
+      -0.3,
+      2.0,
+      -3.9
+     ],
+     "fov": 42
+    },
+    {
+     "t": 2.6,
+     "pos": [
+      0.4,
+      2.2,
+      -1.6
+     ],
+     "look": [
+      -0.3,
+      2.0,
+      -3.9
+     ],
+     "fov": 40
+    }
+   ],
+   "actors": {
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       -3.9
+      ],
+      "rot": 25,
+      "action": "idle",
+      "face": "neutral"
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       -0.3,
+       -3.9
+      ],
+      "rot": 25,
+      "action": "arms_crossed",
+      "face": "neutral"
+     }
+    ],
+    "mayor": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": -110,
+      "action": "idle",
+      "face": "shock"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 0.15,
+     "type": "flash",
+     "amount": 0.35
+    },
+    {
+     "t": 0.15,
+     "type": "shake",
+     "amount": 0.15
+    }
+   ],
+   "light": "day",
+   "music": "suspense"
+  },
+  {
+   "start": 32.6,
+   "end": 39.9,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      2.4,
+      -3.9
+     ],
+     "look": [
+      0,
+      2.6,
+      4
+     ],
+     "fov": 58
+    },
+    {
+     "t": 2.39,
+     "pos": [
+      0,
+      2.2,
+      -3.4
+     ],
+     "look": [
+      0,
+      3.0,
+      4
+     ],
+     "fov": 56
+    },
+    {
+     "t": 2.4,
+     "pos": [
+      10.6,
+      2.0,
+      -10.8
+     ],
+     "look": [
+      10.6,
+      2.8,
+      -17.5
+     ],
+     "fov": 55
+    },
+    {
+     "t": 4.6,
+     "pos": [
+      10.6,
+      2.0,
+      -11.3
+     ],
+     "look": [
+      10.6,
+      1.8,
+      -17.5
+     ],
+     "fov": 55
+    },
+    {
+     "t": 7.3,
+     "pos": [
+      10.6,
+      2.6,
+      -12.2
+     ],
+     "look": [
+      10.6,
+      1.8,
+      -17.5
+     ],
+     "fov": 55
+    }
+   ],
+   "actors": {
+    "husband": [
+     {
+      "t": 0,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "wife": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "c2": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "c3": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "c4": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 180,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 180,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       -3.9
+      ],
+      "rot": 25,
+      "action": "idle",
+      "face": "neutral"
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       -0.3,
+       -3.9
+      ],
+      "rot": 160,
+      "action": "lookup",
+      "face": "shock"
+     }
+    ],
+    "mayor": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": -110,
+      "action": "idle",
+      "face": "shock"
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": 170,
+      "action": "lookup",
+      "face": "shock"
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       1.2,
+       -3.0
+      ],
+      "rot": 170,
+      "action": "lookup",
+      "face": "happy"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 2.8,
+     "type": "blocks",
+     "house": "mayor",
+     "to": "keep1",
+     "dur": 1.8
+    },
+    {
+     "t": 4.0,
+     "type": "flash",
+     "amount": 0.4
+    },
+    {
+     "t": 4.0,
+     "type": "shake",
+     "amount": 0.2
+    }
+   ],
+   "light": "day",
+   "music": "epic"
+  },
+  {
+   "start": 39.9,
+   "end": 44.6,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      7,
+      17
+     ],
+     "look": [
+      0,
+      5,
+      -8
+     ]
+    },
+    {
+     "t": 4.7,
+     "pos": [
+      0,
+      5,
+      12
+     ],
+     "look": [
+      0,
+      4,
+      -8
+     ]
+    }
+   ],
+   "actors": {
+    "husband": [
+     {
+      "t": 0,
+      "pos": [
+       -1.7,
+       3.0
+      ],
+      "rot": 0,
+      "action": "dance",
+      "face": "happy"
+     }
+    ],
+    "wife": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       2.6
+      ],
+      "rot": 0,
+      "action": "cheer",
+      "face": "happy"
+     }
+    ],
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       1.7,
+       3.0
+      ],
+      "rot": 0,
+      "action": "dance",
+      "face": "happy"
+     }
+    ],
+    "c2": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       4.7
+      ],
+      "rot": 0,
+      "action": "cheer",
+      "face": "happy"
+     }
+    ],
+    "c3": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       4.7
+      ],
+      "rot": 0,
+      "action": "dance",
+      "face": "happy"
+     }
+    ],
+    "c4": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       6.2
+      ],
+      "rot": 0,
+      "action": "cheer",
+      "face": "happy"
+     }
+    ],
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       -0.4,
+       -1.4
+      ],
+      "rot": 0,
+      "action": "jump",
+      "face": "happy"
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       -0.4,
+       -1.4
+      ],
+      "rot": 0,
+      "action": "cheer",
+      "face": "happy"
+     }
+    ],
+    "mayor": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       -1.9
+      ],
+      "rot": -10,
+      "action": "dance",
+      "face": "happy"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 0.3,
+     "type": "blocks",
+     "house": "*",
+     "to": 0.03,
+     "dur": 3.8
+    },
+    {
+     "t": 0.3,
+     "type": "blocks",
+     "house": "mayor",
+     "to": 0.5,
+     "dur": 4.0
+    },
+    {
+     "t": 0,
+     "type": "rain",
+     "dur": 4.7
+    }
+   ],
+   "light": "night",
+   "music": "wonder",
+   "houses": {
+    "*": 0.34,
+    "mayor": "keep1"
+   }
+  },
+  {
+   "start": 44.6,
+   "end": 50.5,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      7,
+      18
+     ],
+     "look": [
+      0,
+      4,
+      -10
+     ]
+    },
+    {
+     "t": 5.9,
+     "pos": [
+      0,
+      15,
+      26
+     ],
+     "look": [
+      0,
+      6,
+      -14
+     ]
+    }
+   ],
+   "actors": {
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       -1.2
+      ],
+      "rot": 0,
+      "action": "wave",
+      "face": "happy"
+     }
+    ],
+    "mayor": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       -1.6
+      ],
+      "rot": -15,
+      "action": "idle",
+      "face": "happy"
+     }
+    ],
+    "wife": [
+     {
+      "t": 0,
+      "pos": [
+       -4,
+       1
+      ],
+      "rot": 20,
+      "action": "idle",
+      "face": "happy"
+     }
+    ],
+    "husband": [
+     {
+      "t": 0,
+      "pos": [
+       -5.2,
+       1.2
+      ],
+      "rot": 30,
+      "action": "idle",
+      "face": "smile"
+     }
+    ],
+    "c1": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       0.3
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       -5,
+       0.3
+      ],
+      "rot": 90,
+      "action": "walk",
+      "face": "smile"
+     }
+    ],
+    "c3": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       2
+      ],
+      "rot": -20,
+      "action": "wave",
+      "face": "happy"
+     }
+    ]
+   },
+   "effects": [],
+   "light": "day",
+   "music": "wonder",
+   "houses": {
+    "*": 0.03,
+    "mayor": 0.5
+   }
+  },
+  {
+   "start": 50.5,
+   "end": 57.6,
+   "camera": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      3.6,
+      8
+     ],
+     "look": [
+      0,
+      3.0,
+      -6
+     ]
+    },
+    {
+     "t": 4.79,
+     "pos": [
+      -0.8,
+      2.6,
+      3.6
+     ],
+     "look": [
+      -0.9,
+      1.9,
+      -5
+     ]
+    },
+    {
+     "t": 4.8,
+     "pos": [
+      1.5,
+      2.3,
+      1.6
+     ],
+     "look": [
+      1.3,
+      2.0,
+      -1.4
+     ],
+     "fov": 45
+    },
+    {
+     "t": 7.1,
+     "pos": [
+      1.4,
+      2.2,
+      1.2
+     ],
+     "look": [
+      1.3,
+      2.0,
+      -1.4
+     ],
+     "fov": 43
+    }
+   ],
+   "actors": {
+    "adam": [
+     {
+      "t": 0,
+      "pos": [
+       1.3,
+       -1.4
+      ],
+      "rot": 200,
+      "action": "idle",
+      "face": "smile"
+     },
+     {
+      "t": 4.0,
+      "pos": [
+       1.3,
+       -1.4
+      ],
+      "rot": 200,
+      "action": "step_back",
+      "face": "shock"
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       1.3,
+       -1.4
+      ],
+      "rot": 0,
+      "action": "idle",
+      "face": "shock"
+     }
+    ]
+   },
+   "effects": [
+    {
+     "t": 3.5,
+     "type": "blocks",
+     "house": "adam",
+     "to": "miss1",
+     "dur": 0.8
+    },
+    {
+     "t": 5.7,
+     "type": "title",
+     "text": "الحلقة 2<br>قريبًا...",
+     "size": 88,
+     "top": 330,
+     "dur": 1.9
+    },
+    {
+     "t": 6.6,
+     "type": "fadeout",
+     "dur": 0.5
+    }
+   ],
+   "light": "night",
+   "music": "suspense",
+   "houses": {
+    "*": 0.03,
+    "mayor": 0.5
+   }
+  }
+ ],
+ "lines": [
+  {
+   "i": 0,
+   "t": 0.4,
+   "dur": 4.52,
+   "text": "في مدينة قُبارة... كلُّ كذبةٍ تقولها تنتزع مكعّبًا من بيتك.",
+   "key": "LIE",
+   "en": "In the city of Qubara... every lie you tell takes one block from your house.",
+   "who": "narrator"
+  },
+  {
+   "i": 1,
+   "t": 5.4,
+   "dur": 1.15,
+   "text": "\"عشاءٌ رائع يا عزيزتي!\"",
+   "key": "POP",
+   "en": "Great dinner, honey!",
+   "who": "husband"
+  },
+  {
+   "i": 2,
+   "t": 7.4,
+   "dur": 2.73,
+   "text": "لهذا في كلِّ بيتٍ في قُبارة ثقوب.",
+   "key": "HOLES",
+   "en": "That's why every house in Qubara has holes.",
+   "who": "narrator"
+  },
+  {
+   "i": 3,
+   "t": 10.6,
+   "dur": 2.47,
+   "text": "أمّا بيتُ العمدة... فلم يبقَ منه إلا باب.",
+   "key": "DOOR",
+   "en": "And the mayor's house... is just a door.",
+   "who": "narrator"
+  },
+  {
+   "i": 4,
+   "t": 13.6,
+   "dur": 2.6,
+   "text": "بيتٌ واحدٌ فقط في المدينة كلِّها كامل.",
+   "key": "ONE",
+   "en": "Only one house in the whole city is complete.",
+   "who": "narrator"
+  },
+  {
+   "i": 5,
+   "t": 16.5,
+   "dur": 4.31,
+   "text": "بيتُ صبيٍّ اسمه آدم... لم يكذب في حياته قط.",
+   "key": "ADAM",
+   "en": "It belongs to a boy named Adam. Adam has never told a lie.",
+   "who": "narrator"
+  },
+  {
+   "i": 6,
+   "t": 21.3,
+   "dur": 3.71,
+   "text": "وذات يوم، طرق العمدة بابه وسأله: هل أعجبك خطابي؟",
+   "key": "SPEECH",
+   "en": "One day, the mayor knocked on his door. Did you like my speech?",
+   "who": "mayor",
+   "whoFrom": 2.0
+  },
+  {
+   "i": 7,
+   "t": 25.4,
+   "dur": 3.75,
+   "text": "سكت الشارع كلُّه... فالجميع يقول للعمدة: نعم.",
+   "key": "SILENCE",
+   "en": "The whole street went silent. Everyone says yes to the mayor.",
+   "who": "narrator"
+  },
+  {
+   "i": 8,
+   "t": 30.0,
+   "dur": 1.64,
+   "text": "\"لا. كان مملًّا.\"",
+   "key": "NO",
+   "en": "No. It was boring.",
+   "who": "adam"
+  },
+  {
+   "i": 9,
+   "t": 32.6,
+   "dur": 4.03,
+   "text": "ولأول مرةٍ منذ ثلاثمئة عام... عاد مكعّب.",
+   "key": "BACK",
+   "en": "And for the first time in three hundred years... a block came back.",
+   "who": "narrator"
+  },
+  {
+   "i": 10,
+   "t": 37.0,
+   "dur": 2.41,
+   "text": "لا إلى بيت آدم... بل إلى بيت العمدة.",
+   "key": "MAYOR",
+   "en": "Not to Adam's house. To the mayor's.",
+   "who": "narrator"
+  },
+  {
+   "i": 11,
+   "t": 39.9,
+   "dur": 4.14,
+   "text": "في تلك الليلة، قال الجميع الحقيقة لبعضهم... فأمطرت السماء مكعّبات.",
+   "key": "TRUTH",
+   "en": "That night, everyone told each other the truth... and it rained blocks.",
+   "who": "narrator"
+  },
+  {
+   "i": 12,
+   "t": 44.6,
+   "dur": 5.25,
+   "text": "الكذبة تهدم بيتك... والحقيقة التي يجرؤ أحدٌ على قولها لك تبنيه من جديد.",
+   "key": "REBUILD",
+   "en": "A lie takes from your house. The truth someone dares to tell you... builds it back.",
+   "who": "narrator"
+  },
+  {
+   "i": 13,
+   "t": 50.5,
+   "dur": 5.18,
+   "text": "لكن في تلك الليلة، عدَّ أحدُهم مكعّبات بيت آدم... وكان واحدٌ منها مفقودًا.",
+   "key": "MISSING",
+   "en": "But that night, someone counted the blocks on Adam's house... and one was missing.",
+   "who": "narrator"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.2,
+   "name": "wind"
+  },
+  {
+   "t": 2.75,
+   "name": "block"
+  },
+  {
+   "t": 6.3,
+   "name": "block"
+  },
+  {
+   "t": 6.35,
+   "name": "pop"
+  },
+  {
+   "t": 10.7,
+   "name": "wind"
+  },
+  {
+   "t": 13.9,
+   "name": "chime"
+  },
+  {
+   "t": 22.55,
+   "name": "knock"
+  },
+  {
+   "t": 25.5,
+   "name": "heartbeat",
+   "count": 8
+  },
+  {
+   "t": 30.1,
+   "name": "boom"
+  },
+  {
+   "t": 35.4,
+   "name": "whoosh"
+  },
+  {
+   "t": 36.6,
+   "name": "block"
+  },
+  {
+   "t": 36.65,
+   "name": "boom"
+  },
+  {
+   "t": 36.8,
+   "name": "chime"
+  },
+  {
+   "t": 40.1,
+   "name": "magic"
+  },
+  {
+   "t": 40.3,
+   "name": "block",
+   "count": 34
+  },
+  {
+   "t": 54.0,
+   "name": "block"
+  },
+  {
+   "t": 54.1,
+   "name": "sting"
+  },
+  {
+   "t": 54.6,
+   "name": "heartbeat",
+   "count": 5
+  }
+ ]
+}
