@@ -1,7 +1,7 @@
 # Cubeville — daily blocky 3D series (user request 2026-12-02)
 Third daily reel (21:00; Thu/Fri the 21:00 one): colorful blocky 3D (voxel / "cube people" look — ORIGINAL characters, never Minecraft/Roblox branding or characters).
 Every episode is set in the same strange city, CUBEVILLE: secrets hundreds of years old, curses, a hero breaking a curse in a strange way, discoveries.
-Recurring hero: KAI (blue shirt, brown hair) — the only one who remembers. End each episode with a hook to the next ("Follow for part N").
+Recurring hero: KAI (blue shirt, brown hair) — the only one who remembers. Each episode is a COMPLETE story (user 2026-12-03): no 'part two'. 60–120 s, real suspense (a villain or danger, a chase or race against time, a twist, a clear resolution and a one-line moral). End screen: 'Follow for more stories from Cubeville.'
 Clear story, hook in 2 s, female narrator af_bella, English word-by-word captions + Fusha Arabic (lib.js captions), epic adventure music.
 
 ## Engine
@@ -16,4 +16,8 @@ Clear story, hook in 2 s, female narrator af_bella, English word-by-word caption
   Big walls need repeated textures (see clockRoom rep()). Use bright lighting; dark scenes look muddy.
 
 ## Episodes
-- ep01 "The clock that stopped" (Cubeville, clock stuck at 11:59 for 300 years, time loop, Kai finds the clock's heart — a glowing cube — under the fountain; midnight strikes; the cube whispers a name) — made 2026-12-02, waiting for user approval.
+- ep01 "The stolen heart of time" (99 s): clock stuck at 11:59 for 300 years, time loop; Kai finds a drawing in the library; the Mayor (crown, beard, cape) stole the clock's glowing heart to stay king forever; rooftop chase; Kai throws the cube into the clock; midnight, sunrise; the Mayor ages 300 years at once. Moral: time is a gift, whoever steals it pays it back. — waiting for user approval (reserved 2026-12-03 21:00).
+
+## Engine additions (ep01 v2)
+setTime('dawn'), scene fog per mode, library() set at x=-200 (shelves, candles, open book with drawing), rooftops() row at z=80 + roofY(x)/runnerY(x) for chases with jumps, makeDrops()/dropsAt() water splash, fireflies(t,a),
+blocky({beard, crown, cape}), ch.hairNow/beardNow + ch.key=null to recolor hair (aging), poses: shrug talk throw jump fall stoop read. Keep a glowing cube's light low (cube.pl.intensity ~8) and its sprite small in close-ups or faces wash out. Full render of 99 s ≈ 20 min — run it in the background (nohup) and poll.
