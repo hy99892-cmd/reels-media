@@ -1,7 +1,7 @@
-# Cubeville — daily blocky 3D series (user request 2026-12-02)
+# Cubeville — daily blocky 3D STANDALONE stories (user request 2026-12-02)
 Third daily reel (21:00; Thu/Fri the 21:00 one): colorful blocky 3D (voxel / "cube people" look — ORIGINAL characters, never Minecraft/Roblox branding or characters).
-Every episode is set in the same strange city, CUBEVILLE: secrets hundreds of years old, curses, a hero breaking a curse in a strange way, discoveries.
-Recurring hero: KAI (blue shirt, brown hair) — the only one who remembers. Each episode is a COMPLETE story (user 2026-12-03): no 'part two'. 60–120 s, real suspense (a villain or danger, a chase or race against time, a twist, a clear resolution and a one-line moral). End screen: 'Follow for more stories from Cubeville.'
+Every video is set in the same strange city, CUBEVILLE: secrets hundreds of years old, curses, a hero breaking a curse in a strange way, discoveries.
+!! USER RULE (2026-12-03, said twice): every Cubeville video is ONE COMPLETE STANDALONE STORY — NOT an episode of a series. No 'part 1/2', no 'episode N', no 'to be continued', no cliffhanger leading to the next video, no story that needs an earlier video to understand. Each day a brand-new story with its own beginning, middle and end. Kai (blue shirt, brown hair) may appear as the hero, but every story must make full sense on its own. Files are still numbered cubeville_NN only for storage. 60–120 s, real suspense (a villain or danger, a chase or race against time, a twist, a clear resolution and a one-line moral). End screen: 'Follow for more stories from Cubeville.'
 Clear story, hook in 2 s, female narrator af_bella, English word-by-word captions + Fusha Arabic (lib.js captions), epic adventure music.
 
 ## Engine

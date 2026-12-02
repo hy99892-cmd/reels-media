@@ -74,6 +74,6 @@ Lines must look professional: smooth curves (quadratic smoothing through many po
 
 ## Posting times v2 (user 2026-12-03) — OVERRIDES all older slots
 - EVERY day exactly 3 reels (Thu/Fri no longer 4).
-- Sat–Wed: 10:00 Cubeville episode (peak-views hour, user's request), 15:00 motivational, 21:00 imaginative/sci-fi.
+- Sat–Wed: 10:00 Cubeville standalone story (NOT an episode/series — see pipeline/cubeville/README.md) (peak-views hour, user's request), 15:00 motivational, 21:00 imaginative/sci-fi.
 - Thu & Fri: 10:00 Cubeville, 14:30 motivational, 18:00 imaginative.
 - Build Cubeville first each morning (morning task now starts 06:11).
