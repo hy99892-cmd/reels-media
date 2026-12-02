@@ -71,3 +71,9 @@ Trending Instagram songs can't be added: audioConfiguration needs the IG account
 
 ## Drawing quality (user 2026-12-01): no primitive scribbles
 Lines must look professional: smooth curves (quadratic smoothing through many points), layered glow passes (wide faint + thin bright), additive blending, organized flow (contours/orbits), never random jagged scribbles. See thoughtLines v2 in pipeline/reel_09/lib3.js.
+
+## Posting times v2 (user 2026-12-03) — OVERRIDES all older slots
+- EVERY day exactly 3 reels (Thu/Fri no longer 4).
+- Sat–Wed: 10:00 Cubeville episode (peak-views hour, user's request), 15:00 motivational, 21:00 imaginative/sci-fi.
+- Thu & Fri: 10:00 Cubeville, 14:30 motivational, 18:00 imaginative.
+- Build Cubeville first each morning (morning task now starts 06:11).
