@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three.min.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script>
+<script>
+// ---------- Cubeville — "The Toaster That Pressed Back" (standalone story) ----------
+buildCity(); const A = attic(), TUN = tunnel(), FUT = futureCity(); const X = A.X, FX = 400;
+// the attic dresser (toaster stand)
+const dresser = rbox(1.6, 2.0, .9, smat('#7a4a2a', { roughness: .7 }), .08); dresser.position.set(X, 1.0, .5); scene.add(dresser);
+for (let i = 0; i < 2; i++) { const dr = rbox(1.3, .6, .06, smat('#8a5a34'), .05); dr.position.set(X, .55 + i * .75, .96); scene.add(dr); const kn = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), smat('#d9b04a', { metalness: .7, roughness: .3 })); kn.position.set(X, .55 + i * .75, 1.01); scene.add(kn); }
+const milo = avatar({ skin: '#f3c9a0', hairStyle: 'spiky', hair: '#f0650f', shirt: '#22b36a', shirtKind: 'hoodie', print: '#ffe14a', hood: true, pants: '#2b3a5c', shoes: '#ffffff', headphones: '#2f6bff', freckles: true, eye: '#1d1712' });
+const leo = avatar({ skin: '#f3c9a0', hairStyle: 'spiky', hair: '#f0650f', shirt: '#f4f1e8', shirtKind: 'shirt', straps: '#7a4a22', sleeve: 'short', legTex: { top: '#8a5a34', bottom: '#f3c9a0', frac: .48 }, shoes: '#5a3a22', freckles: true });
+const gpa = avatar({ skin: '#eebd96', hairStyle: 'spikyShort', hair: '#efefef', hat: 'flatcap', hatCol: '#6b5a4a', shirt: '#8a4f3a', shirtKind: 'cardigan', pants: '#4a4a55', shoes: '#3a2a1a', glasses: true, wrinkles: true, mustache: '#efefef', brow: '#d8d8d8', scale: .96 });
+const folkDef = [{ shirt: '#b84a3a', shirtKind: 'suit', hat: 'tophat', hatCol: '#222', hairStyle: 'short', hair: '#2a1a10', skin: '#e0ac7e', pants: '#2a2a2a' }, { shirt: '#5a7ac8', shirtKind: 'dress', hairStyle: 'bob', hair: '#6b3d1a', skin: '#f3cfa5' },
+  { shirt: '#d9a23a', shirtKind: 'shirt', hat: 'flatcap', hatCol: '#3a3a3a', hairStyle: 'short', hair: '#151515', skin: '#8d5a3b', pants: '#3a2a1a' }, { shirt: '#c85a8a', shirtKind: 'dress', hairStyle: 'ponytail', hair: '#d9b04a', skin: '#f1c49a' }, { shirt: '#4a8a5a', shirtKind: 'suit', hat: 'flatcap', hatCol: '#5a3a22', hairStyle: 'short', hair: '#555', skin: '#c98d62', pants: '#2b2b3a', mustache: '#555' }];
+const folk = folkDef.map(d => avatar(d));
+const oldT = toaster({ old: true }), newT = toaster({ old: false }), twinT = toaster({ twin: true, scale: 1.25 });
+const bot = robot({ scale: 2.6 }); const minis = [robot({ scale: .32, body: '#ffd24a', accent: '#2a2f3a' }), robot({ scale: .3, body: '#46f0ff', accent: '#ff4fd8' })];
+const drops = makeDrops(50); const scanM = new THREE.Mesh(new THREE.ConeGeometry(4, 16, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); scene.add(scanM);
+const swirl = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 8, 64), new THREE.MeshBasicMaterial({ color: [0x46f0ff, 0xff4fd8, 0xffd24a, 0xffffff][i], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(m); swirl.push(m); }
+const ALL = [milo, leo, gpa, ...folk];
+function hideAll() { ALL.forEach(c => c.g.visible = false); [oldT, newT, twinT].forEach(o => o.g.visible = false); bot.g.visible = false; minis.forEach(m => m.g.visible = false); drops.forEach(b => b.visible = false); scanM.visible = false; swirl.forEach(s => s.visible = false); lightsOff(); }
+let curMode = ''; function mode(m) { if (m !== curMode) { look(m); curMode = m; } }
+function show(ch, x, z, r, act, t, mood, y = 0, amt = 1) { ch.g.visible = true; place(ch, x, z, r, y); pose2(ch, act, t, amt); if (mood) ch.setMood(blinkMood(mood, t, ch === leo ? 1 : 0)); }
+function sway(t, a = .04) { return V3(Math.sin(t * .9) * a, Math.sin(t * 1.3 + 1) * a, 0); }
+function cam(pos, lk, fov, t, a = .04, roll = 0) { camAt(pos.clone().add(sway(t, a)), lk, fov, roll); }
+function toastAt(T, x, y, z, ry = 0, s = 1) { T.g.visible = true; T.g.position.set(x, y, z); T.g.rotation.set(0, ry, 0); T.g.scale.setScalar(s); T.toasts.forEach(p => { p.position.y = .5; p.rotation.set(0, 0, 0); }); T.buttons.forEach(b => b.position.z = .33); }
+function btnPulse(T, t, k = 1) { const p = .6 + .4 * Math.sin(t * 7); T.btnM.emissiveIntensity = 1 + p * 1.5 * k; T.halo.scale.setScalar(.5 + p * .45 * k); }
+function oldFolk(t, stare, cx = 1.8, cz = 1.6) { folk.forEach((f, i) => { const a = i * 1.25 + (stare ? 0 : t * .15), r = 8 + (i % 2) * 2; const x = Math.cos(a) * r, z = Math.sin(a) * r + 2; const face = Math.atan2(cx - x, cz - z);
+  show(f, x, z, stare ? face : -a, stare ? (i % 2 ? 'idle' : 'point') : 'walk', t + i * .4, stare ? 'wow' : 'neutral'); }); }
+function swirlAt(p, t, k, s = 1) { swirl.forEach((m, i) => { m.visible = true; m.position.copy(p); const r = (1.2 + i * .8 + Math.sin(t * 5 + i) * .2) * s * (1 - k * .6); m.scale.setScalar(Math.max(.05, r)); m.rotation.set(t * (1 + i * .4), t * (1.3 - i * .3), t * 2); m.material.opacity = .9 * (1 - k * .5); }); }
+function cnt(s, x, y, a, size = 300, col = '#fff') { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${size}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 60; g.fillText(s, x, y); g.restore(); }
+function label(s, a, y = 1560, col = GOLD, size = 64) { if (a > 0) glowText(s, W / 2, y, size, col, a); }
+function whirl2D(t, a, col = '120,220,255') { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const an = i / 60 * 6.283 + t * 3, r1 = 80 + ((t * 600 + i * 37) % 900); g.globalAlpha = a * .35 * (1 - r1 / 980); g.strokeStyle = `rgb(${col})`; g.lineWidth = 6; g.beginPath(); g.arc(W / 2, H * .55, r1, an, an + .5); g.stroke(); } g.restore(); }
+// ---- photo for the attic wall (render target, taken once) ----
+{ const tex = snapshot(512, 396, () => { look('neon'); hideAll(); FUT.upd(3); show(milo, FX - 1.3, -2, 0, 'cheer', 1, 'grin'); show(leo, FX + 1.3, -2, 0, 'thumb', 1, 'happy'); bot.g.visible = true; bot.g.position.set(FX, 0, -9); bot.g.rotation.y = 0; bot.waist.rotation.x = 0; bot.visor('happy', 0); sunAt(FX, -4); camAt(V3(FX, 5, 10), V3(FX, 6.5, -5), 55); });
+  A.photoM.map = tex; A.photoM.color.set(0xe8d2a8); A.photoM.needsUpdate = true; curMode = ''; }
+const E1 = ST[17] + VO[17] + .5;
+// orbit camera: target, distance, yaw (rad, 0 = from +z), pitch (rad), fov
+function orb(tg, d, yaw, pitch, fov, t, a = .025, roll = 0) { const p = V3(tg.x + Math.sin(yaw) * Math.cos(pitch) * d, tg.y + Math.sin(pitch) * d, tg.z + Math.cos(yaw) * Math.cos(pitch) * d); cam(p, tg, fov, t, a, roll); }
+const MP = [2.5, 1.5], LP = [4.2, 1.1]; // Milo (in the fountain water) / Leo positions, past scenes
+function headW(ch) { const v = V3(0, .55, 0); ch.headG.localToWorld(v); return v; }
+function render(t) {
+  const i = t >= E1 ? 18 : sceneIdx(t), k = Math.max(0, t - (ST[i] ?? E1)), cx = W / 2; hideAll();
+  let grade = 'saturate(1.3) contrast(1.06)', bloom = .22;
+  A.doorPiv.rotation.y = 0; A.dust.rotation.y = t * .02; A.dust.position.y = Math.sin(t * .3) * .2;
+  milo.g.scale.setScalar(1); leo.g.scale.setScalar(1); bot.chestLight.scale.setScalar(0);
+  if (i <= 2 && !(i === 2 && k > 2.3)) { // ---- ATTIC: find, press, pop ----
+    mode('day'); sunAt(X, 0); pl(0, X, 6, -3, 0xffe2b0, 35, 20); pl(1, X + 3, 4, 5, 0xffb070, 14, 18); toastAt(oldT, X, 2.0, .5); btnPulse(oldT, t, i === 0 ? 1 : 1.4); renderer.toneMappingExposure = 1.15;
+    if (i === 0) { const w = ez(cl(k / 3.0)); show(milo, lerp(X - 4.5, X - .82, w), lerp(1.2, -.3, w), w < 1 ? Math.PI / 2 * (1 - w) : 0, w < 1 ? 'walk' : 'lookDown', t, k > 2.4 ? 'wow' : 'neutral');
+      if (k < 3.6) cam(V3(X + lerp(4.2, 2.2, w), lerp(4.6, 3.4, w), lerp(10, 7.5, w)), V3(X - .6, 2.5, 0), 50, t);
+      else { const p = ez(cl((k - 3.6) / 3.8)); orb(V3(X - .35, 3.0, .2), lerp(6.6, 5.6, p), lerp(.32, .22, p), .1, 38, t, .015); } }
+    else if (i === 1) { const press = cl((k - 1.6) / .35); show(milo, X - .82, -.25, 0, 'idle', t, k < 1.5 ? 'smirk' : 'determined');
+      if (k > 1.4) { milo.armR.rotation.x = -1.42 - press * .1; milo.headG.rotation.x = .22; } else milo.headG.rotation.y = Math.sin(k * 5) * .08; oldT.buttons[0].position.z = .33 - press * .05;
+      if (k < 1.5) orb(V3(X - .7, 3.6, -.2), lerp(7, 6.2, ez(cl(k / 1.4))), .05, .04, 36, t, .015);
+      else orb(V3(X - .3, 2.8, .5), 5.2, .7, .12, 34, t, .012); }
+    else { show(milo, X - .82, -.25, 0, k < .5 ? 'idle' : 'flail', t, k < .35 ? 'determined' : 'scared');
+      const pull = ez(cl((k - .6) / 1.6)); milo.g.position.lerp(V3(X, 2.3, .6), pull); milo.g.scale.setScalar(1 - pull * .9); milo.g.rotation.z = pull * 6;
+      oldT.toasts.forEach((p, j) => { const u = cl(k / 1.2); p.position.y = .5 + u * 4 - u * u * 2.2; p.rotation.x = u * (j ? 7 : -6); });
+      swirlAt(V3(X, 2.5, .6), t, 0, 1 + k * .4); pl(2, X, 2.6, 1.6, 0x7fe8ff, 18 * cl(k / .4), 12);
+      orb(V3(X - .3, 3.0, .3), 8 - k * .5, .25, .12, 46, t, .02 + cl(k) * .16); bloom = .28; }
+  } else if (i === 2 || i === 9 && k > 1.25) { // ---- TIME TUNNEL ----
+    TUN.upd(t); mode('day');
+    show(milo, -400 - (i === 9 ? 1.1 : 0), 0, 0, 'flail', t, 'scared', -1.6); milo.g.rotation.z = t * 2.2; milo.g.rotation.x = Math.sin(t * 1.7) * .4; milo.g.position.y = -1.6 + Math.sin(t * 2) * .3;
+    if (i === 9) { show(leo, -400 + 1.4, -1.5, 0, 'flail', t + .5, 'grin', -1.2); leo.g.rotation.z = -t * 1.8; leo.g.rotation.x = Math.cos(t * 1.4) * .4; }
+    cam(V3(-400 + Math.sin(t) * .6, .8 + Math.cos(t * .8) * .5, 10.5), V3(-400, -.2, -3), 58, t, .08, Math.sin(t * .7) * .25); grade = 'saturate(1.35) contrast(1.08)'; bloom = .3;
+  } else if (i >= 3 && i <= 9) { // ---- CUBEVILLE, 70 YEARS AGO ----
+    mode('dawn'); sunAt(0, 0); drawClock(9, 15); grade = 'sepia(.4) saturate(1.25) contrast(1.06)'; renderer.toneMappingExposure = 1.2;
+    const [mx, mz] = MP, [lx, lz] = LP, LR = -.9, MR = .7; const hp = () => { const v = V3(0, 1.68, .95); leo.g.localToWorld(v); return v; };
+    if (i === 3) { const f = cl(k / 1.25); const y = lerp(22, .2, f * f); show(milo, mx, mz, 0, f < 1 ? 'flail' : 'idle', t, f < 1 ? 'scared' : 'wow', f < 1 ? y : .1 + Math.max(0, .6 - (k - 1.25) * 2) * Math.abs(Math.sin((k - 1.25) * 12)));
+      dropsAt(drops, mx, .9, mz, (k - 1.2) * 1.1); oldFolk(t, k > 1.4, mx, mz); const p = ez(cl(k / 4.4));
+      cam(V3(lerp(-1, 4.5, p), lerp(13, 5.2, p), lerp(15, 12.5, p)), V3(mx - .5, lerp(7, 2.4, p), mz), 50, t, .03); if (k > 1.2 && k < 1.6) camera.position.y += Math.sin(t * 60) * .12; }
+    else if (i === 4) { const r = ez(cl(k / 2.2)); show(milo, mx, mz, k < 2.2 ? -.9 : MR, 'idle', t, k > 2.6 ? 'wow' : 'lookR', .1); show(leo, lerp(10, lx, r), lerp(4, lz, r), r < 1 ? -Math.PI / 2 : LR, r < 1 ? 'run' : (k < 3 ? 'reach' : 'idle'), t, k > 2.9 ? 'wow' : 'happy');
+      oldFolk(t, true, mx, mz); if (k < 2.5) orb(V3(lerp(6, 3.2, r), 2.4, 2), 9, .1, .12, 46, t); else orb(V3((mx + lx) / 2, 3.9, (mz + lz) / 2), lerp(10.5, 9.2, ez(cl((k - 2.5) / 2.4))), .02, .05, 34, t, .02); }
+    else if (i === 5) { show(milo, mx, mz, MR, 'idle', t, k > 2.3 ? 'wow' : 'neutral', .1); show(leo, lx, lz, LR, k < 1.8 ? 'wave' : 'idle', t, 'happy'); oldFolk(t, true, mx, mz);
+      if (k < 2.3) orb(V3(lx - .1, 3.75, lz), 6.8, -.45, .06, 36, t); else orb(V3(mx, 3.85, mz), 6.6, .45, .06, 36, t);
+      label('LEO  •  AGE 12', cl((k - .6) / .4) * (k < 2.3 ? 1 : 0), 1600); }
+    else if (i === 6) { show(milo, mx, mz, MR, 'idle', t, 'scared', .1); show(leo, lx, lz, LR, 'holdUp', t, 'happy'); const h = hp(); toastAt(newT, h.x, h.y, h.z, LR); btnPulse(newT, t, 1.5); oldFolk(t, true, mx, mz);
+      const p = ez(cl(k / 4)); orb(V3(lx - .35, 3.2, lz + .3), lerp(8.6, 6.8, p), -.35, .1, 38, t, .02); }
+    else if (i === 7) { const l = ez(cl(k / .5)); show(milo, mx + l * .4, mz + l * .15, MR + .3, 'lunge', t, 'shout', .1); show(leo, lx, lz, LR, 'holdUp', t, 'wow'); const h = hp(); toastAt(newT, h.x, h.y, h.z, LR); btnPulse(newT, t, 1.5); oldFolk(t, true, mx, mz);
+      orb(V3(mx + .5, 3.9, mz + .1), 7.4, .35, .04, 38, t, .03 + (k < 1.2 ? .1 : 0)); }
+    else if (i === 8) { show(milo, mx + .4, mz + .15, MR + .3, 'lunge', t, 'scared', .1); show(leo, lx, lz, LR, 'holdUp', t, k < 2.5 ? 'lookL' : 'smirk'); const h = hp(); toastAt(newT, h.x, h.y, h.z, LR); btnPulse(newT, t, 1.5); oldFolk(t, true, mx, mz);
+      leo.headG.rotation.x = k < 1.2 ? .45 : 0; leo.headG.rotation.y = k < 1.2 ? 0 : k < 2.5 ? -.45 : -.15; orb(V3(lx - .2, 3.9, lz), 6.6, .4, .05, 36, t, .015); }
+    else { show(milo, mx + .4, mz + .15, MR + .3, 'flail', t, 'scared', .1); show(leo, lx, lz, LR, 'holdUp', t, 'grin'); const h = hp(); toastAt(newT, h.x, h.y, h.z, LR); newT.buttons[0].position.z = .28; btnPulse(newT, t, 3); oldFolk(t, true, mx, mz);
+      leo.armR.rotation.x = -1.5; swirlAt(V3((mx + lx) / 2, 2.4, (mz + lz) / 2 + .4), t, 0, 1 + k); orb(V3((mx + lx) / 2, 3.3, (mz + lz) / 2), 9.5, .05, .1, 44, t, .05 + k * .12); bloom = .28; }
+  } else if (i >= 10 && i <= 14) { // ---- THE FUTURE ----
+    mode('neon'); rim.intensity = 1.8; sunAt(FX, -6); FUT.upd(t); pl(0, FX - 6, 5, 2, 0xff4fd8, 25, 26); pl(1, FX + 6, 5, -2, 0x46f0ff, 25, 26);
+    minis.forEach((m, j) => { m.g.visible = true; const z = -2 + ((t * (1.2 + j * .4) + j * 9) % 18) - 9; m.g.position.set(FX + (j ? 5.5 : -5.5), 0, z); m.g.rotation.y = j ? Math.PI : 0; const s = Math.sin(t * 8 + j); m.legL.rotation.x = s * .5; m.legR.rotation.x = -s * .5; m.armL.rotation.x = -s * .4; m.armR.rotation.x = s * .4; m.visor(j ? 'happy' : 'eyes', t); });
+    bot.g.visible = true; bot.g.rotation.y = 0; bot.visor('eyes', t); bot.waist.rotation.x = 0; bot.headG.rotation.x = 0; bot.armL.rotation.set(0, 0, 0); bot.armR.rotation.set(0, 0, 0); bot.doorL.rotation.y = bot.doorR.rotation.y = 0;
+    if (i === 10) { bot.g.position.set(FX + 30, 0, -60); const land = cl((k - 2.2) / .6), y = lerp(9, 0, ez(land)); const turn = ez(cl((k - 3.4) / .8));
+      show(milo, FX - 1.2, -2, Math.PI * (1 - turn) + turn * .25, land < 1 ? 'flail' : 'lookup', t, land < 1 ? 'scared' : 'wow', y); show(leo, FX + 1.2, -2, Math.PI * (1 - turn) - turn * .25, land < 1 ? 'flail' : 'cheer', t + .3, land < 1 ? 'grin' : 'happy', y);
+      if (land >= 1 && k < 3.1) { const sq = Math.sin((k - 2.8) * 20) * .08 * cl((3.1 - k) / .3); milo.g.scale.set(1 + sq, 1 - sq, 1 + sq); leo.g.scale.set(1 + sq, 1 - sq, 1 + sq); }
+      const p = ez(cl(k / 5.5)); cam(V3(FX + lerp(6, 1.5, p), lerp(26, 3.6, p), lerp(30, 8.5, p)), V3(FX, lerp(10, 3.2, p), lerp(-40, -4, p)), 52, t, .03); label('THE FUTURE', cl((k - .5) / .5) * cl((4 - k) / .5), 1620, '#7ff6ff', 72); }
+    else if (i === 11) { bot.g.position.set(FX, 0, -12); const lean = ez(cl(k / 1.6)); bot.waist.rotation.x = lean * .55; bot.headG.rotation.x = lean * .25; bot.armL.rotation.x = bot.armR.rotation.x = -lean * .3;
+      const scan = k > 1.6 && k < 3.6; bot.visor(scan ? 'scan' : 'eyes', t); show(milo, FX - 1.2, -2, Math.PI, 'lookup', t, scan ? 'scared' : 'wow'); show(leo, FX + 1.2, -2, Math.PI, 'lookup', t, scan ? 'wow' : 'happy');
+      if (scan) { scanM.visible = true; const hp = V3(0, 1.0, .9); bot.headG.localToWorld(hp); const tg = V3(FX + Math.sin(t * 2.5) * 1.4, 0, -2.2); const d = hp.clone().sub(tg), L = d.length(); scanM.position.copy(tg).addScaledVector(d, .5); scanM.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); scanM.scale.set(.4, L / 16, .4); }
+      pl(2, FX, 3, -3, 0xff3030, scan ? 40 : 0, 12);
+      if (k < 3.6) cam(V3(FX + 2.6, 1.4, 6), V3(FX, 10, -11), 60, t, .03); else { bot.visor((k % 1.6) < .1 ? 'blink' : 'eyes', t); const hw = V3(0, 1.0, .9); bot.headG.localToWorld(hw); hw.y += 2.2; orb(hw, 13, .25, -.12, 42, t, .02); } }
+    else { bot.g.position.set(FX, -5.6, -14); bot.waist.rotation.x = .3; bot.headG.rotation.x = .1; bot.armL.rotation.x = bot.armR.rotation.x = -.5; bot.armL.rotation.z = -.3; bot.armR.rotation.z = .3; bot.visor(i === 13 ? 'eyes' : 'happy', t);
+      const open = i === 12 ? ez(cl(k / 1.2)) : 1; bot.doorL.rotation.y = -open * 1.7; bot.doorR.rotation.y = open * 1.7; bot.chestLight.scale.setScalar(open * 2.2); pl(2, FX, 4, -6, 0x5ac8ff, 18 * open, 16);
+      const cp = bot.cavPos(), out = i === 12 ? ez(cl((k - 1.6) / 2.2)) : 1; const tp = cp.clone().lerp(V3(FX, 1.9, -3.55), out); toastAt(twinT, tp.x, tp.y + Math.sin(t * 2) * .06, tp.z, Math.sin(t) * .1 * (1 - out)); btnPulse(twinT, t, 1.5);
+      if (i === 12) { show(milo, FX - 1.3, -2, Math.PI, 'lookup', t, out > .5 ? 'wow' : 'neutral'); show(leo, FX + 1.3, -2, Math.PI, 'lookup', t, 'wow'); const p = ez(cl(k / 6)); cam(V3(FX + 1.6, lerp(3.6, 3.0, p), lerp(8, 6.5, p)), V3(FX, lerp(6.5, 4.2, p), -10), 50, t, .02); }
+      else if (i === 13) { show(milo, FX - 1.3, -2, Math.PI, 'idle', t, 'determined'); show(leo, FX + 1.3, -2, Math.PI, 'idle', t, 'smirk'); milo.armL.rotation.x = -1.5; leo.armR.rotation.x = -1.5;
+        const p = ez(cl(k / 3.8)); rim.intensity = .5; orb(V3(FX, 3.3, -2.6), lerp(6.8, 6.2, p), Math.PI + .25 - p * .15, .08, 44, t, .02); }
+      else { show(milo, FX - 1.3, -2, Math.PI, 'idle', t, 'determined'); show(leo, FX + 1.3, -2, Math.PI, 'idle', t, 'determined'); milo.armL.rotation.x = -1.5; leo.armR.rotation.x = -1.5;
+        const p = ez(cl(k / 2)); rim.intensity = .5; orb(V3(FX, 3.1, -2.7), lerp(6.2, 5.4, p), Math.PI, .06, 40, t, .01 + (k > 1.6 ? .08 : 0)); if (k > 1.9) { twinT.buttons.forEach(b => b.position.z = .28); swirlAt(V3(FX, 2.3, -3.4), t, 0, 1 + (k - 1.9) * 2); bloom = .4; } } }
+  } else if (i >= 15 && i <= 17) { // ---- BACK IN THE ATTIC ----
+    mode('day'); sunAt(X, 0); pl(0, X, 6, -3, 0xffe2b0, 35, 20); pl(1, X + 3, 4, 5, 0xffb070, 14, 18); pl(3, X + 4.6, 3, -4.6, 0xffd9a0, 18, 10); toastAt(oldT, X, 2.0, .5); oldT.toasts.forEach(p => p.position.y = -2); btnPulse(oldT, t, .3); renderer.toneMappingExposure = 1.15;
+    if (i === 15) { const up = ez(cl((k - 1.4) / .7)); const door = ez(cl((k - 2.2) / 1.0)); A.doorPiv.rotation.y = door * 1.5; show(gpa, X + 4.6, -5.1, -.15, 'idle', t, 'happy'); gpa.g.visible = door > .2;
+      if (up < .5) { show(milo, X + 1.6, 2.6, Math.PI / 2, 'lie', t, k < 1.2 ? 'sleep' : 'wow', .35); orb(V3(X - .1, .8, 2.6), 8.5, .1, .55, 44, t, .015); }
+      else { show(milo, X - 1.2, 2.4, .35, 'sit', t, k < 2.6 ? 'wow' : 'lookR', .95); if (k < 2.6) orb(V3(X - 1.2, 2.6, 2.4), 6.6, .35, .1, 42, t, .02); else { const p = ez(cl((k - 2.6) / 2.2)); cam(V3(X + lerp(-2.5, -1.2, p), 2.9, 8.5), V3(X + 2.2, 2.0, -3.5), lerp(52, 44, p), t, .02); } } }
+    else if (i === 16) { A.doorPiv.rotation.y = 1.5; show(gpa, X + 4.6, -5.1, -.15, k < .7 ? 'idle' : 'thumb', t, k < .7 ? 'happy' : k < 2.4 ? 'wink' : 'grin'); show(milo, X - 1.2, 2.4, .35, 'sit', t, 'wow', .95);
+      if (k < 2.6) orb(V3(X + 4.6, 3.85, -5.1), 7.8, -.25, .03, 36, t, .015); else orb(V3(X - 1.2, 2.6, 2.4), 6.4, .3, .08, 38, t, .015); }
+    else { A.doorPiv.rotation.y = 1.5; show(gpa, X + 4.6, -5.1, -.15, 'idle', t, 'happy'); show(milo, X - 1.2, 2.4, .35, 'sit', t, 'lookL', .95); const p = ez(cl(k / 3.6)); cam(V3(X + lerp(-1.5, -3.4, p), lerp(3.6, 4.6, p), lerp(5, -2.4, p)), V3(X - 3.4, lerp(4.0, 4.6, p), -5.8), lerp(48, 42, p), t, .015); }
+  } else { // ---- END CARD ----
+    mode('day'); sunAt(X, 0); pl(0, X, 6, -3, 0xffe2b0, 35, 20); A.doorPiv.rotation.y = 1.5; show(gpa, X + 4.6, -5.1, -.15, 'wave', t, 'happy'); show(milo, X - 1.2, 2.4, .35, 'sit', t, 'happy', .95); toastAt(oldT, X, 2.0, .5); btnPulse(oldT, t, 1); renderer.toneMappingExposure = 1.15;
+    cam(V3(X + .5, 4.6, 10.5), V3(X + .5, 2.8, -2), 50, t, .02);
+  }
+  render3d(); post(C3, { filter: grade, bloom, t, grain: grade.includes('sepia') ? .07 : .035 });
+  // ---- 2D overlays ----
+  if (i === 2 && k < 2.3) { whirl2D(t, cl((k - .4) / .6) * .7, '120,230,255'); flash(t, ST[2] + .05, .25, .6, '255,240,200'); }
+  if (i === 2 && k >= 2.1 && k < 2.6) { g.save(); g.globalAlpha = 1 - Math.abs(k - 2.3) / .3; g.fillStyle = '#e8fbff'; g.fillRect(0, 0, W, H); g.restore(); }
+  if (i === 3) { label('70 YEARS AGO', cl((k - 1.8) / .4) * cl((4.6 - k) / .4), 1640, '#ffe6b0', 70); if (k < .35) { g.save(); g.globalAlpha = 1 - k / .35; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); } }
+  if (i === 9) { whirl2D(t, cl(k / .5) * (k < 1.25 ? .7 : 0), '255,200,120'); if (k > 1.0 && k < 1.5) { g.save(); g.globalAlpha = 1 - Math.abs(k - 1.25) / .25; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, W, H); g.restore(); } }
+  if (i === 10 && k < .4) { g.save(); g.globalAlpha = 1 - k / .4; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); }
+  if (i === 14) { const v0 = ST[14] + VOFF; ['3', '2', '1'].forEach((s, j) => { const a = t - (v0 + j * .58); if (a > 0 && a < .62) { const sc = 1.4 - .4 * eout(a / .25); g.save(); g.translate(cx, 1250); g.scale(sc, sc); cnt(s, 0, 0, cl(a / .1) * cl((.62 - a) / .15), 300, j === 2 ? RED : '#fff'); g.restore(); } });
+    if (k > 1.9) { g.save(); g.globalAlpha = cl((k - 1.9) / .5); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); } }
+  if (i === 15 && k < .6) { g.save(); g.globalAlpha = 1 - k / .6; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); }
+  CAPY = 430; if (i < 18) captions(t); else endCta(t, k); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.72)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, GOLD); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>
