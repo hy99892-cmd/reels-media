@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three.min.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script>
+<script>
+// ---------- Cubeville — "The Glitch" (standalone story, simulated-world genre, original characters) ----------
+buildCity(); rooftops(); const HALL = machineHall(-300);
+const ENV = { day: envLight('#8fd0ff', '#fff6e0', '#6a8a5a'), sunset: envLight('#5a4aa0', '#ffb08a', '#5a4a5a'), night: envLight('#0a1030', '#30407a', '#141420'), hall: envLight('#02140a', '#0c3a1e', '#020604') };
+scene.children.forEach(o => { if (o.isGroup && [[14, 3], [14, 11], [7, 16], [-7, 16]].some(([x, z]) => Math.abs(o.position.x - x) < .1 && Math.abs(o.position.z - z) < .1)) o.visible = false; }); CITY.fountain.visible = false;
+const bakery = house(10, 5, 4, 5, 4.4, '#f2d6a8', '#9e3b2e', -Math.PI / 2);
+{ const st = cvTex(512, 140, (x, w, h) => { x.fillStyle = '#7a2a1e'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 24); x.fill(); x.strokeStyle = '#ffd27a'; x.lineWidth = 8; x.stroke(); x.fillStyle = '#fff4d8'; x.font = '900 78px Mont, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BAKERY', w / 2, h / 2 + 4); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .93), new THREE.MeshStandardMaterial({ map: st, roughness: .6 })); sg.position.set(0, 3.5, 2.56); bakery.add(sg); }
+const zane = avatar({ skin: '#c98d62', hairStyle: 'swoop', hair: '#1c1c2a', hat: 'cap', hatCol: '#e8402e', hatCol2: '#c0281e', shirt: '#e8402e', shirtKind: 'tee', print: '#ffffff', pants: '#2b2f3a', shoes: '#f4f4f4' });
+const nova = avatar({ skin: '#f1c49a', hairStyle: 'ponytail', hair: '#2a2234', shirt: '#17171d', shirtKind: 'coat', inner: '#2bff7a', pants: '#17171d', shoes: '#111', brow: '#121218', blush: false });
+const folk = [avatar({ shirt: '#5a7ac8', shirtKind: 'dress', hairStyle: 'ponytail', hair: '#6b3d1a', skin: '#f3cfa5' }), avatar({ shirt: '#d9a23a', shirtKind: 'hoodie', hairStyle: 'afro', hair: '#1a1410', skin: '#8d5a3b', pants: '#3a2a1a' }), avatar({ shirt: '#4a8a5a', shirtKind: 'shirt', hairStyle: 'short', hair: '#555', skin: '#e0ac7e', mustache: '#555', hat: 'flatcap', hatCol: '#5a3a22' })];
+const box = new THREE.Group(); scene.add(box); { const pt = cvTex(256, 256, (x, w, h) => { x.fillStyle = '#f4ead6'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8402e'; x.beginPath(); x.arc(128, 110, 70, 0, 7); x.fill(); x.fillStyle = '#ffd27a'; x.beginPath(); x.moveTo(128, 110); x.arc(128, 110, 70, -.5, .4); x.fill(); x.fillStyle = '#c0281e'; x.font = '900 44px Mont, sans-serif'; x.textAlign = 'center'; x.fillText('PIZZA', 128, 228); });
+  const side = smat('#e6d8bc'), top = smat('#fff', { map: pt }); const b = new THREE.Mesh(rboxGeo(1.25, .2, 1.25, .04), [side, side, top, side, side, side]); b.castShadow = true; box.add(b); }
+const brd = bird('#2f3a52');
+const cube = glowCube(0x2bff7a); cube.m.material.map = null; cube.m.material.color.set(0x2bff7a); cube.m.material.emissive.set(0x2bff7a); cube.m.material.needsUpdate = true;
+const cleaner = robot({ scale: 1.5, body: '#f2f4f8', accent: '#d91e2a' });
+const shots = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(rboxGeo(.5, .5, .5, .1), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); const gl = glowSprite('rgba(255,40,40,.9)'); gl.scale.set(1.6, 1.6, 1); m.add(gl); scene.add(m); shots.push(m); }
+const falling = []; for (let i = 0; i < 7; i++) { const m = rbox(1.1, 1.1, 1.1, smat(['#e8604c', '#f2b134', '#4cb5ae', '#7a6fd6', '#f08fb2', '#6cc46a', '#5aa0e8'][i], { roughness: .4 }), .14); scene.add(m); falling.push(m); }
+const lampP = new THREE.Group(); scene.add(lampP); { const p = rbox(.35, 4.2, .35, smat('#2b2b33', { metalness: .6, roughness: .4 }), .08); p.position.y = 2.1; lampP.add(p); const h = rbox(.9, .7, .9, new THREE.MeshStandardMaterial({ color: 0xffe0a0, emissive: 0xffc060, emissiveIntensity: 2 }), .15); h.position.y = 4.4; lampP.add(h); } lampP.position.set(-5.5, 0, -3);
+const burstA = pixelBurst(90), burstB = pixelBurst(140, ['#ffffff', '#d91e2a', '#2bff7a', '#c8ccd4']), burstN = pixelBurst(50, ['#2bff7a', '#d8ffe0']);
+const ripple = []; for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 8, 48), new THREE.MeshBasicMaterial({ color: 0x9fffd0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(r); ripple.push(r); }
+const shock = new THREE.Mesh(new THREE.TorusGeometry(1, .18, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); shock.rotation.x = Math.PI / 2; scene.add(shock);
+const ALL = [zane, nova, ...folk];
+function hideAll(i, k) { ALL.forEach(c => c.g.visible = false); box.visible = false; brd.g.visible = false; cube.g.visible = false; cleaner.g.visible = false; shots.forEach(s => s.visible = false); falling.forEach(f => f.visible = false); [burstA, burstB, burstN].forEach(a => a.forEach(b => b.visible = false)); ripple.forEach(r => r.visible = false); shock.visible = false; lightsOff(); scene.overrideMaterial = null; lampP.visible = true; lampP.visible = !(i > 9 || (i === 9 && k > 2.6)); }
+let curMode = ''; function mode(m, env) { if (m !== curMode) { look(m); scene.environment = ENV[env || m] || null; curMode = m; } }
+function show(ch, x, z, r, act, t, mood, y = 0, amt = 1) { ch.g.visible = true; place(ch, x, z, r, y); pose2(ch, act, t, amt); if (mood) ch.setMood(blinkMood(mood, t, ch === nova ? 1 : 0)); }
+function sway(t, a = .04) { return V3(Math.sin(t * .9) * a, Math.sin(t * 1.3 + 1) * a, 0); }
+function cam(pos, lk, fov, t, a = .03, roll = 0) { camAt(pos.clone().add(sway(t, a)), lk, fov, roll); }
+function orb(tg, d, yaw, pitch, fov, t, a = .025, roll = 0) { cam(V3(tg.x + Math.sin(yaw) * Math.cos(pitch) * d, tg.y + Math.sin(pitch) * d, tg.z + Math.cos(yaw) * Math.cos(pitch) * d), tg, fov, t, a, roll); }
+function carry(ch) { box.visible = true; const v = V3(0, 2.02, 1.02); ch.g.localToWorld(v); box.position.copy(v); box.rotation.set(0, ch.g.rotation.y, 0); }
+function flyBird(t, k0, k, z = 9, y = 5.6) { const u = (k - k0) / 1.1; if (u < 0 || u > 1) return; brd.g.visible = true; brd.g.position.set(lerp(-4, 14, u), y + Math.sin(u * 7) * .3, z); brd.g.rotation.set(0, 0, 0); brd.flap(t); }
+function handW(ch, side = 1) { const v = V3(0, -1.14, 0); (side > 0 ? ch.armR : ch.armL).localToWorld(v); return v; }
+// 2D overlays
+function codeRain2D(t, a) { if (a <= 0) return; g.save(); g.font = '900 34px monospace'; g.textAlign = 'center'; for (let i = 0; i < 30; i++) { const x = i * 37 + 18, sp = 280 + rnd(i) * 420, head = (rnd(i + 9) * 2400 + t * sp) % 2400; for (let j = 0; j < 26; j++) { const y = head - j * 38; if (y < -40 || y > H + 40) continue; g.globalAlpha = a * (j === 0 ? 1 : (1 - j / 26) * .8); g.fillStyle = j === 0 ? '#e8ffe8' : '#2bff7a'; g.shadowColor = '#2bff7a'; g.shadowBlur = j === 0 ? 18 : 0; g.fillText('01▢▣10◧◨110'[Math.floor(rnd(i * 13 + j + Math.floor(t * 10)) * 11)], x, y); } } g.restore(); }
+function glitch2D(t, a) { if (a <= 0) return; const f = Math.floor(t * 24); for (let i = 0; i < 7; i++) { if (rnd(f * 7 + i) > a) continue; const y = rnd(f * 3 + i) * H, h = 20 + rnd(f + i * 5) * 120, dx = (rnd(f * 11 + i) - .5) * 160 * a; g.drawImage(c, 0, y, W, h, dx, y, W, h); }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 * a; g.fillStyle = '#ff0040'; g.fillRect((rnd(f) - .5) * 30, 0, W, H); g.fillStyle = '#00ffa0'; g.globalAlpha = .12 * a; g.fillRect(0, (rnd(f + 1) - .5) * 30, W, H); g.restore(); }
+function label(s, a, y = 1640, col = '#2bff7a', size = 68) { if (a > 0) glowText(s, W / 2, y, size, col, a); }
+function white(a, col = '#fff') { if (a <= 0) return; g.save(); g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.fillRect(0, 0, W, H); g.restore(); }
+const E1 = ST[12] + VO[12] + .6, ZX = 3.4, ZZ = 5, NX = 6.0; let codeOn = false; function codeWorld(on) { if (on !== codeOn) { swapMat(scene, on); codeOn = on; } }
+function render(t) {
+  const i = t >= E1 ? 13 : sceneIdx(t), k = Math.max(0, t - (ST[i] ?? E1)), cx = W / 2; hideAll(i, k); codeUpd(t);
+  let grade = 'saturate(1.28) contrast(1.07)', bloom = .24, gl = 0, rain = 0, wh = 0;
+  zane.g.scale.setScalar(1);
+  if (!(i === 5 && k > 1.0) && !(i === 11 && k < 6.6)) codeWorld(false);
+  if (!codeOn) swapMat(bakery, false);
+  if (i <= 5) { // ---- CUBEVILLE, a normal day… ----
+    mode('day'); sunAt(5, 3); folk.forEach((f, j) => { const a = t * .12 + j * 2.1, x = Math.cos(a) * 11 - 2, z = Math.sin(a) * 9 - 6; show(f, x, z, -a, 'walk', t + j, 'neutral'); });
+    if (i === 0) { const z = Math.min(ZZ, -7 + k * 2.6), walking = z < ZZ; show(zane, ZX, z, 0, 'holdUp', t, k > 4.3 ? 'wow' : k > 2.9 ? 'lookR' : 'neutral'); if (walking) { const s = Math.sin(t * 8); zane.legL.rotation.x = s * .5; zane.legR.rotation.x = -s * .5; zane.g.position.y = Math.abs(s) * .06; } carry(zane);
+      flyBird(t, 1.6, k, z + 4); flyBird(t, 3.3, k, z + 4); if (k > 4.3) zane.headG.rotation.y = .5;
+      cam(V3(ZX + 1.8, 3.7, z + 9.5), V3(ZX, 3.2, z), 46, t); }
+    else if (i === 1) { codeWorld(false); const on = k > .5 && (k > 2.6 || rnd(Math.floor(t * 14)) > .45); swapMat(bakery, on); gl = k > .5 ? (k < 2.6 ? .8 : .35) : 0;
+      show(zane, ZX, ZZ, Math.PI / 2, 'holdUp', t, k > .7 ? 'scared' : 'wow'); carry(zane); cam(V3(ZX - 3.0, 3.9, ZZ + 8), V3(9, 3.2, ZZ - .5), 48, t, .03 + gl * .06); }
+    else { swapMat(bakery, true); gl = .15;
+      if (i === 2) { const w = ez(cl((k - .6) / 1.8)); show(nova, lerp(8.6, NX, w), ZZ, -Math.PI / 2, w < 1 ? 'walk' : 'idle', t, 'determined'); burstAt(burstN, V3(7.6, 2, ZZ), (k - .4) * .8, .4);
+        show(zane, ZX, ZZ, Math.PI / 2, 'holdUp', t, 'scared'); carry(zane); const p = ez(cl(k / 4)); cam(V3(lerp(3.2, 4.2, p), 1.3, ZZ + lerp(8.5, 7.2, p)), V3(NX + .4, 3.2, ZZ), 50, t); }
+      else if (i === 3) { show(nova, NX, ZZ, -Math.PI / 2, 'talk', t, 'determined'); show(zane, ZX, ZZ, Math.PI / 2, 'holdUp', t, k > 2.9 ? 'wow' : 'neutral'); carry(zane);
+        if (k < 2.0) cam(V3((ZX + NX) / 2, 3.7, ZZ + 9.5), V3((ZX + NX) / 2, 3.5, ZZ), 40, t); else orb(V3(NX, 3.75, ZZ), 6.6, -.62, .05, 36, t); }
+      else if (i === 4) { show(nova, NX, ZZ, -Math.PI / 2, 'idle', t, 'neutral'); nova.armR.rotation.x = -1.35; const hp = handW(nova); cube.g.visible = true; cube.g.position.set(hp.x - .2, hp.y + .45, hp.z); cube.g.scale.setScalar(.55); cube.m.rotation.set(t, t * 1.3, 0); cube.pl.intensity = 6; cube.sp.scale.set(2.6, 2.6, 1);
+        show(zane, ZX, ZZ, Math.PI / 2, 'holdUp', t, 'wow'); carry(zane); const p = ez(cl(k / 3.4)); orb(V3((ZX + NX) / 2, 3.6, ZZ), lerp(9.6, 8.2, p), .05, .06, 38, t); }
+      else { const r = ez(cl(k / .8)); show(nova, NX, ZZ, -Math.PI / 2, 'idle', t, 'smirk'); nova.armR.rotation.x = -1.35; const hp = handW(nova); cube.g.visible = true; cube.g.position.set(hp.x - .2, hp.y + .45, hp.z); cube.g.scale.setScalar(.55 + cl((k - .8) / .3) * .5); cube.m.rotation.set(t, t * 1.3, 0); cube.pl.intensity = 6 + cl((k - .8) / .3) * 30; cube.sp.scale.setScalar(2.6 + cl((k - .8) / .4) * 10);
+        show(zane, ZX, ZZ, Math.PI / 2, 'idle', t, k < .9 ? 'determined' : 'wow'); zane.armL.rotation.x = -1.35 * r; orb(V3((ZX + NX) / 2, 3.6, ZZ), 8.2, .1, .05, 38, t, .02 + (k > .9 ? .1 : 0));
+        if (k > 1.0) codeWorld(true); rain = cl((k - .9) / .8); wh = cl((k - .85) / .15) * (1 - cl((k - 1.0) / .5)) * .9; grade = k > 1 ? 'saturate(1.2) contrast(1.15)' : grade; }
+    }
+  } else if (i === 6 || (i === 7 && k < 2.3)) { // ---- THE REAL WORLD: machine hall ----
+    codeWorld(false); mode('night', 'hall'); const Z = HALL.Z; sunAt(0, Z); hemi.intensity = 1.1; hemi.color.set(0xc8ffe0); renderer.toneMappingExposure = 1.3; pl(0, 0, 6, Z + 9, 0x2bff7a, 40, 20); pl(1, 2, 5, Z + 12, 0xfff0e0, 30, 16); HALL.rings.forEach((r, j) => r.rotation.z = t * (j % 2 ? .3 : -.3));
+    if (i === 6) { const wake = ez(cl((k - .6) / 1.2)), out = ez(cl((k - 2.4) / 1.4)); HALL.heroPod.material.opacity = .16 * (1 - out); show(zane, 0, Z + 6 + out * 2.2, 0, out > 0 && out < 1 ? 'walk' : 'idle', t, k < .8 ? 'sleep' : k < 2.4 ? 'wow' : 'scared', .12 * (1 - out)); zane.headG.rotation.x = (1 - wake) * .45;
+      show(nova, 3.4, Z + 9.6, -.7, 'idle', t, 'neutral');
+      if (k < 2.4) orb(V3(0, 3.6, Z + 6.5), lerp(6.8, 7.4, k / 2.4), .1, .05, 38, t, .015); else { const p = ez(cl((k - 2.4) / 4.6)); cam(V3(lerp(1.5, 6, p), lerp(3.6, 16, p), Z + lerp(16, 24, p)), V3(0, lerp(3.2, 2, p), Z + lerp(7, -10, p)), lerp(46, 56, p), t, .02); } }
+    else { HALL.heroPod.material.opacity = .16; show(zane, 0, Z + 6, 0, 'idle', t, k < 1.2 ? 'determined' : 'sleep', .12); show(nova, 3.4, Z + 7.2, -1.1, 'point', t, 'determined'); orb(V3(1.5, 3.7, Z + 6.6), 9, -.15, .08, 40, t, .015); rain = cl((k - 1.6) / .6) * .6; wh = cl((k - 2.0) / .3) * .8; }
+  } else if (i === 7 || i === 8) { // ---- TRAINING inside the program ----
+    const kk = i === 7 ? k - 2.3 : k + (ST[8] - ST[7] - 2.3); mode('sunset'); grade = 'saturate(1.3) contrast(1.08) hue-rotate(-8deg)'; folk.forEach(f => f.g.visible = false);
+    if (i === 7 || k < 3.0) { sunAt(0, 80); const kx = Math.min(30, -27 + kk * 8.5), ky = runnerY(kx) ?? 10, air = roofY(kx) === null; show(zane, kx, 80, Math.PI / 2, i === 7 && kk < .8 ? 'idle' : air ? 'jump' : 'run', t, 'determined', i === 7 && kk < .8 ? roofY(-27) : ky);
+      if (i === 7 && kk < .8) { place(zane, -27, 80, Math.PI / 2, roofY(-27)); pose2(zane, 'idle', t); } const zx = zane.g.position.x, zy = zane.g.position.y; cam(V3(zx - 2, zy + 3.6, 95), V3(zx + 3, zy + 2.4, 80), 48, t, .03); label('RULES CAN BEND', i === 7 ? cl((kk - .3) / .4) : 0, 1660, '#ffd27a', 70); }
+    else { sunAt(0, 0); const kk2 = k - 3.0, fz = ez(cl((kk2 - .5) / .4)); show(zane, 0, 6, 0, 'idle', t, kk2 < .6 ? 'scared' : 'determined'); zane.armR.rotation.x = -2.6 * cl(kk2 / .4); zane.armL.rotation.x = -.4;
+      falling.forEach((f, j) => { f.visible = true; const ang = j / 7 * 6.28, r = 2.2 + R(j) * 1.4; const yFall = 22 - (kk2 + .2 + R(j) * .3) * 14, yStop = 5.8 + R(j + 2) * 2.4; const y = kk2 < .5 + R(j) * .1 ? yFall : Math.max(yStop, lerp(yFall, yStop, fz)) + Math.sin(t * 2 + j) * .08; f.position.set(Math.cos(ang) * r, Math.max(y, yStop - .01 + (fz < 1 ? 0 : 0)), 6 + Math.sin(ang) * r * .6); f.rotation.set(t * .3 + j, t * .2, 0); });
+      ripple.forEach((r, j) => { const q = ((kk2 - .5) * .9 + j / 3) % 1; if (kk2 < .5) return; r.visible = true; r.position.set(0, 5.4, 6); r.rotation.x = Math.PI / 2; r.scale.setScalar(1 + q * 5); r.material.opacity = (1 - q) * .8; });
+      orb(V3(0, 4.8, 6), 9.5, .3, -.12, 54, t, .02); }
+  } else if (i >= 9 && i <= 11) { // ---- THE CLEANER (night plaza) ----
+    mode('night'); sunAt(0, 0); pl(0, 0, 6, 8, 0xbfd0ff, 20, 22); const CZ = -7; cleaner.g.visible = true; cleaner.g.rotation.y = 0; cleaner.waist.rotation.set(0, 0, 0); cleaner.armL.rotation.set(0, 0, 0); cleaner.armR.rotation.set(0, 0, 0); cleaner.legL.rotation.x = cleaner.legR.rotation.x = 0;
+    if (i === 9) { const land = cl((k - .3) / .5), y = lerp(30, 0, land * land); cleaner.g.position.set(0, y, CZ); cleaner.visor(k > 3.6 ? 'eyeR' : 'eye', t); show(zane, 0, 6, Math.PI, 'idle', t, k < .9 ? 'neutral' : 'scared');
+      if (land >= 1) { const q = cl((k - .8) / .9); shock.visible = q < 1; shock.position.set(0, .2, CZ); shock.scale.setScalar(1 + q * 16); shock.material.opacity = 1 - q; }
+      if (k > 2.2) { cleaner.armR.rotation.x = -1.5; cleaner.armR.rotation.z = -.5; } if (k > 2.6) { burstAt(burstA, V3(-5.5, 2.5, -3), (k - 2.6) * .9, .5); }
+      pl(1, 0, 6, CZ + 2, 0xff2a2a, k > .8 ? 25 : 0, 16); cam(V3(-3.4, 2.2, 15), V3(-1, k < .8 ? 12 : 6.5, CZ), 56, t, .03 + (k > .75 && k < 1.3 ? .35 : 0)); }
+    else if (i === 10) { cleaner.g.position.set(0, 0, CZ); cleaner.visor('eye', t); cleaner.armR.rotation.x = -1.5; cleaner.armL.rotation.x = -1.5; pl(1, 0, 6, CZ + 2, 0xff2a2a, 25, 16);
+      const hand = ez(cl((k - .9) / .4)); show(zane, 0, 6, Math.PI, 'idle', t, k < 1.0 ? 'scared' : 'determined'); zane.armR.rotation.x = -1.6 * hand; zane.armR.rotation.z = .15 * hand;
+      const fz = ez(cl((k - 1.4) / .5)); shots.forEach((s, j) => { const t0 = j * .12, u = cl((k - .3 - t0) / 1.4); if (k < .3 + t0) return; s.visible = true; const sx = (R(j) - .5) * 3, sy = 3.5 + R(j + 4) * 3; const zFly = lerp(CZ + 3, 7, u), zStop = 2.6 + R(j + 2) * 1.2; const z = fz > 0 ? Math.max(zStop, lerp(zFly, zStop, fz)) : zFly; s.position.set(sx * (1 - u * .4), sy - u * .8, Math.min(z, zFly)); s.rotation.set(t * (fz > .5 ? .3 : 4), t * (fz > .5 ? .2 : 3), 0); });
+      if (k > 1.4) ripple.forEach((r, j) => { const q = ((k - 1.4) * .8 + j / 3) % 1; r.visible = true; r.position.set(0, 3.4, 4.6); r.scale.setScalar(1 + q * 4); r.material.opacity = (1 - q) * .9; });
+      const p = cl((k - 1.6) / 3.6); if (k < 1.6) orb(V3(0, 3.6, 5), 7.2, Math.PI + .25, .05, 44, t, .02); else orb(V3(0, 3.6, 4.4), 7.4, Math.PI - .9 + p * 1.8, .08, 46, t, .01); }
+    else { cleaner.visor('eye', t); const kk = k; codeWorld(kk < 6.6); rain = kk < 6.6 ? .3 : 0; grade = 'saturate(1.3) contrast(1.1)';
+      const push = ez(cl((kk - 4.2) / .5)); show(zane, 0, 6, Math.PI, 'idle', t, 'determined'); zane.armR.rotation.x = -1.6; zane.armL.rotation.x = -1.6 * push;
+      const boom = cl((kk - 5.0) / 2.2); cleaner.g.visible = kk < 5.05; cleaner.g.position.set(0, 0, CZ); cleaner.armR.rotation.x = -1.5; burstAt(burstB, V3(0, 7, CZ), (kk - 5.0) * .8, 1.1);
+      shots.forEach((s, j) => { const sx = (R(j) - .5) * 3, sy = 3.5 + R(j + 4) * 3 - .8, zStop = 2.6 + R(j + 2) * 1.2; const back = ez(cl((kk - 4.3) / .7)); if (back >= 1) return; s.visible = true; s.position.set(sx * .6, sy + back * 2, lerp(zStop, CZ + 1, back)); s.rotation.set(t * .3, t * .2, 0); });
+      if (kk < 4.2) orb(V3(0, 4.2, 4), 9.5, Math.PI + .9 - kk * .12, .12, 50, t, .015); else cam(V3(4.5, 3.2, 13), V3(0, 5.5, CZ), 52, t, .02 + (kk > 5 && kk < 5.6 ? .3 : 0));
+      wh = cl((kk - 5.0) / .12) * (1 - cl((kk - 5.15) / .5)) * .8 + cl((kk - 6.4) / .2) * (1 - cl((kk - 6.7) / .5)); }
+  } else if (i === 12) { // ---- the next morning ----
+    mode('day'); sunAt(5, 3); folk.forEach((f, j) => { const a = t * .12 + j * 2.1, x = Math.cos(a) * 11 - 2, z = Math.sin(a) * 9 - 6; show(f, x, z, -a, 'walk', t + j, 'happy'); });
+    const z = Math.min(ZZ, -4 + k * 2.4), walking = z < ZZ; show(zane, ZX, z, 0, 'holdUp', t, k > 5 ? 'smirk' : 'happy'); if (walking) { const s = Math.sin(t * 8); zane.legL.rotation.x = s * .5; zane.legR.rotation.x = -s * .5; } carry(zane);
+    show(nova, 8.2, 8.6, -2.2, 'idle', t, 'smirk'); flyBird(t, 2.2, k, z + 4); flyBird(t, 3.5, k, z + 4); if (k > 4.6) zane.headG.rotation.y = .12;
+    if (k < 4.6) cam(V3(ZX + 2.2, 3.7, z + 10), V3(ZX + .4, 3.2, z), 46, t); else orb(V3(ZX, 3.85, ZZ), 6.4, .05, .04, 36, t, .015);
+  } else { // ---- end card ----
+    mode('night'); sunAt(0, 0); show(zane, 0, 6, 0, 'idle', t, 'smirk'); cam(V3(0, 5, 18), V3(0, 3, 4), 50, t, .02); rain = .5; grade = 'saturate(1.2) contrast(1.1) brightness(.75)';
+  }
+  render3d(); post(C3, { filter: grade, bloom, t, grain: .035 });
+  if (rain > 0) codeRain2D(t, rain); if (gl > 0) glitch2D(t, gl); white(wh, rain > .2 ? '#d8ffe8' : '#fff');
+  if (i === 6 && k < .5) white(1 - k / .5, '#d8ffe8'); if (i === 9 && k < .25) white((1 - k / .25) * .6);
+  if (i === 12 && k > 5.2) { const ex = cx - 46, ey = 1080; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = cl((k - 5.2) / .2) * cl((6.2 - k) / .4); const sg = g.createRadialGradient(ex, ey, 0, ex, ey, 90); sg.addColorStop(0, 'rgba(120,255,170,1)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(ex - 100, ey - 100, 200, 200); g.restore(); }
+  CAPY = 430; if (i < 13) captions(t); else endCta(t, k); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.75)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#2bff7a'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>

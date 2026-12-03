@@ -69,6 +69,8 @@ function shirtTex(kind, col, o = {}) {
       x.fillStyle = 'rgba(0,0,0,.12)'; x.beginPath(); x.roundRect(30, 170, 60, 50, 10); x.fill(); x.beginPath(); x.roundRect(166, 170, 60, 50, 10); x.fill(); x.fillStyle = 'rgba(255,255,255,.06)'; for (let r = 0; r < h; r += 10) x.fillRect(0, r, w, 3); }
     else if (kind === 'tee') { x.fillStyle = o.print || 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(128, 110, 46, 0, 7); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(128, 110, 30, 0, 7); x.fill(); x.fillStyle = 'rgba(0,0,0,.15)'; x.beginPath(); x.arc(128, 0, 40, 0, Math.PI); x.fill(); }
     else if (kind === 'dress') { x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { x.beginPath(); x.arc(14 + i * 30 + (j % 2) * 15, 14 + j * 30, 5, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.moveTo(86, 0); x.lineTo(128, 40); x.lineTo(170, 0); x.fill(); }
+    else if (kind === 'coat') { x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.moveTo(70, 0); x.lineTo(128, 120); x.lineTo(110, 0); x.fill(); x.beginPath(); x.moveTo(186, 0); x.lineTo(128, 120); x.lineTo(146, 0); x.fill(); x.fillStyle = o.inner || '#2b2f3a'; x.beginPath(); x.moveTo(110, 0); x.lineTo(128, 110); x.lineTo(146, 0); x.fill();
+      x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(126, 110, 4, 146); x.fillStyle = '#7a7a86'; for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(142, 140 + i * 36, 6, 0, 7); x.fill(); } x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(0, 200, w, 14); }
     else if (kind === 'suit') { x.fillStyle = '#f2f2f2'; x.beginPath(); x.moveTo(92, 0); x.lineTo(128, 130); x.lineTo(164, 0); x.fill(); x.fillStyle = o.tie || '#c0392b'; x.beginPath(); x.moveTo(120, 10); x.lineTo(136, 10); x.lineTo(140, 110); x.lineTo(128, 130); x.lineTo(116, 110); x.fill(); }
   });
 }
@@ -87,7 +89,7 @@ function addHair(headG, style, col) {
     spike(.6 * s, .26, V3(0, top + .3, -.05), V3(.05, 1, -.45));
     const fr = rbox(1.15, .2, .3, m, .1); fr.position.set(0, top - .02, .5); fr.rotation.x = -.25; hg.add(fr); }
   else if (style === 'swoop') { cap(.6); back(-.3); const f = rbox(1.2, .34, .5, m, .16); f.position.set(.12, top - .02, .38); f.rotation.z = -.22; hg.add(f); const f2 = rbox(.7, .3, .4, m, .14); f2.position.set(.46, top - .2, .4); f2.rotation.z = -.6; hg.add(f2); }
-  else if (style === 'bob') { cap(.62); const b = rbox(HEAD_R * 2.25, .95, 1.35, m, .28); b.position.set(0, top - .5, -.08); hg.add(b); const f = rbox(1.2, .26, .3, m, .12); f.position.set(0, top - .06, .52); hg.add(f); }
+  else if (style === 'bob') { cap(.62); const b = rbox(HEAD_R * 2.15, .8, .85, m, .3); b.position.set(0, top - .5, -.38); hg.add(b); const f = rbox(1.1, .2, .26, m, .1); f.position.set(.08, top - .02, .52); f.rotation.z = -.12; hg.add(f); }
   else if (style === 'ponytail') { cap(.62); back(-.2); const p = rbox(.36, .9, .36, m, .16); p.position.set(0, top - .4, -.85); p.rotation.x = .4; hg.add(p); const tie = rbox(.26, .14, .26, smat('#ff4f7a'), .06); tie.position.set(0, top - .02, -.72); hg.add(tie); }
   else if (style === 'afro') { for (let i = 0; i < 14; i++) { const a = R(i) * 6.28, e = R(i + 3) * 1.2; const s = new THREE.Mesh(new THREE.SphereGeometry(.38 + R(i + 5) * .12, 16, 12), m); s.position.set(Math.cos(a) * Math.cos(e) * .55, top + .05 + Math.sin(e) * .35, Math.sin(a) * Math.cos(e) * .5 - .08); s.castShadow = true; hg.add(s); } }
   else if (style === 'bald') { }
@@ -119,6 +121,9 @@ function avatar(o = {}) {
   const torso = new THREE.Mesh(rboxGeo(1.2, 1.28, .66, .16), [side, side, side, side, front, side]); torso.castShadow = true; torso.position.y = .64; torsoG.add(torso);
   const belt = rbox(1.22, .14, .68, smat(o.belt || '#2a2a2a'), .06); belt.position.y = .06; if (o.shirtKind !== 'dress') torsoG.add(belt);
   if (o.shirtKind === 'dress') { const sk = new THREE.Mesh(new THREE.CylinderGeometry(.62, .95, .85, 24), side); sk.position.y = -.2; sk.castShadow = true; torsoG.add(sk); }
+  let coatTail = null; if (o.shirtKind === 'coat') { coatTail = new THREE.Group(); torsoG.add(coatTail); for (const sx of [-1, 1]) { const tl = rbox(.62, 1.15, .7, side, .1); tl.position.set(sx * .31, -.52, -.02); coatTail.add(tl); } const col = rbox(1.3, .34, .74, side, .12); col.position.y = 1.18; torsoG.add(col); }
+  { const st = cvTex(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); });
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .03; blob.renderOrder = -1; g.add(blob); o._blob = blob; }
   if (o.hood) { const hd = rbox(1.05, .42, .38, side, .17); hd.position.set(0, 1.26, -.3); torsoG.add(hd); }
   const neck = rbox(.4, .16, .4, skinM, .08); neck.position.y = 1.32; torsoG.add(neck);
   const sleeveM = o.sleeve === 'short' ? smat('#fff', { map: splitTex(sCol, skin, .34) }) : side;
@@ -137,7 +142,7 @@ function avatar(o = {}) {
   if (o.headphones) { const hm = smat(o.headphones, { roughness: .35 }); const band = new THREE.Mesh(new THREE.TorusGeometry(HEAD_R + .14, .07, 10, 32, Math.PI), hm); band.position.y = .02; band.castShadow = true; hairG.add(band);
     for (const sx of [-1, 1]) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .2, 24), hm); cup.rotation.z = Math.PI / 2; cup.position.set(sx * (HEAD_R + .1), .02, 0); hairG.add(cup); const pad = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .06, 20), smat('#f5f5f5')); pad.rotation.z = Math.PI / 2; pad.position.set(sx * (HEAD_R + .22), .02, 0); hairG.add(pad); } }
   if (o.backpack) { const bp = rbox(.95, 1.05, .45, smat(o.backpack), .18); bp.position.set(0, .72, -.55); torsoG.add(bp); const pk = rbox(.7, .45, .14, smat(o.backpack2 || '#222'), .08); pk.position.set(0, .5, -.8); torsoG.add(pk); }
-  const ch = { g, legL, legR, armL, armR, headG, torsoG, faceM, face: ft, fopts, mood: 'neutral', capeP: null, hairG };
+  const ch = { g, legL, legR, armL, armR, headG, torsoG, faceM, face: ft, fopts, mood: 'neutral', capeP: null, hairG, blob: o._blob, coatTail };
   ch.setMood = (m) => { if (m === ch.mood) return; ch.mood = m; drawFace(ft.userData.x, 512, 256, m, fopts); ft.needsUpdate = true; };
   ch.handR = () => { const v = V3(0, -1.14, 0); armR.localToWorld(v); return v; };
   return ch;
@@ -150,6 +155,7 @@ function pose2(ch, act, t, amt = 1) {
   const s = Math.sin(t * (act === 'run' ? 14 : 8));
   if (act === 'walk' || act === 'run') { ch.g.position.y += Math.abs(s) * (act === 'run' ? .18 : .08); ch.torsoG.rotation.x = act === 'run' ? .18 : .04; }
   else if (act === 'idle') { ch.torsoG.position.y = 1.28 + Math.sin(t * 2.2) * .015; }
+  if (ch.coatTail) ch.coatTail.rotation.x = (act === 'run' || act === 'jump' || act === 'fall') ? .5 : (act === 'walk' ? .12 : 0);
   if (act === 'press') { const q = cl3(amt); ch.armR.rotation.x = -1.35 + q * .35; ch.armR.rotation.z = .12; ch.headG.rotation.x = .35; ch.torsoG.rotation.x = .12; }
   else if (act === 'wave') { ch.armR.rotation.z = 2.5 + Math.sin(t * 9) * .35; ch.headG.rotation.z = -.08; }
   else if (act === 'flail') { ch.armL.rotation.z = -2.2 + Math.sin(t * 17) * .7; ch.armR.rotation.z = 2.2 - Math.sin(t * 17 + 1) * .7; ch.legL.rotation.x = Math.sin(t * 15) * .7; ch.legR.rotation.x = -Math.sin(t * 15) * .7; }
