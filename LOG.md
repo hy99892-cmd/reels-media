@@ -126,5 +126,5 @@ Combined NEW ideas (merged from several reels):
 - PLAN for 2026-12-04 (Friday, told to the user): 14:30 motivational 2D = "The 101st strike" (stickman hits a boulder 100 times, everyone laughs, the 101st splits it — lkanimator lessons: full-screen word slams, slanted text strips, colour journey, non-stop motion); 18:00 imaginative 2D = "What if Wi-Fi existed in ancient Babylon?" (funny what-if, Fusha captions). Use these two unless the user changes them.
 - reel_14 — "The 101st strike" (MOTIVATIONAL, lkanimator lessons: slanted text strips, full-screen 99/100/101 slam cards, colour journey, faceted boulder whose hidden cracks glow) — scheduled 2026-12-04 14:30.
 - reel_15 — "What if ancient Babylon had Wi-Fi?" (IMAGINATIVE funny what-if: king climbs the ziggurat for 1 bar, laws posted with #NoStealingGoats, Hanging Gardens most liked, 5-minute message arrives by donkey in 3 days, empire battery dies, everyone looks up, astronomy) — scheduled 2026-12-04 18:00. Hijaz-scale oud plucks + darbuka groove.
-- 2026-12-04 is now FULL (12:00 cubeville_03 — moved from 10:00, 14:30 reel_14, 18:00 reel_15).
-- !! USER RULE 2026-12-03 23:36: Cubeville always at 12:00 noon (see pipeline/README.md 'Posting times v3').
+- 2026-12-04 is now FULL (11:00 reel_14 motivational, 14:30 cubeville_03, 18:00 reel_15).
+- !! USER RULE 2026-12-03 23:38 (final): 11:00 motivational, afternoon (15:00 / Thu-Fri 14:30) Cubeville, evening imaginative — see pipeline/README.md 'Posting times v4'.

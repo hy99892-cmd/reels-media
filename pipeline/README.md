@@ -81,3 +81,8 @@ Lines must look professional: smooth curves (quadratic smoothing through many po
 ## Posting times v3 (user 2026-12-03 23:36) — OVERRIDES v2
 - Cubeville (Roblox-style) ALWAYS at 12:00 noon, every day.
 - Sat–Wed: 12:00 Cubeville, 15:00 motivational, 21:00 imaginative. Thu & Fri: 12:00 Cubeville, 14:30 motivational, 18:00 imaginative.
+
+## Posting times v4 (user 2026-12-03 23:38, corrected his v3 message) — OVERRIDES v2/v3
+- 11:00 every day = MOTIVATIONAL (back to 11, not 12).
+- Afternoon slot = CUBEVILLE: Sat–Wed 15:00, Thu & Fri 14:30.
+- Evening = IMAGINATIVE: Sat–Wed 21:00, Thu & Fri 18:00.
