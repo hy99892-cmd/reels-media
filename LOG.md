@@ -13,6 +13,9 @@
 - reel_10 — "The wanderer in the fog" (ref hwoarrangg: walks for days in fog, footsteps behind him, turns: a masked figure where he stood; ends at the mask) — REJECTED by user (no clear idea). Kept as a Metricool DRAFT, do NOT publish or reschedule.
 
 - reel_11 — "The time shop" (free choice: a shop that buys time; young man sells 10 years for gold, comes back old and can't buy back one day; 'every hour you waste, you're selling it') — 2026-12-02 21:00 Baghdad
+- cubeville_01 — "The clock that stopped" (Cubeville standalone story) — 2026-12-03 10:00 Baghdad
+- reel_12 — "Giants of shadow" (MOTIVATIONAL, from [PRIORITY] idea: giants FAILURE / WHAT WILL PEOPLE SAY? / TOO LATE grow when he steps back; he raises his hand and the giant copies him; turns: only a small lamp; lifts the lamp high and the giants fall tiny to his feet; 'every giant you fear is your own shadow') — 2026-12-03 14:30 Baghdad
+- reel_13 — "The black hole" (IMAGINATIVE/sci-fi, from [PRIORITY] idea: hook 'The problem is... you.'; astronaut drifts into a black hole blaming stars/ship/luck, orbited by TOMORROW / ONE MORE VIDEO / 3 A.M.; at the edge the hole is a mirror with his own face; lets go and fires his engine; 'so is the way out') — 2026-12-03 18:00 Baghdad
 
 # Ideas queue
 ## PRIORITY — Qubara 3D block-city series (user 2026-12-02 DM, ref zaylento / animates_stickman). 3rd daily reel = this series once he approves ep.1
@@ -38,9 +41,7 @@
 - Un paso de luz (ref: zoa.studio_): one step of light — a red glowing figure, each step lights the ground.
 - 5am secrets (ref: 5am.secrets 'What's holding you back'): stick figure walking toward a light, chains.
 ## PRIORITY — from the user's reels (sent 2026-12-01 03:00, answered in DM 2026-12-01 evening). Make these first:
-- [PRIORITY] Giants of shadow (ref: imagine.brandlab "الخوف!" 164K, 34s): our figure in a dark room, surrounded by huge black giants, each labeled a fear (TOO LATE / WHAT WILL PEOPLE SAY / FAILURE / REJECTION / STARTING FROM ZERO) with Arabic under; he shrinks, then turns around: a lamp behind him is casting his own shadow into giants; he walks toward the light and they shrink to nothing. Ending: "Every giant you feared… was your own shadow." Music calm → swells at the turn. (fiction)
 - [PRIORITY] Nobody asked who (ref: talesmelting "KIND" 869K, 12s, text-only, no narration): a small kid at a desk is asked "What do you want to be?"; as he grows, other hands write titles in his notebook (DOCTOR, RICH, FAMOUS, INFLUENCER), he crosses each out, crumples the page; final page: he draws himself giving his umbrella to a stranger in the rain. Ending: "They asked what you'll be. Nobody asked who." Keep it SHORT (15–20s) so it loops. (fiction)
-- [PRIORITY] The black hole (ref: focus_xsf "THE PROBLEM IS YOU" 250K, 20s): open on black screen, white text "THE PROBLEM IS…" + red "YOU." (shock hook), then our figure drifts in space toward a black hole; every excuse (TOMORROW, PHONE, 3AM SCROLL) floats by and pulls him closer; at the edge the black hole becomes a mirror — his own face. Ending: "The problem is you. So is the way out." Epic rising drums, very few words. (fiction)
 ## New ideas (research 2026-12-01 evening) — our own scripts, don't copy
 - [TREND] The edge gets higher: two figures at a cliff gap; the Overthinker steps back each day and the edge visibly rises/gap widens (day counter), the Doer jumps on day 1 while the gap is small. Ending: "Every step back makes the jump bigger." (fiction; trend: neuronvisuals overthinker-vs-doer 2M likes)
 - The open cage: a man hangs pictures, adds a sofa, a TV in a cozy room; camera pulls back — the room is a birdcage hanging over a huge open world, and the cage door was open the whole time. Ending: "The door was never locked. You just made it comfortable." (fiction; trend: comfort-zone cage reels ~100K)
@@ -85,3 +86,5 @@
 
 CUBEVILLE APPROVED (user 2026-12-03: one Cubeville video daily at 10:00).
 !! USER RULE 2026-12-03 (repeated, emphatic): Cubeville videos are NOT episodes/parts of a series. Each is a brand-new COMPLETE standalone story (60-120 s) — no 'episode N', no 'part', no cliffhanger to a next video, nothing that needs an earlier video. Never write 'episode' in captions or on screen.
+- reel_12 new (pipeline/reel_12): giant() projected-shadow silhouettes (pose-driven fig() in black with canvas g.filter blur passes + smoke wisps + red eyes + optional red rim), room() lantern-lit brick wall + perspective plank floor, lantern() with flickering flame, lightCone() volumetric beam with dust motes ('lighter' blending), shadow that shrinks to a pool as the light is lifted, zoom-out reveal of an off-screen object. WARNING: g.filter blur is very slow in headless Chrome (~0.5–1 fps) — budget ~35 min for a 48 s reel or use fewer blur passes.
+- reel_13 new (pipeline/reel_13): blackHole() with lensed accretion disk (back half, lensed arc over the top, photon ring, Doppler-bright side, orbiting particles), infall() spiral streaks, nebulaBG(), astro() astronaut (helmet visor, backpack, jet flame), floating calendar/phone/clock objects, mirror surface with a reflected front-facing helmet face.
