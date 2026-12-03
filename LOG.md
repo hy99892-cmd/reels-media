@@ -90,3 +90,5 @@ CUBEVILLE APPROVED (user 2026-12-03: one Cubeville video daily at 10:00).
 - reel_13 new (pipeline/reel_13): blackHole() with lensed accretion disk (back half, lensed arc over the top, photon ring, Doppler-bright side, orbiting particles), infall() spiral streaks, nebulaBG(), astro() astronaut (helmet visor, backpack, jet flame), floating calendar/phone/clock objects, mirror surface with a reflected front-facing helmet face.
 
 !! USER RULE 2026-12-03 (Cubeville v2): plain cubes look primitive — use avatar.js game-avatar characters, a different main character look every story, brighter lighting + more motion, funny+mysterious stories (famous film genres retold as ORIGINAL stories), max 2 min. Template: pipeline/cubeville/s02. See pipeline/cubeville/README.md 'v2 LOOK'.
+- PUBLISHED/SCHEDULED: cubeville_03 "The Glitch" (Cubeville v3, Matrix-inspired original) → 2026-12-04 10:00 (user approved). cubeville_02 "The toaster that pressed back" = user found the story boring; keep as draft, not scheduled.
+- RESERVED: 2026-12-04 10:00 is taken by cubeville_03.
