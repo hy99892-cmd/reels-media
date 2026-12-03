@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="lib2.js"></script><script src="lib3.js"></script>
+<script>
+// ---------- reel_13: "The black hole" ----------
+// New technique: black hole with a gravitationally-lensed accretion disk (back half, lensed arc over the top, photon ring,
+// Doppler-bright side, orbiting particle stream), spiral infall streaks, and a mirror surface with a reflected face.
+const BHX=540,BHY=1250,HOT='255,170,80';
+function nebulaBG(t,a=1){g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
+ [[200,700,500,'90,40,140'],[900,1500,600,'30,60,140'],[700,300,420,'120,40,80'],[150,1700,450,'40,30,110']].forEach(([x,y,r,c],j)=>{
+  const gx=x+Math.sin(t*.1+j)*30,gy=y+Math.cos(t*.08+j)*20;const gr=g.createRadialGradient(gx,gy,10,gx,gy,r);gr.addColorStop(0,`rgba(${c},.22)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(gx-r,gy-r,2*r,2*r)});g.restore()}
+function infall(t,a,x,y,R,n=70){ // spiral streaks into the hole
+ if(a<=0)return;g.save();g.globalCompositeOperation='lighter';
+ for(let j=0;j<n;j++){const ph=(t*.18+rnd(j))%1;const r=R*(1-ph)+20;const an=rnd(j+3)*6.28+ph*5;
+  const px=x+Math.cos(an)*r,py=y+Math.sin(an)*r*.55;const an2=an-.18,r2=r+30;const qx=x+Math.cos(an2)*r2,qy=y+Math.sin(an2)*r2*.55;
+  g.globalAlpha=a*ph*(1-ph)*2.2;stroke('rgba(200,220,255,.9)',2,8);g.beginPath();g.moveTo(qx,qy);g.lineTo(px,py);g.stroke()}g.restore()}
+function diskPass(x,y,r,t,front,a){ // particles + rings of the accretion disk, back or front half
+ g.save();g.globalCompositeOperation='lighter';
+ for(let ring=0;ring<26;ring++){const rr=r*(1.35+ring*.085);g.globalAlpha=a*(.10+.08*Math.sin(ring*1.7+t))*(1-ring/30);
+  g.strokeStyle=`rgba(${HOT},1)`;g.lineWidth=5;g.beginPath();g.ellipse(x,y,rr,rr*.2,-.08,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke()}
+ for(let j=0;j<260;j++){const rr=r*(1.3+rnd(j)*2.2);const sp=1.6/Math.sqrt(rr/r);const an=rnd(j+7)*6.283+t*sp;const s=Math.sin(an);
+  if(front!==(s>0))continue;const px=x+Math.cos(an)*rr,py=y+s*rr*.2-Math.cos(an)*rr*.08*.5;
+  const dop=.55+.45*Math.cos(an+1.2);g.globalAlpha=a*dop*(1-(rr/r-1.3)/2.4);g.fillStyle=dop>.7?'#fff2d6':`rgb(${HOT})`;g.beginPath();g.arc(px,py,1.4+rnd(j+2)*2.6,0,7);g.fill()}
+ g.restore()}
+function blackHole(x,y,r,t,a=1,{mirror=0}={}){if(a<=0)return;g.save();g.globalAlpha=a;
+ const halo=g.createRadialGradient(x,y,r*.9,x,y,r*4.2);halo.addColorStop(0,`rgba(${HOT},.35)`);halo.addColorStop(.3,'rgba(255,120,60,.10)');halo.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=halo;g.fillRect(x-r*4.2,y-r*4.2,r*8.4,r*8.4);
+ diskPass(x,y,r,t,false,a);
+ // lensed arc (the far side of the disk bent over the top and under the bottom)
+ g.save();g.globalCompositeOperation='lighter';for(let j=0;j<10;j++){const rr=r*(1.12+j*.07);g.globalAlpha=a*(.42-j*.035);g.strokeStyle=j<2?'#fff0d0':`rgba(${HOT},1)`;g.lineWidth=j<2?4:6;g.shadowColor=`rgb(${HOT})`;g.shadowBlur=20;
+  g.beginPath();g.ellipse(x,y,rr,rr*.98,0,Math.PI*1.02,Math.PI*1.98);g.stroke();g.globalAlpha*=.35;g.beginPath();g.ellipse(x,y,rr*.96,rr*.9,0,Math.PI*.1,Math.PI*.9);g.stroke()}g.restore();
+ // shadow sphere
+ g.fillStyle='#000';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+ if(mirror>0){g.save();g.globalAlpha=a*mirror;const mg=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);mg.addColorStop(0,'#cfd8e6');mg.addColorStop(.5,'#5d6878');mg.addColorStop(1,'#1a1f28');g.fillStyle=mg;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.globalAlpha=a*mirror*.5;stroke('#fff',2,0);for(let j=0;j<3;j++){const k=((t*.5+j/3)%1);g.globalAlpha=a*mirror*.35*(1-k);g.beginPath();g.arc(x,y,r*k,0,7);g.stroke()}g.restore()}
+ stroke('#fff4dc',3,18);g.globalAlpha=a*.9;g.beginPath();g.arc(x,y,r*1.03,0,7);g.stroke();
+ diskPass(x,y,r,t,true,a);
+ g.restore()}
+// astronaut: stick body + helmet + backpack (+ jet flame)
+function astro(x,y,s,pose,{a=1,rot=0,flame=0,t=0,mood='neutral',col='#e8eef7'}={}){if(a<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.translate(-x,-y);
+ const p=pose,hx=x+p.h[0]*s,hy=y+p.h[1]*s;
+ if(flame>0){g.save();g.globalCompositeOperation='lighter';const bx=x+(p.n[0]-18)*s,by=y+(p.n[1]+50)*s;const L=(90+30*Math.sin(t*40))*flame*s;
+  const fg=g.createLinearGradient(bx,by,bx-L*.2,by+L);fg.addColorStop(0,'rgba(255,255,230,1)');fg.addColorStop(.3,'rgba(120,200,255,.9)');fg.addColorStop(1,'rgba(60,120,255,0)');
+  g.fillStyle=fg;g.beginPath();g.moveTo(bx-12*s,by);g.quadraticCurveTo(bx-L*.15,by+L*.6,bx-L*.2,by+L);g.quadraticCurveTo(bx+8*s,by+L*.5,bx+12*s,by);g.fill();g.restore()}
+ // backpack
+ g.save();g.globalAlpha*=a;g.fillStyle='#1a1f28';stroke('#9aa6b8',3*s/1.2,8);const bx=x+(p.n[0]-30)*s,by=y+(p.n[1]+4)*s;rrect(bx,by,24*s,50*s,6*s);g.fill();g.stroke();g.restore();
+ fig(x,y,s,pose,{alpha:a,color:col,glow:16,mood,face:0});
+ g.save();g.globalAlpha*=a;stroke('#cfe3ff',4,16);g.fillStyle='rgba(120,170,255,.12)';g.beginPath();g.arc(hx,hy,31*s,0,7);g.fill();g.stroke();
+ g.globalAlpha*=.6;stroke('#fff',3,0);g.beginPath();g.arc(hx,hy,24*s,Math.PI*1.15,Math.PI*1.45);g.stroke();g.restore();
+ g.restore()}
+P.float={h:[0,-172],n:[0,-150],hip:[0,-84],le:[-32,-132],re:[32,-128],lh:[-52,-108],rh:[54,-104],lk:[-22,-46],rk:[18,-40],lf:[-30,-6],rf:[30,0]};
+P.blame={h:[0,-172],n:[0,-150],hip:[0,-84],le:[-30,-124],re:[44,-158],lh:[-36,-90],rh:[86,-188],lk:[-16,-44],rk:[16,-42],lf:[-24,-4],rf:[24,0]};
+P.grab={h:[0,-172],n:[0,-150],hip:[0,-84],le:[-40,-150],re:[40,-150],lh:[-70,-170],rh:[70,-170],lk:[-16,-44],rk:[16,-42],lf:[-24,-4],rf:[24,0]};
+P.fly={h:[22,-170],n:[16,-148],hip:[0,-84],le:[40,-150],re:[30,-140],lh:[60,-188],rh:[66,-176],lk:[-10,-44],rk:[8,-40],lf:[-22,-4],rf:[-6,6]};
+// floating objects
+function calendarObj(x,y,s,a,rot){g.save();g.globalAlpha*=a;g.translate(x,y);g.rotate(rot);g.scale(s,s);g.fillStyle='#0d1018';rrect(-50,-55,100,110,10);g.fill();stroke('#dfe6f2',3,10);g.stroke();g.fillStyle=RED;g.fillRect(-50,-55,100,26);
+ g.fillStyle='#fff';g.font='900 46px Mont';g.textAlign='center';g.textBaseline='middle';g.fillText('∞',0,14);g.restore()}
+function phoneObj(x,y,s,a,rot,t){g.save();g.globalAlpha*=a;g.translate(x,y);g.rotate(rot);g.scale(s,s);g.fillStyle='#0b0d12';rrect(-34,-62,68,124,12);g.fill();stroke('#cfd6e6',3,10);g.stroke();
+ g.save();rrect(-28,-54,56,108,8);g.clip();for(let j=0;j<5;j++){const yy=-54+((j*34-t*90)%170+170)%170-20;g.fillStyle=j%2?'rgba(160,90,140,.7)':'rgba(90,120,190,.7)';g.fillRect(-26,yy,52,28)}g.restore();
+ g.fillStyle='#fff';g.beginPath();g.moveTo(-8,-10);g.lineTo(12,0);g.lineTo(-8,10);g.fill();g.restore()}
+function clockObj(x,y,s,a,rot){g.save();g.globalAlpha*=a;g.translate(x,y);g.rotate(rot);g.scale(s,s);g.fillStyle='#0d1018';g.beginPath();g.arc(0,0,50,0,7);g.fill();stroke('#dfe6f2',3,10);g.stroke();
+ for(let q=0;q<12;q++){const an=q/12*6.283;line(Math.cos(an)*40,Math.sin(an)*40,Math.cos(an)*46,Math.sin(an)*46,'#dfe6f2',2,1,0)}
+ line(0,0,Math.cos(-Math.PI/2+Math.PI/2)*30,Math.sin(0)*30,RED,5,1,8);line(0,0,0,-38,'#fff',3,1,6);g.restore()}
+function render(t){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.filter='none';g.globalCompositeOperation='source-over';
+ const i=sceneIdx(t),k=t-ST[i],fin=cl(k/.35),cx=W/2;
+ bg('#05060c');CAPY=560;
+ if(i===0){ // shock hook: black, a faint ring breathing
+  CAPY=860;const p=.5+.5*Math.sin(t*3);g.save();g.globalAlpha=.25+.2*p;stroke(`rgb(${HOT})`,3,30);g.beginPath();g.arc(cx,1300,160+20*p,0,7);g.stroke();g.restore();
+  if(k>1.3)flash(t,ST[0]+1.35,.25,.35,'255,60,40');
+ } else if(i<=6){
+  const kk=t-ST[1];
+  let z=lerp(1,1.12,cl(kk/18)),sh=0;if(i===6)sh=8*cl(k/2);
+  cam(z,BHX,BHY,sh,t);
+  stars(t,.8,160,0,-kk*6);nebulaBG(t,.9);
+  infall(t,.7+(i>=6?.5:0),BHX,BHY,700);
+  blackHole(BHX,BHY,135,t*(i===6?1.6:1),cl(kk/1.2));
+  if(i===1)flash(t,ST[1],.4,.7,'255,200,140');
+  // astronaut spiral path
+  const prog=cl(kk/(ST[7]-ST[1]));const rr=lerp(470,260,ease(prog))-(i===6?ease(cl(k/3))*60:0);const an=lerp(.35,1.15,prog)+(i===6?k*.25:0);
+  const ax=BHX+Math.cos(an)*rr+40,ay=BHY+Math.sin(an)*rr*.6+180;
+  const pose=i===3?P.blame:i===6?P.grab:P.float;
+  astro(ax,ay,1.3,pose,{rot:Math.sin(t*.6)*.25+(i===6?k*.3:0),t,mood:i===3?'angry':i>=5?'sad':'neutral'});
+  if(i===2){const d=1+Math.floor(cl(k/2.3)*364);glowText('DAY '+d,cx,1800,56,'#aab',fin)}
+  if(i===3){[['THE STARS',250,1000,.2],['MY SHIP',850,1130,.9],['MY LUCK',290,1680,1.7]].forEach(([s,x,y,d])=>glowText(s,x,y,48,RED,cl((k-d)/.3)*(.7+.3*Math.sin(t*8))));
+   // broken ship drifting
+   g.save();g.globalAlpha=cl((k-.9)/.4);g.translate(860,1020);g.rotate(t*.2);stroke('#9aa6b8',4,10);g.beginPath();g.moveTo(-60,0);g.lineTo(40,-24);g.lineTo(60,0);g.lineTo(40,24);g.closePath();g.stroke();line(-60,0,-90,-30,'#9aa6b8',3,1,0);g.restore()}
+  if(i>=4){ // the feeding objects orbit the hole
+   const objs=[[calendarObj,'TOMORROW',0],[phoneObj,'ONE MORE VIDEO',2.1],[clockObj,'3 A.M.',4.2]];
+   objs.forEach(([fn,lb,o],j)=>{const app=cl((t-ST[4]-j*.4)/.6);let orr=lerp(330,300,prog),oa=o+t*(i===6?.9:.35);
+    if(i===6){orr*=lerp(1,.5,ease(cl(k/3)))}
+    const ox=BHX+Math.cos(oa)*orr,oy=BHY+Math.sin(oa)*orr*.42+(Math.sin(oa)>0?60:-20);
+    const sc=1.1+.25*Math.sin(oa);fn(ox,oy,sc,app,Math.sin(t+j)*.4,t);
+    if(i>=5){const la=cl((t-ST[5]-j*.65)/.3);glowText(lb,ox,oy+95*sc,38,RED,la)}
+    if(i===6){g.save();g.globalAlpha=.35*app;stroke('#cfe3ff',2,8);g.setLineDash([6,8]);g.beginPath();g.moveTo(ax+50,ay-180);g.lineTo(ox,oy);g.stroke();g.restore()}});
+  }
+  g.restore();
+ } else if(i<=9){ // the edge -> mirror -> face
+  const kk=t-ST[7];const z=lerp(1.5,2.6,ease(cl(kk/3)));
+  cam(z,BHX,BHY,i===8&&k<.4?6:0,t);stars(t,.6,120);nebulaBG(t,.6);
+  const mir=i>=8?ease(cl((t-ST[8])/.8)):0;
+  blackHole(BHX,BHY,135,t,1,{mirror:mir});
+  // reflection: astronaut face inside the mirror
+  if(mir>0){g.save();g.beginPath();g.arc(BHX,BHY,133,0,7);g.clip();g.globalAlpha=mir;
+   const fz=i===9?lerp(.7,1.15,ease(cl(k/2))):.7;g.translate(BHX,BHY+40*fz);g.scale(fz,fz);
+   // helmet + face (front)
+   g.fillStyle='rgba(20,30,50,.85)';g.beginPath();g.arc(0,-40,105,0,7);g.fill();stroke('#cfe3ff',6,20);g.stroke();
+   g.fillStyle='#e8eef7';g.shadowColor='#e8eef7';g.shadowBlur=20;g.beginPath();g.arc(0,-40,62,0,7);g.fill();g.shadowBlur=0;
+   g.fillStyle='#050505';const blink=(i===9&&k>1.6&&k<1.75)?.2:1;g.beginPath();g.ellipse(-22,-50,7,10*blink,0,0,7);g.ellipse(22,-50,7,10*blink,0,0,7);g.fill();
+   stroke('#050505',5,0);g.beginPath();g.moveTo(-34,-72);g.lineTo(-12,-66);g.moveTo(34,-72);g.lineTo(12,-66);g.stroke();
+   g.beginPath();g.arc(0,-6,14,Math.PI*1.15,Math.PI*1.85);g.stroke();
+   g.globalAlpha=mir*.5;stroke('#fff',4,0);g.beginPath();g.arc(0,-40,88,Math.PI*1.1,Math.PI*1.4);g.stroke();g.restore()}
+  // his own small figure at the edge, looking in (bottom, back to us)
+  astro(BHX+20,BHY+215,.45,P.float,{rot:-.1,t,a:i===7?1:i===8?.9:.9*(1-cl(k/.5))});
+  g.restore();
+  if(i===8)flash(t,ST[8],.35,.6,'220,230,255');
+  if(i===9&&k>.6){glowText('YOU',cx,1830,90,RED,cl((k-.6)/.3))}
+ } else if(i===10){ // let go + ignite
+  const z=lerp(1.25,1,ease(cl(k/1)));cam(z,BHX,BHY,k>1.6&&k<2.4?12:0,t);stars(t,.9,170,0,-k*40);nebulaBG(t,.8);
+  blackHole(BHX,BHY,135,t,1);
+  const go=ease(cl((k-1.7)/1.6));
+  [[calendarObj,0],[phoneObj,2.1],[clockObj,4.2]].forEach(([fn,o],j)=>{const u=ease(cl((k-.2-j*.15)/1.4));const sx=BHX+Math.cos(o)*300,sy=BHY+Math.sin(o)*130;fn(lerp(sx,BHX,u),lerp(sy,BHY,u),lerp(1.1,.1,u),1-u,u*6,t)});
+  const ax=lerp(620,820,go),ay=lerp(1560,1000,go);
+  astro(ax,ay,1.1,mix(P.grab,P.fly,cl(k/1.5)),{rot:lerp(0,.5,cl(k/1.5)),flame:cl((k-1.6)/.2),t,mood:'angry'});
+  if(k>1.6)sparks(ax-30,ay-60,ST[10]+1.65,t,40,'#9fd0ff',500);
+  g.restore();if(k>1.6&&k<1.9)flash(t,ST[10]+1.65,.3,.5,'170,210,255');
+ } else if(i<=12){ // flying out toward a new star
+  const kk=t-ST[11];cam(lerp(1,1.08,kk/4),cx,1200);streaks(t,.9,880,960,'200,220,255');stars(t,.7,120,0,kk*80);nebulaBG(t,.7);
+  blackHole(lerp(260,170,kk/4),lerp(1700,1820,kk/4),lerp(70,45,kk/4),t,.9);
+  sun(880,960,lerp(40,70,kk/4),1,t);
+  const ax=lerp(440,560,kk/4),ay=lerp(1460,1330,kk/4);
+  astro(ax,ay,1.4,P.fly,{rot:.55,flame:1,t,mood:'calm',col:i===12?'#ffe7b0':'#e8eef7'});
+  if(i===12)rays(880,960,.6,t,'#ffd9a0',110);
+  g.restore();if(i===11)lightWipe(t,ST[11]-.25,.55,'200,225,255');if(i===12)flash(t,ST[12],.3,.35,'255,230,180');
+ } else { // CTA
+  stars(t,.7,120);nebulaBG(t,.6);cam(1,cx,1250);blackHole(cx,1300,95,t,.9);astro(cx+230,1150,.9,P.fly,{rot:.5,flame:1,t,mood:'calm'});g.restore();cta(t,k);
+ }
+ dust(t,.3);captions(t);finish(t);
+}
+</script></body></html>
