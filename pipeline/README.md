@@ -77,3 +77,7 @@ Lines must look professional: smooth curves (quadratic smoothing through many po
 - Sat–Wed: 10:00 Cubeville standalone story (NOT an episode/series — see pipeline/cubeville/README.md) (peak-views hour, user's request), 15:00 motivational, 21:00 imaginative/sci-fi.
 - Thu & Fri: 10:00 Cubeville, 14:30 motivational, 18:00 imaginative.
 - Build Cubeville first each morning (morning task now starts 06:11).
+
+## Posting times v3 (user 2026-12-03 23:36) — OVERRIDES v2
+- Cubeville (Roblox-style) ALWAYS at 12:00 noon, every day.
+- Sat–Wed: 12:00 Cubeville, 15:00 motivational, 21:00 imaginative. Thu & Fri: 12:00 Cubeville, 14:30 motivational, 18:00 imaginative.
