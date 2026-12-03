@@ -92,3 +92,9 @@ CUBEVILLE APPROVED (user 2026-12-03: one Cubeville video daily at 10:00).
 !! USER RULE 2026-12-03 (Cubeville v2): plain cubes look primitive — use avatar.js game-avatar characters, a different main character look every story, brighter lighting + more motion, funny+mysterious stories (famous film genres retold as ORIGINAL stories), max 2 min. Template: pipeline/cubeville/s02. See pipeline/cubeville/README.md 'v2 LOOK'.
 - PUBLISHED/SCHEDULED: cubeville_03 "The Glitch" (Cubeville v3, Matrix-inspired original) → 2026-12-04 10:00 (user approved). cubeville_02 "The toaster that pressed back" = user found the story boring; keep as draft, not scheduled.
 - RESERVED: 2026-12-04 10:00 is taken by cubeville_03.
+
+## Notes 2026-12-03 21:30 (DM check + research)
+- User reels: craftee_films "My Power Is Zero" (Roblox, 998K likes), blockt4les "CHOCOLATE AND GOLD" (user: make Roblox drawing smooth like this, focus on characters), lkanimator "Everyone Had a Limit… Except One" (2D motivational: winged stickman carrying a chained boulder through storms; user: lots of effects/motion, big word shots, emphasis). Replied to all in the DM.
+- [PRIORITY] Cubeville idea: "In Cubeville, everyone has a number over their head: days until they meet their best friend. Mine is zero." (first person, twist ending).
+- [PRIORITY] Motivational idea (lkanimator style): "Everyone got a key to one door; they all quit because the door was heavy — except one." Use slanted white text strips with black words, a full-screen red title word slam, colour journey black→blue→red→purple→gold, non-stop motion (rain, lightning, wings, camera follow).
+- Cubeville voice is now MALE (pipeline/cubeville/male_voice.sh). See pipeline/cubeville/README.md "RESEARCH 2026-12-03 evening".
