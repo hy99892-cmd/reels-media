@@ -109,3 +109,16 @@ CUBEVILLE APPROVED (user 2026-12-03: one Cubeville video daily at 10:00).
 - [PRIORITY] Cubeville idea: "In Cubeville, everyone has a number over their head: days until they meet their best friend. Mine is zero." (first person, twist ending).
 - [PRIORITY] Motivational idea (lkanimator style): "Everyone got a key to one door; they all quit because the door was heavy — except one." Use slanted white text strips with black words, a full-screen red title word slam, colour journey black→blue→red→purple→gold, non-stop motion (rain, lightning, wings, camera follow).
 - Cubeville voice is now MALE (pipeline/cubeville/male_voice.sh). See pipeline/cubeville/README.md "RESEARCH 2026-12-03 evening".
+
+## Explore research 2026-12-03 22:15 (user asked: 30 min of Explore reels, ~143 reels watched)
+Trend notes: dark-background glowing stickman + one hard truth line is everywhere (stickrush3, neuronvisuals, stickman_discovers, moonshotmotion "100 strikes. Not a single crack."); number-above-people concept (ponderingyoutv "Your girlfriend: 62. Your mom: 97. Your boss: 8… then you look in the mirror", 262 s and still viral); "In this town…" Roblox stories (everybody wins except one team; we live in a teacup; I'm the only person who lives here, or so I thought; I have no power so I lie that I can read minds; my night job has seven rules, one is a lie; an elevator in the middle of the street); real comeback stories in 3D (the 4-minute mile "human limit", "he could barely lift the empty bar, everyone laughed", "28 days ago he lived on his mom's couch"); psychology facts (favourite colour, why supermarkets hide essentials, why one insult sticks); funny history what-ifs ("Reply All in ancient Egypt: 10,000 pigeons"); game-UI life (XP bars, "sleep blocked"); "Speed vs Strength vs Endurance" races; interactive "you pick how it ends". Hooks are one blunt sentence on screen in the first second.
+Combined NEW ideas (merged from several reels):
+- [PRIORITY][Cubeville] "In this town, your superpower is the first word you say on your 10th birthday. I sneezed." (funny → the sneeze power saves the town at the end).
+- [PRIORITY][Cubeville] "My night job at the Cubeville clock tower has 7 rules. One of them is a lie." (mystery, twist: the lie is rule 1 'never look at the clock').
+- [PRIORITY][Cubeville] "In this town, everyone has a number over their head: how many people would miss them. Mine was 3… then I started counting myself." (heart-warming twist).
+- [Cubeville] "In this town we all live inside a snow globe, and every night someone shakes it." (twist: a kid's birthday gift).
+- [PRIORITY][Motivational 2D] "The 101st strike": a stickman hits a boulder 100 times, crowd laughs, the 101st splits it (lkanimator style: word slams, colour journey).
+- [Motivational 2D] "Same seed, different roots": two stickmen plant the same seed; one waters roots nobody sees.
+- [Motivational 2D] "Your life as a game": XP bars — scrolling −50 XP, gym +20, sleep blocked… final boss = yourself.
+- [PRIORITY][Imaginative] "What if Wi-Fi existed in ancient Babylon?" (funny what-if, Iraqi-relevant; Fusha captions).
+- [Imaginative] "What the number over your head would say" (psychology numbers: mom 97, boss 8, you?).
