@@ -131,3 +131,20 @@ function sceneIdx(t){let i=ST.length-1;while(i>0&&t<ST[i]-0.15)i--;return i}
 function finish(t){const f=Math.min(cl(t/.3),cl((TOTAL-.1-t)/.5));if(f<1){g.globalAlpha=1-f;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}}
 window.ready=Promise.all([document.fonts.load("900 84px Mont"),document.fonts.load("800 62px CairoAR","ع"),document.fonts.load("700 62px CairoAR","ع")]);
 window.frame=(t)=>{render(t);return c.toDataURL('image/jpeg',0.9)};
+
+// ONE-WORD caption style (test 2026-12-03): one big word at a time, thick black outline, key words yellow, Fusha line under it
+function captions1(t, Y=1290){
+ for(let ci=0;ci<CAP.length;ci++){const [s,e,en,ar,red]=CAP[ci]; if(t<s||t>e+.3)continue;
+  const out=t>e?1-cl((t-e)/.3):1; const words=en.split(' '); const vi=ST.indexOf(s); const vd=(VO[vi]||((e-s)*.72))*.94;
+  const lens=words.map(w=>w.replace(/[^A-Za-z0-9']/g,'').length+1.5); const tot=lens.reduce((a,b)=>a+b,0); const starts=[]; {let acc=0; for(const L of lens){starts.push(s+VOFF+acc/tot*vd); acc+=L}}
+  let wi=0; for(let i=0;i<words.length;i++) if(t>=starts[i]-.04) wi=i;
+  const wd=words[wi].replace(/["“”]/g,''), k=cl((t-starts[wi]+.04)/.12), sc=lerp(1.35,1,eout(k)), isK=red.includes(words[wi]);
+  let size=150; g.font=`900 ${size}px Mont, Arial`; while(g.measureText(wd).width>960&&size>70){size-=6; g.font=`900 ${size}px Mont, Arial`}
+  g.save(); g.globalAlpha=out; g.translate(W/2,Y); g.scale(sc,sc); g.rotate((rnd(wi+ci*31)-.5)*.06); g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round';
+  g.lineWidth=size*.2; g.strokeStyle='#000'; g.shadowColor='rgba(0,0,0,.7)'; g.shadowBlur=20; g.shadowOffsetY=8; g.strokeText(wd,0,0); g.shadowColor='transparent';
+  g.fillStyle=isK?'#ffd23a':'#ffffff'; g.fillText(wd,0,0); g.restore();
+  g.save(); g.globalAlpha=out*.95; g.font='800 50px CairoAR, Arial'; g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=10; g.strokeStyle='rgba(0,0,0,.85)';
+  const aw=ar.split(' '), alines=[[]]; {let w=0; for(const a of aw){const ww=g.measureText(a+' ').width; if(w+ww>920&&alines[alines.length-1].length){alines.push([]);w=0} alines[alines.length-1].push(a); w+=ww}}
+  alines.forEach((ln,li)=>{const tx=ln.join(' '), yy=Y+130+li*66; g.strokeText(tx,W/2,yy); g.fillStyle='#f2f2f2'; g.fillText(tx,W/2,yy)}); g.restore();
+ }
+}

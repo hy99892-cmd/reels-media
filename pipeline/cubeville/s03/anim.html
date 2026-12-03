@@ -110,7 +110,7 @@ function render(t) {
   if (rain > 0) codeRain2D(t, rain); if (gl > 0) glitch2D(t, gl); white(wh, rain > .2 ? '#d8ffe8' : '#fff');
   if (i === 6 && k < .5) white(1 - k / .5, '#d8ffe8'); if (i === 9 && k < .25) white((1 - k / .25) * .6);
   if (i === 12 && k > 5.2) { const ex = cx - 46, ey = 1080; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = cl((k - 5.2) / .2) * cl((6.2 - k) / .4); const sg = g.createRadialGradient(ex, ey, 0, ex, ey, 90); sg.addColorStop(0, 'rgba(120,255,170,1)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(ex - 100, ey - 100, 200, 200); g.restore(); }
-  CAPY = 430; if (i < 13) captions(t); else endCta(t, k); finish(t);
+  if (i < 13) captions1(t); else endCta(t, k); finish(t);
 }
 function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.75)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
   g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#2bff7a'); g.restore();
