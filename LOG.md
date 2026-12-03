@@ -122,3 +122,5 @@ Combined NEW ideas (merged from several reels):
 - [Motivational 2D] "Your life as a game": XP bars — scrolling −50 XP, gym +20, sleep blocked… final boss = yourself.
 - [PRIORITY][Imaginative] "What if Wi-Fi existed in ancient Babylon?" (funny what-if, Iraqi-relevant; Fusha captions).
 - [Imaginative] "What the number over your head would say" (psychology numbers: mom 97, boss 8, you?).
+
+- PLAN for 2026-12-04 (Friday, told to the user): 14:30 motivational 2D = "The 101st strike" (stickman hits a boulder 100 times, everyone laughs, the 101st splits it — lkanimator lessons: full-screen word slams, slanted text strips, colour journey, non-stop motion); 18:00 imaginative 2D = "What if Wi-Fi existed in ancient Babylon?" (funny what-if, Fusha captions). Use these two unless the user changes them.
