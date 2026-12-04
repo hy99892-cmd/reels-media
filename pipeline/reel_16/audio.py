@@ -1,0 +1,27 @@
+import sys; sys.path.insert(0,'/home/claude/tools')
+from sfx import *
+import json, numpy as np
+tl=json.load(open('timeline.json')); ST=tl['starts']; T=tl['total']; M=Mix(T)
+def creak(ln=1.2):
+    n=int(ln*SR); tt=np.arange(n)/SR; fr=90+60*np.sin(tt*7)+30*np.sin(tt*23); return np.sign(np.sin(2*np.pi*np.cumsum(fr)/SR))*.25*np.exp(-tt*1.2)
+def thud(): n=int(.5*SR); tt=np.arange(n)/SR; return np.sin(2*np.pi*(70-30*tt)*tt)*np.exp(-tt*8)
+M.add(pad([33,40,45],4.2),0,.25); M.add(boom(50),ST[0]+.2,.5)
+for j in range(7): M.add(ding(1400+j*120),ST[0]+.3+j*.25,.08)
+M.add(taiko(),ST[0]+1.4,.5); M.add(taiko(),ST[0]+2.4,.5)
+for i in range(2): M.add(pad([[57,64,69,72],[55,62,67,71]][i],2.2,bright=.8),ST[1]+i*1.8,.18)
+M.add(riser(1.6),ST[1]+.6,.2)
+for x in np.arange(ST[2],ST[2]+1.5,.35): M.add(thud(),x,.5)
+M.add(creak(),ST[2]+.3,.3); M.add(taiko(),ST[2]+1.5,.9); M.add(boom(60),ST[2]+1.5,.7)
+for s0 in (ST[3],ST[4]):
+    for x in np.arange(s0,s0+1.3,.4): M.add(thud(),x,.4)
+    M.add(whoosh(.8),s0+1.4,.2)
+ostinato(M,ST[3],ST[6]-ST[3],[45,48,52,48],bpm=100,gain=.06,bright=.4)
+for i in range(4): M.add(pad([[45,52,57],[44,51,56],[41,48,53],[43,50,55]][i],2.6),ST[3]+i*2.4,.18)
+M.add(rain(ST[7]-ST[6]),ST[6],.25)
+for x in np.arange(ST[6],ST[7]-.3,.45): M.add(thud(),x,.35)
+drums(M,ST[6],ST[7]-ST[6],bpm=120,level=.7,intensity=2); M.add(riser(2.4),ST[7]-2.4,.35)
+M.add(creak(1.6),ST[7]+.9,.45); M.add(boom(110),ST[7]+1.0,.9); M.add(taiko(),ST[7]+1.0,.8); M.add(whoosh(1.4),ST[7]+1.0,.4)
+drums(M,ST[7]+1.4,T-ST[7]-3,bpm=128,level=1.0,intensity=3); ostinato(M,ST[7]+1.4,T-ST[7]-3,[57,64,69,64,60,67,72,67],bpm=128,gain=.1,bright=.9); sub(M,ST[7]+1.4,T-ST[7]-3,33,.2)
+for i in range(4): M.add(pad([[57,64,69,72],[53,60,65,69],[55,62,67,71],[57,64,69,73]][i],2.3,bright=.9),ST[7]+1.4+i*2.1,.2)
+for j,m in enumerate([69,72,76,81]): M.add(piano(m),T-3.4+j*.4,.15)
+finalize(M,'.',T-1.2)
