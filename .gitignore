@@ -6,3 +6,8 @@ pipeline/cubeville/*/stills/
 pipeline/cubeville/demo4/silent.mp4
 pipeline/cubeville/demo4/stills/
 pipeline/cubeville/demo4/render.log
+pipeline/demo2d/silent.mp4
+pipeline/demo2d/mix.wav
+pipeline/demo2d/voice/
+pipeline/demo2d/stills/
+pipeline/demo2d/render.log

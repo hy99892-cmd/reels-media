@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// demo2d — v5 2D look test: "The road answered back"
+CAPY = 400;
+const HERO = { shirt: '#e8473c', pants: '#262b3a', shoes: '#f2f2f2', hair: { style: 'tuft', col: '#1c130e' }, scarf: '#ffd27a', glow: 'rgba(255,200,160,.5)' };
+const CROWD = [{ x: 150, s: 1.9, hair: { style: 'bun', col: '#000' } }, { x: 930, s: 2.0, hair: { style: 'short', col: '#000' } }, { x: 820, s: 1.6, hair: { style: 'long', col: '#000' }, }];
+function bubble5(x, y, txt, k, { flip = 1 } = {}) { if (k <= 0) return; const e = backOut(cl(k / .3)); g.save(); g.translate(x, y); g.scale(e, e); g.font = '900 40px Mont'; const w = g.measureText(txt).width + 50; g.fillStyle = 'rgba(255,255,255,.92)'; rrect(-w / 2, -40, w, 80, 34); g.fill(); g.beginPath(); g.moveTo(-10 * flip, 38); g.lineTo(18 * flip, 38); g.lineTo(-24 * flip, 74); g.fill(); g.fillStyle = '#16171d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[5] + VO[5] + .6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  let leak = 0, warm = 0;
+  if (t < ST[3]) {
+    // ---- night street: sitting on a bench under the lamp ----
+    [ST[1] + .12, ST[1] + .95, ST[1] + 1.85, ST[2] + .55].forEach(a => impact(t, a, 22));
+    const close = i === 1 ? sm(k / .5) : 0, stand = i === 2 ? sm((k - .45) / .6) : 0;
+    const z = i === 0 ? 1.0 + k * .05 : i === 1 ? lerp(1.14, 2.5, close) + k * .03 : lerp(2.5, 1.35, sm(k / .5));
+    const cy = lerp(1160, 1010, i === 1 ? close : i === 2 ? 1 - sm(k / .5) : 0) - stand * 40;
+    cam5(t, { z, x: 540, y: cy, roll: i === 1 ? -.02 : 0 });
+    skyMix('night', 'night', 0); stars5(t, 1); moon(820, 260, 60);
+    city5(t * 8, { lit: 1 }); ground5('#0a0b14', 'rgba(150,160,255,.16)', 'rgba(255,200,140,.12)');
+    lamp5(320, 1, 1 - (i === 1 ? .35 * (Math.floor(t * 9) % 4 === 0) : 0)); bench5(560);
+    // crowd judging from the shadows
+    const crowdA = i === 0 ? cl(k / .5) * .85 : i === 1 ? .85 : .85 * (1 - cl((k - .5) / .4));
+    CROWD.forEach((c, j) => { fig2(c.x, GY5, c.s, j === 1 ? P.point : breathe(P.stand, t + j), { alpha: crowdA, body: '#3a3c48', shirt: '#2a2c36', pants: '#1c1d24', shoes: '#111', hair: c.hair, glow: 'rgba(0,0,0,0)', face: c.x > 540 ? -1 : 1, mood: 'angry', reflect: true }); });
+    if (i === 0) { bubble5(170, 930, 'Too late.', k - .5); bubble5(920, 900, 'Give up.', k - .9, { flip: -1 }); }
+    // hero
+    const pose = stand > 0 ? mix(P.sit, breathe(P.stand, t), stand) : breathe(P.sit, t, .6);
+    fig2(560, GY5 - 2, 2.35, pose, { ...HERO, mood: i === 2 && k > .5 ? 'determined' : 'sad', face: .3, blink: (t % 3.1) < .12, tear: i === 1 ? k * .7 : 0, reflect: true, look: i === 1 ? [0, 1.5] : [0, 0] });
+    bokeh5(t, .6, '255,210,150', 18, .5);
+    g.restore();
+    // words slam over the close-up
+    if (i === 1) { slam5('TOO OLD.', t, ST[1] + .1, { y: 1450, size: 150, dur: .7, out: .15 }); slam5('TOO SLOW.', t, ST[1] + .93, { y: 1450, size: 150, dur: .75, out: .15, rot: .04 }); slam5('TOO BROKEN.', t, ST[1] + 1.83, { y: 1450, size: 130, dur: 1.9, out: .3 });
+      [ST[1] + .1, ST[1] + .93, ST[1] + 1.83].forEach(a => flash(t, a, .25, .25, '255,40,40')); }
+    if (i === 2) { shards(540, 1000, ST[2] + .55, t, 40); shock(540, 1060, (t - ST[2] - .55) / .7); }
+    warm = -.12;
+  } else if (t < ST[4]) {
+    // ---- walking: side tracking shot through the night city, lamps passing in the foreground ----
+    cam5(t, { z: 1.45, x: 540, y: 1180, drift: 1.4 });
+    skyMix('night', 'dusk', cl(k / 2.5) * .5); stars5(t, 1 - cl(k / 2.5) * .5); city5(400 + k * 160, { lit: 1 }); ground5('#0b0b14', 'rgba(150,160,255,.16)', 'rgba(255,200,140,.12)', k * 300);
+    for (let j = 0; j < 4; j++) { const lx = ((j * 520 - k * 300) % 2080 + 2080) % 2080 - 500; lamp5(lx, 1, 1); }
+    fig2(540, GY5, 2.1, walk2(k * 7.5), { ...HERO, mood: 'determined', face: 1, wind: 1, reflect: true });
+    for (let j = 0; j < 3; j++) { const fx = ((j * 900 - k * 1100) % 2700 + 2700) % 2700 - 600; fgBlur(fx, 1250, 110, 1900, '#050507', .95, 26); }
+    bokeh5(t, .7, '255,210,150', 22, 1.2);
+    g.restore(); warm = -.05;
+  } else if (t < ST[5]) {
+    // ---- every morning: night turns to dawn while he speeds up into a run ----
+    const d = sm(k / 2.6); cam5(t, { z: lerp(1.45, 1.25, d), x: 540, y: 1170, drift: 1.6 });
+    skyMix('dusk', 'dawn', d); stars5(t, 1 - d); sun5(760, GY5 - 180 - d * 160, 70, d, t); hills5(k * 260, ['#5a2e4a', '#3a1e38', '#1c1020'], 1);
+    ground5('#120c14', 'rgba(255,190,150,.16)', `rgba(255,190,130,${.3 * d})`, k * 520);
+    const run = cl((k - .9) / .6), ph = k * lerp(7.5, 13, run);
+    fig2(540, GY5, 2.1, run > 0 ? mix(walk2(ph), walk2(ph, 1), run) : walk2(ph), { ...HERO, mood: 'determined', face: 1, wind: 1 + run, reflect: true });
+    for (let j = 0; j < 8; j++) { const kk = ((k * 1.8 + j / 8) % 1); dustPuff(540 - 40 - kk * 300, GY5, kk, 1.2); }
+    speedLines(t, run * .5, 1300, 1100, '255,230,200');
+    g.restore();
+    strip5('DAY', t, ST[4] + .1, { y: 1560, col: '#ff3b2f', size: 56, dur: 2.6 }); counter5(t, ST[4] + .3, 1, 365, 2.2, { y: 1720, size: 170 });
+    warm = .1 * d; leak = d * .6;
+  } else {
+    // ---- the road answers: hilltop, sunrise, victory ----
+    const e = sm(k / 2.2); cam5(t, { z: lerp(1.45, 1.05, e), x: 540, y: lerp(1050, 1100, e), drift: .8 });
+    skyMix('dawn', 'gold', e); sun5(560, GY5 - 380 - e * 120, 90, 1, t); hills5(200 + k * 20, ['#c86a5a', '#8a3e48', '#3a1a28'], 1);
+    ground5('#2a1418', 'rgba(255,210,170,.2)', 'rgba(255,200,140,.5)');
+    const up = sm((k - .3) / .6); fig2(540, GY5, 2.3, mix(breathe(P.stand, t), P.win, up), { ...HERO, mood: up > .5 ? 'happy' : 'determined', face: 0, wind: .6, reflect: true });
+    bokeh5(t, 1, '255,220,160', 34, .8);
+    g.restore(); warm = .18; leak = 1;
+    if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); }
+  }
+  // transitions
+  zoomBlur(t, ST[2] + .55, .35, .1); whip(t, ST[3], .3, -1); zoomBlur(t, ST[4], .4, .08); zoomBlur(t, ST[5], .45, .1);
+  film(t, { vig: .6, grain: .07, leak, warm, bloom: .28 });
+  if (t > END) cta(t, t - END); else captions(t);
+  iris(t, 0, .7, 560, 1150);
+  finish(t);
+}
+</script></body></html>

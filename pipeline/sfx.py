@@ -51,7 +51,7 @@ def rain(length):
 def whisper_s(length=1.2):
     n=int(length*SR); tt=np.arange(n)/SR; b,a=ss.butter(2,[1500/(SR/2),5000/(SR/2)],'band'); nz=ss.lfilter(b,a,np.random.randn(n))
     return nz*(0.5+0.5*np.sin(2*np.pi*5*tt))**2*np.sin(np.pi*tt/length)
-def finalize(M,d,fade_at):
+def finalize(M,d,fade_at,music=0.55,duckamt=0.45):  # 2D black-drawing reels: music=0.2, duckamt=0.6 (user 2026-12-06: music far too loud there)
     N=M.N; mix=M.m
     fade=np.ones(N); fs=int(fade_at*SR); fade[fs:]=np.linspace(1,0,N-fs); mix*=fade
     mix=ss.lfilter(*ss.butter(2,9000/(SR/2)),mix)
@@ -61,9 +61,9 @@ def finalize(M,d,fade_at):
         if sr!=SR: v=ss.resample_poly(v,SR,sr)
         i0=int((s+0.1)*SR); j=min(N,i0+len(v)); vo[i0:j]+=v[:j-i0]
     vo=vo/np.max(np.abs(vo))*0.9
-    envv=np.convolve(np.abs(vo),np.ones(int(.08*SR))/int(.08*SR),'same'); duck=1-0.45*np.clip(envv/0.08,0,1)
+    envv=np.convolve(np.abs(vo),np.ones(int(.08*SR))/int(.08*SR),'same'); duck=1-duckamt*np.clip(envv/0.08,0,1)
     duck=np.convolve(duck,np.ones(int(.1*SR))/int(.1*SR),'same')
-    music=mix/np.max(np.abs(mix))*0.55*duck
+    music=mix/np.max(np.abs(mix))*music*duck
     out=vo+music; out=out/np.max(np.abs(out))*0.95
     sf.write(f"{d}/mix.wav",np.stack([out,out],1),SR); print("ok", round(float(np.sqrt(np.mean(out**2))),3))
 
