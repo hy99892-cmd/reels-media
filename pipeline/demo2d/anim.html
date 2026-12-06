@@ -10,7 +10,7 @@ const HERO = { hair: 'tuft', accent: '#ff3b2f' };
 const CROWD = [{ x: 150, s: 1.9, hair: 'bun' }, { x: 930, s: 2.0, hair: 'spike' }, { x: 820, s: 1.6, hair: 'long', }];
 function bubble5(x, y, txt, k, { flip = 1 } = {}) { if (k <= 0) return; const e = backOut(cl(k / .3)); g.save(); g.translate(x, y); g.scale(e, e); g.font = '900 40px Mont'; const w = g.measureText(txt).width + 50; g.fillStyle = 'rgba(255,255,255,.92)'; rrect(-w / 2, -40, w, 80, 34); g.fill(); g.beginPath(); g.moveTo(-10 * flip, 38); g.lineTo(18 * flip, 38); g.lineTo(-24 * flip, 74); g.fill(); g.fillStyle = '#16171d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
 function render(t) {
-  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[5] + VO[5] + .6;
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[5] + 4.6;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   let leak = 0, warm = 0;
   if (t < ST[3]) {
@@ -28,7 +28,7 @@ function render(t) {
     CROWD.forEach((c, j) => { fig3(c.x, GY5, c.s, j === 1 ? P.point : breathe(P.stand, t + j), { alpha: crowdA * .7, color: '#8a8ea0', glow: 'rgba(120,130,170,.4)', hair: c.hair, face: c.x > 540 ? -1 : 1, mood: 'angry', reflect: true }); });
     if (i === 0) { bubble5(170, 930, 'Too late.', k - .5); bubble5(920, 900, 'Give up.', k - .9, { flip: -1 }); }
     // hero
-    const pose = stand > 0 ? mix(P.sit, breathe(P.stand, t), stand) : breathe(P.sit, t, .6);
+    const pose = i === 2 && k > .4 ? track([[0, P.sit], [.3, K.rise], [.75, idle2(t)]], (k - .4) / .9) : breathe(P.sit, t, .6);
     fig3(560, GY5 - 2, 2.35, pose, { ...HERO, mood: i === 2 && k > .5 ? 'determined' : 'sad', face: .3, blink: (t % 3.1) < .12, tear: i === 1 ? k * .7 : 0, reflect: true, look: i === 1 ? [0, 1.5] : [0, 0] });
     bokeh5(t, .6, '255,210,150', 18, .5);
     g.restore();
@@ -42,7 +42,7 @@ function render(t) {
     cam5(t, { z: 1.45, x: 540, y: 1180, drift: 1.4 });
     skyMix('night', 'dusk', cl(k / 2.5) * .5); stars5(t, 1 - cl(k / 2.5) * .5); city5(400 + k * 160, { lit: 1 }); ground5('#0b0b14', 'rgba(150,160,255,.16)', 'rgba(255,200,140,.12)', k * 300);
     for (let j = 0; j < 4; j++) { const lx = ((j * 520 - k * 300) % 2080 + 2080) % 2080 - 500; lamp5(lx, 1, 1); }
-    fig3(540, GY5, 2.1, walk2(k * 7.5), { ...HERO, mood: 'determined', face: 1, wind: 1, t, reflect: true });
+    fig3(540, GY5, 2.1, gait(k * 6.4, 0), { ...HERO, mood: 'determined', face: 1, wind: 1, t, reflect: true });
     for (let j = 0; j < 3; j++) { const fx = ((j * 900 - k * 1100) % 2700 + 2700) % 2700 - 600; fgBlur(fx, 1250, 110, 1900, '#050507', .95, 26); }
     bokeh5(t, .7, '255,210,150', 22, 1.2);
     g.restore(); warm = -.05;
@@ -51,21 +51,33 @@ function render(t) {
     const d = sm(k / 2.6); cam5(t, { z: lerp(1.45, 1.25, d), x: 540, y: 1170, drift: 1.6 });
     skyMix('dusk', 'dawn', d); stars5(t, 1 - d); sun5(760, GY5 - 180 - d * 160, 70, d, t); hills5(k * 260, ['#5a2e4a', '#3a1e38', '#1c1020'], 1);
     ground5('#120c14', 'rgba(255,190,150,.16)', `rgba(255,190,130,${.3 * d})`, k * 520);
-    const run = cl((k - .9) / .6), ph = k * lerp(7.5, 13, run);
-    fig3(540, GY5, 2.1, run > 0 ? mix(walk2(ph), walk2(ph, 1), run) : walk2(ph), { ...HERO, mood: 'determined', face: 1, wind: 1 + run, t, reflect: true });
+    const run = sm((k - .7) / 1.2); let ph = 0; for (let q = 0; q < k; q += 1 / 60) ph += lerp(6.4, 11.5, sm((q - .7) / 1.2)) / 60;
+    if (run > .5) afterimages((tt, al, cc) => fig3(540 - (t - tt) * 900, GY5, 2.1, gait(ph - (t - tt) * 11.5, run), { color: cc, glow: cc, alpha: al * (run - .5) * 2, shadow: false, dim: true }), t, 4, .04);
+    fig3(540, GY5, 2.1, gait(ph, run), { ...HERO, mood: 'determined', face: 1, wind: 1 + run, t, reflect: true });
     for (let j = 0; j < 8; j++) { const kk = ((k * 1.8 + j / 8) % 1); dustPuff(540 - 40 - kk * 300, GY5, kk, 1.2); }
     speedLines(t, run * .5, 1300, 1100, '255,230,200');
     g.restore();
     strip5('DAY', t, ST[4] + .1, { y: 1560, col: '#ff3b2f', size: 56, dur: 2.6 }); counter5(t, ST[4] + .3, 1, 365, 2.2, { y: 1720, size: 170 });
     warm = .1 * d; leak = d * .6;
   } else {
-    // ---- the road answers: hilltop, sunrise, victory ----
-    const e = sm(k / 2.2); cam5(t, { z: lerp(1.45, 1.05, e), x: 540, y: lerp(1050, 1100, e), drift: .8 });
-    skyMix('dawn', 'gold', e); sun5(560, GY5 - 380 - e * 120, 90, 1, t); hills5(200 + k * 20, ['#c86a5a', '#8a3e48', '#3a1a28'], 1);
+    // ---- the road answers: sprint, superhuman leap, hero landing, power-up, levitation ----
+    const H5 = (kk) => { if (kk < .6) return { pose: gait(kk * 11.5, 1), x: lerp(-150, 300, kk / .6), y: 0 }; if (kk < 1.9) { const j = superJump((kk - .6) / 1.3, 300, 560, 430); return { pose: j.pose, x: j.x, y: j.y }; }
+      if (kk < 2.4) return { pose: track([[0, K.heroLand], [1, K.power]], (kk - 1.9) / .5), x: 560, y: 0 };
+      if (kk < 3.2) return { pose: tremble(K.power, kk, 2.5), x: 560, y: 0 };
+      const f = sm((kk - 3.2) / .9); return { pose: track([[0, K.power], [.4, K.levitate], [1, K.victory]], f), x: 560, y: -f * 90 + Math.sin(kk * 2.4) * 8 * f }; };
+    const hs = H5(k), landK = k - (.6 + 1.3 * .88);
+    [.6 + 1.3 * .88].forEach(a => impact(t, ST[5] + a, 40, .6)); impact(t, ST[5] + 3.2, 18, .5);
+    const e = sm((k - 1.9) / 2.0); cam5(t, { z: lerp(1.3, 1.1, e), x: lerp(hs.x, 560, .55), y: 1130 + hs.y * .55, drift: .8 });
+    skyMix('dawn', 'gold', e); sun5(560, GY5 - 380 - e * 120, 90, 1, t); hills5(200 + k * 40, ['#c86a5a', '#8a3e48', '#3a1a28'], 1);
     ground5('#2a1418', 'rgba(255,210,170,.2)', 'rgba(255,200,140,.5)');
-    const up = sm((k - .3) / .6); fig3(540, GY5, 2.3, mix(breathe(P.stand, t), P.win, up), { ...HERO, mood: up > .5 ? 'happy' : 'determined', face: 0, wind: .6, reflect: true });
+    crater(560, GY5, landK / .9, 1.1);
+    aura(560, GY5 + hs.y, 2.3, t, k > 2.2 ? cl((k - 2.2) / .5) * (k > 3.2 ? .8 : .9) : 0);
+    if (k > 1.9 && k < 3.3) charge(560, GY5 - 200, (k - 1.9) / 1.4);
+    if (k < 1.9) afterimages((tt, al, cc) => { const q = H5(tt - ST[5]); fig3(q.x, GY5 + q.y, 2.3, q.pose, { color: cc, glow: cc, alpha: al, shadow: false, dim: true }); }, t, 5, .035, '255,200,120');
+    fig3(hs.x, GY5 + hs.y, 2.3, hs.pose, { ...HERO, mood: k > 3.2 ? 'happy' : 'determined', face: k > 3.3 ? 0 : 1, wind: 1, t, reflect: hs.y > -5, shadow: hs.y > -5 });
+    if (k > 3.2) { shock(560, GY5 - 250, (k - 3.2) / .8, '255,230,160', 900); rays(560, GY5 - 260, cl((k - 3.2) / .5) * .5, t, '#ffd27a', 260); }
     bokeh5(t, 1, '255,220,160', 34, .8);
-    g.restore(); warm = .18; leak = 1;
+    g.restore(); warm = .18; leak = 1; flash(t, ST[5] + 3.2, .3, .35, '255,235,190');
     if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); }
   }
   // transitions

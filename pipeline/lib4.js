@@ -253,3 +253,52 @@ function face3(fx, fy, o) {
   if (o.tear) { g.fillStyle = 'rgba(120,190,255,.95)'; const ty = ey + 5 + (o.tear % 1) * 14; g.beginPath(); g.ellipse(fx + ex + 1.5, ty, 1.5, 2.3, 0, 0, 7); g.fill(); }
   g.restore();
 }
+
+// ================= motion v2 (2026-12-06): realistic IK gait + energetic / superhuman / fantasy moves =================
+const LTH = 42, LSH = 42, LUA = 37, LFA = 35;
+// 2-bone IK: root -> target, returns the middle joint; bend = +1 joint toward +x, -1 toward -x
+function ik2(ax, ay, tx, ty, l1, l2, bend) { let dx = tx - ax, dy = ty - ay, d = Math.hypot(dx, dy); const dm = Math.min(d, l1 + l2 - .01); if (d > dm) { dx *= dm / d; dy *= dm / d; d = dm; }
+  const a = Math.atan2(dy, dx), c = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))); const an = a - bend * c * Math.sign(dy || 1);
+  return { j: [ax + Math.cos(an) * l1, ay + Math.sin(an) * l1], e: [ax + dx, ay + dy] }; }
+// arm from shoulder by swing angle (0 = hanging down, + = forward) and elbow bend (forearm rotates forward)
+function arm2(sx, sy, swing, bend) { const e = [sx + Math.sin(swing) * LUA, sy + Math.cos(swing) * LUA], th = swing + bend; return { e, h: [e[0] + Math.sin(th) * LFA, e[1] + Math.cos(th) * LFA] }; }
+// gait(ph, k): k 0 = relaxed walk .. 1 = full sprint. Stance/swing foot paths, knees by IK, hip bob, forward lean, counter arm swing.
+function gait(ph, k = 0) { const u0 = ph / (Math.PI * 2), S = lerp(32, 64, k), lift = lerp(11, 36, k), duty = lerp(.6, .36, k);
+  const foot = (u) => { u = (u % 1 + 1) % 1; if (u < duty) return [S / 2 - (u / duty) * S, 0]; const s = (u - duty) / (1 - duty); return [-S / 2 + sm(s) * S, -Math.sin(Math.PI * s) * lift - Math.sin(Math.PI * s * 2) * k * 6]; };
+  const bobW = -2.6 * Math.cos(u0 * Math.PI * 4), bobR = -6 - 6 * Math.sin(u0 * Math.PI * 4 - .6);
+  const hip = [lerp(0, 6, k), -82 + lerp(bobW, bobR, k) * (k > .02 ? 1 : 1) + (1 - k) * .5];
+  const lean = lerp(.06, .34, k) + Math.sin(u0 * Math.PI * 4) * .02 * k;
+  const n = [hip[0] + Math.sin(lean) * 68, hip[1] - Math.cos(lean) * 68]; const h = [n[0] + Math.sin(lean * .8) * 22 + 1, n[1] - Math.cos(lean * .8) * 22 + Math.cos(u0 * Math.PI * 4) * .8];
+  const fl = foot(u0), fr = foot(u0 + .5); const L = ik2(hip[0], hip[1], fl[0], fl[1], LTH, LSH, 1), R = ik2(hip[0], hip[1], fr[0], fr[1], LTH, LSH, 1);
+  const sw = lerp(.42, 1.05, k), bnd = lerp(.28, 1.75, k), sh = [n[0] - 1, n[1] + 5];
+  const aL = arm2(sh[0], sh[1], -Math.sin(ph) * sw + lean * .5, bnd + Math.max(0, -Math.sin(ph)) * .3 * k), aR = arm2(sh[0], sh[1], Math.sin(ph) * sw + lean * .5, bnd + Math.max(0, Math.sin(ph)) * .3 * k);
+  return { h, n, hip, lk: L.j, lf: L.e, rk: R.j, rf: R.e, le: aL.e, lh: aL.h, re: aR.e, rh: aR.h }; }
+// idle with weight shift + breathing + small head motion
+function idle2(t, amt = 1) { const w = Math.sin(t * .8) * 3 * amt, b = Math.sin(t * 2.1) * 1.6 * amt; const p = JSON.parse(JSON.stringify(P.stand)); p.hip[0] += w; p.n[0] += w * .6; p.h[0] += w * .5 + Math.sin(t * .5) * 1.5; ['h', 'n', 'le', 're', 'lh', 'rh'].forEach(k => p[k][1] += b); p.lh[0] += Math.sin(t * 1.3) * 1.5; p.rh[0] -= Math.sin(t * 1.1) * 1.5; return p; }
+// keyframe poses (facing right)
+const K = {
+  crouch: { h: [16, -140], n: [10, -120], hip: [-4, -56], le: [-12, -98], re: [-6, -98], lh: [-34, -80], rh: [-28, -76], lk: [16, -34], rk: [10, -32], lf: [-8, 0], rf: [12, 0] },
+  launch: { h: [8, -182], n: [6, -160], hip: [2, -92], le: [16, -180], re: [10, -182], lh: [24, -212], rh: [16, -214], lk: [4, -50], rk: [-2, -48], lf: [-4, -6], rf: [-8, -10] },
+  tuck: { h: [8, -170], n: [4, -148], hip: [0, -84], le: [24, -124], re: [-16, -126], lh: [34, -104], rh: [-26, -110], lk: [24, -82], rk: [18, -72], lf: [4, -54], rf: [-2, -46] },
+  heroLand: { h: [30, -122], n: [18, -102], hip: [-6, -46], le: [-10, -94], re: [28, -62], lh: [-44, -114], rh: [36, -4], lk: [28, -40], rk: [-32, -8], lf: [30, 0], rf: [-64, 0] },
+  rise: { h: [26, -140], n: [18, -120], hip: [-2, -58], le: [16, -88], re: [20, -86], lh: [16, -58], rh: [20, -56], lk: [24, -40], rk: [18, -38], lf: [10, 0], rf: [16, 0] },
+  power: { h: [0, -170], n: [0, -148], hip: [0, -78], le: [-30, -120], re: [30, -120], lh: [-28, -92], rh: [28, -92], lk: [-22, -40], rk: [22, -40], lf: [-32, 0], rf: [32, 0] },
+  levitate: { h: [0, -174], n: [0, -152], hip: [0, -84], le: [-34, -138], re: [34, -138], lh: [-68, -132], rh: [68, -132], lk: [-6, -46], rk: [7, -48], lf: [-4, -8], rf: [9, -12] },
+  victory: { h: [0, -178], n: [0, -154], hip: [0, -84], le: [-26, -184], re: [30, -170], lh: [-30, -220], rh: [52, -196], lk: [-12, -42], rk: [12, -42], lf: [-20, 0], rf: [20, 0] },
+  windup: { h: [-6, -168], n: [-6, -146], hip: [0, -80], le: [-30, -126], re: [14, -122], lh: [-44, -138], rh: [26, -142], lk: [-16, -42], rk: [16, -40], lf: [-26, 0], rf: [24, 0] },
+  strike: { h: [16, -166], n: [12, -144], hip: [2, -80], le: [48, -144], re: [-20, -120], lh: [86, -146], rh: [-6, -138], lk: [22, -42], rk: [-18, -38], lf: [36, 0], rf: [-28, 0] },
+  fly: { h: [74, -150], n: [52, -142], hip: [-14, -120], le: [86, -150], re: [30, -128], lh: [118, -156], rh: [8, -118], lk: [-50, -124], rk: [-48, -112], lf: [-88, -128], rf: [-84, -108] }
+};
+// keyframe track: [[time, pose], ...] with smoothstep blending
+function track(keys, k) { if (k <= keys[0][0]) return keys[0][1]; for (let i = 0; i < keys.length - 1; i++) { const [t1, p1] = keys[i], [t2, p2] = keys[i + 1]; if (k <= t2) return mix(p1, p2, sm((k - t1) / (t2 - t1))); } return keys[keys.length - 1][1]; }
+function tremble(p, t, a = 1.5) { const o = {}; for (const k in p) o[k] = [p[k][0] + (rnd(Math.floor(t * 40) + k.length * 7) - .5) * a, p[k][1] + (rnd(Math.floor(t * 40) + k.length * 13) - .5) * a]; return o; }
+// superhuman jump: returns {pose, x, y} for k in 0..1 (anticipation, launch, airborne tuck, hero landing)
+function superJump(k, x0, x1, h = 520) { const pose = track([[0, K.crouch], [.14, K.crouch], [.2, K.launch], [.38, K.tuck], [.72, K.tuck], [.82, K.launch], [.9, K.heroLand], [1, K.heroLand]], k);
+  const a = cl((k - .18) / (.88 - .18)); return { pose, x: lerp(x0, x1, sm(a)), y: -Math.sin(Math.PI * a) * h * (k > .18 && k < .88 ? 1 : 0) }; }
+// effects for powers
+function afterimages(fn, t, n = 5, gap = .035, col = '120,200,255') { for (let i = n; i >= 1; i--) fn(t - i * gap, .5 * (1 - i / (n + 1)), `rgba(${col},.9)`); }
+function aura(x, y, s, t, a = 1, col = '255,200,90') { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; const ag = g.createRadialGradient(x, y - 95 * s, 10, x, y - 95 * s, 150 * s); ag.addColorStop(0, `rgba(${col},${.45 * a})`); ag.addColorStop(1, `rgba(${col},0)`); g.fillStyle = ag; g.beginPath(); g.ellipse(x, y - 95 * s, 110 * s, 170 * s, 0, 0, 7); g.fill();
+  for (let i = 0; i < 40; i++) { const ph = (t * 1.3 + rnd(i)) % 1, px = x + (rnd(i + 3) - .5) * 120 * s * (1 - ph * .5), py = y - ph * 260 * s; g.globalAlpha = a * (1 - ph) * .8; g.fillStyle = `rgb(${col})`; g.beginPath(); g.ellipse(px, py, 3 * s, 10 * s * (1 - ph) + 2, 0, 0, 7); g.fill(); } g.restore(); }
+function charge(x, y, k, col = '255,220,140', n = 30) { if (k <= 0 || k >= 1) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const an = rnd(i) * 6.28, r = (1 - ((k * 1.6 + rnd(i + 2)) % 1)) * 420; g.globalAlpha = .7 * (1 - r / 420); g.strokeStyle = `rgb(${col})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x + Math.cos(an) * r, y + Math.sin(an) * r); g.lineTo(x + Math.cos(an) * (r + 40), y + Math.sin(an) * (r + 40)); g.stroke(); } g.restore(); }
+function crater(x, y, k, s = 1) { if (k < 0 || k > 1.5) return; shock(x, y, k / .8, '255,230,180', 600 * s); g.save(); g.globalAlpha = cl(1.5 - k); g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(x, y + 4, 150 * s * eout(cl(k * 4)), 18 * s, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,220,170,.6)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { const dx = (i - 3) * 40 * s; g.beginPath(); g.moveTo(x + dx * .3, y); g.lineTo(x + dx * eout(cl(k * 3)) * 1.4, y + 6 + rnd(i) * 10); g.stroke(); } g.restore();
+  for (let i = 0; i < 16; i++) { const an = Math.PI + rnd(i + 9) * Math.PI, sp = 200 + rnd(i) * 500, kk = cl(k); const px = x + Math.cos(an) * sp * kk, py = y + Math.sin(an) * sp * kk * .8 + 900 * kk * kk; if (py > y + 10) continue; g.save(); g.globalAlpha = 1 - kk; g.fillStyle = '#d8cbb8'; g.fillRect(px, py, 7 + rnd(i) * 8, 6 + rnd(i + 1) * 6); g.restore(); } for (let i = 0; i < 2; i++) dustPuff(x + (i ? 1 : -1) * 40, y, k / 1.2, 3 * s); }
