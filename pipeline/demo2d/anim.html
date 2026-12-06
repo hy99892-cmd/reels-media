@@ -6,8 +6,8 @@
 <script>
 // demo2d — v5 2D look test: "The road answered back"
 CAPY = 400;
-const HERO = { shirt: '#e8473c', pants: '#262b3a', shoes: '#f2f2f2', hair: { style: 'tuft', col: '#1c130e' }, scarf: '#ffd27a', glow: 'rgba(255,200,160,.5)' };
-const CROWD = [{ x: 150, s: 1.9, hair: { style: 'bun', col: '#000' } }, { x: 930, s: 2.0, hair: { style: 'short', col: '#000' } }, { x: 820, s: 1.6, hair: { style: 'long', col: '#000' }, }];
+const HERO = { hair: 'tuft', accent: '#ff3b2f' };
+const CROWD = [{ x: 150, s: 1.9, hair: 'bun' }, { x: 930, s: 2.0, hair: 'spike' }, { x: 820, s: 1.6, hair: 'long', }];
 function bubble5(x, y, txt, k, { flip = 1 } = {}) { if (k <= 0) return; const e = backOut(cl(k / .3)); g.save(); g.translate(x, y); g.scale(e, e); g.font = '900 40px Mont'; const w = g.measureText(txt).width + 50; g.fillStyle = 'rgba(255,255,255,.92)'; rrect(-w / 2, -40, w, 80, 34); g.fill(); g.beginPath(); g.moveTo(-10 * flip, 38); g.lineTo(18 * flip, 38); g.lineTo(-24 * flip, 74); g.fill(); g.fillStyle = '#16171d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 3); g.restore(); }
 function render(t) {
   SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[5] + VO[5] + .6;
@@ -25,11 +25,11 @@ function render(t) {
     lamp5(320, 1, 1 - (i === 1 ? .35 * (Math.floor(t * 9) % 4 === 0) : 0)); bench5(560);
     // crowd judging from the shadows
     const crowdA = i === 0 ? cl(k / .5) * .85 : i === 1 ? .85 : .85 * (1 - cl((k - .5) / .4));
-    CROWD.forEach((c, j) => { fig2(c.x, GY5, c.s, j === 1 ? P.point : breathe(P.stand, t + j), { alpha: crowdA, body: '#3a3c48', shirt: '#2a2c36', pants: '#1c1d24', shoes: '#111', hair: c.hair, glow: 'rgba(0,0,0,0)', face: c.x > 540 ? -1 : 1, mood: 'angry', reflect: true }); });
+    CROWD.forEach((c, j) => { fig3(c.x, GY5, c.s, j === 1 ? P.point : breathe(P.stand, t + j), { alpha: crowdA * .7, color: '#8a8ea0', glow: 'rgba(120,130,170,.4)', hair: c.hair, face: c.x > 540 ? -1 : 1, mood: 'angry', reflect: true }); });
     if (i === 0) { bubble5(170, 930, 'Too late.', k - .5); bubble5(920, 900, 'Give up.', k - .9, { flip: -1 }); }
     // hero
     const pose = stand > 0 ? mix(P.sit, breathe(P.stand, t), stand) : breathe(P.sit, t, .6);
-    fig2(560, GY5 - 2, 2.35, pose, { ...HERO, mood: i === 2 && k > .5 ? 'determined' : 'sad', face: .3, blink: (t % 3.1) < .12, tear: i === 1 ? k * .7 : 0, reflect: true, look: i === 1 ? [0, 1.5] : [0, 0] });
+    fig3(560, GY5 - 2, 2.35, pose, { ...HERO, mood: i === 2 && k > .5 ? 'determined' : 'sad', face: .3, blink: (t % 3.1) < .12, tear: i === 1 ? k * .7 : 0, reflect: true, look: i === 1 ? [0, 1.5] : [0, 0] });
     bokeh5(t, .6, '255,210,150', 18, .5);
     g.restore();
     // words slam over the close-up
@@ -42,7 +42,7 @@ function render(t) {
     cam5(t, { z: 1.45, x: 540, y: 1180, drift: 1.4 });
     skyMix('night', 'dusk', cl(k / 2.5) * .5); stars5(t, 1 - cl(k / 2.5) * .5); city5(400 + k * 160, { lit: 1 }); ground5('#0b0b14', 'rgba(150,160,255,.16)', 'rgba(255,200,140,.12)', k * 300);
     for (let j = 0; j < 4; j++) { const lx = ((j * 520 - k * 300) % 2080 + 2080) % 2080 - 500; lamp5(lx, 1, 1); }
-    fig2(540, GY5, 2.1, walk2(k * 7.5), { ...HERO, mood: 'determined', face: 1, wind: 1, reflect: true });
+    fig3(540, GY5, 2.1, walk2(k * 7.5), { ...HERO, mood: 'determined', face: 1, wind: 1, t, reflect: true });
     for (let j = 0; j < 3; j++) { const fx = ((j * 900 - k * 1100) % 2700 + 2700) % 2700 - 600; fgBlur(fx, 1250, 110, 1900, '#050507', .95, 26); }
     bokeh5(t, .7, '255,210,150', 22, 1.2);
     g.restore(); warm = -.05;
@@ -52,7 +52,7 @@ function render(t) {
     skyMix('dusk', 'dawn', d); stars5(t, 1 - d); sun5(760, GY5 - 180 - d * 160, 70, d, t); hills5(k * 260, ['#5a2e4a', '#3a1e38', '#1c1020'], 1);
     ground5('#120c14', 'rgba(255,190,150,.16)', `rgba(255,190,130,${.3 * d})`, k * 520);
     const run = cl((k - .9) / .6), ph = k * lerp(7.5, 13, run);
-    fig2(540, GY5, 2.1, run > 0 ? mix(walk2(ph), walk2(ph, 1), run) : walk2(ph), { ...HERO, mood: 'determined', face: 1, wind: 1 + run, reflect: true });
+    fig3(540, GY5, 2.1, run > 0 ? mix(walk2(ph), walk2(ph, 1), run) : walk2(ph), { ...HERO, mood: 'determined', face: 1, wind: 1 + run, t, reflect: true });
     for (let j = 0; j < 8; j++) { const kk = ((k * 1.8 + j / 8) % 1); dustPuff(540 - 40 - kk * 300, GY5, kk, 1.2); }
     speedLines(t, run * .5, 1300, 1100, '255,230,200');
     g.restore();
@@ -63,7 +63,7 @@ function render(t) {
     const e = sm(k / 2.2); cam5(t, { z: lerp(1.45, 1.05, e), x: 540, y: lerp(1050, 1100, e), drift: .8 });
     skyMix('dawn', 'gold', e); sun5(560, GY5 - 380 - e * 120, 90, 1, t); hills5(200 + k * 20, ['#c86a5a', '#8a3e48', '#3a1a28'], 1);
     ground5('#2a1418', 'rgba(255,210,170,.2)', 'rgba(255,200,140,.5)');
-    const up = sm((k - .3) / .6); fig2(540, GY5, 2.3, mix(breathe(P.stand, t), P.win, up), { ...HERO, mood: up > .5 ? 'happy' : 'determined', face: 0, wind: .6, reflect: true });
+    const up = sm((k - .3) / .6); fig3(540, GY5, 2.3, mix(breathe(P.stand, t), P.win, up), { ...HERO, mood: up > .5 ? 'happy' : 'determined', face: 0, wind: .6, reflect: true });
     bokeh5(t, 1, '255,220,160', 34, .8);
     g.restore(); warm = .18; leak = 1;
     if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); }

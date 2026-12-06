@@ -192,3 +192,64 @@ function film(t, { vig = .55, grain = .06, leak = 0, leakCol = '255,150,80', blo
   if (grain > 0) { g.globalAlpha = grain; g.globalCompositeOperation = 'overlay'; const gc = GRAIN[Math.floor(t * 24) % 4]; for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) g.drawImage(gc, x, y); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   // cinematic letterbox hint
   g.restore(); }
+
+// ---------- fig3: the classic glowing line stickman, drawn better (user 2026-12-06: keep the simple line style) ----------
+// smooth bent limbs (curves through the joints), tapered brush strokes, neon glow, round white head with a clean expressive face,
+// optional tiny hair tuft lines, a single accent (scarf line) and a soft reflection. o: {color, glow, lw, mood, face, blink, alpha, look, tear, talk, hair:'tuft'|'spike'|'bun'|'long', accent, wind, reflect, dim}
+function fig3(x, y, s, p, o = {}) {
+  const a = o.alpha ?? 1; if (a <= 0) return; const col = o.color || '#fbfaf6', glow = o.glow || 'rgba(255,255,255,.75)', lw = o.lw || 7.5;
+  const flip = (o.face ?? 0) < -.3 ? -1 : 1; const Q = k => [p[k][0] * flip, p[k][1]];
+  g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (o.shadow !== false) { const sg = g.createRadialGradient(0, 0, 2, 0, 0, 50); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.save(); g.scale(1, .2); g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); g.restore(); }
+  const curve = (k1, k2, k3, w) => { const A = Q(k1), B = Q(k2), C = Q(k3); const cx = 2 * B[0] - (A[0] + C[0]) / 2, cy = 2 * B[1] - (A[1] + C[1]) / 2; g.lineWidth = w; g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(cx, cy, ...C); g.stroke(); };
+  const body = (refl) => {
+    g.strokeStyle = col; g.fillStyle = col;
+    for (const pass of (refl ? [0] : [0, 1])) {
+      g.shadowColor = glow; g.shadowBlur = refl ? 0 : (pass ? 10 : 30);
+      const w = pass ? lw * .62 : lw;
+      // far limbs a touch thinner, near limbs full
+      curve('hip', 'rk', 'rf', w * .92); curve('n', 're', 'rh', w * .86);
+      // spine with a soft S-curve
+      { const N = Q('n'), Hh = Q('hip'); g.lineWidth = w * 1.12; g.beginPath(); g.moveTo(...N); g.bezierCurveTo(N[0] + 4 * flip, N[1] + 22, Hh[0] - 3 * flip, Hh[1] - 22, ...Hh); g.stroke(); }
+      curve('hip', 'lk', 'lf', w); curve('n', 'le', 'lh', w);
+      // hands + feet
+      for (const k of ['lh', 'rh']) { const [hx, hy] = Q(k); g.beginPath(); g.arc(hx, hy, w * .78, 0, 7); g.fill(); }
+      for (const k of ['lf', 'rf']) { const [fx, fy] = Q(k); g.lineWidth = w * .95; g.beginPath(); g.moveTo(fx - 3 * flip, fy); g.lineTo(fx + 9 * flip, fy); g.stroke(); }
+      // neck
+      { const N = Q('n'), Hd = Q('h'); g.lineWidth = w * .8; g.beginPath(); g.moveTo(...N); g.lineTo(lerp(N[0], Hd[0], .45), lerp(N[1], Hd[1], .45)); g.stroke(); }
+      // head
+      const [hx, hy] = Q('h'); g.beginPath(); g.arc(hx, hy, 22, 0, 7); g.fill();
+      if (o.hair && !refl) { g.lineWidth = w * .55; const H = o.hair; g.beginPath();
+        if (H === 'tuft') { g.moveTo(hx - 2, hy - 21); g.quadraticCurveTo(hx + 4 * flip, hy - 34, hx + 14 * flip, hy - 30); g.moveTo(hx + 4 * flip, hy - 22); g.quadraticCurveTo(hx + 10 * flip, hy - 30, hx + 18 * flip, hy - 25); }
+        else if (H === 'spike') { for (let i = -2; i <= 2; i++) { g.moveTo(hx + i * 7, hy - 21 + Math.abs(i) * 2); g.lineTo(hx + i * 9 + 3 * flip, hy - 33 + Math.abs(i) * 3); } }
+        else if (H === 'bun') { g.stroke(); g.beginPath(); g.arc(hx - 4 * flip, hy - 28, 8, 0, 7); g.fill(); g.beginPath(); }
+        else if (H === 'long') { g.moveTo(hx - 20 * flip, hy - 8); g.quadraticCurveTo(hx - 30 * flip, hy + 14, hx - 24 * flip, hy + 34); g.moveTo(hx + 20 * flip, hy - 8); g.quadraticCurveTo(hx + 28 * flip, hy + 12, hx + 22 * flip, hy + 28); }
+        g.stroke(); }
+    }
+    if (o.accent && !refl) { const [nx, ny] = Q('n'), wd = o.wind || 0, ph = Math.sin((o.t || 0) * 9) * 3; g.save(); g.strokeStyle = o.accent; g.shadowColor = o.accent; g.shadowBlur = 18; g.lineWidth = lw * .9; g.beginPath(); g.moveTo(nx - 9, ny - 3); g.lineTo(nx + 9, ny - 3); g.moveTo(nx - 3 * flip, ny - 2); g.quadraticCurveTo(nx - 16 * flip, ny + 10 + ph, nx - (22 + wd * 22) * flip, ny + 22 - wd * 8 + ph); g.stroke(); g.restore(); }
+  };
+  if (o.reflect) { g.save(); g.scale(1, -1); g.globalAlpha *= .1; body(true); g.restore(); }
+  body(false);
+  if (!o.dim) { const [hx, hy] = Q('h'); face3(hx + (o.face ?? 0) * 5 * flip * flip, hy, o); }
+  g.restore();
+}
+function face3(fx, fy, o) {
+  const mood = o.mood || 'neutral', [lx, ly] = o.look || [0, 0]; g.save(); g.shadowBlur = 0; const ink = '#0b0b10'; g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round';
+  const ex = 7.5, ey = fy - 2;
+  const eye = cx => { if (o.blink || mood === 'tired') { g.lineWidth = 2.4; g.beginPath(); g.arc(cx, ey, 3.4, Math.PI * .1, Math.PI * .9); g.stroke(); return; }
+    const h = mood === 'shock' ? 4.8 : (mood === 'angry' || mood === 'determined') ? 2.9 : 3.8; g.beginPath(); g.ellipse(cx + lx, ey + ly, 2.7, h, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + lx - .9, ey + ly - h * .45, .95, 0, 7); g.fill(); g.fillStyle = ink; };
+  eye(fx - ex); eye(fx + ex); g.lineWidth = 2.3;
+  const br = (cx, sg) => { let y1 = ey - 8, y2 = ey - 8; if (mood === 'angry' || mood === 'determined') { y1 = ey - 9 + (sg < 0 ? 0 : 3); y2 = ey - 9 + (sg < 0 ? 3 : 0); } else if (mood === 'sad' || mood === 'tired') { y1 = ey - 8 + (sg < 0 ? 2 : -2); y2 = ey - 8 + (sg < 0 ? -2 : 2); } else if (mood === 'shock') { y1 = y2 = ey - 11; } else if (mood === 'neutral' || mood === 'smile' || mood === 'calm' || mood === 'happy') { y1 = y2 = ey - 9; } g.beginPath(); g.moveTo(cx - 3.6, y1); g.lineTo(cx + 3.6, y2); g.stroke(); };
+  if (mood !== 'neutral') { br(fx - ex, -1); br(fx + ex, 1); }
+  const my = fy + 9, tk = o.talk ? Math.abs(Math.sin(o.talk * 18)) : 0; g.lineWidth = 2.4;
+  if (tk > .25) { g.beginPath(); g.ellipse(fx, my, 3.6, 1.6 + tk * 2.4, 0, 0, 7); g.fill(); }
+  else if (mood === 'happy') { g.beginPath(); g.moveTo(fx - 6, my - 2); g.quadraticCurveTo(fx, my + 7, fx + 6, my - 2); g.closePath(); g.fill(); }
+  else if (mood === 'smile' || mood === 'calm') { g.beginPath(); g.moveTo(fx - 5, my - 1); g.quadraticCurveTo(fx, my + 3, fx + 5, my - 1); g.stroke(); }
+  else if (mood === 'sad' || mood === 'tired') { g.beginPath(); g.moveTo(fx - 5, my + 2); g.quadraticCurveTo(fx, my - 3, fx + 5, my + 2); g.stroke(); }
+  else if (mood === 'shock') { g.beginPath(); g.ellipse(fx, my + 1, 3, 4, 0, 0, 7); g.fill(); }
+  else if (mood === 'angry') { g.beginPath(); g.moveTo(fx - 5, my + 1); g.lineTo(fx + 5, my); g.stroke(); }
+  else if (mood === 'determined') { g.beginPath(); g.moveTo(fx - 5, my); g.quadraticCurveTo(fx + 1, my + 1.5, fx + 5, my - 1); g.stroke(); }
+  else { g.beginPath(); g.moveTo(fx - 4, my); g.lineTo(fx + 4, my); g.stroke(); }
+  if (o.tear) { g.fillStyle = 'rgba(120,190,255,.95)'; const ty = ey + 5 + (o.tear % 1) * 14; g.beginPath(); g.ellipse(fx + ex + 1.5, ty, 1.5, 2.3, 0, 0, 7); g.fill(); }
+  g.restore();
+}
