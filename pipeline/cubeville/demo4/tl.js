@@ -1,0 +1,1 @@
+const TL={"cap": [[0.3, 9.5, "A new look for Cubeville.", "مظهرٌ جديد لمدينة المكعّبات.", ["new"]]], "vo": [2.0], "starts": [0.3], "total": 10.0};

@@ -220,7 +220,7 @@ function makeDebris(n = 24) {
 }
 function debrisAt(arr, x, y, z, k) { arr.forEach((b, i) => { const d = k - R(i * 3) * .8; if (d < 0 || d > 1.6) { b.visible = false; return; } b.visible = true; const vx = (R(i) - .5) * 6, vz = (R(i + 7) - .5) * 6, vy = 6 + R(i + 2) * 5; b.position.set(x + vx * d, y + vy * d - 9.8 * d * d, z + vz * d); b.rotation.set(d * 5 + i, d * 3, 0); if (b.position.y < .2) b.position.y = .2; }); }
 
-function camAt(pos, look, fov = 50, roll = 0) { camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(pos); camera.lookAt(look); camera.rotation.z += roll; }
+function camAt(pos, look, fov = 50, roll = 0) { camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(pos); camera.userData.tgt = look.clone(); camera.lookAt(look); camera.rotation.z += roll; }
 function render3d() { renderer.render(scene, camera); }
 window.W3 = { renderer, scene, camera };
 

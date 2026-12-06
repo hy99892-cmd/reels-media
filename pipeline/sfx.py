@@ -95,3 +95,9 @@ def drums(M,start,length,bpm=120,level=1.0,intensity=1):
         t+=beat; i+=1
 def sub(M,start,length,m=33,gain=.25):
     n=int(length*SR); tt=np.arange(n)/SR; M.add(np.sin(2*np.pi*f(m)*tt)*env(.3,.5,length),start,gain)
+
+# ---- real-instrument score (2026-12-06): replaces the synth ostinato/pad beds in the 2D reels ----
+def score(M, seed, mood='epic', gain=.9, start=0.0, length=None):
+    """Add a sample-based orchestral score (piano/strings/cello/choir/horns/timpani) — a different key/tempo/progression per seed."""
+    import compose
+    L = length or (M.T - start); st, info = compose.compose(L, seed, mood); M.add(st.mean(1), start, gain); return info
