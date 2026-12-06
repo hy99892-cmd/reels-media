@@ -1,4 +1,5 @@
 # Published / scheduled
+- RESERVED 2026-12-07: all 3 Instagram slots are already made (made 12-06 night at the user's request): 11:00 reel_20 "The edge" (motivational, v5), 15:00 cubeville_05 "The night job", 21:00 reel_21 "The open cage" (imaginative, v5). Metricool FREE plan hit its 20 posts/month limit on 2026-12-06 (posts fail with 'You have reached your Metricool account limit') — the user posts manually until a new publishing route (Buffer) is connected. Do NOT make new reels for 12-07.
 - 2026-12-06: cubeville_06 "Gilgamesh" (user's request, full epic, v4 engine) → IG 2026-12-06 15:00; cubeville_05 "The night job" moved to IG 2026-12-07 15:00 (so Monday's Cubeville slot is TAKEN). YouTube mirror: see YOUTUBE.md.
 - reel_01 — "Nobody is coming to save you" (abandonment, rebuilt alone, don't open the door) — 2026-11-30 02:42 Baghdad
 - reel_02 — "Knock again" (Colonel Sanders: broke at 65, $105 check, doors said no, ~150 countries; you're just scared to knock) — 2026-11-30 13:00 Baghdad

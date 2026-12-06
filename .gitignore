@@ -14,3 +14,8 @@ pipeline/demo2d/render.log
 pipeline/cubeville/*/frames/
 pipeline/cubeville/*/frames_done.txt
 pipeline/cubeville/*/rchunk.log
+pipeline/reel_*/stills/
+pipeline/reel_*/silent.mp4
+pipeline/reel_*/mix.wav
+pipeline/reel_*/voice/
+pipeline/reel_*/render.log

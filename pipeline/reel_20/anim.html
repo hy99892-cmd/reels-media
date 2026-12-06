@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_20 — "The edge" (motivational): every step back makes the jump bigger
+CAPY = 400;
+const HERO = { hair: 'tuft', accent: '#ff3b2f' }, DOER = { hair: 'spike', accent: '#5ad1ff', color: '#e8f6ff', glow: 'rgba(120,210,255,.7)' };
+const EDGE = 700;
+// cliffs: left cliff ends at EDGE, right cliff starts at EDGE+gap; depth = how far the abyss drops
+function cliffs(gap, depth, tone = '#181824') {
+  // abyss: deep purple glow far below + drifting mist, so the gap reads clearly
+  const ax0 = EDGE - 40, ax1 = EDGE + gap + 40; const ag = g.createLinearGradient(0, GY5, 0, GY5 + depth + 600); ag.addColorStop(0, '#05050a'); ag.addColorStop(.6, '#120a24'); ag.addColorStop(1, '#3a1d5a'); g.fillStyle = ag; g.fillRect(ax0, GY5 - 2, ax1 - ax0, depth + 4000);
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const my = GY5 + 120 + (depth + 400) * (i / 7); const mg = g.createLinearGradient(0, my - 50, 0, my + 50); mg.addColorStop(0, 'rgba(140,110,220,0)'); mg.addColorStop(.5, `rgba(140,110,220,${.10 + i * .02})`); mg.addColorStop(1, 'rgba(140,110,220,0)'); g.fillStyle = mg; g.fillRect(ax0, my - 50, ax1 - ax0, 100); } g.restore();
+  const side = (x0, x1, dir) => { g.fillStyle = tone; g.beginPath(); g.moveTo(x0, GY5); g.lineTo(x1, GY5); const pts = []; for (let y = 0; y <= depth + 3000; y += 70) { const px = x1 + dir * (Math.sin(y * .013 + x1) * 22 - Math.min(y, depth) * .04); pts.push([px, GY5 + y]); g.lineTo(px, GY5 + y); } g.lineTo(x0, GY5 + depth + 3000); g.fill();
+    // top surface band + lit cliff face along the gap
+    g.fillStyle = '#2c2a3c'; g.fillRect(Math.min(x0, x1), GY5, Math.abs(x1 - x0), 26);
+    g.save(); g.lineWidth = 46; g.lineJoin = 'round'; g.strokeStyle = '#2a2640'; g.beginPath(); pts.forEach(([px, py], j) => j ? g.lineTo(px - dir * 20, py) : g.moveTo(px - dir * 20, py)); g.stroke(); g.lineWidth = 4; g.strokeStyle = 'rgba(190,170,255,.45)'; g.shadowColor = 'rgba(190,170,255,.8)'; g.shadowBlur = 16; g.beginPath(); pts.forEach(([px, py], j) => j ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 3; for (let y = 80; y < depth + 1500; y += 80) { g.beginPath(); g.moveTo(x1 - dir * 40, GY5 + y); g.lineTo(x1 - dir * 300, GY5 + y + 16); g.stroke(); }
+    line5(x0, GY5, x1, GY5, 'rgba(255,220,180,.55)', 3, 14); };
+  side(-4000, EDGE, 1); side(EDGE + gap + 4000, EDGE + gap, -1); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[7] + VO[7] + 2.6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  // story state: how many days he stepped back, the gap it made
+  const days = i < 3 ? 0 : i === 3 ? Math.floor(1 + 29 * cl(k / 3.6)) : i === 4 ? Math.floor(30 + 69 * cl(k / 4.4)) : 100;
+  const runK = i === 7 ? cl((k - .2) / 2.2) : 0;           // his run forward shrinks it again
+  const back = Math.min(days, 100) * (1 - runK);
+  const gap = 260 + back * 12, depth = 600 + back * 18;
+  let hx = EDGE - 150 - back * 3.2, pose = idle2(t), mood = 'scared', face = 1, hy = 0, look = [0, 0];
+  let dx = EDGE - 300, dy = 0, dPose = idle2(t + 1), dMood = 'determined';
+  let z = 1, cx = 560, cy = 1170, leak = 0, warm = 0;
+  if (i === 0) { z = 1.15 + k * .03; cx = EDGE - 120; }
+  if (i === 1) { const j = superJump(cl((k - .4) / 2.6), EDGE - 300, EDGE + gap + 160, 380); dx = j.x; dy = j.y; dPose = j.pose; impact(t, ST[1] + .4 + 2.6 * .88, 22); z = 1.0; cx = lerp(EDGE - 120, EDGE + gap / 2, sm((k - .5) / 2)); mood = k > 1.2 ? 'shock' : 'scared'; }
+  else if (i >= 2) { dx = EDGE + gap + 160 + back * 1; dPose = i === 5 ? K.victory : idle2(t + 1); dMood = 'happy'; }
+  if (i === 2) { z = 2.3; cx = hx + 10; cy = GY5 - 360; mood = 'calm'; pose = idle2(t); face = 1; }
+  if (i === 3) { const step = (k * 8) % 1; pose = mix(idle2(t), gait(-step * Math.PI * 2 * .5, 0), .6); mood = 'neutral'; z = 1.05; cx = hx + 160; }
+  if (i === 4) { z = lerp(1.0, .5, sm(k / 4.4)); cx = lerp(hx + 160, (hx + EDGE + gap + 160) / 2, sm(k / 4.4)); cy = lerp(1170, 1360, sm(k / 4.4)); SHAKE = 5; pose = idle2(t); mood = 'shock'; look = [0, -1.5]; }
+  if (i === 5) { const walk = cl(k / 2.2); hx = lerp(hx, EDGE - 120, sm(walk)); pose = walk < 1 ? gait(k * 6.4, 0) : idle2(t); mood = walk < 1 ? 'determined' : 'shock'; z = lerp(.9, .46, sm((k - 2) / 3)); cx = lerp(hx + 200, (EDGE - 120 + EDGE + gap + 160) / 2, sm((k - 2) / 3)); cy = lerp(1170, 1360, sm((k - 2) / 3)); }
+  if (i === 6) { hx = EDGE - 120; pose = tremble(K.power, t, 2 * cl(k / 1)); mood = 'determined'; z = lerp(1.8, 1.3, sm(k / 3)); cx = hx; cy = GY5 - 250; }
+  if (i === 7) { // runs forward: with every step the gap shrinks, then the leap
+    const startX = EDGE - 150 - 100 * 3.2 - 400; const runX = lerp(startX, EDGE - 40, sm(runK)); const jk = cl((k - 2.4) / 2.0);
+    if (k < 2.4) { hx = runX; pose = gait(k * 11, sm(k / .8)); mood = 'determined'; }
+    else { const j = superJump(jk, EDGE - 40, EDGE + gap + 60, 420); hx = j.x; hy = j.y; pose = jk > .9 ? mix(K.heroLand, K.victory, cl((k - 4.3) / .6)) : j.pose; mood = jk > .9 ? 'happy' : 'determined'; impact(t, ST[7] + 2.4 + 2.0 * .88, 36, .6); }
+    z = lerp(1.0, 1.2, sm(k / 4)); cx = hx + 120; cy = 1150 + hy * .5; leak = cl((k - 3.5) / .8); warm = .15 * leak; }
+  // sky: dusk at first, days flashing by while he steps back, dawn at the end
+  const dayFlash = i === 3 || i === 4 ? .5 + .5 * Math.sin(t * 9) : 0;
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  if (i < 7) skyMix('dusk', 'night', dayFlash); else skyMix('dusk', 'dawn', sm(k / 3));
+  stars5(t, i === 7 ? 1 - sm(k / 2) : .7); if (i === 7) sun5(EDGE + gap + 400, GY5 - 260, 90, sm(k / 3), t);
+  hills5(cx * .3, ['#2a1a3a', '#1a1028', '#0c0814'], .8);
+  cliffs(gap, depth);
+  // the doer, across the gap
+  if (i !== 1) dy = 0; fig3(dx, GY5 + dy, 1.9, dPose, { ...DOER, mood: dMood, face: i >= 2 ? -1 : 1, t, reflect: false, shadow: dy > -5, wind: .6 });
+  if (i === 1 && k > .6 && k < 2.9) afterimages((tt, al, cc) => { const j = superJump(cl((tt - ST[1] - .4) / 2.6), EDGE - 300, EDGE + gap + 160, 380); fig3(j.x, GY5 + j.y, 1.9, j.pose, { color: cc, glow: cc, alpha: al, shadow: false, dim: true }); }, t, 5, .04, '120,210,255');
+  if (i === 1) crater(EDGE + gap + 160, GY5, (k - .4 - 2.6 * .88) / .9, .7);
+  if (i === 7 && k > 2.4 && k < 4.2) afterimages((tt, al, cc) => { const j = superJump(cl((tt - ST[7] - 2.4) / 2.0), EDGE - 40, EDGE + gap + 60, 420); fig3(j.x, GY5 + j.y, 2.1, j.pose, { color: cc, glow: cc, alpha: al, shadow: false, dim: true }); }, t, 5, .035, '255,120,90');
+  if (i === 7) { crater(EDGE + gap + 60, GY5, (k - 2.4 - 2.0 * .88) / .9, .9); aura(hx, GY5 + hy, 2.1, t, cl((k - 2.2) / .4) * (k < 4.6 ? 1 : .5), '255,120,90'); }
+  // the hero
+  fig3(hx, GY5 + hy, 2.1, pose, { ...HERO, mood, face, look, t, wind: 1, shadow: hy > -5, blink: (t % 3.3) < .12 });
+  // footprints of every step back
+  if (i >= 3 && i <= 5) { g.save(); g.fillStyle = 'rgba(255,90,70,.6)'; for (let s = 1; s <= Math.min(days, 100); s += 3) { const fx = EDGE - 150 - s * 3.2; g.fillRect(fx - 8, GY5 - 3, 16, 3); } g.restore(); }
+  bokeh5(t, .5, '255,210,150', 16, .6);
+  g.restore();
+  // motion graphics
+  if (i === 3 || i === 4) { strip5('DAY', t, ST[3], { y: 1560, col: '#ff3b2f', size: 54, dur: ST[5] - ST[3] - .3 }); g.save(); g.font = '900 170px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd27a'; g.shadowColor = '#ffd27a'; g.shadowBlur = 30; g.fillText(String(days), W / 2, 1720); g.restore(); }
+  if (i === 5) { slam5('DAY 100', t, ST[5] + .1, { y: 1560, size: 120, dur: 2, out: .3 });
+    const kk = k - 3.2; if (kk > 0) { g.save(); g.globalAlpha = cl(kk / .3); g.font = '900 44px Mont'; g.textAlign = 'left'; g.fillStyle = '#fff'; const bw = 74, bx = 120; g.fillText('FEAR · DAY 1', bx, 1520); g.fillStyle = '#ff3b2f'; g.fillRect(bx, 1545, bw * eout(cl(kk / .4)), 40); g.fillStyle = '#fff'; g.fillText('GAP · DAY 100', bx, 1650); g.fillStyle = '#ffd27a'; g.fillRect(bx, 1675, bw * 10 * eout(cl((kk - .5) / 1.2)), 40); g.font = '900 60px Mont'; g.fillStyle = '#ffd27a'; g.fillText('×10', bx + bw * 10 * eout(cl((kk - .5) / 1.2)) - 120, 1780); g.restore(); } }
+  if (i === 6) { slam5('EVERY STEP BACK', t, ST[6] + .05, { y: 1520, size: 92, dur: 1.4, out: .2 }); slam5('= A BIGGER JUMP', t, ST[6] + 1.6, { y: 1660, size: 92, dur: 1.4, out: .2, accent: '#ffd27a' }); }
+  if (i === 7 && k > 4.4 && t < END) slam5('JUMP.', t, ST[7] + 4.4, { y: 1580, size: 200, dur: 3, out: .3 });
+  zoomBlur(t, ST[1] + .4 + 2.6 * .88, .35, .08); whip(t, ST[2], .3, 1); zoomBlur(t, ST[5], .4, .06); zoomBlur(t, ST[7] + 2.4, .4, .1); zoomBlur(t, ST[7] + 2.4 + 2.0 * .88, .4, .12);
+  film(t, { vig: .6, grain: .07, leak, warm: i === 7 ? warm : -.08, bloom: .26 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .7, 560, 1150);
+  finish(t);
+}
+</script></body></html>
