@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three_post.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script><script src="../world3.js"></script><script src="../world4.js"></script>
+<script>
+// ---------- Cubeville — "Gilgamesh" (the full epic in one standalone story, v4 engine) ----------
+buildUruk(); buildWild(); buildForest(); buildMount(); buildSea(); buildOasis();
+const GK = king(), EN = wildman(), UT = sage(), HU = monster(), BU = bull(), SN = snake(), PLT = plant(), DEB = makeDebris(26);
+const P1 = avatar({ skin: '#c98d5e', hairStyle: 'bob', hair: '#1a120c', shirt: '#e9e0c8', shirtKind: 'dress', pants: '#c8bfa8', shoes: '#8a6a42' });
+const P2c = avatar({ skin: '#b8804e', hairStyle: 'short', hair: '#1a120c', shirt: '#c8543a', shirtKind: 'tee', print: 'rgba(0,0,0,.1)', pants: '#e9e0c8', shoes: '#6b4a2a' }); beard(P2c, '#1a120c', .8);
+const P3c = avatar({ skin: '#d9a070', hairStyle: 'ponytail', hair: '#2a1a10', shirt: '#3a7ab8', shirtKind: 'dress', pants: '#e9e0c8', shoes: '#6b4a2a', scale: .72 });
+const P4c = avatar({ skin: '#a8703e', hairStyle: 'bald', shirt: '#e8c25a', shirtKind: 'tee', print: 'rgba(0,0,0,.1)', pants: '#7a5232', shoes: '#6b4a2a' }); beard(P4c, '#2a1a10', 1);
+// clay Enkidu (creation) and spirit Enkidu (ending)
+const clayM = new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: .9, emissive: 0xff8a30, emissiveIntensity: .0 });
+const CLAY = wildman(); CLAY.g.traverse(m => { if (m.isMesh && !(m.material.map && m.material.transparent)) m.material = clayM; });
+const ghostM = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffc860, emissiveIntensity: .9, transparent: true, opacity: .45, depthWrite: false });
+const GHOST = wildman(); GHOST.g.traverse(m => { if (m.isMesh && !(m.material.map && m.material.transparent)) m.material = ghostM; });
+const PEOPLE = [GK, EN, UT, HU, P1, P2c, P3c, P4c, CLAY, GHOST];
+function only(...a) { PEOPLE.forEach(c => c.g.visible = a.includes(c)); BU.g.visible = a.includes(BU); SN.g.visible = a.includes(SN); PLT.visible = a.includes(PLT); FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); windAt(V3(0, 0, 0), 0, 0); bubblesAt(V3(0, 0, 0), 0, 0); DEB.forEach(d => d.visible = false); }
+const ROCK = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), M4.rock); ROCK.castShadow = true; scene.add(ROCK);
+const BED = rbox(5, 1.2, 7, M4.cloth, .2); scene.add(BED); const CANDLE = glowSprite('#ffb050'); scene.add(CANDLE);
+const SKIN = new THREE.Group(); scene.add(SKIN); for (let i = 0; i < 20; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.4 - i * .013, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8e0c0, transparent: true, opacity: .45, roughness: .3 })); SKIN.add(s); }
+const sm4 = x => { x = cl(x); return x * x * (3 - 2 * x); };
+function act(ch, x, z, ry, a, t, y = 0, mood = 'neutral', amt = 1) { place(ch, x, z, ry, y); pose2(ch, a, t, amt); ch.setMood(blinkMood(mood, t, x)); }
+const D = i => (ST[i + 1] || TOTAL) - ST[i];
+function render(t) {
+  const i = sceneIdx(t), k = t - ST[i]; let shake = 0; DOF.on = false; ROCK.visible = BED.visible = CANDLE.visible = SKIN.visible = false; BU.g.rotation.set(0, 0, 0); HU.g.rotation.set(0, 0, 0);
+  if (i === 0) { // Uruk reveal + the god-king on the gate
+    setVis('URUK'); look4('golden'); sunAt(0, -20); only(GK, P1, P2c, P4c);
+    act(P1, -6, -10, Math.PI, 'idle', t); act(P2c, 7, -6, Math.PI, 'walk', t); act(P4c, -12, 4, 2.6, 'idle', t);
+    act(GK, 0, -27, 0, 'idle', t, 21, 'determined');
+    if (k < 4) { const e = sm4(k / 4); camAt(V3(lerp(70, 18, e), lerp(46, 22, e), lerp(150, 34, e)), V3(0, lerp(14, 18, e), lerp(-70, -30, e)), 42); }
+    else { const e = sm4((k - 4) / 4); GK.g.rotation.y = 0; camAt(V3(lerp(-6, 5, e), 17, lerp(-14, -16, e)), V3(0, 24, -27), 40); DOF.on = true; focusOn(V3(0, 24, -27));
+      flareAt(0, V3(0, 24.5, -29), 9 + Math.sin(t * 3) * 1, .55 * cl((k - 4.6) / .6)); flareAt(1, V3(0, 24, -31), 20, .25 * cl((k - 5.5) / .5), '#ffe8a0'); } }
+  else if (i === 1) { // the strongest + arrogant: lifts a boulder, people cower, throws it
+    setVis('URUK'); look4('golden'); sunAt(0, 0); only(GK, P1, P2c, P3c, P4c);
+    const lift = sm4((k - 1.4) / .8), thr = k - 3.6;
+    act(GK, 0, -12, 0, 'idle', t, 0, k < 3.4 ? 'smirk' : 'grin'); if (k > 1.2) { GK.armL.rotation.x = GK.armR.rotation.x = lerp(0, -3.0, lift); GK.torsoG.rotation.x = -.1 * lift; if (thr > 0) { GK.armR.rotation.x = lerp(-3.0, -.8, cl(thr / .3)); GK.armL.rotation.x = -.8; } }
+    ROCK.visible = true; if (thr < 0) ROCK.position.set(0, lerp(2.2, 7.9, lift), -12 + lerp(1.8, .2, lift)); else { const q = thr; ROCK.position.set(q * 6, 7.9 + q * 14 - 9.8 * q * q, -12 - q * 40); ROCK.rotation.set(q * 4, q * 3, 0); }
+    act(P1, -12, -17, 2.2, 'stoop', t, 0, 'scared'); act(P2c, 7, -3, -2.6, 'stoop', t, 0, 'scared'); act(P3c, 5, 2, -2.9, 'flail', t, 0, 'wow'); act(P4c, 11, 3, -2.5, 'lookup', t, 0, 'wow');
+    if (k < 1.3) { camAt(V3(2.5, 4.9, -5.5), V3(0, 4.6, -12), 32); DOF.on = true; focusOn(V3(0, 6.5, -12)); }
+    else if (k < 3.6) { camAt(V3(lerp(-9, -7, (k - 1.3) / 2.3), 3, 3), V3(0, 6.2, -12), 42); }
+    else { camAt(V3(4, 5, 14), V3(0, 7, -14), 46); } }
+  else if (i === 2) { // people pray at night → the gods shape Enkidu from clay
+    if (k < 2.4) { setVis('URUK'); look4('night'); only(P1, P2c, P3c, P4c); [P1, P2c, P3c, P4c].forEach((c, j) => { act(c, -6 + j * 4, 6 + (j % 2) * 2, Math.PI, 'sit', t, 0, 'sad'); c.headG.rotation.x = -.45; c.armL.rotation.x = c.armR.rotation.x = -2.6; });
+      camAt(V3(0, 2.2, 0), V3(0, 16, 40), 46); flareAt(0, V3(0, 60, 120), 50, .35 + .1 * Math.sin(t * 4), '#a8c8ff'); }
+    else { setVis('WILD'); look4('night'); sunAt(-600, 0); only(CLAY, EN); const kk = k - 2.4, grow = sm4(kk / 1.6), swap = cl((kk - 2.2) / .4);
+      act(CLAY, -600, 0, 0, 'idle', t, 0, 'sleep'); CLAY.g.scale.set(1, Math.max(.02, grow), 1); clayM.emissiveIntensity = .6 * (1 - swap) * (kk > 1.4 ? 1 : grow);
+      CLAY.g.visible = swap < 1; act(EN, -600, 0, 0, kk > 2.8 ? 'cheer' : 'idle', t, 0, kk > 2.8 ? 'shout' : 'neutral'); EN.g.visible = swap > 0;
+      flareAt(0, V3(-600, 2 + grow * 3, 0), 6 + grow * 10, .7 * (1 - cl((kk - 2.4) / .6))); ringAt(0, V3(-600, .3, 0), (kk - 1.5) / .9, 14, 0xffb060, true); if (kk > 2.8) shake = .25 * (1 - cl((kk - 2.8) / .6));
+      camAt(V3(-600 + Math.sin(kk * .4) * 9, 3.2, 10 - kk * .6), V3(-600, 3.4, 0), 38); DOF.on = true; focusOn(V3(-600, 3.4, 0)); } }
+  else if (i === 3) { // Enkidu storms Uruk; the fight shakes the walls
+    setVis('URUK'); look4('golden'); sunAt(0, -10); only(GK, EN, P1, P2c);
+    if (k < 1.6) { act(EN, 0, lerp(40, 4, k / 1.6), Math.PI, 'run', t * 1.3, 0, 'angry'); act(GK, 0, -14, 0, 'idle', t, 0, 'smirk'); camAt(V3(5, 1.4, lerp(30, 6, k / 1.6) - 10), V3(0, 3, lerp(40, 4, k / 1.6)), 44); }
+    else { const kk = k - 1.6, hits = [0, .9, 1.8, 2.7], hit = hits.reduce((a, h) => kk > h ? h : a, 0), ph = kk - hit, close = 1.6 - Math.min(ph, .25) * 6;
+      act(GK, -close, -8, Math.PI / 2, ph < .25 ? 'lunge' : 'idle', t, 0, 'angry'); act(EN, close, -8, -Math.PI / 2, ph < .25 ? 'lunge' : 'idle', t, 0, 'angry');
+      if (Math.floor(kk / .9) % 2) { GK.armR.rotation.x = -1.6; EN.torsoG.rotation.x = -.3; } else { EN.armR.rotation.x = -1.6; GK.torsoG.rotation.x = -.3; }
+      act(P1, -12, 6, 2.6, 'flail', t, 0, 'scared'); act(P2c, 13, 7, -2.6, 'stoop', t, 0, 'scared');
+      hits.forEach((h, j) => ringAt(j, V3(0, 3.4, -8), (kk - h) / .5, 6, 0xffe2a0)); flareAt(0, V3(0, 3.4, -8), 8, 1 - cl(ph / .25)); shake = .7 * (1 - cl(ph / .4)); debrisAt(DEB, 0, 14, -27, (kk - .9) * .8);
+      const ang = kk * .5; camAt(V3(Math.sin(ang) * 11, 3.5 + kk * .6, -8 + Math.cos(ang) * 11), V3(0, 3.2 + kk * .5, -8), 44); } }
+  else if (i === 4) { // neither wins → brothers
+    setVis('URUK'); look4('golden'); sunAt(0, -10); only(GK, EN); const up = cl((k - 1.8) / .6);
+    if (k < 2) { act(GK, -2.4, -8, Math.PI / 2, 'stoop', t, 0, 'tired'); act(EN, 2.4, -8, -Math.PI / 2, 'stoop', t, 0, 'tired'); GK.g.position.y = EN.g.position.y = -.2; camAt(V3(0, 2.8, 4), V3(0, 3.2, -8), 40); }
+    else { const kk = k - 2; act(GK, -1.5, -8, Math.PI / 2 - .3, kk > 1.6 ? 'reach' : 'idle', t, 0, kk > 1 ? 'grin' : 'wow'); act(EN, 1.5, -8, -Math.PI / 2 + .3, kk > 1.6 ? 'reach' : 'idle', t, 0, kk > 1 ? 'grin' : 'wow');
+      if (kk > 1.6) { GK.armR.rotation.x = EN.armR.rotation.x = -1.4; flareAt(0, V3(0, 3.0, -7.4), 5, .8 * cl((kk - 1.6) / .3)); ringAt(0, V3(0, 3, -7.4), (kk - 1.6) / .8, 6); }
+      camAt(V3(lerp(-3, 3, kk / 4), 3.2, -1 + kk * .4), V3(0, 3.6, -8), 34); DOF.on = true; focusOn(V3(0, 3.6, -8)); } }
+  else if (i === 5) { // march into the Cedar Forest; Humbaba rises
+    setVis('FOREST'); look4('forest'); sunAt(600, 0); only(GK, EN, HU);
+    if (k < 2.6) { const z = 40 - k * 4; act(GK, 598.5, z, Math.PI, 'walk', t, 0, 'determined'); act(EN, 601.5, z + .6, Math.PI, 'walk', t + .3, 0, 'determined'); place(HU, 600, -40, 0); HU.g.visible = false;
+      camAt(V3(603 + k, 1.2, z - 7), V3(600, 4.5, z + 2), 40); }
+    else { const kk = k - 2.6, rise = sm4(kk / 1.2); act(GK, 598.5, 29, Math.PI, 'idle', t, 0, 'wow'); act(EN, 601.5, 29.6, Math.PI, 'idle', t, 0, 'scared'); act(HU, 600, 12, 0, 'idle', t, lerp(-14, 0, rise), 'angry'); if (kk > 1.2) { HU.armL.rotation.z = -2.2; HU.armR.rotation.z = 2.2; HU.setMood('shout'); shake = .5 * (1 - cl((kk - 1.2) / 1)); }
+      flareAt(0, V3(600, 14, 12.5), 10, rise * .5, '#ff5030'); camAt(V3(600 + 3, 2, 37), V3(600, lerp(6, 12, rise), 12), 50); } }
+  else if (i === 6) { // the sun god's winds — the giant falls
+    setVis('FOREST'); look4('forest'); sunAt(600, 0); only(GK, EN, HU); const fall = sm4((k - 2.4) / 1.4);
+    act(HU, 600, 12, 0, 'flail', t, 0, 'scared'); HU.g.rotation.x = -fall * 1.45; windAt(V3(600, 0, 20), t, 1, -1); flareAt(0, V3(600, 40, 60), 40, .55, '#fff0b0');
+    const jump = cl((k - 1.2) / 1.0), jy = Math.sin(jump * Math.PI) * 9; act(GK, lerp(598.5, 599.5, jump), lerp(29, 18, jump), Math.PI, k > 1.2 && k < 2.2 ? 'jump' : 'idle', t, jy, 'angry'); if (k > 2 && k < 2.5) { GK.armR.rotation.x = -2.6; } act(EN, 602.5, 24, Math.PI, 'lunge', t, 0, 'angry');
+    flareAt(1, V3(600, 12, 13), 12, 1 - cl((k - 2.2) / .4)); ringAt(0, V3(600, 12, 13), (k - 2.2) / .6, 9); if (k > 3.6) { ringAt(1, V3(600, .5, -2), (k - 3.6) / .7, 16, 0xd8c0a0, true); debrisAt(DEB, 600, 0, -2, (k - 3.6)); shake = .9 * (1 - cl((k - 3.6) / .6)); } if (k > 2.2 && k < 2.5) shake = .5;
+    camAt(V3(606, 2.2 + k * .5, 40 - k), V3(600, 8 - fall * 4, 14), 48); }
+  else if (i === 7) { // Ishtar's Bull of Heaven
+    setVis('URUK'); look4('storm'); sunAt(0, 10); only(GK, EN, BU); const kk = k;
+    flareAt(0, V3(-40, 70, -140), 26 + Math.sin(t * 5) * 3, .9, '#ff9ad0');
+    const bz = lerp(110, 18, cl(kk / 2.6)); BU.g.position.set(0, 0, bz); BU.g.rotation.y = Math.PI; BU.upd(t, kk < 2.6 ? 1 : .1);
+    act(EN, 0, 12, 0, kk < 2.6 ? 'idle' : 'holdUp', t, 0, 'angry'); act(GK, 3, 6, 0, kk > 3.5 && kk < 4.6 ? 'jump' : 'idle', t, kk > 3.5 && kk < 4.6 ? Math.sin((kk - 3.5) / 1.1 * Math.PI) * 10 : 0, 'angry');
+    if (kk > 3.5) { GK.g.position.z = lerp(6, 16, cl((kk - 3.5) / 1.1)); GK.armR.rotation.x = -2.8; }
+    if (kk > 2.6) { BU.g.position.z = 17 + Math.sin(t * 30) * .1; shake = .3; } for (let j = 0; j < 3; j++) ringAt(j, V3(0, .3, bz), ((kk * 2.2 + j / 3) % 1), 7, 0xffb060, true);
+    if (kk > 4.6) { const d2 = sm4((kk - 4.6) / .8); BU.g.rotation.z = d2 * 1.5; BU.g.position.y = -d2 * .5; flareAt(1, V3(0, 6, 17), 14 * (1 - cl((kk - 4.6) / .8)), .8); ringAt(3, V3(0, 5, 17), (kk - 4.6) / .7, 14); shake = 1.0 * (1 - cl((kk - 4.6) / .8)); }
+    if (kk < 2.6) camAt(V3(8, 1.2, 0), V3(0, 6, bz), 46); else camAt(V3(-9, 4, 2), V3(0, 6, 15), 46); }
+  else if (i === 8) { // Enkidu dies
+    setVis('URUK'); look4('night'); only(GK, EN); BED.visible = CANDLE.visible = true; BED.position.set(0, .6, 20); CANDLE.position.set(3.4, 2.4, 22); CANDLE.scale.setScalar(4 + Math.sin(t * 9) * .3); pl(0, 3.4, 3, 22, 0xffa050, 30, 30);
+    act(EN, 0, 21.6, 0, 'lie', t, 1.4, k < 4 ? 'sad' : 'sleep'); EN.g.rotation.x = -Math.PI / 2; EN.g.position.set(0, 1.55, 22.6);
+    act(GK, -3.4, 20, Math.PI / 2, 'sit', t, .9, 'sad'); GK.headG.rotation.x = .3; if (k > 4.4) { GK.armL.rotation.x = -1.2; }
+    flareAt(0, V3(0, 3 + cl((k - 4.6) / 1.4) * 8, 20), 3, k > 4.6 ? .7 * (1 - cl((k - 5.6) / .7)) : 0, '#ffe2a0');
+    camAt(V3(4 + k * .2, 4.8, 30 - k * .5), V3(-1, 2.2, 20), 38); DOF.on = true; focusOn(V3(-1, 2.4, 20)); }
+  else if (i === 9) { // afraid of death
+    setVis(); look4('dark'); pl(0, 0, 0, 0, 0, 0); only(GK); act(GK, 0, 0, 0, 'idle', t, 0, k < 2.5 ? 'sad' : 'scared'); GK.headG.rotation.y = Math.sin(t * 2) * .25 * cl((k - 2.5) / .5); pl(1, 2, 7, 4, 0x6a8aff, 40 * cl(k / .8), 20);
+    camAt(V3(0, 4.3, lerp(10, 6, sm4(k / D(9)))), V3(0, 4.0, 0), 36); DOF.on = true; focusOn(V3(0, 4, 0)); }
+  else if (i === 10) { // leaves the throne, crosses the world
+    setVis('MOUNT'); look4('golden'); sunAt(0, 600); pl(1, 0, 0, 0, 0, 0); only(GK);
+    const z = 640 - k * 3.2; act(GK, 0, z, Math.PI, 'walk', t, 2, 'determined');
+    if (k < 2.6) camAt(V3(30 - k * 4, 18, z + 40), V3(0, 4, z - 10), 44); else camAt(V3(4, 2.4, z - 6), V3(0, 4.4, z + 2), 38); }
+  else if (i === 11) { // dark mountain → waters of death → Utnapishtim
+    if (k < 2) { setVis('MOUNT'); look4('golden'); sunAt(0, 560); only(GK); act(GK, 0, lerp(-10, -32, k / 2), Math.PI, 'run', t * 1.3, 0, 'determined'); flareAt(0, V3(0, 4.5, -34), 10 * cl(k / 1), .7, '#ffd890'); camAt(V3(5, 3, 600 + 4 - k * 6), V3(0, 4, 600 - 34), 44); GK.g.position.z += 600; }
+    else if (k < 4) { setVis('SEA'); look4('flood'); seaUpd(t, .5); only(GK); const kk = k - 2, B0 = SETS.SEA.userData.boat; B0.visible = true; B0.position.set(0, .3 + Math.sin(t * 1.6) * .3, 30 - kk * 6); B0.rotation.z = Math.sin(t * 1.3) * .06;
+      act(GK, 0, -600 + B0.position.z - 2, Math.PI, 'idle', t, 1.4, 'determined'); GK.armR.rotation.x = -.8; camAt(V3(-14, 6, -600 + B0.position.z + 12), V3(0, 3, -600 + B0.position.z - 4), 44); }
+    else { const kk = k - 4; setVis('SEA'); look4('golden'); sunAt(0, -660); seaUpd(t, .3); only(GK, UT); act(UT, 0, -660, 0, 'idle', t, 1, 'smile'); act(GK, 2, -650, Math.PI, 'walk', t, 1, 'wow'); GK.g.position.z = -650 - kk * 1.2;
+      flareAt(0, V3(0, 6, -661.5), 4 + Math.sin(t * 2) * .5, .3, '#fff0c0'); camAt(V3(-6, 3.4, -652 + kk), V3(0, 4.4, -660), 40); DOF.on = true; focusOn(V3(0, 4.4, -660)); } }
+  else if (i === 12) { // the great flood flashback
+    setVis('SEA'); look4('flood'); seaUpd(t, 3.2, 1.6); only(UT); const A = SETS.SEA.userData.ark; A.visible = true; A.position.set(60 + Math.sin(t) * 2, 1.5 + Math.sin(t * 1.4) * 2.4, -k * 4); A.rotation.set(Math.sin(t * 1.1) * .15, .3, Math.sin(t * 1.4) * .12);
+    act(UT, 60 + Math.sin(t) * 2, -600 - k * 4 - 6, Math.PI, 'holdUp', t, A.position.y + 9.5, 'scared'); UT.g.rotation.z = A.rotation.z;
+    const lit = (Math.floor(t * 3) % 5 === 0) ? 1 : 0; flareAt(0, V3(30, 60, -680), 80, .6 * lit, '#d8e8ff'); if (lit) renderer.toneMappingExposure = 1.6;
+    if (k < 2.6) camAt(V3(34, 8, -600 + 26 - k * 3), V3(60, 4, -600 - k * 4), 50); else { const kk = k - 2.6; A.visible = kk < .4; look4('golden'); seaUpd(t, .3); act(UT, 0, -660, 0, 'cheer', t, 1, 'happy'); flareAt(0, V3(0, 4.5, -661), 5 + kk * 1.5, .5, '#fff0c0'); ringAt(0, V3(0, 4.4, -660), (kk - .2) / 1.2, 8, 0xfff0c0); camAt(V3(-4, 3.6, -650), V3(0, 4.6, -660), 40); } }
+  else if (i === 13) { // the plant of youth under the sea
+    if (k < 2.6) { setVis('SEA'); look4('golden'); seaUpd(t, .3); only(UT, GK); act(UT, -1.6, -660, Math.PI / 2 - .4, 'point', t, 1, 'talk'); UT.armR.rotation.x = -1.4; act(GK, 1.8, -658, -Math.PI / 2 - .3, 'idle', t, 1, 'wow'); camAt(V3(0, 3.6, -651), V3(0, 4.4, -659), 40); }
+    else { const kk = k - 2.6; setVis('SEA'); look4('under'); seaUpd(t, .3); only(PLT); PLT.position.set(0, -29.5, -600); PLT.scale.setScalar(1.6); PLT.rotation.y = t * .4; bubblesAt(V3(0, -30, -600), t, 1); flareAt(0, V3(0, -26.5, -600), 4 + Math.sin(t * 3) * .5, .45, '#7ffff0');
+      camAt(V3(Math.sin(kk * .5) * 9, -25.5, -600 + Math.cos(kk * .5) * 9), V3(0, -27.5, -600), 42); } }
+  else if (i === 14) { // the dive
+    setVis('SEA'); look4('under'); seaUpd(t, .3); only(GK, PLT); PLT.position.set(0, -29.5, -600); PLT.scale.setScalar(1.6); const dv = sm4(k / 2.2);
+    act(GK, 0, -600 + lerp(-2, 1.6, dv), 0, k < 2.4 ? 'jump' : 'reach', t, lerp(-6, -29.6, dv), 'determined'); if (k < 2.4) GK.g.rotation.x = 1.1 * (1 - cl((k - 1.8) / .6)); bubblesAt(V3(0, -30 + 20 * (1 - dv), -600), t, 1);
+    if (k > 2.4) { PLT.position.copy(GK.handR()).add(V3(0, -1, 0)); PLT.scale.setScalar(1.2); flareAt(0, PLT.position.clone().add(V3(0, 1.7, 0)), 6 * (1 - cl((k - 2.4) / .8)) + 3, .6); }
+    camAt(V3(6, lerp(-14, -26, dv), -600 + 8), V3(0, lerp(-12, -27.5, dv), -600), 46); }
+  else if (i === 15) { // the snake steals the plant and sheds its skin
+    setVis('OASIS'); look4('golden'); sunAt(220, 260); only(GK, SN, PLT); const X = 220, Z = 260;
+    act(GK, X - 2, Z + 10.5, Math.PI / 2, k < 4.2 ? 'lie' : 'idle', t, k < 4.2 ? .5 : 0, k < 4.2 ? 'sleep' : 'wow'); if (k < 4.2) { GK.g.rotation.x = -Math.PI / 2; }
+    const sp = cl((k - .6) / 3.4), path = s => { const u = sp * 22 - s; const px = X + 14 - u * .9, pz = Z + 13 + Math.sin(u * .9) * 1.2; return V3(px, .35, pz); }; SN.upd(path);
+    if (k < 2.2) PLT.position.set(X + 1.6, 0, Z + 13); else PLT.position.copy(SN.segs[0].position).add(V3(0, -.6, 0)); PLT.scale.setScalar(.8);
+    if (k > 3.0) { SKIN.visible = true; SKIN.children.forEach((s, j) => { s.position.set(X + 2 - j * .45, .3, Z + 13.6 + Math.sin(j) * .3); s.material.opacity = .45 * cl((k - 3) / .5); }); }
+    if (k > 3.2) { SN.segs.forEach(s => s.material && (s.material.emissiveIntensity = 0)); flareAt(0, SN.segs[0].position.clone().add(V3(0, .5, 0)), 4, .6, '#7ffff0'); }
+    if (k < 3.6) camAt(V3(X + 6, 1.4, Z + 20), V3(X + 2, .8, Z + 12.5), 40); else { camAt(V3(X + 4, 4.2, Z + 15.5), V3(X - 2, 3.9, Z + 10.5), 36); DOF.on = true; focusOn(V3(X - 2, 4, Z + 10.5)); }
+    if (k > 4.2) { GK.armL.rotation.x = GK.armR.rotation.x = -1.2; } }
+  else if (i === 16) { // home with empty hands; the walls
+    setVis('URUK'); look4('golden'); sunAt(0, 30); only(GK, P1, P3c);
+    if (k < 3.4) { act(GK, 0, 40 - k * 3, Math.PI, 'walk', t * .8, 0, 'sad'); GK.headG.rotation.x = .35; camAt(V3(3, 3.4, 40 - k * 3 - 8), V3(0, 3.6, 40 - k * 3), 38); }
+    else { const kk = k - 3.4, e = sm4(kk / 4.4); act(GK, 0, 28, Math.PI, 'lookup', t, 0, 'wow'); act(P1, -6, -8, 0, 'idle', t); act(P3c, -3, -6, 0, 'wave', t, 0, 'happy');
+      camAt(V3(lerp(4, 30, e), lerp(2.4, 34, e), lerp(36, 62, e)), V3(0, lerp(14, 16, e), lerp(-20, -40, e)), lerp(40, 52, e)); flareAt(0, V3(0, 20, -32), 30, .35 * e, '#ffd890'); } }
+  else if (i === 17) { // he understands — what you build and who you love lives on
+    setVis('URUK'); look4('golden'); sunAt(0, -20); only(GK, P1, P2c, P3c, P4c, GHOST);
+    act(GK, 0, -27, 0, 'idle', t, 21, k > 2.5 ? 'smile' : 'neutral'); act(GHOST, 3.2, -27, -.3, 'idle', t, 21, 'grin'); GHOST.g.visible = k > 3.6; ghostM.opacity = .45 * cl((k - 3.6) / 1); if (k > 5.4) { GK.armR.rotation.z = 1.2; GHOST.armL.rotation.z = -1.2; }
+    act(P1, -5, -14, 0, 'cheer', t, 0, 'happy'); act(P2c, 5, -12, 0, 'wave', t, 0, 'happy'); act(P3c, -1.5, -10, 0, 'cheer', t + .3, 0, 'grin'); act(P4c, 8, -15, 0, 'idle', t, 0, 'smile');
+    flareAt(0, V3(3.2, 24, -27), 6, ghostM.opacity * 1.4, '#ffe2a0');
+    if (k < 3) camAt(V3(2.5, 23.6, -20), V3(0.5, 25, -27), 38); else { const e = sm4((k - 3) / 5.5); camAt(V3(lerp(1.6, 14, e), lerp(23.4, 30, e), lerp(-19.5, 6, e)), V3(1.6, 24.5, -27), 40); } DOF.on = k < 3; focusOn(V3(0, 25, -27)); }
+  else { // 5,000 years later
+    setVis('URUK'); look4('golden'); sunAt(0, -20); only(GK, GHOST, P1, P2c, P3c, P4c); act(GK, 0, -27, 0, 'idle', t, 21, 'smile'); act(GHOST, 3.2, -27, -.3, 'idle', t, 21, 'grin'); GK.armR.rotation.z = 1.2; GHOST.armL.rotation.z = -1.2; ghostM.opacity = .45;
+    act(P1, -5, -14, 0, 'cheer', t, 0, 'happy'); act(P2c, 5, -12, 0, 'wave', t, 0, 'happy'); act(P3c, -1.5, -10, 0, 'cheer', t + .3, 0, 'grin'); act(P4c, 8, -15, 0, 'idle', t, 0, 'smile');
+    const e = sm4(k / 6); camAt(V3(lerp(14, 40, e), lerp(30, 70, e), lerp(6, 130, e)), V3(0, lerp(24, 14, e), lerp(-27, -60, e)), 50); }
+  camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); // lift subjects above the caption band
+  shakeCam(t, shake); render3d(); blit3d();
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.72)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#ffd23a'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>

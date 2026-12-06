@@ -11,3 +11,6 @@ pipeline/demo2d/mix.wav
 pipeline/demo2d/voice/
 pipeline/demo2d/stills/
 pipeline/demo2d/render.log
+pipeline/cubeville/*/frames/
+pipeline/cubeville/*/frames_done.txt
+pipeline/cubeville/*/rchunk.log
