@@ -36,4 +36,6 @@ The kids channel work is stopped (kids scheduled task disabled). Do not make kid
 | 21 | cubeville_06 (Gilgamesh) | 2026-12-09 14:00 |
 | 22 | reel_19 | 2026-12-09 17:00 |
 | 23 | cubeville_05 (night job, IG 12-07 15:00) | 2026-12-09 19:30 |
-| next free slot | → | 2026-12-09 22:00 |
+| 24 | reel_20 (The edge, IG 12-07 11:00 manual) | 2026-12-09 22:00 |
+| 25 | reel_21 (The open cage, IG 12-07 21:00 manual) | 2026-12-10 09:00 |
+| next free slot | → | 2026-12-10 12:00 |
