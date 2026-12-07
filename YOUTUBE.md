@@ -14,4 +14,4 @@ Metricool (brand 7617711) FREE = only 20 posts per calendar month, used up for D
 ## Done / scheduled
 - YouTube: reel_01–03 published 12-06 (Metricool). Buffer: reel_04 12-07 20:00, reel_05 12-07 22:00, reel_06 12-08 09:00, reel_08 12-08 12:00, reel_07 12-08 14:00, reel_12 12-09 09:00, reel_13 12-09 12:00, reel_09 12-09 14:00. NOT yet: reel_11, cubeville_01 (queue continues with them, then cubeville_03 …).
 - TikTok (Buffer): reel_01 12-07 20:00, reel_02 12-07 22:00, reel_03 12-08 09:00, reel_04 12:00, reel_05 14:00, reel_06 17:00, reel_08 19:30, reel_07 22:00. Next: reel_09 …
-- Instagram (Buffer): reel_21 12-07 21:00; 12-08: reel_20 11:00, cubeville_05 15:00, reel_19 21:00 (re-posts of the ones that failed on Metricool) → 12-08 needs NO new reels.
+- Instagram: reel_19, reel_20, cubeville_05, reel_21 were posted manually by the user (12-06/07). From 12-08 the morning task schedules Instagram via Buffer.
