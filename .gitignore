@@ -19,3 +19,7 @@ pipeline/reel_*/silent.mp4
 pipeline/reel_*/mix.wav
 pipeline/reel_*/voice/
 pipeline/reel_*/render.log
+pipeline/**/sheet.jpg
+pipeline/**/r1.log
+pipeline/**/r2.log
+pipeline/*/reel_*.mp4
