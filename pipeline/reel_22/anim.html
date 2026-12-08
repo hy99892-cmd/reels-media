@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_22 — "23 days left" (motivational): the side doors ate the year; slam the last one and finish it
+CAPY = 400;
+const HERO = { hair: 'tuft', accent: '#ff3b2f' };
+const DX = [1000, 1700, 2400, 3100], DL = ['SCROLL', 'LATER', 'NIGHT OUT', 'NEXT YEAR'], DC = ['#4aa8ff', '#a6abc4', '#c35cff', '#ff3b2f'];
+const GX = 4800;
+const rgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+function corridor(t) {
+  // back wall with panels + ceiling lights
+  const wg = g.createLinearGradient(0, GY5 - 1100, 0, GY5); wg.addColorStop(0, '#07070d'); wg.addColorStop(1, '#141422'); g.fillStyle = wg; g.fillRect(-1500, GY5 - 1100, 8000, 1100);
+  g.fillStyle = '#030306'; g.fillRect(-1500, GY5 - 3000, 8000, 1900);
+  g.strokeStyle = 'rgba(160,170,255,.06)'; g.lineWidth = 3; for (let x = -1400; x < 6400; x += 175) { g.beginPath(); g.moveTo(x, GY5 - 1000); g.lineTo(x, GY5); g.stroke(); }
+  line5(-1500, GY5 - 1000, 6500, GY5 - 1000, 'rgba(170,180,255,.18)', 3, 10);
+  for (let x = -1300; x < 6400; x += 650) { g.fillStyle = '#1c1c28'; g.fillRect(x - 50, GY5 - 1012, 100, 14); g.fillStyle = 'rgba(230,235,255,.85)'; g.shadowColor = '#cfd6ff'; g.shadowBlur = 25; g.fillRect(x - 40, GY5 - 998, 80, 6); g.shadowBlur = 0; beam(x, GY5 - 994, 60, 520, 994, '190,200,255', .07); }
+  // floor
+  const fg = g.createLinearGradient(0, GY5, 0, GY5 + 1400); fg.addColorStop(0, '#1b1b29'); fg.addColorStop(.2, '#0c0c14'); fg.addColorStop(1, '#000'); g.fillStyle = fg; g.fillRect(-1500, GY5, 8000, 3000);
+  g.strokeStyle = 'rgba(160,170,255,.08)'; g.lineWidth = 2; for (let x = -1400; x < 6400; x += 175) { g.beginPath(); g.moveTo(x, GY5); g.lineTo(x + (x - 2400) * .5, GY5 + 900); g.stroke(); }
+  line5(-1500, GY5, 6500, GY5, 'rgba(255,255,255,.22)', 2, 8);
+}
+// a door on the back wall; op 0..1 open, lab 0..1 label lit
+function door(x, label, col, op, lab, t, wide = 1) {
+  const w = 250 * wide, h = 520 * wide, y0 = GY5 - h, c = rgb(col);
+  if (op > 0) { g.save(); g.globalCompositeOperation = 'lighter';
+    const rg = g.createRadialGradient(x, GY5 - h / 2, 20, x, GY5 - h / 2, 700 * wide); rg.addColorStop(0, `rgba(${c},${.45 * op})`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - 800 * wide, GY5 - h - 700, 1600 * wide, h + 1400);
+    const sg = g.createLinearGradient(0, GY5, 0, GY5 + 420); sg.addColorStop(0, `rgba(${c},${.5 * op})`); sg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = sg; g.beginPath(); g.moveTo(x - w / 2, GY5); g.lineTo(x + w / 2, GY5); g.lineTo(x + w / 2 + 260, GY5 + 420); g.lineTo(x - w / 2 - 260, GY5 + 420); g.fill(); g.restore(); }
+  g.fillStyle = '#05050a'; g.fillRect(x - w / 2 - 18, y0 - 18, w + 36, h + 18);
+  if (op > 0) { const ig = g.createLinearGradient(x, y0, x, GY5); ig.addColorStop(0, `rgba(${c},1)`); ig.addColorStop(.7, '#ffffff'); ig.addColorStop(1, `rgba(${c},1)`); g.save(); g.globalAlpha = cl(op * 1.5); g.fillStyle = ig; g.fillRect(x - w / 2, y0, w, h);
+    // swirling pull inside the door
+    g.globalCompositeOperation = 'multiply'; for (let i = 0; i < 6; i++) { const ph = ((t * .8 + i / 6) % 1); g.strokeStyle = `rgba(${c},${.5 * (1 - ph)})`; g.lineWidth = 6; g.beginPath(); g.ellipse(x, GY5 - h / 2, w * .5 * (1 - ph), h * .5 * (1 - ph), 0, 0, 7); g.stroke(); } g.restore(); }
+  // panel swinging toward camera (hinge left)
+  const pw = w * (1 - op * .82); g.fillStyle = '#161620'; g.beginPath(); g.moveTo(x - w / 2, y0); g.lineTo(x - w / 2 + pw, y0 - 26 * op); g.lineTo(x - w / 2 + pw, GY5 + 26 * op); g.lineTo(x - w / 2, GY5); g.fill();
+  g.save(); g.strokeStyle = `rgba(${c},${.35 + .5 * lab})`; g.shadowColor = col; g.shadowBlur = 18 * lab; g.lineWidth = 4; g.stroke(); g.restore();
+  if (op < .5) { g.fillStyle = `rgba(${c},.9)`; g.beginPath(); g.arc(x - w / 2 + pw - 30, GY5 - h * .48, 9, 0, 7); g.fill(); }
+  // neon label
+  if (lab > 0) { const fl = lab * (t % 1.7 < .05 ? .4 : 1); g.save(); g.font = `900 ${Math.round(58 * wide)}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.globalAlpha = fl; g.shadowColor = col; g.shadowBlur = 30; g.fillText(label, x, y0 - 70); g.shadowBlur = 0; g.fillStyle = '#fff'; g.globalAlpha = fl * .55; g.fillText(label, x, y0 - 70); g.restore(); }
+}
+// calendar pages sucked out of the hero into the doors
+function pages(t, hx, hy, a, nOpen) { if (a <= 0) return; g.save(); for (let i = 0; i < 26; i++) { const ph = (t * .9 + rnd(i * 3)) % 1, dj = i % nOpen; const tx = DX[dj], ty = GY5 - 260; const px = lerp(hx, tx, sm(ph)) + Math.sin(ph * 9 + i) * 40, py = lerp(hy, ty, ph) - Math.sin(Math.PI * ph) * 260;
+  g.save(); g.globalAlpha = a * Math.sin(Math.PI * ph); g.translate(px, py); g.rotate(ph * 8 + i); g.scale(1 - ph * .6, 1 - ph * .6); g.fillStyle = '#f4f1e8'; g.shadowColor = 'rgba(255,255,255,.7)'; g.shadowBlur = 14; g.fillRect(-28, -34, 56, 68); g.shadowBlur = 0; g.fillStyle = '#ff3b2f'; g.fillRect(-28, -34, 56, 14); g.fillStyle = '#222'; g.font = '900 26px Mont'; g.textAlign = 'center'; g.fillText(String(1 + Math.floor(rnd(i) * 30)), 0, 14); g.restore(); } g.restore(); }
+// days counter shown under the floor
+function daysLeft(t) { const a = ST[3], b = ST[5] + .5; if (t < ST[1]) return 23; if (t < a) return 365; return Math.round(lerp(365, 23, Math.pow(cl((t - a) / (b - a)), .8))); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[9] + VO[9] + 2.0;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  // door state
+  const op = [0, 0, 0, 0], lab = [0, 0, 0, 0]; let gop = 0, glab = 1;
+  if (i >= 2) for (let j = 0; j < 4; j++) lab[j] = i > 2 ? 1 : cl((k - .25 - j * .3) / .15);
+  const beats = [0.02, .72, 1.45, 2.45]; let beat = -1;
+  if (i === 3) { for (let j = 0; j < 4; j++) { op[j] = eout(cl((k - beats[j]) / .4)); if (k >= beats[j]) beat = j; } }
+  if (i >= 4 && i <= 6) op.fill(1);
+  let slamK = 0;
+  if (i === 7) { slamK = k; const closeAt = 1.05; for (let j = 0; j < 4; j++) op[j] = j === 3 ? 1 - eout(cl((k - closeAt) / .18)) : 1 - eout(cl((k - closeAt - .1 - (3 - j) * .07) / .2)); }
+  if (i >= 8) { gop = eout(cl((i === 8 ? k : 5) / 1.6)); }
+  if (i === 0) gop = .25 + .1 * Math.sin(t * 3);
+  // hero
+  let hx = 600, hy = 0, pose = idle2(t), mood = 'neutral', face = 1, look = [0, 0], hs = 2.1, glow = null, aur = 0;
+  let z = 1, cx = 600, cy = 1100, leak = 0, warm = -.06;
+  if (i === 0) { hx = 3750; mood = 'calm'; look = [1, -1]; z = lerp(.5, .6, sm(k / 3.3)); cx = lerp(4300, 4250, sm(k / 3)); cy = GY5 - 380; }
+  if (i === 1) { hx = 600; pose = track([[0, idle2(t)], [.6, K.rise], [1.0, K.victory]], k / 1.6); mood = k > .9 ? 'happy' : 'determined'; z = lerp(1.6, 1.45, sm(k / 3)); cx = 640; cy = GY5 - 360; aur = cl((k - .9) / .3) * .6; }
+  if (i === 2) { hx = lerp(600, 1050, sm(k / 2.6)); pose = k < 2.6 ? gait(k * 6.2, 0) : idle2(t); mood = 'calm'; z = lerp(1.0, .62, sm(k / 2.6)); cx = hx + lerp(150, 1100, sm(k / 2.6)); cy = lerp(GY5 - 330, 1050, sm(k / 2.6)); look = [1, -1]; }
+  if (i === 3) { const j = Math.max(0, beat); hx = DX[j] - 210; const pull = cl((k - beats[j]) / .5); pose = mix(idle2(t), { ...K.fly, h: [40, -160], n: [28, -140], hip: [0, -82], lk: [-6, -42], rk: [8, -42], lf: [-14, 0], rf: [14, 0] }, .35 * pull); mood = 'tired'; glow = `rgba(${rgb(DC[j])},.9)`; z = 1.25 - .05 * pull; cx = DX[j] - 90; cy = GY5 - 410; look = [1.5, 0]; }
+  if (i === 4) { hx = 2050; pose = P.sit; mood = 'tired'; glow = 'rgba(200,170,255,.8)'; z = lerp(.62, .55, sm(k / 3)); cx = 2050; cy = 1060; look = [0, 1]; }
+  if (i === 5) { hx = 2050; pose = track([[0, P.sit], [.35, K.rise], [.7, idle2(t)]], k); mood = 'shock'; z = lerp(1.3, 1.6, sm(k / 2.5)); cx = 2060; cy = GY5 - 450; look = [-1, 0]; }
+  if (i === 6) { hx = 2050; pose = idle2(t); mood = k > 1.4 ? 'determined' : 'sad'; face = k > .8 ? 1 : -1; z = lerp(1.55, 1.35, sm(k / 3)); cx = 2080; cy = GY5 - 440; warm = .08 * cl(k / 2); aur = cl((k - 1.6) / .8) * .4; }
+  if (i === 7) { // run to the last door, slam it (all doors slam), sprint toward 2027
+    if (k < .85) { hx = lerp(2050, 2930, sm(k / .85)); pose = gait(k * 11, sm(k / .4)); mood = 'determined'; }
+    else if (k < 1.5) { hx = 2930; pose = track([[0, K.windup], [.25, K.strike], [.65, K.strike], [1, idle2(t)]], (k - .85) / .65); mood = 'angry'; }
+    else { const rk = cl((k - 1.5) / 2.8); hx = lerp(2930, 4560, rk * rk * .6 + rk * .4); pose = gait((k - 1.5) * 13, sm((k - 1.5) / .5)); mood = 'determined'; aur = .7; }
+    impact(t, ST[7] + 1.05, 30, .5); z = k < 1.5 ? lerp(.9, 1.0, sm(k / 1.5)) : lerp(1.0, .85, sm((k - 1.5) / 2)); cx = hx + (k < 1.5 ? 80 : 260); cy = GY5 - 330; warm = .1; }
+  if (i === 8) { const wk = cl(k / 3.4); hx = lerp(4560, 4790, sm(wk)); pose = wk < 1 ? gait(k * 5, 0) : idle2(t); mood = 'calm'; glow = 'rgba(255,215,140,.95)'; z = lerp(.95, .75, sm(k / 3.8)); cx = lerp(4620, 4760, sm(k / 3)); cy = lerp(GY5 - 470, GY5 - 520, sm(k / 3)); aur = .5; leak = .4 * sm(k / 2); warm = .12; }
+  if (i === 9) { hx = 4790; pose = track([[0, idle2(t)], [.3, K.rise], [.7, K.power]], k / 1.2); mood = 'determined'; glow = 'rgba(255,215,140,.95)'; z = lerp(.75, .9, sm(k / 3)); cx = 4800; cy = GY5 - 560; aur = 1; leak = .6; warm = .16; }
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  corridor(t);
+  for (let j = 0; j < 4; j++) door(DX[j], DL[j], DC[j], op[j], lab[j], t);
+  door(GX, '2027', '#ffd27a', gop, glab, t, 1.15);
+  if (i >= 8) { beam(GX, GY5 - 600, 300, 1100, 900, '255,215,140', .3 * gop); charge(GX, GY5 - 300, i === 9 ? (k / 3) % 1 : 0, '255,220,140'); }
+  if (i === 7) { shock(2930 + 170, GY5 - 260, (k - 1.05) / .6, '255,80,60', 700); shards(3100, GY5 - 600, ST[7] + 1.05, t, 20, '#ff3b2f'); if (k > 1.5) { speedLines(t, .6, W / 2, H / 2); afterimages((tt, al, cc) => { const kk = tt - ST[7]; const rk = cl((kk - 1.5) / 2.8); fig3(lerp(2930, 4560, rk * rk * .6 + rk * .4), GY5, hs, gait((kk - 1.5) * 13, 1), { color: cc, glow: cc, alpha: al, shadow: false, dim: true }); }, t, 4, .05, '255,120,90'); } }
+  if (i === 4) pages(t, 2050, GY5 - 220, cl(k / .4), 4);
+  if (i === 3 && beat >= 0) pages(t, hx, GY5 - 250, .6 * cl((k - beats[beat]) / .6), beat + 1);
+  // torn pages lying on the floor after the year was eaten
+  if (i >= 5 && i <= 7) { g.save(); for (let p = 0; p < 40; p++) { const px = 1100 + rnd(p) * 2300, py = GY5 + 10 + rnd(p + 9) * 160; g.globalAlpha = .55; g.save(); g.translate(px, py); g.scale(1, .35); g.rotate(rnd(p + 3) * 6); g.fillStyle = '#d8d4ca'; g.fillRect(-26, -32, 52, 64); g.fillStyle = '#b22'; g.fillRect(-26, -32, 52, 12); g.restore(); } g.restore(); }
+  if (aur > 0) aura(hx, GY5 + hy, hs, t, aur, i >= 8 ? '255,215,140' : '255,120,90');
+  fig3(hx, GY5 + hy, hs, pose, { ...HERO, mood, face, look, t, glow: glow || undefined, wind: i >= 7 ? 1 : .3, shadow: true, reflect: true, blink: (t % 3.1) < .12 });
+  bokeh5(t, .4, '200,190,255', 14, .5);
+  g.restore();
+  // ---- motion graphics (screen space) ----
+  const dl = daysLeft(t);
+  if (i === 0) { slam5('23', t, .25, { y: 1480, size: 330, dur: 3.2, out: .2 }); strip5('DAYS LEFT IN 2026', t, .7, { y: 1700, size: 60, dur: 2.7 }); }
+  if (i === 1) { strip5('THIS IS MY YEAR', t, ST[1] + .9, { y: 1640, col: '#ffd27a', fg: '#111', size: 70, dur: 2.4 }); g.save(); g.globalAlpha = cl(k / .3) * .9; g.font = '900 46px Mont'; g.textAlign = 'center'; g.fillStyle = '#ccc'; g.fillText('JANUARY 1 · 365 DAYS', W / 2, 1800); g.restore(); }
+  if (i >= 3 && i <= 5) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 44px Mont'; g.fillStyle = '#bbb'; if (i < 5) g.fillText('DAYS LEFT IN 2026', W / 2, 1580); g.font = i < 5 ? '900 190px Mont' : '900 170px Mont'; const red = dl <= 23; g.fillStyle = red ? '#ff3b2f' : '#fff'; g.shadowColor = red ? '#ff3b2f' : 'rgba(255,255,255,.6)'; g.shadowBlur = 30; g.fillText(String(dl), W / 2, i < 5 ? 1730 : 1800); g.restore(); }
+  if (i === 4) { strip5('FELT LIKE: 5 MIN', t, ST[4] + .2, { y: 1380, col: '#2a2d3c', size: 56, dur: 2.8 }); strip5('COST: 1 DAY', t, ST[4] + 1.8, { y: 1250, col: '#ff3b2f', size: 64, dur: 1.6, from: 1 }); }
+  if (i === 5) { slam5('GONE.', t, ST[5] + 1.6, { y: 1380, size: 150, dur: 1.4, out: .2 }); }
+  if (i === 6) { counter5(t, ST[6] + 2.0, 23, 552, 1.3, { y: 1760, size: 170, col: '#ffd27a' }); g.save(); g.textAlign = 'center'; g.font = '900 54px Mont'; g.globalAlpha = 1; g.fillStyle = k < 2.0 ? '#bbb' : '#ffd27a'; g.fillText(k < 2.0 ? '23 DAYS' : 'HOURS LEFT', W / 2, 1880); if (k < 2.0) { g.font = '900 170px Mont'; g.fillStyle = '#ff3b2f'; g.textBaseline = 'middle'; g.fillText('23', W / 2, 1760); } g.restore(); }
+  if (i === 7) { slam5('SLAM.', t, ST[7] + 1.05, { y: 1600, size: 170, dur: .9, out: .2 }); strip5('NO MORE SIDE DOORS', t, ST[7] + 2.2, { y: 1640, size: 58, dur: 1.9 }); }
+  if (i === 8) { strip5('DECIDE HOW IT ENDS', t, ST[8] + 2.0, { y: 1650, col: '#ffd27a', fg: '#111', size: 62, dur: 1.8 }); }
+  if (i === 9 && t < END) { slam5('FINISH IT.', t, ST[9] + 1.15, { y: 1600, size: 150, dur: 2.6, out: .3, accent: '#ffd27a' }); }
+  whip(t, ST[1], .3, 1); whip(t, ST[3] + beats[1], .25, 1); whip(t, ST[3] + beats[2], .25, -1); whip(t, ST[3] + beats[3], .25, 1); zoomBlur(t, ST[4], .4, .06); zoomBlur(t, ST[5] + 1.6, .4, .1); zoomBlur(t, ST[7] + 1.05, .4, .12); whip(t, ST[8], .3, 1); zoomBlur(t, ST[9] + 1.15, .4, .1);
+  film(t, { vig: .6, grain: .07, leak, leakCol: '255,200,120', warm, bloom: .28 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .6, 540, 1000);
+  finish(t);
+}
+</script></body></html>
