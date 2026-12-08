@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three_post.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script><script src="../world3.js"></script><script src="../world4.js"></script>
+<script>
+// ---------- Cubeville — "The snow promise" (standalone story, v4 engine): snow only falls on people who kept their promise ----------
+const backOut = t => { t = cl(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const sm4 = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const SNOWM = smat('#fff', { map: noiseTex('#e2e9f3', ['#dfe7f2', '#ffffff', '#cdd8ea', '#f8fbff'], 3000, 256, 40), roughness: .9 });
+const CAPM = smat('#f7faff', { roughness: .75 }), FLOURM = smat('#f3eadb', { roughness: 1 });
+const M7 = { wood: smat('#7a5232', { roughness: .85 }), dark: smat('#2a1a12'), pine: smat('#24583a', { roughness: .9, flatShading: true }), trunk: smat('#4a3424'), coal: smat('#151515'), carrot: smat('#ff7a1a'), fence: smat('#8a6a4a'),
+  win: new THREE.MeshStandardMaterial({ color: 0x4a3a2a, emissive: 0xffb860, emissiveIntensity: 1.2, roughness: .4 }), winOff: smat('#2a3448', { roughness: .2, metalness: .3 }), ice: new THREE.MeshStandardMaterial({ color: 0xa8e8ff, transparent: true, opacity: .55, roughness: .05, metalness: .1, emissive: 0x3a8aaa, emissiveIntensity: .25, depthWrite: false }) };
+const T = newSet('TOWN', 0, 0);
+{ const gr = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), SNOWM); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; T.add(gr);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 300), smat('#fff', { map: noiseTex('#d6dde8', ['#c4ccd8', '#e8edf4', '#b8c0cc'], 2400, 256, 30), roughness: .9 })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -40); road.receiveShadow = true; T.add(road); }
+// house with pitched roof; caps = snow slabs on the roof (kept separate for the bare/fake/real-snow beats)
+function sHouse(parent, x, z, ry, w, d, h, col, roofCol, snowy = true, y = 0) {
+  const G = new THREE.Group(); put(G, parent, x, y, z, ry);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), smat(col, { roughness: .8 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; G.add(b);
+  const ov = .7, rh = w * .38, sh = new THREE.Shape(); sh.moveTo(-w / 2 - ov, 0); sh.lineTo(w / 2 + ov, 0); sh.lineTo(0, rh); sh.lineTo(-w / 2 - ov, 0);
+  const rg = new THREE.ExtrudeGeometry(sh, { depth: d + 1.2, bevelEnabled: false }); rg.translate(0, 0, -(d + 1.2) / 2); const roof = new THREE.Mesh(rg, smat(roofCol, { roughness: .7 })); roof.position.y = h; roof.castShadow = roof.receiveShadow = true; G.add(roof);
+  const L = Math.hypot(w / 2 + ov, rh), a = Math.atan2(rh, w / 2 + ov), caps = new THREE.Group(), flour = new THREE.Group(); G.add(caps); G.add(flour);
+  for (const s of [-1, 1]) { const c = rbox(L + .3, .55, d + 1.5, CAPM, .25); c.position.set(s * (w / 2 + ov) / 2, h + rh / 2 + .3, 0); c.rotation.z = -s * a; caps.add(c);
+    const f = rbox(L + .1, .3, d + 1.3, FLOURM, .12); f.position.set(s * (w / 2 + ov) / 2, h + rh / 2 + .2, 0); f.rotation.z = -s * a; flour.add(f); }
+  caps.visible = snowy; flour.visible = false;
+  // door, windows, chimney
+  const dr = rbox(1.7, 3.0, .3, M7.dark, .08); dr.position.set(0, 1.5, d / 2 + .05); G.add(dr); const knob = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), smat('#e8c25a', { metalness: .8, roughness: .3 })); knob.position.set(.55, 1.5, d / 2 + .25); G.add(knob);
+  const wins = []; for (const sx of [-1, 1]) { const fr = rbox(1.7, 1.7, .3, smat('#f4efe6'), .06); fr.position.set(sx * w * .3, h * .62, d / 2 + .05); G.add(fr); const wn = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, .2), M7.win); wn.position.set(sx * w * .3, h * .62, d / 2 + .15); G.add(wn); wins.push(wn); }
+  const ch = rbox(1.0, 2.6, 1.0, smat('#8a4a3a'), .06); ch.position.set(w * .25, h + rh * .7, -d * .2); G.add(ch); const chc = rbox(1.2, .35, 1.2, CAPM, .15); chc.position.set(w * .25, h + rh * .7 + 1.35, -d * .2); caps.add(chc);
+  const ledge = rbox(w + .4, .35, d + .4, CAPM, .15); ledge.position.y = .1; if (snowy) G.add(ledge);
+  return { G, caps, flour, wins, roofY: h + rh, h, rh, w, d };
+}
+function pine(parent, x, z, s = 1, y = 0) { const g = new THREE.Group(); put(g, parent, x, y, z, R(x + z) * 6); const tr = new THREE.Mesh(new THREE.CylinderGeometry(.3 * s, .4 * s, 2 * s, 8), M7.trunk); tr.position.y = s; g.add(tr);
+  for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.6 - i * .6) * s, 3 * s, 8), M7.pine); c.position.y = (2.6 + i * 1.6) * s; c.castShadow = true; g.add(c); const sc = new THREE.Mesh(new THREE.ConeGeometry((1.9 - i * .5) * s, 1.4 * s, 8), CAPM); sc.position.y = (3.5 + i * 1.6) * s; g.add(sc); } return g; }
+function snowman(parent, x, z, ry = 0, s = 1) { const g = new THREE.Group(); put(g, parent, x, 0, z, ry); [[1.3, 1.2], [.95, 3.1], [.7, 4.55]].forEach(([r, yy]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r * s, 16, 12), CAPM); b.position.y = yy * s; b.castShadow = true; g.add(b); });
+  const n = new THREE.Mesh(new THREE.ConeGeometry(.13 * s, .8 * s, 8), M7.carrot); n.rotation.x = Math.PI / 2; n.position.set(0, 4.55 * s, .95 * s); g.add(n); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.09 * s, 8, 6), M7.coal); e.position.set(sx * .25 * s, 4.75 * s, .62 * s); g.add(e); const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05 * s, .05 * s, 1.8 * s, 5), M7.trunk); arm.position.set(sx * 1.5 * s, 3.3 * s, 0); arm.rotation.z = sx * 1.0; g.add(arm); }
+  for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(.09 * s, 8, 6), M7.coal); bt.position.set(0, (2.7 + i * .4) * s, .93 * s); g.add(bt); } const hat = new THREE.Mesh(new THREE.CylinderGeometry(.45 * s, .45 * s, .8 * s, 14), M7.coal); hat.position.y = 5.4 * s; g.add(hat); const br = new THREE.Mesh(new THREE.CylinderGeometry(.7 * s, .7 * s, .08 * s, 14), M7.coal); br.position.y = 5.02 * s; g.add(br); return g; }
+function lampP(parent, x, z) { const g = new THREE.Group(); put(g, parent, x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, 7, 8), smat('#2a2f3a')); p.position.y = 3.5; g.add(p); const hd = rbox(.8, .9, .8, smat('#2a2f3a'), .1); hd.position.y = 7.2; g.add(hd); const gl = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55), new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 1.6 })); gl.position.y = 7.05; g.add(gl); const cap = rbox(1, .25, 1, CAPM, .1); cap.position.y = 7.75; g.add(cap); return g; }
+// ---------- the street: hero's house (left, z=6) has NO snow ----------
+const COLS = [['#e8604c', '#5a2a2a'], ['#f2b134', '#6a3a2a'], ['#4cb5ae', '#2a3a5a'], ['#7a6fd6', '#3a2a4a'], ['#f08fb2', '#5a3a3a'], ['#6cc46a', '#3a4a2a'], ['#5aa0e8', '#2a2a3a'], ['#f6e7c8', '#7a3a2a'], ['#e8904c', '#4a2a2a'], ['#c8a0e8', '#3a2a4a']];
+const HOUSES = []; let hi = 0;
+for (const sx of [-1, 1]) for (let z = 34; z > -62; z -= 14) { const [c1, c2] = COLS[hi % COLS.length]; const hero = sx === -1 && z === 6; const hs = sHouse(T, sx * 14, z, sx === -1 ? Math.PI / 2 : -Math.PI / 2, 9, 8, 6.5 + R(hi) * 2, hero ? '#5aa0e8' : c1, hero ? '#6a3a2a' : c2, !hero); if (hero) hs.G.userData.keep = true; HOUSES.push(hs); hi++; }
+const HH = HOUSES.find(h => h.G.position.x === -14 && h.G.position.z === 6);
+for (let z = 40; z > -70; z -= 7) { if (z < -12 || z > 22) lampP(T, -6, z); if (z - 3.5 < -12 || z - 3.5 > 22) lampP(T, 6, z - 3.5); }
+for (let i = 0; i < 40; i++) pine(T, (R(i) > .5 ? 1 : -1) * (22 + R(i + 3) * 30), 40 - R(i + 7) * 110, .8 + R(i + 1) * .7);
+for (let z = 38; z > -64; z -= 3) { for (const sx of [-1, 1]) { if (sx === -1 && Math.abs(z - 6) < 5) continue; const f = rbox(.25, 1.3, .25, M7.fence, .04); put(f, T, sx * 8.2, .65, z); const rl = rbox(.15, .2, 3, M7.fence, .03); put(rl, T, sx * 8.2, 1.0, z - 1.5); } }
+const SM1 = snowman(T, 10.5, 15, -.6), SM2 = snowman(T, -10.5, -9, .8, .9), SM3 = snowman(T, 10, -26, -.3, 1.1);
+// ---------- the hill with grandpa's house (no snow) ----------
+const HILLC = V3(0, -60, -150), HILLR = 75; { const hill = new THREE.Mesh(new THREE.SphereGeometry(HILLR, 48, 32), SNOWM); hill.position.copy(HILLC); hill.receiveShadow = true; T.add(hill); }
+const hillY = (x, z) => { const d2 = (x - HILLC.x) ** 2 + (z - HILLC.z) ** 2; return Math.max(0, HILLC.y + Math.sqrt(Math.max(0, HILLR * HILLR - d2))); };
+const GH = sHouse(T, 0, -150, 0, 9, 8, 6.5, '#c87a4a', '#4a2a2a', false, 14.6); GH.G.userData.keep = true;
+for (let i = 0; i < 14; i++) { const a = R(i + 50) * 6.28, r = 14 + R(i + 60) * 22, px = Math.cos(a) * r, pz = -150 + Math.sin(a) * r; if (pz > -146 && Math.abs(px) < 6) continue; pine(T, px, pz, .8 + R(i) * .5, hillY(px, pz) - .3); }
+mergeInto(T);
+HH.wins.forEach(w => w.material = M7.winOff);
+// ---------- props ----------
+const PROPS = new THREE.Group(); scene.add(PROPS);
+const ladder = new THREE.Group(); PROPS.add(ladder); for (const s of [-1, 1]) { const r = rbox(.18, 8.6, .18, M7.wood, .04); r.position.set(s * .6, 4.3, 0); ladder.add(r); } for (let i = 0; i < 9; i++) { const r = rbox(1.3, .14, .14, M7.wood, .03); r.position.set(0, .6 + i * .9, 0); ladder.add(r); }
+const sack = rbox(1.0, 1.3, .7, smat('#e8dcc0', { roughness: 1 }), .25); PROPS.add(sack); { const lb = rbox(.6, .4, .05, smat('#c8543a'), .03); lb.position.set(0, .1, .36); sack.add(lb); }
+const mach = new THREE.Group(); PROPS.add(mach); { const bd = rbox(2.4, 2.2, 1.8, smat('#3a9ad8', { roughness: .4 }), .2); bd.position.y = 1.4; mach.add(bd); const tp = rbox(2.5, .3, 1.9, smat('#e8eef4'), .1); tp.position.y = 2.6; mach.add(tp); const nz = new THREE.Mesh(new THREE.CylinderGeometry(.25, .4, 1.6, 12), smat('#c8ccd4', { metalness: .6, roughness: .3 })); nz.rotation.z = -1.2; nz.position.set(1.4, 2.4, 0); mach.add(nz);
+  for (const s of [-1, 1]) for (const f of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .2, 12), smat('#222')); w.rotation.x = Math.PI / 2; w.position.set(s * .8, .35, f * .95); mach.add(w); } const lt = new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 6), new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0xff2020, emissiveIntensity: 2 })); lt.position.set(-.6, 2.85, 0); mach.add(lt); }
+const ICE = rbox(3.0, 5.0, 2.6, M7.ice, .3); ICE.castShadow = false; PROPS.add(ICE);
+const SPRAY = new THREE.Mesh(new THREE.ConeGeometry(1.6, 6, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); PROPS.add(SPRAY);
+const mbag = rbox(1.1, .9, .4, smat('#8a5a2a'), .15);
+const SUNCOL = new THREE.Mesh(new THREE.CylinderGeometry(7, 9, 70, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); PROPS.add(SUNCOL);
+const BIRDS = []; for (let i = 0; i < 9; i++) { const b = bird(['#3a3a48', '#5a4a3a', '#2a3a5a'][i % 3]); b.g.scale.setScalar(.95); BIRDS.push(b); }
+const BALLS = []; for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 10), CAPM); scene.add(b); BALLS.push(b); }
+const MUGS = []; for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.22, .2, .45, 12), smat(i ? '#e8402e' : '#f2f2f2')); MUGS.push(m); }
+// falling snow (points), with "no-snow" cylinders over unkept promises
+const SN = 4200, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SN * 3); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const flakeT = cvTex(32, 32, (x, w, h) => { const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+const SNOW = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: .35, map: flakeT, transparent: true, depthWrite: false, opacity: .95 })); SNOW.frustumCulled = false; scene.add(SNOW);
+function snowAt(t, c, excl, rate = 1, span = 70) { for (let i = 0; i < SN; i++) { const sp = 2.2 + R(i + 2) * 1.6; let x = c.x + (R(i) - .5) * span + Math.sin(t * .7 + i) * .6, z = c.z + (R(i + 5) - .5) * span; let y = ((R(i + 9) * 45 - t * sp * rate) % 45 + 45) % 45 + Math.max(0, c.y - 15);
+    for (const e of excl) { if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) y = -999; } snowPos[i * 3] = x; snowPos[i * 3 + 1] = y; snowPos[i * 3 + 2] = z; } snowGeo.attributes.position.needsUpdate = true; SNOW.visible = true; }
+const EXH = { x: -14, z: 6, r: 8 }, EXG = { x: 0, z: -150, r: 9 };
+// ---------- characters ----------
+const ME = avatar({ skin: '#e0ac80', hairStyle: 'spikyShort', hair: '#3a2414', hat: 'beanie', hatCol: '#e8402e', hatCol2: '#f2f2f2', shirt: '#2f6bff', shirtKind: 'coat', inner: '#f2f2f2', pants: '#2b2f3a', shoes: '#151515', freckles: true });
+const GP = avatar({ skin: '#eab48c', hairStyle: 'bald', mustache: '#f2f2f2', wrinkles: true, brow: '#e8e8e8', glasses: true, shirt: '#3a7a4a', shirtKind: 'cardigan', print: '#f2e2c0', pants: '#5a4a3a', shoes: '#3a2a1a', scale: .95 });
+const MAIL = avatar({ skin: '#a8714c', hairStyle: 'spikyShort', hair: '#111', hat: 'cap', hatCol: '#2a4a9a', hatCol2: '#2a4a9a', mustache: '#1a1a1a', shirt: '#3a5ab8', shirtKind: 'shirt', print: '#ffd23a', pants: '#2a2f44', shoes: '#111' }); { mbag.position.set(.2, -1.3, .45); MAIL.armR.add(mbag); }
+const KIDS = [avatar({ skin: '#f3cfa5', hairStyle: 'ponytail', hair: '#e8a040', hat: 'beanie', hatCol: '#ffd23a', shirt: '#ff6fa8', shirtKind: 'coat', inner: '#fff', pants: '#3a5aa0', scale: .72 }), avatar({ skin: '#a8714c', hairStyle: 'afro', hair: '#111', shirt: '#3ac0a0', shirtKind: 'hoodie', pants: '#2b2f3a', scale: .7 }), avatar({ skin: '#e9b78f', hairStyle: 'bob', hair: '#5a2a1a', hat: 'beanie', hatCol: '#7a6fd6', shirt: '#ffd23a', shirtKind: 'coat', inner: '#fff', pants: '#33415c', scale: .74, freckles: true })];
+const NB = avatar({ skin: '#c98d5e', hairStyle: 'swoop', hair: '#2a1a10', hat: 'beanie', hatCol: '#2bae66', shirt: '#e8604c', shirtKind: 'coat', inner: '#fff', pants: '#3a3a4a', scale: .98 });
+const PEOPLE = [ME, GP, MAIL, ...KIDS, NB];
+function only(...a) { PEOPLE.forEach(c => c.g.visible = a.includes(c)); ladder.visible = sack.visible = mach.visible = ICE.visible = SPRAY.visible = SUNCOL.visible = false; BIRDS.forEach(b => b.g.visible = false); BALLS.forEach(b => b.visible = false); MUGS.forEach(m => { if (m.parent) m.parent.remove(m); }); FLARES.forEach(f => f.visible = false); lightsOff(); }
+function act(ch, x, z, ry, a, t, y = 0, mood = 'neutral', amt = 1) { place(ch, x, z, ry, y); pose2(ch, a, t, amt); ch.setMood(blinkMood(mood, t, x)); }
+function lookSnow(m) { look4b('day'); SKY3.visible = false; scene.background = skyTex; starPts.material.opacity = 0;
+  if (m === 'day') { paintSky('#7d8fb2', '#b9c6da', '#e9eef5'); scene.fog = new THREE.Fog(0xdde4ee, 70, 330); sun.intensity = 2.0; sun.color.set(0xfff4e6); hemi.intensity = 1.0; hemi.color.set(0xdfe8ff); hemi.groundColor.set(0xb8c4d8); renderer.toneMappingExposure = .78; scene.environmentIntensity = .45; bloom3.strength = .12; }
+  if (m === 'dusk') { bloom3.strength = .2; paintSky('#1c2350', '#5a4a7a', '#e8907a'); scene.fog = new THREE.Fog(0x7a6a8a, 60, 300); sun.intensity = 1.2; sun.color.set(0xffb48a); hemi.intensity = .8; hemi.color.set(0xa8a8e0); hemi.groundColor.set(0x6a6a8a); renderer.toneMappingExposure = .95; scene.environmentIntensity = .3; }
+  if (m === 'night') { bloom3.strength = .22; paintSky('#050818', '#101a44', '#2a3a72'); starPts.material.opacity = .8; scene.fog = new THREE.Fog(0x1a2448, 50, 260); sun.intensity = .9; sun.color.set(0xa8b8ff); hemi.intensity = .75; hemi.color.set(0x8fa0ff); hemi.groundColor.set(0x3a4a7a); renderer.toneMappingExposure = 1.05; scene.environmentIntensity = .25; } }
+function capsK(hs, k) { hs.caps.visible = k > 0; hs.caps.children.forEach(c => c.scale.set(1, Math.max(.01, k), 1)); }
+function flourK(k) { HH.flour.visible = k > 0; HH.flour.children.forEach(c => c.scale.set(1, Math.max(.01, k), 1)); }
+// ---------- 2D overlays ----------
+function stamp(txt, t, at, y = 560, col = '#ffd23a', rot = -.06) { const k = t - at; if (k < 0 || k > 2.2) return; const e = backOut(k / .3), o = k > 1.9 ? 1 - (k - 1.9) / .3 : 1; g.save(); g.globalAlpha = o; g.translate(W / 2, y); g.rotate(rot); g.scale(lerp(2.2, 1, e), lerp(2.2, 1, e)); g.font = '900 78px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 60; g.fillStyle = 'rgba(0,0,0,.75)'; rrect(-w / 2, -58, w, 116, 18); g.fill(); g.lineWidth = 6; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.fillText(txt, 0, 4); g.restore(); }
+function fridays(t, k) { if (k <= 0) return; const a = cl(k / .4); g.save(); g.globalAlpha = a; const x0 = 120, y0 = 330, cw = 76, chh = 70; g.fillStyle = 'rgba(14,18,34,.88)'; rrect(x0 - 40, y0 - 120, W - 2 * x0 + 80, 8 * chh + 170, 30); g.fill(); g.strokeStyle = '#ffd23a'; g.lineWidth = 5; g.stroke();
+  g.font = '900 56px Mont'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('EVERY FRIDAY', W / 2, y0 - 50); for (let i = 0; i < 52; i++) { const c = i % 11, r = Math.floor(i / 11), x = x0 + 20 + c * cw, y = y0 + r * chh, show = cl((k - .3 - i * .02) / .15); if (show <= 0) continue; g.globalAlpha = a * show; g.fillStyle = i === 0 ? '#2bae66' : 'rgba(255,255,255,.12)'; rrect(x, y, cw - 14, chh - 14, 10); g.fill();
+    if (i === 0) { g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.moveTo(x + 14, y + 30); g.lineTo(x + 26, y + 44); g.lineTo(x + 48, y + 16); g.stroke(); } else if (k > 2.4) { g.strokeStyle = 'rgba(255,80,70,.85)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 14, y + 14); g.lineTo(x + cw - 28, y + chh - 28); g.moveTo(x + cw - 28, y + 14); g.lineTo(x + 14, y + chh - 28); g.stroke(); } } g.restore(); }
+// ---------- shots ----------
+const D = i => (ST[i + 1] || TOTAL) - ST[i];
+function render(t) {
+  const i = sceneIdx(t), k = t - ST[i]; let shake = 0; DOF.on = false; setVis('TOWN'); HH.flour.visible = false; capsK(HH, 0); capsK(GH, 0); SNOW.visible = false; GH.wins.forEach(w => w.material = M7.win);
+  const sunCol = (a = 1) => { SUNCOL.visible = true; SUNCOL.position.set(-14, 35 + HH.roofY - 4, 6); SUNCOL.material.opacity = .3 * a; pl(0, -14, HH.roofY + 6, 6, '#ffe0a0', 30 * a, 26); };
+  if (i === 0) { // hook: aerial over the white town; one bare roof in a column of sunlight
+    lookSnow('day'); only(...KIDS, NB); sunCol(); act(KIDS[0], 3, 14, 1, 'run', t, 0, 'happy'); act(KIDS[1], -2, 20, 2.5, 'run', t + .4, 0, 'happy'); act(NB, 9, 12, -1, 'idle', t);
+    scene.fog = new THREE.Fog(0xc8d2e2, 200, 900); renderer.toneMappingExposure = .6; bloom3.strength = 0; const e = sm4(k / 5); camAt(V3(lerp(40, 22, e), lerp(70, 30, e), lerp(70, 38, e)), V3(lerp(-6, -12, e), lerp(0, 4, e), lerp(-10, 6, e)), 42); snowAt(t, V3(-10, 0, 10), [EXH, EXG], 1, 90); }
+  else if (i === 1) { // December 1st: everyone white, my roof bare
+    lookSnow('day'); only(ME, NB); sunCol();
+    if (k < 2.6) { act(ME, -8.4, 6, Math.PI / 2, 'lookup', t, 0, 'wow'); camAt(V3(-1.8, 3.7, 9.8), V3(-8.4, 3.6, 6), 38); snowAt(t, V3(-6, 0, 6), [EXH], 1, 40); }
+    else { const e = sm4((k - 2.6) / 2.6); act(ME, -8.4, 6, Math.PI / 2, 'shrug', t, 0, 'sad'); camAt(V3(lerp(8, 4, e), lerp(9, 16, e), lerp(22, 26, e)), V3(-12, lerp(6, 8, e), 4), 46); snowAt(t, V3(-6, 0, 8), [EXH], 1, 50); } }
+  else if (i === 2) { // snowmen, snowball fights… blue sky over my house
+    lookSnow('day'); only(ME, ...KIDS, NB);
+    if (k < 1.7) { act(KIDS[0], 3, 18, -2.2, 'throw', t * 1.3, 0, 'grin'); act(KIDS[1], -3, 11, .6, 'flail', t, 0, 'wow'); act(KIDS[2], 1, 9, .3, 'cheer', t, 0, 'happy');
+      const q = (k * 1.4) % 1; BALLS[0].visible = true; BALLS[0].position.set(lerp(3, -3, q), 2.6 + Math.sin(q * Math.PI) * 2.0, lerp(18, 11, q)); camAt(V3(2.5, 3.4, 27), V3(0, 2.4, 14), 40); snowAt(t, V3(0, 0, 14), [EXH], 1, 40); }
+    else if (k < 3.2) { act(NB, 12.6, 13.6, -1.0, 'press', t, 0, 'happy'); act(KIDS[2], 8.4, 17.2, -2.4, 'cheer', t, 0, 'grin'); camAt(V3(2, 3.6, 8), V3(11, 2.8, 15), 42); snowAt(t, V3(8, 0, 16), [EXH], 1, 40); }
+    else { sunCol(); act(ME, -8.6, 6, Math.PI / 2, 'idle', t, 0, k > 3.8 ? 'angry' : 'sad'); ME.armR.rotation.x = -2.2; ME.armR.rotation.z = -.4; pl(1, -6, 8, 6, '#ffe8b0', 25, 16); camAt(V3(-1.8, 5.0, 9.6), V3(-8.6, 3.5, 6), 40); snowAt(t, V3(-6, 0, 6), [EXH], 1, 40); } }
+  else if (i === 3) { // fake it: flour on the roof
+    lookSnow('day'); only(ME); sunCol(.7); ladder.visible = sack.visible = true; ladder.position.set(-9.2, 0, 10.5); ladder.rotation.set(0, Math.PI / 2, -.22);
+    act(ME, -9.8, 10.6, -Math.PI / 2, 'holdUp', t, 5.2, 'determined'); sack.position.set(-11.2, 10.6 + Math.sin(t * 9) * .15, 10.2); sack.rotation.z = 1.9 + Math.sin(t * 9) * .2;
+    const fk = cl((k - .8) / 2.2); flourK(fk);
+    flareAt(0, V3(-12.5, 10, 9), 7, .5 * (fk > 0 && fk < 1 ? 1 : 0), '#fff8ec');
+    camAt(V3(lerp(10, 7, k / 3.5), 12, lerp(26, 24, k / 3.5)), V3(-12, 8, 7), 42); snowAt(t, V3(-8, 0, 10), [EXH], 1, 50); }
+  else if (i === 4) { // birds ate it
+    lookSnow('day'); only(ME); sunCol(.7); const ek = cl(k / 1.8); flourK(1 - ek);
+    BIRDS.forEach((b, j) => { b.g.visible = true; const side = j % 2 ? 1 : -1, u = (j / 9); const land = cl((k + .6 - u * .6) / .5); const dz = side * (.8 + R(j) * 3.2), tx = -14 + (R(j + 3) - .5) * 7.5, tz = 6 + dz, ty = HH.roofY - (HH.rh / (HH.w / 2 + .7)) * Math.abs(dz) + .45;
+      b.g.position.set(lerp(tx + 10, tx, land), lerp(ty + 9, ty, land) + (land >= 1 ? Math.abs(Math.sin(t * 14 + j)) * .15 : 0), tz); b.g.rotation.set(0, R(j + 7) * 6, land >= 1 ? -.5 + Math.sin(t * 12 + j) * .3 : 0); if (land < 1) b.flap(t + j); });
+    act(ME, -6.5, 12, -.9, 'idle', t, 0, 'wow'); ME.armL.rotation.x = -2.6; ME.armR.rotation.x = -2.6;
+    camAt(V3(3, 15, 21), V3(-14, 9.5, 6), 40); snowAt(t, V3(-6, 0, 10), [EXH], 1, 50); }
+  else if (i === 5) { // ice machine freezes the mailman
+    lookSnow('day'); only(ME, MAIL); mach.visible = true; mach.position.set(-6.4, 0, 2); mach.rotation.y = .3;
+    const fr = cl((k - 1.6) / .5); act(ME, -6.2, -.8, .3, fr > 0 ? 'flail' : 'press', t, 0, fr > 0 ? 'scared' : 'grin');
+    const mx = lerp(-2, 1.2, cl(k / 1.7)); if (fr <= 0) act(MAIL, mx, 9, Math.PI, 'walk', t, 0, 'happy'); else { act(MAIL, 1.2, 7.3, Math.PI, 'walk', 1.7, 0, 'wow'); }
+    if (k > .9 && k < 2.4) { SPRAY.visible = true; SPRAY.position.set(-2.4, 3, 4.3); SPRAY.lookAt(1.2, 2.4, 7.4); SPRAY.rotateX(Math.PI / 2); SPRAY.material.opacity = .5 * Math.min(cl((k - .9) / .2), cl((2.4 - k) / .3)); }
+    ICE.visible = fr > 0; ICE.position.set(1.2, 2.5, 7.3); ICE.scale.setScalar(Math.max(.01, eout(fr)));
+    if (k < 2.6) camAt(V3(8, 4.2, 18), V3(-1, 3, 5), 44); else { camAt(V3(4.6, 3.6, 13.5), V3(1.2, 3.2, 7.3), 36); shake = k < 2.9 ? .2 : 0; }
+    snowAt(t, V3(0, 0, 8), [EXH], 1, 50); }
+  else if (i === 6) { // the hill: Grandpa's house has no snow either
+    lookSnow('day'); only(ME); GH.wins.forEach(w => w.material = M7.win); pl(0, 0, 20, -142, '#ffc070', 30, 20);
+    if (k < 2.2) { act(ME, -4, -30, Math.PI, 'idle', t, 0, 'wow'); ME.headG.rotation.x = -.15; camAt(V3(-3.2, 3.6, -37), V3(-4, 3.4, -30), 40); }
+    else { const e = sm4((k - 2.2) / 3); act(ME, -4, -30, Math.PI, 'point', t, 0, 'wow'); camAt(V3(lerp(-6, -2, e), lerp(6, 17, e), lerp(-24, -118, e)), V3(0, 18, -150), lerp(44, 36, e)); }
+    snowAt(t, k < 2.2 ? V3(-4, 0, -32) : V3(0, 10, -130), [EXG], 1, k < 2.2 ? 40 : 70); }
+  else if (i === 7) { // the promise I broke — Fridays
+    lookSnow('dusk'); only(ME); act(ME, -8.6, 6, Math.PI / 2, 'sit', t, 0, 'sad'); ME.g.position.y = .6;
+    camAt(V3(-1.5, 3.2, 9), V3(-8.6, 3.2, 6), 38); DOF.on = false; snowAt(t, V3(-6, 0, 6), [EXH], .6, 40); }
+  else if (i === 8) { // run through the snow, up the hill
+    lookSnow('dusk'); only(ME); GH.wins.forEach(w => w.material = M7.win); const L = D(8), u = k / L;
+    const z = lerp(4, -136, sm4(u) * .2 + u * .8), x = lerp(-3, 0, u), y = hillY(x, z); act(ME, x, z, Math.PI, 'run', t * 1.25, y, 'determined');
+    pl(0, 0, 20, -142, '#ffc070', 40, 24);
+    if (u < .45) camAt(V3(x + 4, y + 3.2, z + 9), V3(x, y + 3, z - 4), 44); else camAt(V3(x - 6, y + 2.5, z - 8), V3(x, y + 3.4, z), 42);
+    snowAt(t, V3(x, y, z), [EXG], 1.2, 40); }
+  else if (i === 9) { // grandpa at the glowing door
+    lookSnow('night'); only(ME, GP); GH.wins.forEach(w => w.material = M7.win); const y0 = GH.G.position.y;
+    pl(0, 0, y0 + 3, -144.5, '#ffb050', 34, 14); pl(1, 2.5, y0 + 4.5, -141, '#ffd090', 18, 12);
+    act(GP, .2, -144.6, 0, k < 3.4 ? 'talk' : 'wave', t, y0 - .05, k < 1.2 ? 'wow' : 'happy'); act(ME, .2, -140.2, Math.PI, 'idle', t, hillY(.2, -140.2), k < 1.4 ? 'sad' : 'happy');
+    if (k < 1.4) camAt(V3(-5, y0 + 4.0, -131), V3(0, y0 + 3.0, -144), 38); else if (k < 4.4) { camAt(V3(-1.8, y0 + 3.6, -137.2), V3(.2, y0 + 3.1, -144.6), 36); } else { camAt(V3(3.2, y0 + 3.5, -145.4), V3(.2, y0 + 2.9, -140.2), 38); }
+    flareAt(0, V3(0, y0 + 2, -145.8), 6, .35, '#ffc070'); snowAt(t, V3(0, y0, -140), [EXG], .9, 40); }
+  else if (i === 10) { // snow falls on both roofs
+    lookSnow('night'); only(ME, GP); GH.wins.forEach(w => w.material = M7.win); const y0 = GH.G.position.y; const sk = cl((k - .3) / 3.2); capsK(GH, sk); capsK(HH, sk); HH.wins.forEach(w => w.material = M7.winOff);
+    act(GP, -1.6, -141.5, .25, 'lookup', t, hillY(-1.6, -141.5), 'happy'); act(ME, 1.6, -141.2, -.25, 'lookup', t, hillY(1.6, -141.2), 'grin'); ME.armR.rotation.x = -2.4;
+    pl(0, 0, y0 + 3, -144.5, '#ffb050', 30, 14);
+    if (k < 2.6) { const e = sm4(k / 2.6); camAt(V3(lerp(3, 6, e), y0 + lerp(4, 7, e), lerp(-131, -126, e)), V3(0, y0 + lerp(4, 6, e), -143), 42); snowAt(t, V3(0, y0, -140), [], 1, 40); }
+    else { const e = sm4((k - 2.6) / 2.4); camAt(V3(lerp(-10, -2, e), lerp(26, 36, e), lerp(-128, -112, e)), V3(-8, 4, lerp(-40, -20, e)), 46); snowAt(t, V3(-8, 0, -30), [], 1, 90); capsK(HH, cl((k - 1.2) / 2.5)); } }
+  else { // promises don't keep themselves — mugs by the window, pull up into the snowy night
+    lookSnow('night'); only(ME, GP); GH.wins.forEach(w => w.material = M7.win); const y0 = GH.G.position.y; capsK(GH, 1); capsK(HH, 1); HH.wins.forEach(w => w.material = M7.winOff);
+    act(GP, -1.5, -141.3, .3, 'hold', t, hillY(-1.5, -141.3), 'happy'); act(ME, 1.5, -141.3, -.3, 'hold', t, hillY(1.5, -141.3), 'grin');
+    [GP, ME].forEach((c, j) => { const m = MUGS[j]; m.position.set(0, -1.35, .35); c.armR.add(m); }); pl(0, 0, y0 + 3, -144.5, '#ffb050', 30, 14); flareAt(0, V3(0, y0 + 2, -145.8), 6, .3, '#ffc070');
+    const e = sm4(k / 4.5); camAt(V3(lerp(0, 0, e), y0 + lerp(4.2, 22, e), lerp(-131.5, -112, e)), V3(0, y0 + lerp(3.6, 4, e), -142), lerp(36, 48, e)); snowAt(t, V3(0, y0, -135), [], 1, 60); }
+  camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920);
+  shakeCam(t, shake); render3d(); blit3d();
+  // 2D beats
+  if (i === 4) stamp('5 MINUTES LATER', t, ST[4] + .1, 520);
+  if (i === 5 && k > 1.9) stamp('OOPS.', t, ST[5] + 1.9, 560, '#7fdfff', .05);
+  if (i === 7) fridays(t, k - .2);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.72)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#ffd23a'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>

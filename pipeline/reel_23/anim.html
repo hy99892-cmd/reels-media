@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_23 — "Two gardens" (imaginative): split screen; the dome plant vs the storm plant; the storm grows the roots you'll need
+const HERO = { hair: 'tuft', accent: '#ff3b2f' };
+const LEAF = '#7dffb0', ROOT = '#ffd27a';
+const PH = 800, BAND0 = 700, BAND1 = 1240; let GL = 560; // panel height, caption band, ground line inside a panel
+// ---------- plant + roots ----------
+function stemPt(x, y, h, bend, u) { const cx = x, cy = y - h * .55, ex = x + bend * h * .65, ey = y - h * (1 - .22 * Math.abs(bend)); const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return [a * x + b * cx + c * ex, a * y + b * cy + c * ey]; }
+function leaf(x, y, ang, len, col, a = 1, torn = 0) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(ang); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * .5, -len * .32, len * (1 - torn * .35), 0); g.quadraticCurveTo(len * .5, len * .32, 0, 0); g.fillStyle = hexA(col, .16); g.fill(); g.strokeStyle = col; g.lineWidth = 3.5; g.shadowColor = col; g.shadowBlur = 16; g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(len * .8, 0); g.lineWidth = 2; g.stroke(); g.restore(); }
+function plant(x, y, h, bend, { thick = 6, col = LEAF, flower = 0, torn = 0, nLeaves = 6, a = 1, t = 0 } = {}) { if (h <= 2) return; g.save(); g.globalAlpha *= a; g.lineCap = 'round';
+  for (const [w, al] of [[thick * 3, .12], [thick, 1]]) { g.strokeStyle = hexA(col, al); g.lineWidth = w; g.shadowColor = col; g.shadowBlur = al === 1 ? 18 : 0; g.beginPath(); g.moveTo(x, y); for (let u = .05; u <= 1.001; u += .05) { const [px, py] = stemPt(x, y, h, bend, u); g.lineTo(px, py); } g.stroke(); }
+  for (let i = 0; i < nLeaves; i++) { const u = .25 + i * (.7 / nLeaves), [px, py] = stemPt(x, y, h, bend, u), [qx, qy] = stemPt(x, y, h, bend, u + .02); const ang = Math.atan2(qy - py, qx - px), side = i % 2 ? 1 : -1; leaf(px, py, ang + side * (1.0 + Math.sin(t * 2 + i) * .08) + bend * .6, Math.min(110, h * .28) * (1 - i * .05), col, 1, (i * 7 % 3 === 0) ? torn : 0); }
+  const [tx, ty] = stemPt(x, y, h, bend, 1);
+  if (flower > 0) { g.save(); g.translate(tx, ty); g.rotate(bend * .8); for (let p = 0; p < 6; p++) { g.save(); g.rotate(p / 6 * Math.PI * 2 + t * .2); g.beginPath(); g.ellipse(0, -26 * flower, 13 * flower, 26 * flower, 0, 0, 7); g.fillStyle = 'rgba(255,170,220,.25)'; g.fill(); g.strokeStyle = '#ffb0de'; g.lineWidth = 3; g.shadowColor = '#ffb0de'; g.shadowBlur = 18; g.stroke(); g.restore(); } g.beginPath(); g.arc(0, 0, 12 * flower, 0, 7); g.fillStyle = '#ffd27a'; g.shadowColor = '#ffd27a'; g.shadowBlur = 20; g.fill(); g.restore(); }
+  else { g.beginPath(); g.arc(tx, ty, thick * .9, 0, 7); g.fillStyle = col; g.fill(); }
+  g.restore(); }
+function roots(x, y, depth, spread, k, seed = 1, col = ROOT, a = 1) { if (k <= 0 || depth <= 0) return; g.save(); g.globalAlpha *= a; g.lineCap = 'round'; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 14;
+  const br = (px, py, ang, len, lvl, s) => { const L = len * cl(k * 1.6 - lvl * .25); if (L <= 1) return; const ex = px + Math.cos(ang) * L, ey = py + Math.sin(ang) * L, mx = (px + ex) / 2 + Math.sin(s) * L * .15, my = (py + ey) / 2; g.lineWidth = Math.max(1.2, 7 - lvl * 1.6); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+    if (lvl < 4) { br(ex, ey, ang - .35 - rnd(s) * .4 * spread, len * .66, lvl + 1, s * 1.7 + 1); br(ex, ey, ang + .35 + rnd(s + 1) * .4 * spread, len * .62, lvl + 1, s * 2.3 + 2); } };
+  br(x, y, Math.PI / 2, depth * .45, 0, seed); br(x, y + 6, Math.PI / 2 + .9 * spread, depth * .3, 1, seed + 5); br(x, y + 6, Math.PI / 2 - .9 * spread, depth * .3, 1, seed + 9); g.restore(); }
+function soil(x0, y, w, h) { const sg = g.createLinearGradient(0, y, 0, y + h); sg.addColorStop(0, '#2a1c12'); sg.addColorStop(.15, '#150d08'); sg.addColorStop(1, '#060403'); g.fillStyle = sg; g.fillRect(x0, y, w, h); g.fillStyle = 'rgba(255,220,180,.05)'; for (let i = 0; i < 70; i++) { g.beginPath(); g.ellipse(x0 + rnd(i) * w, y + 20 + rnd(i + 3) * (h - 20), 4 + rnd(i + 5) * 10, 3 + rnd(i + 7) * 6, rnd(i) * 3, 0, 7); g.fill(); } line5(x0, y, x0 + w, y, 'rgba(160,255,190,.35)', 3, 12); }
+function dome(x, y, w, h, a = 1, lift = 0) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(0, -lift); g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 1.3, x + w / 2, y - h * 1.3, x + w / 2, y); g.closePath(); g.fillStyle = 'rgba(170,215,255,.08)'; g.fill(); g.strokeStyle = 'rgba(200,230,255,.7)'; g.lineWidth = 4; g.shadowColor = 'rgba(190,225,255,.9)'; g.shadowBlur = 18; g.stroke();
+  g.beginPath(); g.moveTo(x - w * .3, y - h * .2); g.bezierCurveTo(x - w * .32, y - h * .8, x - w * .1, y - h * .95, x + w * .02, y - h * .96); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#9aa6c0'; g.fillRect(x - w / 2 - 14, y - 8, w + 28, 16); g.restore(); }
+function bolt(x, y0, y1, seed, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = '#e8f0ff'; g.shadowColor = '#9fc4ff'; g.shadowBlur = 30; g.lineWidth = 5; g.beginPath(); let px = x, py = y0; g.moveTo(px, py); while (py < y1) { py += 40 + rnd(seed + py) * 50; px += (rnd(seed * 3 + py) - .5) * 90; g.lineTo(px, py); } g.stroke(); g.restore(); }
+function wind(t, a, y0, y1) { if (a <= 0) return; g.save(); g.strokeStyle = 'rgba(220,235,255,.5)'; g.lineWidth = 3; for (let i = 0; i < 26; i++) { const ph = (t * 1.4 + rnd(i)) % 1, y = y0 + rnd(i + 4) * (y1 - y0), x = -300 + ph * 1700, L = 120 + rnd(i + 2) * 160; g.globalAlpha = a * Math.sin(Math.PI * ph); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L / 2, y - 14, x + L, y); g.stroke(); } g.restore(); }
+function label(txt, x, y, col = '#fff', size = 46, al = 'left') { g.save(); g.font = `900 ${size}px Mont`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.fillText(txt, x, y); g.restore(); }
+// story values
+function grow(t) { return cl((t - ST[0] - .8) / (ST[6] - ST[0] - .8)); }
+function storms(t) { if (t < ST[3]) return 0; return Math.min(37, Math.floor(1 + 36 * cl((t - ST[3]) / (ST[6] - ST[3] - .5)))); }
+function dayN(t) { if (t < ST[1]) return 1; return Math.min(365, Math.round(1 + 364 * Math.pow(cl((t - ST[1]) / (ST[6] + .3 - ST[1])), 1.3))); }
+// ---------- split-screen panels ----------
+function topPanel(t, i, k) { const G = grow(t), x = 540; // dome garden: warm, still, perfect
+  const sk = g.createLinearGradient(0, 0, 0, GL); sk.addColorStop(0, '#2a2048'); sk.addColorStop(1, '#6a4a6a'); g.fillStyle = sk; g.fillRect(0, 0, W, GL); bokeh5(t, .5, '255,210,170', 14, .3);
+  beam(x, -40, 120, 560, GL + 40, '255,225,170', .22); soil(0, GL, W, PH - GL);
+  const h = i === 0 ? 0 : lerp(20, 470, sm(G)); roots(x, GL, lerp(10, 70, G), .6, cl(G * 2), 3, ROOT, .8);
+  plant(x, GL, h, Math.sin(t * .8) * .02, { thick: 4, flower: cl((G - .5) / .3), nLeaves: 7, t });
+  if (i === 0) seed(x, GL, k);
+  const dk = i === 1 ? sm((k - .2) / 1.2) : 1; if (i >= 1) dome(x, GL, 360, 520, 1, (1 - dk) * 700);
+  if (i === 5) { [[220, 1], [860, -1]].forEach(([fx, f], j) => fig3(fx, GL, 1.25, j ? P.win : idle2(t + j), { color: '#8a8ea0', glow: 'rgba(160,170,200,.5)', mood: 'happy', face: f, t, dim: true, reflect: false })); for (let s = 0; s < 3; s++) { const fk = ((t - ST[5]) * 1.3 + s * .37) % 1; if (fk < .15) { g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(240 + s * 300, 200, 4, 240 + s * 300, 200, 160); rg.addColorStop(0, `rgba(255,255,255,${.7 * (1 - fk / .15)})`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, PH); g.restore(); } } }
+  label('UNDER THE DOME', 60, 70, '#cfe0ff', 40); label('STORMS: 0', 60, 125, '#9ad8ff', 44); label('DAY ' + dayN(t), W - 60, 70, '#ffd27a', 44, 'right'); }
+function botPanel(t, i, k) { const G = grow(t), x = 540, n = storms(t), st = i >= 2 ? 1 : 0;
+  const sk = g.createLinearGradient(0, 0, 0, GL); sk.addColorStop(0, st ? '#06070e' : '#1a2040'); sk.addColorStop(1, st ? '#1a1e30' : '#3a3a5a'); g.fillStyle = sk; g.fillRect(0, 0, W, GL);
+  // lightning every storm
+  let fl = 0; if (i >= 3) { const ph = ((t - ST[3]) * 2.2) % 1; fl = ph < .12 ? 1 - ph / .12 : 0; bolt(200 + rnd(Math.floor((t - ST[3]) * 2.2)) * 700, 0, GL - 60, Math.floor((t - ST[3]) * 2.2), fl); if (fl > 0) { g.save(); g.globalAlpha = fl * .25; g.fillStyle = '#cfe0ff'; g.fillRect(0, 0, W, GL); g.restore(); } }
+  { const o = GY5; GY5 = GL; hills5(0, ['#141826', '#0e1220', '#0a0c16'], 1); GY5 = o; }
+  soil(0, GL, W, PH - GL);
+  const gust = i >= 2 ? (i === 2 ? .5 : 1) * (Math.sin(t * 3.1) * .5 + Math.sin(t * 7.3) * .25 + .55) : 0;
+  const h = i === 0 ? 0 : lerp(20, 300, sm(G)); roots(x, GL, lerp(10, 230, sm(cl((t - ST[2]) / (ST[6] - ST[2])))), 1.1, cl(G * 1.5 + (i >= 4 ? .2 : 0)), 7, ROOT, i >= 4 ? 1 : .8);
+  plant(x, GL, h, -gust * .55, { thick: 9, torn: i >= 3 ? 1 : 0, nLeaves: 5, t });
+  if (i === 0) seed(x, GL, k);
+  if (i >= 2) { const hk = cl((t - ST[2]) / .6); const hx = 820; fig3(hx, GL, 1.35, i === 3 ? tremble(K.windup, t, 2) : mix(idle2(t), K.rise, .25 * gust), { ...HERO, mood: i >= 3 ? 'determined' : 'tired', face: -1, t, wind: 1 + gust, alpha: hk, reflect: false }); }
+  if (i >= 2) { rain(t, .9, 110, 'rgba(190,205,255,.4)'); wind(t, .7 * gust, 60, GL); }
+  if (i === 4) { g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(x, GL + 120, 10, x, GL + 120, 300); rg.addColorStop(0, `rgba(255,210,120,${.25 * cl(k / .6)})`); rg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = rg; g.fillRect(0, GL, W, PH - GL); g.restore(); }
+  label('OUT IN THE STORM', 60, 70, '#ffb0a0', 40); label('STORMS: ' + n, 60, 125, n ? '#ff3b2f' : '#ffb0a0', 44); label('DAY ' + dayN(t), W - 60, 70, '#ffd27a', 44, 'right'); }
+function seed(x, y, k) { const d = eout(cl((k - .3) / .6)); g.save(); g.globalCompositeOperation = 'lighter'; const sy = lerp(y - 380, y + 18, d); const rg = g.createRadialGradient(x, sy, 2, x, sy, 60); rg.addColorStop(0, 'rgba(255,230,150,.9)'); rg.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = rg; g.fillRect(x - 60, sy - 60, 120, 120); g.restore(); g.save(); g.fillStyle = '#ffe6a0'; g.beginPath(); g.ellipse(x, sy, 9, 13, .3, 0, 7); g.fill(); g.restore(); if (d >= 1) shock(x, y + 18, (k - .9) / .6, '255,230,150', 200); }
+// ---------- full scene (after the split) ----------
+const FG = 1260; // ground line in the full scene
+function fullScene(t, i, k) { const dx = 360, sx = 740;
+  let z = 1, cx = 540, cy = 1000, roll = 0;
+  if (i === 6) { z = lerp(.95, 1.0, sm(k / 3)); }
+  if (i === 7) { z = 1.0; SHAKE = 4 * cl((k - .2) / .3) * (1 - cl((k - 2) / 1)); }
+  if (i === 8) { z = lerp(1.0, 1.35, sm(k / 2.5)); cx = lerp(540, sx, sm(k / 2.5)); cy = lerp(1000, 1080, sm(k / 2.5)); }
+  if (i === 9) { z = lerp(1.35, 1.05, sm(k / 3)); cx = lerp(sx, 640, sm(k / 3)); cy = lerp(1080, 1040, sm(k / 3)); }
+  cam5(t, { z, x: cx, y: cy, drift: 1, roll });
+  const old = GY5; GY5 = FG; skyMix('dawn', 'gold', i >= 8 ? sm(k / 2) : 0); sun5(190, FG - 300, 90, 1, t); hills5(0, ['#5a3a5a', '#3a2440', '#1c1224'], .9); GY5 = old;
+  soil(-800, FG, W + 1600, 1400);
+  // dome plant: lifted glass, then the breeze knocks it down (shallow roots pop out)
+  const lift = i === 6 ? sm((k - 1.0) / 2.2) * 1100 : 1100; dome(dx, FG, 360, 520, 1 - cl((lift - 800) / 300), lift);
+  const fall = i === 7 ? eout(cl((k - .9) / 1.1)) : i > 7 ? 1 : 0, sway7 = i === 7 ? Math.sin(t * 6) * .06 * (1 - fall) : 0;
+  g.save(); g.translate(dx, FG); g.rotate(-fall * 1.42 + sway7); roots(0, 0, 70, .6, 1, 3, ROOT, .9 - fall * .4); plant(0, 0, 470, fall ? .05 : sway7 * 2, { thick: 4, flower: 1 - fall * .3, nLeaves: 7, t, a: 1 - fall * .35 }); g.restore();
+  if (i === 7) shock(dx - 300, FG, (k - 2.0) / .7, '255,230,180', 300);
+  // storm plant: barely moves, deep glowing roots
+  const sway = i >= 7 ? Math.sin(t * 5) * .03 : 0; roots(sx, FG, 300, 1.1, 1, 7, ROOT, 1); if (i >= 8) { g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(sx, FG + 160, 10, sx, FG + 160, 420); rg.addColorStop(0, `rgba(255,210,120,${.3 * cl(k / .8)})`); rg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = rg; g.fillRect(sx - 500, FG, 1000, 700); g.restore(); }
+  plant(sx, FG, 320, sway, { thick: 10, torn: 1, nLeaves: 5, t });
+  // our hero next to his storm plant
+  const hp = i === 9 ? track([[0, idle2(t)], [.4, K.rise], [.9, K.power]], k / 1.5) : idle2(t); fig3(sx + 190, FG, 1.6, hp, { ...HERO, mood: i >= 8 ? 'determined' : 'calm', face: -1, t, wind: i === 7 ? 1.4 : .4, reflect: false });
+  if (i === 9) aura(sx + 190, FG, 1.6, t, cl((k - .6) / .5) * .8, '255,200,110');
+  if (i === 7) wind(t, cl(k / .4) * (1 - cl((k - 2.6) / .5)), FG - 700, FG - 40);
+  bokeh5(t, .5, '255,210,150', 18, .4);
+  g.restore(); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[9] + VO[9] + 2.2;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const split = i <= 5 || (i === 6 && k < .7); const open = i === 6 ? eout(cl(k / .7)) : 0;
+  if (!split || open > 0) fullScene(t, Math.max(i, 6), i >= 6 ? k : 0);
+  if (split) { const drift = Math.sin(t * .6) * 6;
+    g.save(); g.translate(0, -open * 820); g.beginPath(); g.rect(0, 0, W, BAND0); g.clip(); g.translate(drift, 0); GL = 520; topPanel(t, i, k); g.restore();
+    g.save(); g.translate(0, BAND1 + open * 820); g.beginPath(); g.rect(0, 0, W, H - BAND1); g.clip(); g.translate(-drift, 0); GL = 400; botPanel(t, i, k); g.restore();
+    g.save(); g.globalAlpha = 1 - open; g.fillStyle = '#050508'; g.fillRect(0, BAND0, W, BAND1 - BAND0); line5(0, BAND0, W, BAND0, 'rgba(255,210,122,.8)', 4, 16); line5(0, BAND1, W, BAND1, 'rgba(255,210,122,.8)', 4, 16); g.restore(); }
+  // motion graphics
+  if (i === 6) slam5('DAY 365', t, ST[6] + .9, { y: 1500, size: 130, dur: 1.6, out: .3, accent: '#ffd27a' });
+  if (i === 7) slam5('FELL.', t, ST[7] + 2.0, { y: 1520, size: 150, dur: 1.4, out: .3 });
+  if (i === 8) strip5('37 STORMS = DEEP ROOTS', t, ST[8] + .5, { y: 1760, col: '#ffd27a', fg: '#111', size: 54, dur: 2.2 });
+  if (i === 9 && t < END) slam5('ROOTS.', t, ST[9] + 2.0, { y: 1560, size: 170, dur: 2.4, out: .3, accent: '#ffd27a' });
+  if (i === 3) { const n = storms(t), pn = storms(t - 1 / 30); if (n !== pn) impact(t, t, 10); }
+  whip(t, ST[2], .3, 1); zoomBlur(t, ST[4], .4, .06); zoomBlur(t, ST[7] + 2.0, .4, .1); zoomBlur(t, ST[9] + 2.0, .4, .1);
+  film(t, { vig: .55, grain: .07, leak: i >= 8 ? .5 : 0, leakCol: '255,200,120', warm: i >= 6 ? .1 : -.05, bloom: .26 });
+  CAPY = split ? 905 : 400;
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .6, 540, 960);
+  finish(t);
+}
+</script></body></html>
