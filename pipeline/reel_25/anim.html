@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_25 — "Made of labels" (imaginative): a man built of labels; a storm tears them off; a small light is still standing
+CAPY = 400;
+const HERO = { hair: 'tuft', accent: '#ff3b2f' };
+// labels: text, body point, offset, rotation, colour, appear time (scene-relative), tear time
+const LB = [
+  { t: 'STATUS', p: 'n', o: [-38, 8], r: -.2, c: '#f2e86d' },
+  { t: 'LIKES', p: 'hip', o: [30, -12], r: .25, c: '#ff9ec7' },
+  { t: 'BRAND', p: 'lk', o: [-12, 0], r: .15, c: '#8fd3ff' },
+  { t: 'RANK', p: 'rk', o: [12, 4], r: -.3, c: '#b7f28a' },
+  { t: 'MONEY', p: 'le', o: [-10, 0], r: .3, c: '#f2e86d' },
+  { t: 'IMAGE', p: 're', o: [10, 0], r: -.25, c: '#ffb070' },
+  { t: 'JOB', p: 'n', o: [10, 30], r: .06, c: '#ffffff', main: 0 },
+  { t: 'CAR', p: 'hip', o: [-28, 4], r: -.12, c: '#ffffff', main: 1 },
+  { t: 'FOLLOWERS', p: 'h', o: [0, -50], r: -.08, c: '#ffffff', main: 2 },
+  { t: 'TITLE', p: 'n', o: [-4, -10], r: .1, c: '#ffffff', main: 3 }
+];
+// when each label gets torn (absolute times)
+function tearAt(j) { const L = LB[j]; if (L.main === 0) return ST[4] + .25; if (L.main === 3) return ST[4] + 1.75; if (L.main === 2) return ST[4] + 2.9; if (L.main === 1) return ST[5] + .5; return ST[5] + 1.0 + j * .45; }
+function appearAt(j) { const L = LB[j]; if (L.main === undefined) return -1; return ST[1] + [.15, .9, 1.6, 2.5][L.main]; }
+function oneLabel(x, y, L, sc, a, rot) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.scale(sc, sc); g.font = '900 30px Mont'; const w = g.measureText(L.t).width + 30; g.fillStyle = L.c; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.fillRect(-w / 2, -24, w, 48); g.shadowBlur = 0; g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(-w / 2, -24, w, 10); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.t, 0, 3); g.restore(); }
+function labels(hx, hy, s, pose, t, wind = 0) {
+  LB.forEach((L, j) => { const ap = appearAt(j), ta = tearAt(j); if (ap > 0 && t < ap) return; const pin = Math.min(1, ap > 0 ? (t - ap) / .25 : 1);
+    const bx = hx + (pose[L.p][0] + L.o[0]) * s, by = hy + (pose[L.p][1] + L.o[1]) * s; const flut = Math.sin(t * (9 + j) + j) * (.04 + wind * .25);
+    if (t < ta) { oneLabel(bx, by, L, s * .62 * lerp(2.2, 1, backOut(pin)), cl(pin * 3), L.r + flut); return; }
+    const f = t - ta; if (f > 3) return; const dx = f * 1400 + f * f * 300, dy = -f * 500 + Math.sin(f * 5 + j) * 120; oneLabel(bx + dx, by + dy, L, s * .62 * (1 - f * .15), cl(1 - f / 2.5), L.r + f * 9 * (j % 2 ? 1 : -1)); });
+}
+function crowd(t, a, k) { if (a <= 0) return; for (let j = 0; j < 7; j++) { const x = -200 + j * 230 + (j > 3 ? 220 : 0), c = 10 * Math.abs(Math.sin(t * 13 + j * 1.7)), p = { ...idle2(t + j), le: [-24, -118], re: [24, -118], lh: [-2 - c, -134], rh: [2 + c, -134] };
+  fig3(x, GY5 + 40, 1.5, p, { color: '#8a8ea0', glow: 'rgba(140,145,170,.4)', mood: 'happy', face: x < 540 ? 1 : -1, alpha: a * .85, t, shadow: true }); } }
+function wind(t, a) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 40; j++) { const y = GY5 - 1400 + rnd(j) * 1500, ph = (t * (1.4 + rnd(j + 5)) + rnd(j + 2)) % 1, x = lerp(-600, 1800, ph); g.strokeStyle = `rgba(190,205,255,${.25 * a * Math.sin(ph * 3.14)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 150, y - 20, x + 340, y + 10); g.stroke(); } g.restore(); }
+function bolt(x, y0, y1, t, at, a = 1) { const k = t - at; if (k < 0 || k > .35) return; g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(220,230,255,${a * (1 - k / .35)})`; g.shadowColor = '#cfe0ff'; g.shadowBlur = 40; g.lineWidth = 7; g.beginPath(); let px = x, py = y0; g.moveTo(px, py); for (let i = 1; i <= 9; i++) { py = lerp(y0, y1, i / 9); px = x + (rnd(i + Math.floor(at * 10)) - .5) * 180; g.lineTo(px, py); } g.stroke(); g.restore(); }
+function heart(x, y, r, t, a) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; const pr = r * (1 + .08 * Math.sin(t * 5)); const rg = g.createRadialGradient(x, y, 2, x, y, pr * 4); rg.addColorStop(0, `rgba(255,230,160,${.9 * a})`); rg.addColorStop(.25, `rgba(255,190,90,${.4 * a})`); rg.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, pr * 4, 0, 7); g.fill(); g.restore(); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[9] + VO[9] + 1.6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  let hx = 540, pose = idle2(t), mood = 'smile', face = 1, look = [0, 0], hs = 2.0, aur = 0, glow, col, wnd = 0, storm = 0, rainA = 0, crowdA = 0, heartA = 0, lit = 0;
+  let z = 1, cx = 540, cy = GY5 - 470, warm = 0, leak = 0, sky = ['night', 'night', 0];
+  // body grows with labels
+  const grow = cl((t - ST[1]) / 4.8); hs = 2.0 + .45 * grow;
+  if (i === 0) { z = lerp(1.8, 1.5, sm(k / 1.8)); cy = GY5 - 430; mood = 'smile'; pose = mix(idle2(t), K.power, .4); }
+  if (i === 1) { z = lerp(1.45, 1.15, sm(k / 5)); cy = GY5 - 470; mood = 'happy'; pose = track([[0, idle2(t)], [.5, mix(idle2(t), K.power, .6)], [1, K.victory]], k / 5); look = [0, -1]; }
+  if (i === 2) { z = lerp(.9, 1.0, sm(k / 4.5)); cy = GY5 - 500; mood = 'smile'; pose = K.victory; crowdA = cl(k / .5); lit = 1; warm = .08; }
+  if (i === 3) { z = lerp(1.15, 1.3, sm(k / 2.3)); cy = GY5 - 500; mood = 'shock'; look = [1, -1]; pose = mix(K.victory, idle2(t), cl(k / .5)); storm = cl(k / 1.2); wnd = .4 * storm; rainA = storm; impact(t, ST[3] + .5, 18, .5); }
+  if (i === 4) { z = 1.2; cy = GY5 - 480; cx = 640; mood = 'shock'; look = [1, 0]; pose = tremble(mix(idle2(t), K.windup, .5), t, 2); storm = 1; wnd = 1; rainA = 1; }
+  if (i === 5) { z = lerp(1.1, 1.4, sm(k / 4)); cy = GY5 - 560; cx = 580; mood = 'angry'; face = 1; pose = tremble(track([[0, K.strike], [.3, K.windup], [.55, K.strike], [.8, K.crouch], [1, K.crouch]], k / 4.4), t, 3); storm = 1; wnd = 1; rainA = 1; }
+  if (i === 6) { z = lerp(.75, .7, sm(k / 4)); cy = GY5 - 470; mood = 'sad'; pose = K.crouch; storm = 1 - cl(k / 1.5); rainA = storm; hs = 2.45; col = '#8a8ea0'; }
+  if (i === 7) { const rk = cl((k - .6) / 1.4); hs = lerp(2.45, 1.7, sm(cl(k / .8))); pose = track([[0, K.crouch], [.5, K.rise], [1, idle2(t)]], rk); mood = rk > .7 ? 'calm' : 'sad'; glow = 'rgba(255,205,120,.95)'; col = '#fff1d0'; heartA = cl(k / .8); z = lerp(1.2, 1.4, sm(k / 3)); cy = GY5 - 300; aur = .5 * cl(k); sky = ['night', 'dusk', .4 * cl(k / 3)]; }
+  if (i === 8) { const wk = cl((k - .2) / 3); hs = 1.7; hx = lerp(380, 760, wk); pose = gait(k * 5.5, 0); mood = 'calm'; glow = 'rgba(255,205,120,.95)'; col = '#fff1d0'; heartA = 1; z = .95; cx = 560; cy = GY5 - 420; sky = ['dusk', 'dawn', cl(k / 3.5)]; warm = .08; leak = .3; }
+  if (i === 9) { hs = 1.7; hx = 760; pose = track([[0, idle2(t)], [.4, K.rise], [.8, K.power]], k / 1.4); mood = 'determined'; glow = 'rgba(255,215,140,.95)'; col = '#fff6e0'; heartA = 1; aur = 1; z = lerp(1.25, 1.1, sm(k / 3)); cx = 760; cy = GY5 - 330; sky = ['dawn', 'gold', cl(k / 3)]; warm = .14; leak = .55; }
+  // ---- world ----
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  g.fillStyle = grad(SKIES.night, GY5 - 1600, GY5); g.fillRect(-2000, GY5 - 3000, 5200, 3000); if (sky[2] > 0) skyMix(sky[0], sky[1], sky[2]);
+  if (i < 7) stars5(t, .6 * (1 - storm), 120);
+  if (i >= 8) sun5(540, GY5 - 40, 160, cl(sky[2] * 1.5), t);
+  hills5(0, ['#1d1530', '#130d22', '#0a0714'], i >= 8 ? .8 : .6);
+  if (storm > 0) { g.save(); g.globalAlpha = storm * .85; g.fillStyle = '#0a0c16'; g.fillRect(-2000, GY5 - 3000, 5200, 3000); g.restore(); bolt(150, GY5 - 1500, GY5 - 500, t, ST[3] + .5); bolt(900, GY5 - 1500, GY5 - 400, t, ST[4] + 1.7); bolt(300, GY5 - 1500, GY5 - 600, t, ST[5] + 1.6); }
+  ground5('#08080e', 'rgba(160,170,255,.22)', i >= 7 ? 'rgba(255,190,130,.25)' : 'rgba(255,190,130,0)');
+  if (lit > 0) { beam(540, GY5 - 1300, 80, 600, 1300, '255,235,190', .28 * lit); }
+  if (i === 2) crowd(t, crowdA, k);
+  // labels lying on the ground after the storm
+  if (i >= 6) { for (let j = 0; j < LB.length; j++) { const x = (i >= 8 ? 200 : 140) + j * 85 + rnd(j) * 40 + (i === 6 ? 0 : 0), L = LB[j]; g.save(); g.translate(x, GY5 + 18 + rnd(j + 3) * 40); g.scale(1, .45); oneLabel(0, 0, L, .8, i === 6 ? cl(k / 1.5) * .8 : .7, rnd(j + 1) * 2 - 1); g.restore(); } }
+  if (aur > 0) aura(hx, GY5, hs, t, aur, '255,205,120');
+  if (heartA > 0) heart(hx + 2 * hs, GY5 - 128 * hs, 18 * hs, t, heartA);
+  fig3(hx, GY5, hs, pose, { ...HERO, mood, face, look, t, glow, color: col, wind: wnd, shadow: true, reflect: true, blink: (t % 3.3) < .12 });
+  if (i <= 5) labels(hx, GY5, hs, pose, t, wnd);
+  if (rainA > 0) rain(t, rainA, 120, 'rgba(200,210,255,.35)');
+  wind(t, wnd);
+  bokeh5(t, i >= 7 ? .5 : .25, '255,210,150', 14, .5);
+  g.restore();
+  // ---- motion graphics ----
+  if (i === 0) { slam5('MADE OF LABELS', t, .35, { y: 1760, size: 96, dur: 1.5, out: .2 }); }
+  if (i === 1) { ['JOB', 'CAR', 'FOLLOWERS', 'TITLE'].forEach((w, j) => slam5(w, t, ST[1] + [.15, .9, 1.6, 2.5][j], { y: 1640, size: w.length > 6 ? 110 : 150, dur: j < 3 ? .6 : 1.5, out: .12, accent: '#ffd27a' })); }
+  if (i === 2) { strip5('CLAP CLAP CLAP', t, ST[2] + .2, { y: 1600, size: 60, dur: 1.9, col: '#2a2d3c' }); strip5('WHAT\'S UNDERNEATH?', t, ST[2] + 2.4, { y: 1720, size: 58, dur: 2.0 }); }
+  if (i === 3) { slam5('STORM', t, ST[3] + .5, { y: 1640, size: 170, dur: 1.4, out: .2, accent: '#8fb0ff' }); }
+  if (i === 5) { slam5("I'M DISAPPEARING", t, ST[5] + 1.8, { y: 1640, size: 88, dur: 2.2, out: .2 }); }
+  if (i === 7) { strip5('STILL STANDING', t, ST[7] + 1.4, { y: 1660, size: 64, dur: 1.8, col: '#ffd27a', fg: '#111' }); }
+  if (i === 8) { strip5('THINGS HE WORE', t, ST[8] + 1.8, { y: 1660, size: 60, dur: 1.5, col: '#2a2d3c' }); }
+  if (i === 9 && t < END) { slam5('STILL THERE.', t, ST[9] + 2.1, { y: 1620, size: 130, dur: 2.0, out: .3, accent: '#ffd27a' }); }
+  if (i === 3 || i === 4 || i === 5) { const fl = [ST[3] + .5, ST[4] + 1.7, ST[5] + 1.6]; for (const f of fl) { const q = t - f; if (q > 0 && q < .25) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .55 * (1 - q / .25); g.fillStyle = '#dfe8ff'; g.fillRect(0, 0, W, H); g.restore(); } } }
+  whip(t, ST[1], .3, 1); zoomBlur(t, ST[3] + .5, .4, .1); whip(t, ST[4], .3, 1); zoomBlur(t, ST[6], .5, .06); zoomBlur(t, ST[7] + .6, .4, .06); whip(t, ST[8], .3, -1); zoomBlur(t, ST[9] + 2.1, .4, .08);
+  film(t, { vig: .6, grain: .07, leak, leakCol: '255,200,120', warm, bloom: .28 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .5, 540, 1000);
+  finish(t);
+}
+</script></body></html>
