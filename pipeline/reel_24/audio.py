@@ -1,0 +1,16 @@
+import sys; sys.path.insert(0,'/home/claude/tools')
+from sfx import *
+import json
+tl=json.load(open('timeline.json')); ST=tl['starts']; T=tl['total']; M=Mix(T)
+print(score(M, 2424, 'epic', 1.0))
+M.add(boom(60),.5,.35); M.add(boom(60),2.1,.35)
+for x in [ST[0]+i*.25 for i in range(10)]: M.add(tick(),x,.08)
+M.add(whoosh(.6),ST[1]-.1,.25); M.add(boom(50),ST[1]+.4,.35)
+M.add(whoosh(.5),ST[2]-.05,.2); M.add(riser(2.0),ST[3]+.3,.12)
+M.add(whoosh(.5),ST[3]+1.6,.2); M.add(boom(80),ST[3]+2.5,.2); M.add(whoosh(.5),ST[3]+3.2,.2); M.add(boom(80),ST[3]+4.1,.2)
+M.add(boom(60),ST[4]+1.9,.4)
+M.add(whoosh(.7),ST[5]+.8,.3); M.add(punch(),ST[5]+1.3,.45); M.add(boom(45),ST[5]+1.3,.5)
+for x in [ST[5]+2.6+i*1.0 for i in range(3)]: M.add(tick(),x,.12)
+M.add(punch(),ST[6]+1.4,.5); M.add(shatter(),ST[6]+1.42,.2); M.add(ding(),ST[6]+1.6,.2)
+M.add(whoosh(.6),ST[7]-.05,.25); M.add(riser(2.5),ST[8]-1.5,.15); M.add(boom(70),ST[8]+.5,.45); M.add(boom(70),ST[8]+2.1,.4)
+finalize(M,'.',T-1.2,music=0.2,duckamt=0.6)
