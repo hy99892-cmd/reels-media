@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_27 — "They threw stones. He built stairs." (imaginative): every insult thrown into the pit becomes a step; at the top he pulls up the last thrower
+CAPY = 400; GY5 = 1000;
+const RIM = 1000, PF = 1640, WL = 200, WR = 880, HS = 1.4, CS = 1.3;
+const TLS = ["They threw him into a pit. Then they threw stones.", "Every stone had a word on it. Loser. Weak. Never.", "He could have thrown them back. He didn't.", "He picked up the first stone, and stood on it.", "Every insult became a step. The harder they threw, the faster he climbed.", "Then they ran out of stones.", "At the top, the last man slipped. Now he was the one falling.", "He didn't push him. He reached down, and pulled him up.", "They threw stones. He built stairs.", "Let every word they throw at you become a step."];
+function wAt(i, word) { const s = TLS[i]; const p = Math.max(0, s.toLowerCase().indexOf(word.toLowerCase())); return ST[i] + VO[i] * (p / s.length); }
+const SX = j => 262 + j * 70, TY = j => PF - (j + 1) * 71;
+const WORDS = ['LOSER', 'WEAK', 'NEVER', 'NOBODY', 'FAKE', 'TOO LATE', 'QUIT', 'FAILURE', 'JOKE'];
+// step land times
+const TS = [ST[3] + 2.7]; for (let j = 1; j <= 8; j++) TS.push(ST[4] + .35 + (j - 1) * (VO[4] + .2) / 8.4);
+// crowd (x, facing); index 2 = the last man
+const CR = [{ x: 130, f: 1, hair: 'spike' }, { x: 30, f: 1, hair: 'long' }, { x: 950, f: -1, hair: 'bun' }, { x: 1120, f: -1, hair: 'spike' }, { x: 1220, f: -1, hair: 'tuft' }];
+const HANDOFF = [26, -150];
+const HANG = { h: [0, -150], n: [0, -128], hip: [0, -60], le: [-6, -182], re: [6, -182], lh: [-4, -225], rh: [4, -225], lk: [-4, -30], rk: [6, -28], lf: [-6, 0], rf: [8, 4] };
+const REACH = { h: [34, -112], n: [24, -94], hip: [-10, -48], le: [40, -60], re: [44, -56], lh: [58, -6], rh: [62, 20], lk: [16, -30], rk: [-20, -6], lf: [-10, 0], rf: [-40, 0] };
+const LOOKUP = { ...K.power, h: [6, -174] };
+// thrown stones: {c (crowd idx), t1 (land time), dur, to:[x,y], w (word or ''), r (radius scale), floor}
+const THR = [];
+[[0, 1.9, 300], [3, 2.2, 640], [1, 2.5, 520], [4, 2.8, 760], [2, 3.1, 380], [0, 3.3, 690]].forEach(([c, dt, x]) => THR.push({ c, t1: ST[0] + dt, dur: .6, to: [x, PF - 14], w: '', r: .45 }));
+THR.push({ c: 2, t1: wAt(1, 'Loser') + .25, dur: .6, to: [410, PF - 30], w: 'LOSER', r: 1, id: 0 });
+THR.push({ c: 0, t1: wAt(1, 'Weak') + .2, dur: .6, to: [575, PF - 30], w: 'WEAK', r: 1, id: 1 });
+THR.push({ c: 3, t1: wAt(1, 'Never') + .2, dur: .6, to: [720, PF - 30], w: 'NEVER', r: 1, id: 2 });
+for (let j = 3; j <= 8; j++) THR.push({ c: [3, 0, 4, 1, 3, 4][j - 3], t1: TS[j], dur: .5, to: [SX(j), TY(j) + 35], w: WORDS[j], r: 1, slot: j });
+function throwerPose(ci, t) { // windup -> strike around each of its throws
+  let best = null; for (const s of THR) if (s.c === ci) { const t0 = s.t1 - s.dur; if (t > t0 - .5 && t < t0 + .35) best = s; }
+  if (!best) return null; const t0 = best.t1 - best.dur; return track([[0, idle2(t)], [.5, K.windup], [.72, K.strike], [1, idle2(t)]], cl((t - (t0 - .5)) / .85)); }
+function rockShape(x, y, s, rot, word, { a = 1, gold = 0, seed = 1 } = {}) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.beginPath(); for (let q = 0; q < 10; q++) { const an = q / 10 * 6.283, rr = 1 + (rnd(q + seed * 13) - .5) * .22; g.lineTo(Math.cos(an) * 46 * rr, Math.sin(an) * 32 * rr); } g.closePath();
+  const gr = g.createLinearGradient(0, -32, 0, 32); gr.addColorStop(0, gold > 0 ? `rgb(${lerp(70, 255, gold) | 0},${lerp(70, 205, gold) | 0},${lerp(84, 120, gold) | 0})` : '#4a4a58'); gr.addColorStop(1, gold > 0 ? `rgb(${lerp(30, 170, gold) | 0},${lerp(30, 110, gold) | 0},${lerp(40, 40, gold) | 0})` : '#1c1c24'); g.fillStyle = gr; g.fill();
+  g.strokeStyle = gold > 0 ? `rgba(255,220,140,${.5 + .5 * gold})` : 'rgba(200,205,225,.75)'; g.shadowColor = gold > 0 ? '#ffc860' : 'rgba(200,205,225,.6)'; g.shadowBlur = 10 + 20 * gold; g.lineWidth = 2.4; g.stroke(); g.shadowBlur = 0;
+  if (word) { g.rotate(-rot * .6); const fs = word.length > 6 ? 15 : 19; g.font = `900 ${fs}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = gold > .5 ? '#2a1a08' : '#ff4a3c'; g.shadowColor = gold > .5 ? 'transparent' : '#ff3b2f'; g.shadowBlur = gold > .5 ? 0 : 8; g.fillText(word, 0, 2); }
+  g.restore(); }
+function pillar(j, a, gold) { if (a <= 0) return; const x = SX(j) - 35, top = TY(j) + 66; g.save(); g.globalAlpha *= a; g.fillStyle = gold > 0 ? `rgba(${lerp(26, 90, gold) | 0},${lerp(26, 66, gold) | 0},${lerp(34, 30, gold) | 0},1)` : '#1a1a22'; g.fillRect(x, top, 70, PF - top);
+  g.strokeStyle = gold > 0 ? `rgba(255,210,130,${.25 + .4 * gold})` : 'rgba(170,175,200,.25)'; g.lineWidth = 2; for (let y = top; y < PF; y += 36) { g.strokeRect(x + 2 + ((y / 36) % 2) * 6, y + 2, 64, 32); } g.restore(); }
+// where is the hero
+function hop(x0, y0, x1, y1, u, h = 70) { return [lerp(x0, x1, sm(u)), lerp(y0, y1, sm(u)) - Math.sin(Math.PI * u) * h]; }
+function hero(t) {
+  const i = sceneIdx(t), k = t - ST[i]; let x = 420, y = PF, pose = idle2(t), face = 1, mood = 'neutral', look = [0, 0], holding = null, rock = false;
+  if (t < ST[1] - .15) { const u = cl(k / 1.1); if (u < 1) { x = lerp(560, 420, u); y = lerp(RIM - 380, PF, u * u); pose = K.tuck; } else { pose = track([[0, K.heroLand], [.5, K.crouch], [1, idle2(t)]], cl((k - 1.1) / 1.2)); mood = 'sad'; }
+    if (k > 1.8) { pose = mix(idle2(t), K.crouch, .35); mood = 'shock'; look = [1, -2]; } }
+  else if (i === 1) { pose = mix(idle2(t), K.crouch, .45 + .2 * Math.sin(t * 3)); mood = 'sad'; look = [1, -2]; face = 1; }
+  else if (i === 2) { const u = k / VO[2]; rock = true; pose = track([[0, K.crouch], [.18, K.rise], [.42, K.windup], [.62, K.windup], [.85, idle2(t)], [1, idle2(t)]], u); mood = u < .6 ? 'angry' : 'calm'; look = [1, -2]; if (u > .8) rock = false; }
+  else if (i === 3) { const L = [[.0, 420], [.9, 410]]; mood = 'determined';
+    if (k < 1.0) { x = lerp(420, 410, k); pose = mix(idle2(t), K.crouch, sm(k)); }
+    else if (k < 2.4) { const u = (k - 1.0) / 1.4; x = lerp(410, 262, sm(u)); pose = mix(gait(k * 5, 0), K.power, .55); face = -1; holding = 0; }
+    else if (k < 2.8) { x = 262; pose = mix(K.power, K.crouch, sm((k - 2.4) / .4)); face = -1; holding = k < 2.7 ? 0 : null; }
+    else { const u = cl((k - 2.8) / .45); [x, y] = hop(262, PF, SX(0), TY(0), u, 60); pose = track([[0, K.crouch], [.3, K.launch], [.8, K.heroLand], [1, idle2(t)]], u); face = 1; } }
+  else if (i === 4 || i === 5 || (i === 6 && k < .2)) { let j = 0; for (let q = 1; q <= 8; q++) if (t >= TS[q] + .05) j = q; x = SX(j); y = TY(j); pose = idle2(t); mood = 'determined'; look = [1, -1];
+    if (j > 0) { const u = cl((t - TS[j] - .05) / .32); if (u < 1) { [x, y] = hop(SX(j - 1), TY(j - 1), SX(j), TY(j), u, 55); pose = track([[0, K.crouch], [.3, K.launch], [.75, K.tuck], [1, K.heroLand]], u); } else pose = mix(K.heroLand, idle2(t), cl((t - TS[j] - .37) / .25)); }
+    if (i === 5) { pose = idle2(t); mood = 'calm'; } }
+  else if (i === 6) { mood = 'determined';
+    if (k < 1.3) { const u = cl((k - .2) / 1.0); [x, y] = hop(SX(8), TY(8), 1040, RIM, u, 160); pose = track([[0, K.crouch], [.2, K.launch], [.5, K.tuck], [.85, K.heroLand], [1, K.heroLand]], u); }
+    else if (k < 3.0) { x = 1040; y = RIM; pose = mix(K.heroLand, idle2(t), cl((k - 1.3) / .4)); face = -1; mood = k > 2.2 ? 'shock' : 'determined'; }
+    else { const u = cl((k - 3.0) / .9); x = lerp(1040, 935, sm(u)); y = RIM; pose = u < 1 ? gait(k * 7, 1) : REACH; face = -1; mood = 'shock'; } }
+  else if (i === 7) { const u = sm(cl((k - 1.3) / 1.5)); x = lerp(935, 1010, u); y = RIM; face = -1; mood = k < 1.3 ? 'shock' : 'determined';
+    pose = k < 1.3 ? REACH : u < 1 ? mix(REACH, K.windup, u) : idle2(t); if (k > 2.9) { mood = 'calm'; } }
+  else { x = 1010; y = RIM; face = -1; pose = idle2(t); mood = i === 9 ? 'determined' : 'calm'; if (i === 9) { face = 0; } }
+  return { x, y, pose, face, mood, look, holding, rock };
+}
+// the last man
+function lastMan(t) { const i = sceneIdx(t), k = t - ST[i]; let x = 950, y = RIM, pose = idle2(t + 2), face = 1, mood = 'grin', stone = true, a = 1;
+  const tp = throwerPose(2, t); if (tp) pose = tp;
+  if (t < ST[5] - .15) { face = -1; }
+  else if (i === 5) { face = -1; mood = 'shock'; pose = mix(idle2(t), K.power, .4); }
+  else if (i === 6) { if (k < 1.3) { face = -1; mood = 'shock'; } else { face = 1; mood = 'shock';
+      const sl = wAt(6, 'slipped') - ST[6] - .3; if (k < sl) { x = lerp(950, 892, sm((k - 1.3) / (sl - 1.3))); pose = gait(-k * 5, 0); }
+      else { const u = cl((k - sl) / .35); x = lerp(892, 848, u); y = lerp(RIM, RIM + 28 + 225 * CS, u); pose = mix(K.fly, HANG, u); if (u >= 1) pose = tremble(HANG, t, 3); mood = 'scared'; } } }
+  else if (i === 7) { mood = 'shock'; const drop = k < .4 ? 0 : k < .55 ? (k - .4) / .15 * 55 : 55; const u = sm(cl((k - 1.3) / 1.5));
+    x = lerp(848, 915, u); y = lerp(RIM + 28 + 225 * CS + drop, RIM, u); pose = u < .7 ? tremble(HANG, t, 2) : mix(HANG, idle2(t), (u - .7) / .3); face = 1; stone = k < 1.0; if (u >= 1) { pose = idle2(t); mood = k > 3.2 ? 'sad' : 'shock'; } }
+  else { x = 915; face = 1; mood = 'sad'; stone = false; if (i === 9) a = 0; }
+  return { x, y, pose, face, mood, stone, a }; }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[9] + VO[9] + 1.6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const H0 = hero(t), LM = lastMan(t);
+  let z = .95, cx = 540, cy = 905, warm = 0, leak = 0, sky = ['night', 'night', 0], goldK = i >= 8 ? cl((t - ST[8]) / 1.2) : 0, speed = 0;
+  if (i === 0) { const e = sm(cl((k - .9) / 1.6)); z = lerp(1.7, .95, e); cx = lerp(H0.x, 540, e); cy = lerp(Math.min(1300, H0.y - 160), 905, e); }
+  if (i === 1 || i === 2) { z = 1.6; cx = lerp(470, 500, sm(k / 4)); cy = 1390; }
+  if (i === 3) { z = 1.45; cx = lerp(420, 320, sm(k / 3)); cy = 1380; }
+  if (i === 4) { z = .95; speed = cl((k - .5) / 1) * .6; impact(t, TS[Math.min(8, Math.max(1, Math.round((k - .35) / ((VO[4] + .2) / 8.4)) + 1))], 6, .2); }
+  if (i === 5) { z = 1.3; cx = 1060; cy = 760; }
+  if (i === 6) { z = 1.2; cx = lerp(820, 900, sm(k / 2)); cy = 830; }
+  if (i === 7) { z = 1.45; cx = 930; cy = 880; impact(t, ST[7] + .55, 14, .4); }
+  if (i === 8) { z = lerp(1.05, .95, sm(k / 2.5)); sky = ['night', 'dawn', .8 * goldK]; warm = .08; leak = .3 * goldK; }
+  if (i === 9) { z = lerp(1.45, 1.6, sm(k / 4)); cx = 1000; cy = 800; sky = ['dawn', 'gold', .9]; warm = .12; leak = .45; goldK = 1; }
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  // sky + horizon
+  g.fillStyle = grad(SKIES.night, RIM - 1500, RIM); g.fillRect(-2000, RIM - 3000, 5200, 3000); if (sky[2] > 0) skyMix(sky[0], sky[1], sky[2]);
+  stars5(t, .55 * (1 - sky[2]), 120); if (i >= 8) sun5(540, RIM - 40, 150, cl(sky[2] * 1.3), t);
+  hills5(0, ['#1d1530', '#130d22', '#0a0714'], .55);
+  // ground with the pit cut out
+  g.fillStyle = '#08080e'; g.fillRect(-2000, RIM, 5200, 2600);
+  g.save(); g.strokeStyle = goldK > 0 ? `rgba(255,205,130,${.35 + .4 * goldK})` : 'rgba(160,170,255,.35)'; g.shadowColor = goldK > 0 ? '#ffc860' : '#a0aaff'; g.shadowBlur = 16; g.lineWidth = 3; g.beginPath(); g.moveTo(-2000, RIM); g.lineTo(WL, RIM); g.lineTo(WL, PF); g.lineTo(WR, PF); g.lineTo(WR, RIM); g.lineTo(3000, RIM); g.stroke(); g.restore();
+  { const pg = g.createLinearGradient(0, RIM, 0, PF); pg.addColorStop(0, '#0d0d16'); pg.addColorStop(1, '#030306'); g.fillStyle = pg; g.fillRect(WL + 2, RIM, WR - WL - 4, PF - RIM - 2);
+    g.strokeStyle = 'rgba(120,125,150,.12)'; g.lineWidth = 2; for (let q = 0; q < 14; q++) { const yy = RIM + 30 + q * 44; g.beginPath(); g.moveTo(WL + 6, yy); g.lineTo(WL + 40 + rnd(q) * 30, yy + 10); g.moveTo(WR - 6, yy + 20); g.lineTo(WR - 40 - rnd(q + 4) * 30, yy + 28); g.stroke(); } }
+  // moonlight beam into the pit
+  beam(540, RIM - 900, 60, 420, 1540, goldK > 0 ? '255,215,150' : '200,210,255', .1 + .12 * goldK);
+  // floor pebbles (from the first throws)
+  for (const s of THR) if (!s.w && t > s.t1) rockShape(s.to[0], s.to[1], s.r, rnd(s.to[0]) * 3, '', { seed: s.to[0] });
+  // steps
+  const stepA = j => j === 0 ? (t >= TS[0] ? 1 : 0) : (t >= TS[j] ? 1 : 0);
+  for (let j = 0; j <= 8; j++) { const a = stepA(j); if (!a) continue; const gk = goldK * cl((t - ST[8] - j * .08) / .5); pillar(j, a, gk); const pop = 1 + .25 * (1 - cl((t - TS[j]) / .2)); rockShape(SX(j), TY(j) + 35, .82 * pop, 0, WORDS[j], { gold: gk, seed: j + 3 }); if (t - TS[j] < .3 && t > TS[j]) { shock(SX(j), TY(j) + 35, (t - TS[j]) / .3, '255,220,150', 160); } }
+  // word stones on the floor / flying to slots (LOSER, WEAK, NEVER)
+  for (const s of THR) if (s.w && s.id !== undefined) { const j = s.id; if (t < s.t1) continue; if (t >= TS[j]) continue;
+    let x = s.to[0], y = s.to[1], rot = .2 * (j - 1);
+    if (j === 0 && H0.holding === 0) { const hx = H0.x + (H0.face < 0 ? -1 : 1) * 0, hy = H0.y + (H0.pose.lh[1] + H0.pose.rh[1]) / 2 * HS; x = hx; y = hy - 20; rot = 0; }
+    if (j === 0 && t > ST[3] + 2.4 && t < TS[0]) { x = SX(0); y = TY(0) + 35; rot = 0; }
+    if (j > 0) { const t0 = TS[j] - .4; if (t > t0) { const u = (t - t0) / .4; x = lerp(s.to[0], SX(j), sm(u)); y = lerp(s.to[1], TY(j) + 35, sm(u)) - Math.sin(Math.PI * u) * 160; rot = rot * (1 - u) + u * 6; } }
+    rockShape(x, y, .82 * (1 + .3 * (1 - cl((t - s.t1) / .2))), rot, s.w, { seed: j + 3 }); if (t - s.t1 < .5) dustPuff(s.to[0], PF, (t - s.t1) / .5, .8); }
+  // stones in flight
+  for (const s of THR) { const t0 = s.t1 - s.dur; if (t < t0 || t >= s.t1) continue; const c = CR[s.c], u = (t - t0) / s.dur; const x0 = c.x + c.f * 30, y0 = RIM - 190 * CS;
+    const x = lerp(x0, s.to[0], u), y = lerp(y0, s.to[1], u) - 4 * 220 * u * (1 - u); if (s.w) afterimages((tt, a) => { const uu = cl((tt - t0) / s.dur); rockShape(lerp(x0, s.to[0], uu), lerp(y0, s.to[1], uu) - 4 * 220 * uu * (1 - uu), .82 * s.r, uu * 8, '', { a: a * .6 }); }, t, 3, .03);
+    rockShape(x, y, .82 * s.r, u * 8, s.w, { seed: s.t1 * 10 }); }
+  // crowd
+  CR.forEach((c, ci) => { if (ci === 2) return; let pose = throwerPose(ci, t) || idle2(t + ci), mood = 'grin', face = c.f, look = [0, 0];
+    if (t > ST[5] - .15) { pose = mix(idle2(t + ci), K.power, .35); mood = 'shock'; look = [c.f * 2, 1]; }
+    if (i >= 8) { mood = 'shock'; pose = idle2(t + ci); look = [1, -1]; }
+    if (i === 5 && ci >= 3) { pose = { ...idle2(t + ci), lh: [-20, -130], rh: [24, -128], le: [-24, -110], re: [28, -110] }; }
+    let cx2 = c.x; if (i >= 6 && ci === 3) cx2 = 1160 + (i >= 7 ? 0 : 0);
+    fig3(cx2, RIM, CS, pose, { color: '#8a8ea0', glow: 'rgba(140,145,170,.4)', mood, face, look, hair: c.hair, t, shadow: true, blink: ((t + ci) % 3.4) < .12 }); });
+  // last man
+  if (LM.a > 0) { fig3(LM.x, LM.y, CS, LM.pose, { color: '#8a8ea0', glow: 'rgba(140,145,170,.4)', mood: LM.mood, face: LM.face, hair: 'bun', t, shadow: LM.y <= RIM + 1, alpha: LM.a });
+    if (LM.stone) { const f = LM.face < -.3 ? -1 : 1, hx = LM.x + LM.pose.rh[0] * CS * f, hy = LM.y + LM.pose.rh[1] * CS; rockShape(hx + f * 8, hy - 6, .6, .3, 'USELESS', { seed: 77 }); }
+    if (i === 7 && t > ST[7] + 1.0) { const u = cl((t - ST[7] - 1.0) / .8); rockShape(lerp(830, 720, u), lerp(RIM + 120, PF - 30, u * u), .6, u * 9, 'USELESS', { seed: 77, a: 1 - cl((t - ST[7] - 2.5) / .5) }); } }
+  // hero
+  if (goldK > 0) aura(H0.x, H0.y, HS, t, goldK * .8, '255,205,120');
+  fig3(H0.x, H0.y, HS, H0.pose, { hair: 'tuft', accent: '#ff3b2f', mood: H0.mood, face: H0.face, look: H0.look, t, glow: goldK > 0 ? 'rgba(255,205,120,.95)' : undefined, color: goldK > 0 ? '#fff3d6' : undefined, shadow: !(i === 0 && k < 1.1), blink: (t % 3.3) < .12 });
+  if (H0.rock) { const f = H0.face < -.3 ? -1 : 1; rockShape(H0.x + H0.pose.rh[0] * HS * f + 6, H0.y + H0.pose.rh[1] * HS - 6, .45, .2, '', { seed: 9 }); }
+  if (H0.holding === 0) { /* drawn with the floor stones */ }
+  if (speed > 0) speedLines(t, speed, 540, 1300, '255,255,255');
+  bokeh5(t, i >= 8 ? .45 : .18, i >= 8 ? '255,210,150' : '200,210,255', 12, .5);
+  g.restore();
+  // ---- motion graphics ----
+  if (i === 1) { [['LOSER', 'Loser'], ['WEAK', 'Weak'], ['NEVER', 'Never']].forEach(([w, s], j) => slam5(w, t, wAt(1, s), { y: 1720, size: 140, dur: j < 2 ? .7 : 1.3, out: .12 })); }
+  if (i === 2) slam5("HE DIDN'T.", t, wAt(2, "He didn't"), { y: 1720, size: 120, dur: 1.4, out: .2, accent: '#8fb0ff' });
+  if (i === 4) { for (let j = 1; j <= 8; j++) { const q = t - TS[j]; if (q > 0 && q < .5) { g.save(); g.globalAlpha = 1 - q / .5; g.font = '900 64px Mont'; g.textAlign = 'center'; g.fillStyle = '#ffd27a'; g.shadowColor = '#ffb040'; g.shadowBlur = 20; g.fillText('STEP ' + (j + 1), W / 2, 1760 - q * 60); g.restore(); } } }
+  if (i === 5) strip5('OUT OF STONES', t, ST[5] + .5, { y: 1640, size: 60, dur: 1.5, col: '#2a2d3c' });
+  if (i === 7) slam5('PULLED HIM UP', t, wAt(7, 'pulled'), { y: 1700, size: 96, dur: 1.6, out: .2, accent: '#ffd27a' });
+  if (i === 8) { slam5('STONES', t, wAt(8, 'stones'), { y: 1600, size: 110, dur: 1.2, out: .15, accent: '#8a8ea0' }); slam5('STAIRS.', t, wAt(8, 'stairs'), { y: 1740, size: 150, dur: 1.6, out: .2, accent: '#ffd27a' }); }
+  if (i === 9 && t < END) slam5('BECOME A STEP', t, wAt(9, 'become'), { y: 1700, size: 104, dur: 2.0, out: .25, accent: '#ffd27a' });
+  whip(t, ST[1], .3, 1); zoomBlur(t, ST[3], .4, .06); zoomBlur(t, ST[4], .4, .1); whip(t, ST[5], .3, 1); whip(t, ST[6], .3, -1); zoomBlur(t, ST[7] + .55, .4, .1); zoomBlur(t, ST[8], .5, .08); whip(t, ST[9], .3, 1);
+  film(t, { vig: .62, grain: .07, leak, leakCol: '255,200,120', warm, bloom: .3 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .5, 540, 1000);
+  finish(t);
+}
+</script></body></html>
