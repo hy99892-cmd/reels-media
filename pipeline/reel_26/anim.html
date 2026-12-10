@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_26 — "The weight test" (motivational): four people lift bars loaded with what broke them; only the last reaches 100
+CAPY = 400;
+const X = [105, 395, 685, 975], S = 1.6, HX = 975;
+const TAGS = [['FAILURE'], ['DEBT'], ['WHAT WILL', 'THEY SAY?'], ['LONELINESS']];
+const HAIR = ['spike', 'bun', 'long', 'tuft'];
+// word-time helper: when a word inside line i is spoken (by character position)
+function wAt(i, word) { const s = TLS[i];const p = Math.max(0, s.toLowerCase().indexOf(word.toLowerCase())); return ST[i] + VO[i] * (p / s.length); }
+const TLS = ["Four people. Four bars. One test.", "Each bar carried what broke them. Failure. Debt. What will they say. Loneliness.", "The rule was simple. Lift it one hundred times.", "At rep twenty, the first one dropped it.", "At fifty, the second one walked away.", "At eighty, the third one sat down and cried. It's not fair.", "The last one was shaking. His bar was the heaviest of all.", "Ninety nine.", "One hundred.", "His pain never got lighter. He got stronger.", "You can't put your pain down. So lift it, until it becomes your strength."];
+const TAGT = [wAt(1, 'Failure'), wAt(1, 'Debt'), wAt(1, 'What will'), wAt(1, 'Loneliness')];
+const T_DROP = [wAt(3, 'dropped'), wAt(4, 'walked'), wAt(5, 'sat down')];
+const T_LIFT = ST[2] + 1.0, T_100 = ST[8] + .35;
+const RACK = { h: [0, -172], n: [0, -150], hip: [0, -90], le: [-36, -122], re: [36, -122], lh: [-32, -156], rh: [32, -156], lk: [-14, -46], rk: [14, -46], lf: [-24, 0], rf: [24, 0] };
+const DIP = { ...RACK, h: [0, -160], n: [0, -138], hip: [0, -80], le: [-38, -110], re: [38, -110], lh: [-32, -144], rh: [32, -144], lk: [-22, -42], rk: [22, -42] };
+const PRESS = { ...RACK, h: [0, -170], n: [0, -150], le: [-38, -196], re: [38, -196], lh: [-34, -242], rh: [34, -242] };
+const SIT = { h: [0, -96], n: [0, -76], hip: [0, -24], le: [-26, -50], re: [26, -50], lh: [-14, -84], rh: [14, -84], lk: [-40, -48], rk: [40, -48], lf: [-36, 0], rf: [36, 0] };
+function liftPose(ph) { const p = ((ph % 1) + 1) % 1; return track([[0, RACK], [.15, DIP], [.38, PRESS], [.6, PRESS], [.88, RACK], [1, RACK]], p); }
+function reps(t) { const P = [[T_LIFT, 0], [T_DROP[0], 20], [T_DROP[1], 50], [T_DROP[2], 80], [ST[6] + VO[6] + .5, 98], [ST[7] + .2, 99], [T_100, 100]]; if (t < P[0][0]) return 0; for (let i = 0; i < P.length - 1; i++) if (t < P[i + 1][0]) return Math.floor(lerp(P[i][1], P[i + 1][1], (t - P[i][0]) / (P[i + 1][0] - P[i][0]))); return 100; }
+// barbell: centre, angle, scale; plates with a tag above
+function bar(cx, cy, ang, s, j, t, { a = 1, gold = 0, heavy = 1, tagA = 1, hot = 0 } = {}) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(ang); g.scale(s, s);
+  const metal = gold > .5 ? '#ffd27a' : '#cfd3e0'; g.lineCap = 'round';
+  g.strokeStyle = metal; g.shadowColor = gold > .5 ? '#ffc860' : 'rgba(220,225,255,.6)'; g.shadowBlur = 14; g.lineWidth = 5; g.beginPath(); g.moveTo(-104, 0); g.lineTo(104, 0); g.stroke();
+  for (const sd of [-1, 1]) for (let q = 0; q < 3; q++) {
+    const hh = (q === 0 ? 46 : q === 1 ? 40 : 30) * heavy, x = sd * (70 + q * 11 * Math.max(1, heavy * .9));
+    g.shadowBlur = 0; g.fillStyle = gold > .5 ? `rgb(${lerp(60, 255, gold) | 0},${lerp(30, 200, gold) | 0},${lerp(30, 110, gold) | 0})` : '#15151d';
+    g.beginPath(); g.roundRect(x - 5.5, -hh, 11, hh * 2, 4); g.fill();
+    const ec = gold > .5 ? '255,215,130' : hot > 0 ? `255,${lerp(200, 70, hot) | 0},${lerp(210, 60, hot) | 0}` : '200,205,225';
+    g.strokeStyle = `rgba(${ec},${.85})`; g.shadowColor = `rgba(${ec},1)`; g.shadowBlur = 12 + hot * 14 + gold * 20; g.lineWidth = 2.2; g.stroke();
+  }
+  // tag
+  if (tagA > 0) { g.rotate(-ang); const L = TAGS[j], fs = 19; g.font = `900 ${fs}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = Math.max(...L.map(l => g.measureText(l).width)) + 20, h = L.length * (fs + 4) + 10, y0 = -62 * heavy - h;
+    const pop = backOut(cl(tagA)); g.save(); g.translate(0, y0 + h / 2); g.scale(pop, pop);
+    g.globalAlpha *= cl(tagA * 2); g.fillStyle = gold > .5 ? '#ffd27a' : j === 3 ? '#ff3b2f' : '#f4f4f8'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 6); g.fill();
+    g.shadowBlur = 0; g.fillStyle = j === 3 && gold < .5 ? '#fff' : '#111'; L.forEach((l, k) => g.fillText(l, 0, -h / 2 + 5 + (fs + 4) * (k + .5) + 1)); g.restore(); }
+  g.restore();
+}
+function heldBar(x, y, s, p, j, t, o) { const lx = x + p.lh[0] * s, ly = y + p.lh[1] * s, rx = x + p.rh[0] * s, ry = y + p.rh[1] * s; bar((lx + rx) / 2, (ly + ry) / 2 - 2 * s, Math.atan2(ry - ly, rx - lx), s, j, t, o); }
+function counterUI(t, n, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const big = n >= 99, gold = n >= 100, sz = big ? 230 : 160, y = 1700; g.font = '900 44px Mont'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('REP', W / 2, y - sz * .62);
+  g.font = `900 ${sz}px Mont`; g.fillStyle = gold ? '#ffd27a' : '#fff'; g.shadowColor = gold ? '#ffc040' : '#ff3b2f'; g.shadowBlur = 30; g.fillText(n + '', W / 2 - 40, y); g.shadowBlur = 0;
+  g.font = '900 56px Mont'; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillText('/100', W / 2 + (n >= 100 ? 210 : n >= 10 ? 150 : 100) * (big ? 1.2 : 1), y + sz * .25); g.restore(); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[10] + VO[10] + 1.6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  let z = 1, cx = 540, cy = GY5 - 330, warm = 0, leak = 0, sky = ['night', 'night', 0], goldK = cl((t - T_100) / .5), cntA = 0;
+  if (i === 0) { z = lerp(1.75, 1.5, sm(k / 3)); cx = HX - 40; cy = GY5 - 300; }
+  if (i === 1) { z = 1.12; cx = lerp(X[0] + 60, X[3] - 60, sm(cl((k - .6) / (VO[1] - .3)))); cy = GY5 - 220; }
+  if (i === 2) { z = lerp(.95, .8, sm(k / 3)); cx = 540; cy = GY5 - 330; cntA = cl((t - T_LIFT) / .3); }
+  if (i === 3) { z = lerp(.86, 1.25, sm(k / 1.2)); cx = lerp(540, X[0] + 110, sm(k / 1.2)); cy = GY5 - 300; cntA = 1; impact(t, T_DROP[0] + .32, 22); }
+  if (i === 4) { z = 1.2; cx = lerp(X[1], X[1] - 150, sm(cl((k - 1) / 2.5))); cy = GY5 - 300; cntA = 1; impact(t, T_DROP[1] + .32, 18); }
+  if (i === 5) { z = lerp(1.25, 1.1, sm(k / 4)); cx = X[2]; cy = GY5 - 290; cntA = 1; impact(t, T_DROP[2] + .32, 18); }
+  if (i === 6) { z = lerp(1.2, 1.55, sm(k / 4.5)); cx = HX - 30; cy = GY5 - 320; cntA = 1; }
+  if (i === 7) { z = lerp(1.6, 1.85, sm(k / 2.4)); cx = HX - 10; cy = GY5 - 280; cntA = 1; }
+  if (i === 8) { z = lerp(2.0, 1.05, eout(cl((t - T_100) / 1.4))); cx = lerp(HX - 10, 760, eout(cl((t - T_100) / 1.4))); cy = GY5 - 330; cntA = 1; impact(t, T_100, 34, .6); sky = ['night', 'gold', .7 * goldK]; warm = .1 * goldK; leak = .3 * goldK; }
+  if (i === 9) { z = lerp(.95, 1.0, sm(k / 3)); cx = 640; cy = GY5 - 330; cntA = 1 - cl(k / .6); sky = ['dawn', 'gold', .7 + .3 * cl(k / 3)]; warm = .12; leak = .4; }
+  if (i === 10) { z = lerp(1.2, 1.35, sm(k / 5)); cx = HX - 60; cy = GY5 - 190; sky = ['dawn', 'gold', 1]; warm = .14; leak = .5; }
+  // ---- world ----
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  g.fillStyle = grad(SKIES.night, GY5 - 1600, GY5); g.fillRect(-2000, GY5 - 3000, 5200, 3000); if (sky[2] > 0) skyMix(sky[0], sky[1], sky[2]);
+  stars5(t, .35 * (1 - sky[2]), 90);
+  if (i >= 8 && sky[2] > 0) sun5(700, GY5 - 60, 170, cl(sky[2] * 1.4), t);
+  city5(cx * .15, { a: .55, lit: .7, tone: '#0b0d18', seed: 26 });
+  ground5('#07070c', 'rgba(160,170,255,.2)', i >= 8 ? `rgba(255,200,120,${.3 * goldK})` : 'rgba(0,0,0,0)');
+  // spotlights over each lifter
+  for (let j = 0; j < 4; j++) { let on = 1; if (j < 3 && t > T_DROP[j] + .2) on = .25; if (j === 1 && t > T_DROP[1] + .2) on = .1; beam(X[j], GY5 - 1250, 40, 330, 1260, j === 3 && goldK > 0 ? '255,215,140' : '225,230,255', (j === 3 ? .22 + .2 * goldK : .16) * on); }
+  // ---- lifters ----
+  const ph0 = Math.max(0, t - T_LIFT) * 1.45;
+  for (let j = 0; j < 4; j++) {
+    const x0 = X[j]; let x = x0, pose, mood = 'determined', face = 0, a = 1, tear = false, look = [0, 0], col = '#8a8ea0', glow = 'rgba(140,145,170,.45)', hair = HAIR[j];
+    const lifting = t >= T_LIFT, ph = ph0 + j * .21, tagA = cl((t - TAGT[j]) / .3) + (i >= 2 ? 1 : 0);
+    if (j === 3) { col = undefined; glow = undefined; }
+    if (j < 3 && t >= T_DROP[j]) {
+      // after the drop
+      const d = t - T_DROP[j], fallK = cl(d / .32), dropFrom = liftPose(ph0 + j * .21);
+      if (j === 1 && d > .6) { const wk = d - .6; x = x0 - wk * 120; face = -1; pose = gait(wk * 5.2, 0); mood = 'sad'; a = 1 - cl((wk - 2.2) / 1); }
+      else if (j === 2) { pose = track([[0, RACK], [.25, DIP], [1, SIT]], cl(d / .9)); mood = 'sad'; tear = d > .8; look = [0, 2]; }
+      else pose = track([[0, RACK], [.3, K.crouch], [1, mix(idle2(t), K.crouch, .3)]], cl(d / 1.2)), mood = 'sad', look = [0, 2];
+      if (i >= 9) { look = [3, -1]; mood = 'shock'; if (j === 0) { pose = idle2(t); face = .6; } if (j === 2) pose = mix(SIT, idle2(t), sm(cl(k / 1))); }
+      // the dropped bar lies on the floor
+      const hp = dropFrom, sy = GY5 + (hp.lh[1] + hp.rh[1]) / 2 * S, fy = GY5 - 46 * S;
+      const by = lerp(sy, fy, fallK * fallK) - (fallK >= 1 ? Math.abs(Math.sin(cl((d - .32) / .35) * Math.PI)) * 20 * (1 - cl((d - .32) / .35)) : 0);
+      if (d > .3 && d < .8) dustPuff(x0, GY5, (d - .3) / .5, 1.2);
+      if (i <= 9) fig3(x, GY5, S, pose, { mood, face, look, tear, t, color: col, glow, hair, shadow: true, reflect: true, alpha: a, blink: ((t + j) % 3.7) < .12 });
+      bar(x0, by, (j - 1) * .06 * fallK, S, j, t, { tagA, a: i === 10 ? 0 : 1 });
+      continue;
+    }
+    if (!lifting) pose = mix(idle2(t + j), RACK, .85);
+    else if (j < 3) pose = tremble(liftPose(ph), t + j, .6 + 3 * cl((t - T_DROP[j] + 3) / 3));
+    else {
+      // hero
+      if (t < ST[6]) pose = tremble(liftPose(ph), t, .8);
+      else if (t < ST[7] - .15) { const q = ph0 * .55; pose = tremble(liftPose(q), t, 3.5); }
+      else if (t < T_100) pose = tremble(track([[0, DIP], [1, mix(DIP, PRESS, .78)]], sm(cl((t - ST[7] + .15) / (T_100 - ST[7] + .15)))), t, 4.5);
+      else if (i <= 9) pose = PRESS;
+      else pose = mix(PRESS, K.victory, 0) ;
+      mood = t > ST[6] - .15 && t < T_100 ? 'angry' : t >= T_100 ? 'determined' : 'determined';
+    }
+    if (j === 3) {
+      const hs = S, hot = cl((t - ST[6]) / 3) * (1 - goldK), heavy = 1 + .35 * cl((t - ST[6]) / 4);
+      if (goldK > 0) aura(x, GY5, hs, t, goldK, '255,205,120');
+      if (t > ST[7] - .3 && t < T_100) charge(x, GY5 - 200 * hs, cl((t - ST[7] + .3) / (T_100 - ST[7] + .3)), '255,140,90', 30);
+      fig3(x, GY5, hs, pose, { hair, accent: '#ff3b2f', mood, face, t, glow: goldK > 0 ? 'rgba(255,205,120,.95)' : undefined, color: goldK > 0 ? '#fff3d6' : undefined, shadow: true, reflect: true, blink: !(t > ST[6] && t < T_100 + 1) && ((t % 3.3) < .12) });
+      heldBar(x, GY5, hs, pose, j, t, { gold: goldK, heavy, hot, tagA });
+      if (t >= T_100 && t < T_100 + 1.6) { shock(x, GY5 - 240 * hs, (t - T_100) / .9, '255,215,140', 900); shards(x, GY5 - 240 * hs, T_100, t, 28, '#ffd27a'); }
+    } else {
+      fig3(x, GY5, S, pose, { mood, face, look, tear, t, color: col, glow, hair, shadow: true, reflect: true, blink: ((t + j) % 3.7) < .12 });
+      heldBar(x, GY5, S, pose, j, t, { tagA, heavy: 1 });
+    }
+  }
+  bokeh5(t, i >= 8 ? .5 * goldK + .1 : .2, i >= 8 ? '255,210,150' : '200,210,255', 14, .5);
+  g.restore();
+  // ---- motion graphics ----
+  if (i === 0) slam5('THE WEIGHT TEST', t, .5, { y: 1700, size: 104, dur: 2.2, out: .25 });
+  if (i === 2) strip5('100 REPS', t, ST[2] + .4, { y: 1520, size: 64, dur: 1.8 });
+  if (i === 3) slam5('DROPPED', t, T_DROP[0] + .3, { y: 1500, size: 110, dur: 1.2, out: .2, accent: '#8a8ea0' });
+  if (i === 4) slam5('WALKED AWAY', t, T_DROP[1] + .5, { y: 1500, size: 96, dur: 1.4, out: .2, accent: '#8a8ea0' });
+  if (i === 5) strip5("IT'S NOT FAIR", t, wAt(5, "It's not") , { y: 1500, size: 60, dur: 1.6, col: '#2a2d3c' });
+  if (i === 6) strip5('HEAVIEST OF ALL', t, wAt(6, 'heaviest'), { y: 1500, size: 60, dur: 1.6 });
+  if (i <= 8 && i >= 2) counterUI(t, reps(t), cntA);
+  if (i === 9) { counterUI(t, 100, cntA); slam5('STRONGER', t, wAt(9, 'stronger'), { y: 1640, size: 150, dur: 2.0, out: .25, accent: '#ffd27a' }); }
+  if (i === 10 && t < END) { slam5('LIFT IT.', t, wAt(10, 'So lift'), { y: 1560, size: 150, dur: 1.6, out: .2, accent: '#ffd27a' }); slam5('YOUR STRENGTH', t, wAt(10, 'strength') - .2, { y: 1720, size: 96, dur: 1.8, out: .3, accent: '#ffd27a' }); }
+  // flashes
+  for (const f of [T_100]) { const q = t - f; if (q > 0 && q < .3) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .7 * (1 - q / .3); g.fillStyle = '#fff4d8'; g.fillRect(0, 0, W, H); g.restore(); } }
+  whip(t, ST[1], .3, 1); zoomBlur(t, ST[2], .4, .06); whip(t, ST[3], .3, -1); whip(t, ST[4], .3, 1); whip(t, ST[5], .3, 1); whip(t, ST[6], .3, 1); zoomBlur(t, ST[7] - .1, .4, .08); zoomBlur(t, T_100, .5, .14); whip(t, ST[10], .3, 1);
+  film(t, { vig: .62, grain: .07, leak, leakCol: '255,200,120', warm, bloom: .3 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .5, 540, 1000);
+  finish(t);
+}
+</script></body></html>
