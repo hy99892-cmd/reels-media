@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three_post.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script><script src="../world3.js"></script><script src="../world4.js"></script>
+<script>
+// ---------- Cubeville — "Zero" (standalone story, v4 engine): a number over every head counts the days until you meet your best friend; mine says zero ----------
+const backOut = t => { t = cl(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const sm4 = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const GRASS = smat('#fff', { map: noiseTex('#5cae4a', ['#4f9e40', '#6cbc56', '#478f3a', '#78c860'], 3000, 256, 60), roughness: .95 });
+const ROADM = smat('#fff', { map: noiseTex('#4a4d56', ['#43464f', '#555862', '#3c3f47'], 2400, 256, 30), roughness: .55 });
+const WALKM = smat('#fff', { map: noiseTex('#c9c2b4', ['#bdb6a8', '#d6cfc0', '#b2ab9e'], 1600, 256, 30), roughness: .8 });
+const M9 = { wood: smat('#7a5232', { roughness: .85 }), dark: smat('#2a1a12'), leaf: smat('#3f9a48', { roughness: .9, flatShading: true }), leaf2: smat('#5ab84e', { roughness: .9, flatShading: true }), trunk: smat('#5a3a24'), fence: smat('#f2ede4'),
+  win: new THREE.MeshStandardMaterial({ color: 0x4a3a2a, emissive: 0xffb860, emissiveIntensity: 1.2, roughness: .4 }), winOff: smat('#2a3448', { roughness: .2, metalness: .3 }), white: smat('#f6f6f6'), metal: smat('#2a2f3a') };
+const T = newSet('TOWN', 0, 0);
+{ const gr = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), GRASS); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; T.add(gr);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 300), ROADM); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -40); road.receiveShadow = true; T.add(road);
+  for (const sx of [-1, 1]) { const wk = new THREE.Mesh(new THREE.PlaneGeometry(3, 300), WALKM); wk.rotation.x = -Math.PI / 2; wk.position.set(sx * 6, .03, -40); wk.receiveShadow = true; T.add(wk); }
+  for (let z = 100; z > -180; z -= 6) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.3, 2.6), M9.white); d.rotation.x = -Math.PI / 2; d.position.set(0, .04, z); T.add(d); } }
+function house(parent, x, z, ry, w, d, h, col, roofCol) {
+  const G = new THREE.Group(); put(G, parent, x, 0, z, ry);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), smat(col, { roughness: .8 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; G.add(b);
+  const ov = .7, rh = w * .38, sh = new THREE.Shape(); sh.moveTo(-w / 2 - ov, 0); sh.lineTo(w / 2 + ov, 0); sh.lineTo(0, rh); sh.lineTo(-w / 2 - ov, 0);
+  const rg = new THREE.ExtrudeGeometry(sh, { depth: d + 1.2, bevelEnabled: false }); rg.translate(0, 0, -(d + 1.2) / 2); const roof = new THREE.Mesh(rg, smat(roofCol, { roughness: .7 })); roof.position.y = h; roof.castShadow = roof.receiveShadow = true; G.add(roof);
+  const dr = rbox(1.7, 3.0, .3, M9.dark, .08); dr.position.set(0, 1.5, d / 2 + .05); G.add(dr); const knob = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), smat('#e8c25a', { metalness: .8, roughness: .3 })); knob.position.set(.55, 1.5, d / 2 + .25); G.add(knob);
+  const wins = []; for (const sx of [-1, 1]) { const fr = rbox(1.7, 1.7, .3, smat('#f4efe6'), .06); fr.position.set(sx * w * .3, h * .62, d / 2 + .05); G.add(fr); const wn = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, .2), M9.winOff); wn.position.set(sx * w * .3, h * .62, d / 2 + .15); G.add(wn); wins.push(wn); }
+  const ch = rbox(1.0, 2.6, 1.0, smat('#8a4a3a'), .06); ch.position.set(w * .25, h + rh * .7, -d * .2); G.add(ch);
+  const step = rbox(2.6, .3, 1.2, smat('#bdb6a8'), .06); step.position.set(0, .15, d / 2 + .6); G.add(step);
+  return { G, wins, dr, h, rh, w, d };
+}
+function tree(parent, x, z, s = 1) { const g = new THREE.Group(); put(g, parent, x, 0, z, R(x + z) * 6); const tr = new THREE.Mesh(new THREE.CylinderGeometry(.3 * s, .42 * s, 3 * s, 8), M9.trunk); tr.position.y = 1.5 * s; tr.castShadow = true; g.add(tr);
+  for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry((1.9 - i * .35) * s, 0), i % 2 ? M9.leaf2 : M9.leaf); c.position.set((R(i + x) - .5) * 1.2 * s, (3.6 + i * 1.1) * s, (R(i + z) - .5) * 1.2 * s); c.castShadow = true; g.add(c); } return g; }
+function lampP(parent, x, z) { const g = new THREE.Group(); put(g, parent, x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, 7, 8), M9.metal); p.position.y = 3.5; g.add(p); const hd = rbox(.8, .9, .8, M9.metal, .1); hd.position.y = 7.2; g.add(hd); const gl = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55), new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 1.6 })); gl.position.y = 7.05; g.add(gl); return g; }
+function bench(parent, x, z, ry) { const g = new THREE.Group(); put(g, parent, x, 0, z, ry); const s = rbox(1.4, .16, 3.4, M9.wood, .05); s.position.y = 1.05; g.add(s); const bk = rbox(.16, 1.0, 3.4, M9.wood, .05); bk.position.set(-.65, 1.7, 0); g.add(bk); for (const zz of [-1.4, 1.4]) { const l = rbox(1.2, 1.0, .16, M9.metal, .04); l.position.set(0, .5, zz); g.add(l); } return g; }
+function signTex(txt, bg, fg) { return cvTex(512, 128, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16); x.fillStyle = fg; x.font = '900 78px Mont'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 4); }); }
+// ---------- the street ----------
+const COLS = [['#e8604c', '#5a2a2a'], ['#f2b134', '#6a3a2a'], ['#4cb5ae', '#2a3a5a'], ['#7a6fd6', '#3a2a4a'], ['#f08fb2', '#5a3a3a'], ['#6cc46a', '#3a4a2a'], ['#5aa0e8', '#2a2a3a'], ['#f6e7c8', '#7a3a2a'], ['#e8904c', '#4a2a2a'], ['#c8a0e8', '#3a2a4a']];
+const HOUSES = []; let hi = 0;
+for (const sx of [-1, 1]) for (let z = 34; z > -62; z -= 14) { if (sx === 1 && (z === 20 || z === -22 || z === -36 || z === -50)) continue; const [c1, c2] = COLS[hi % COLS.length]; const hero = sx === -1 && z === 6; const hs = house(T, sx * 14, z, sx === -1 ? Math.PI / 2 : -Math.PI / 2, 9, 8, 6.5 + R(hi) * 2, hero ? '#f2e2b0' : c1, hero ? '#3a6a9a' : c2); if (hero) hs.G.userData.keep = true; HOUSES.push(hs); hi++; }
+const HH = HOUSES.find(h => h.G.position.x === -14 && h.G.position.z === 6);
+// bakery (right side, z=20, front faces -x)
+const BK = house(T, 14, 20, -Math.PI / 2, 10, 8, 7, '#f6e7c8', '#8a3a2a'); BK.G.userData.keep = true;
+{ const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: signTex('BAKERY', '#7a3a2a', '#ffe8b0'), roughness: .6 })); sg.position.set(0, 5.6, 4.25); BK.G.add(sg);
+  const awT = cvTex(256, 64, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#e8404c'; x.fillRect(i * 32, 0, 32, h); } });
+  const aw = new THREE.Mesh(new THREE.BoxGeometry(8.5, .2, 2.2), smat('#fff', { map: awT })); aw.position.set(0, 4.2, 5.0); aw.rotation.x = .3; BK.G.add(aw);
+  for (let i = 0; i < 5; i++) { const br = new THREE.Mesh(new THREE.CapsuleGeometry(.28, .7, 4, 8), smat('#d8943a', { roughness: .6 })); br.rotation.z = Math.PI / 2; br.position.set(-3 + i * 1.5, 2.4, 4.45); BK.G.add(br); }
+  const ctr = rbox(8, 1.6, .6, smat('#a86a3a'), .06); ctr.position.set(0, .8, 4.4); BK.G.add(ctr); }
+// school (right side, z -43)
+const SCH = new THREE.Group(); put(SCH, T, 30, 0, -43, -Math.PI / 2);
+{ const b = new THREE.Mesh(new THREE.BoxGeometry(26, 10, 10), smat('#f2c84a', { roughness: .8 })); b.position.y = 5; b.castShadow = b.receiveShadow = true; SCH.add(b); const rf = rbox(27, .8, 11, smat('#c84a3a'), .1); rf.position.y = 10.3; SCH.add(rf);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshStandardMaterial({ map: signTex('SCHOOL', '#2a4a9a', '#ffffff'), roughness: .6 })); sg.position.set(0, 8, 5.05); SCH.add(sg);
+  for (let i = -2; i <= 2; i++) { if (!i) continue; const w = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, .2), M9.winOff); w.position.set(i * 4.6, 5, 5.05); SCH.add(w); } const dr = rbox(3, 4, .3, M9.dark, .08); dr.position.set(0, 2, 5.1); SCH.add(dr); }
+for (let z = 40; z > -70; z -= 9) { lampP(T, -7.8, z); lampP(T, 7.8, z - 4.5); }
+for (let i = 0; i < 46; i++) { const sx = R(i) > .5 ? 1 : -1, x = sx * (22 + R(i + 3) * 34), z = 40 - R(i + 7) * 110; if (sx === 1 && z < -28 && z > -58 && x < 45) continue; tree(T, x, z, .8 + R(i + 1) * .6); }
+for (const [x, z] of [[-9.5, 26], [9.5, 0], [-9.5, -30], [9.5, -60]]) tree(T, x, z, .75);
+for (let z = 38; z > -64; z -= 3) { for (const sx of [-1, 1]) { if (sx === -1 && Math.abs(z - 6) < 3) continue; if (sx === 1 && ((z < 25 && z > 15) || (z < -28 && z > -58))) continue; const f = rbox(.22, 1.1, .22, M9.fence, .04); put(f, T, sx * 9, .55, z); const rl = rbox(.14, .16, 3, M9.fence, .03); put(rl, T, sx * 9, .85, z - 1.5); } }
+bench(T, -8.2, -20, Math.PI / 2); bench(T, 12, -24, 0);
+mergeInto(T);
+HH.wins.forEach(w => w.material = M9.winOff);
+// ---------- props ----------
+const PROPS = new THREE.Group(); scene.add(PROPS);
+const PHONE = rbox(.36, .62, .07, smat('#111'), .05); { const sc = new THREE.Mesh(new THREE.PlaneGeometry(.3, .52), new THREE.MeshStandardMaterial({ color: 0x8ac8ff, emissive: 0x6ab0ff, emissiveIntensity: 1.6 })); sc.position.z = .04; sc.rotation.y = 0; PHONE.add(sc); }
+const UMB = new THREE.Group(); PROPS.add(UMB); { const cn = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.1, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xe8402e, roughness: .5, side: THREE.DoubleSide })); cn.position.y = 5.6; cn.castShadow = true; UMB.add(cn);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3.6, 6), M9.metal); pole.position.y = 3.9; UMB.add(pole); const tip = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), M9.metal); tip.position.y = 6.2; UMB.add(tip); }
+const SANDW = rbox(.7, .25, .5, smat('#e8c88a'), .08); PROPS.add(SANDW);
+const CHEF = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CylinderGeometry(.55, .5, .9, 16), M9.white); c.position.y = .45; CHEF.add(c); const p = new THREE.Mesh(new THREE.SphereGeometry(.7, 16, 10), M9.white); p.position.y = 1.0; p.scale.y = .6; CHEF.add(p); }
+const PIG = bird('#8a8ea0');
+const DOG = (() => { const g = new THREE.Group(); scene.add(g); const f = smat('#c8904a', { roughness: .8 }), blk = smat('#151515');
+  const body = rbox(1.0, .8, 1.8, f, .25); body.position.y = 1.05; g.add(body); const col = rbox(1.04, .16, .3, smat('#2f6bff'), .05); col.position.set(0, 1.4, .8); g.add(col);
+  const head = new THREE.Group(); head.position.set(0, 1.55, 1.05); g.add(head); const hb = rbox(.85, .8, .8, f, .22); head.add(hb); const sn = rbox(.48, .36, .42, smat('#e8c8a0'), .1); sn.position.set(0, -.12, .48); head.add(sn); const no = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), blk); no.position.set(0, -.02, .7); head.add(no);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), blk); e.position.set(sx * .2, .14, .41); head.add(e); const ea = rbox(.2, .45, .32, smat('#7a5028'), .08); ea.position.set(sx * .4, .2, -.05); ea.rotation.z = sx * .5; head.add(ea); }
+  const tg = rbox(.2, .05, .25, smat('#ff6a8a'), .02); tg.position.set(0, -.3, .55); head.add(tg);
+  for (const [x, z] of [[-.3, .62], [.3, .62], [-.3, -.62], [.3, -.62]]) { const l = rbox(.26, .75, .26, f, .06); l.position.set(x, .38, z); g.add(l); }
+  const tail = new THREE.Group(); tail.position.set(0, 1.25, -.85); g.add(tail); const tl = rbox(.16, .16, .7, f, .05); tl.position.z = -.3; tail.add(tl); return { g, tail, head }; })();
+function dogAt(x, z, ry, t) { DOG.g.visible = true; DOG.g.position.set(x, 0, z); DOG.g.rotation.y = ry; DOG.tail.rotation.set(-.6, Math.sin(t * 16) * .7, 0); DOG.head.rotation.set(Math.sin(t * 3) * .08, Math.sin(t * 1.3) * .2, Math.sin(t * 2.3) * .1); }
+// rain streaks (points)
+const RN = 3600, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RN * 3); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const dropT = cvTex(32, 64, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(200,220,255,0)'); gr.addColorStop(1, 'rgba(220,235,255,.95)'); x.fillStyle = gr; x.fillRect(14, 0, 4, h); });
+const RAIN = new THREE.Points(rainGeo, new THREE.PointsMaterial({ size: .55, map: dropT, transparent: true, depthWrite: false, opacity: .8, blending: THREE.AdditiveBlending })); RAIN.frustumCulled = false; scene.add(RAIN);
+function rainAt(t, c, rate = 1, span = 40, umb = null) { for (let i = 0; i < RN; i++) { const x = c.x + (R(i) - .5) * span, z = c.z + (R(i + 5) - .5) * span; let y = ((R(i + 9) * 30 - t * 22 * rate) % 30 + 30) % 30;
+    if (umb && (x - umb.x) ** 2 + (z - umb.z) ** 2 < 2.6 * 2.6 && y < 5.6) y = -999; rainPos[i * 3] = x; rainPos[i * 3 + 1] = y; rainPos[i * 3 + 2] = z; } rainGeo.attributes.position.needsUpdate = true; RAIN.visible = true; }
+// ---------- number tags over heads ----------
+const TAGS = []; for (let i = 0; i < 9; i++) { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); sp.visible = false; scene.add(sp); TAGS.push({ sp, cv, tx, key: '' }); }
+function drawTag(T9, txt, col) { const key = txt + col; if (T9.key === key) return; T9.key = key; const x = T9.cv.getContext('2d'), w = 256, h = 160; x.clearRect(0, 0, w, h);
+  x.font = '900 112px Mont'; x.textAlign = 'center'; x.textBaseline = 'middle'; const tw = x.measureText(txt).width + 60; x.fillStyle = 'rgba(10,14,30,.72)'; x.beginPath(); x.roundRect((w - tw) / 2, 14, tw, 132, 40); x.fill(); x.lineWidth = 7; x.strokeStyle = col; x.stroke();
+  x.shadowColor = col; x.shadowBlur = 18; x.fillStyle = col; x.fillText(txt, w / 2, 86); T9.tx.needsUpdate = true; }
+function tagOn(i, ch, txt, col = '#ffffff', size = 1.6, a = 1, pos = null) { const T9 = TAGS[i]; drawTag(T9, txt, col); T9.sp.visible = a > 0; const p = pos || ch.g.position, sc = pos ? 1 : ch.g.scale.y;
+  T9.sp.position.set(p.x, p.y + (pos ? 0 : 4.75 * sc) + Math.sin(performance.now ? 0 : 0) , p.z); T9.sp.scale.set(size * .56 * 1.6, size * .56, 1); T9.sp.material.opacity = a; }
+const GOLD9 = '#ffd23a';
+// ---------- characters ----------
+const ME = avatar({ skin: '#d9a27a', hairStyle: 'spiky', hair: '#151515', glasses: true, shirt: '#ff8a2a', shirtKind: 'hoodie', pants: '#3a4a6a', shoes: '#f4f4f4', backpack: true, scale: .86 });
+const MOM = avatar({ skin: '#d9a27a', hairStyle: 'ponytail', hair: '#4a2414', shirt: '#2bae8a', shirtKind: 'cardigan', print: '#f2e2c0', pants: '#3a3a4a', shoes: '#3a2a1a', blush: true });
+const BAKER = avatar({ skin: '#eab48c', hairStyle: 'bald', mustache: '#3a2414', shirt: '#f4f4f4', shirtKind: 'shirt', pants: '#3a3a3a', shoes: '#151515', scale: 1.02 }); { CHEF.position.set(0, 1.05, 0); BAKER.headG.add(CHEF); }
+const MAIL = avatar({ skin: '#a8714c', hairStyle: 'spikyShort', hair: '#111', hat: 'cap', hatCol: '#2a4a9a', hatCol2: '#2a4a9a', mustache: '#1a1a1a', shirt: '#3a5ab8', shirtKind: 'shirt', print: '#ffd23a', pants: '#2a2f44', shoes: '#111' });
+{ const mb = rbox(1.1, .9, .4, smat('#8a5a2a'), .15); mb.position.set(.2, -1.3, .45); MAIL.armR.add(mb); }
+const GA = avatar({ skin: '#f3cfa5', hairStyle: 'bob', hair: '#e8a040', shirt: '#ff6fa8', shirtKind: 'dress', pants: '#3a5aa0', shoes: '#fff' });
+const GB = avatar({ skin: '#a8714c', hairStyle: 'swoop', hair: '#111', shirt: '#3a7ad8', shirtKind: 'shirt', pants: '#e8e2d4', shoes: '#151515', hat: 'flatcap', hatCol: '#5a4a3a' });
+const KIDS = [avatar({ skin: '#f3cfa5', hairStyle: 'ponytail', hair: '#e8a040', shirt: '#ff6fa8', shirtKind: 'tee', pants: '#3a5aa0', scale: .8 }), avatar({ skin: '#a8714c', hairStyle: 'afro', hair: '#111', shirt: '#3ac0a0', shirtKind: 'hoodie', pants: '#2b2f3a', scale: .82 }),
+  avatar({ skin: '#e9b78f', hairStyle: 'bob', hair: '#5a2a1a', hat: 'cap', hatCol: '#e8402e', shirt: '#ffd23a', shirtKind: 'tee', pants: '#33415c', scale: .8, freckles: true }), avatar({ skin: '#c98d5e', hairStyle: 'spikyShort', hair: '#2a1a10', shirt: '#7a6fd6', shirtKind: 'hoodie', pants: '#3a3a4a', scale: .84 })];
+const W5 = [avatar({ skin: '#eab48c', hairStyle: 'short', hair: '#6a4a2a', shirt: '#c84a3a', shirtKind: 'suit', pants: '#2a2a3a' }), avatar({ skin: '#c98d5e', hairStyle: 'bun', hair: '#2a1a10', shirt: '#f2b134', shirtKind: 'dress' }), avatar({ skin: '#f3cfa5', hairStyle: 'bald', mustache: '#ddd', wrinkles: true, glasses: true, shirt: '#6a8a5a', shirtKind: 'cardigan', pants: '#4a3a2a', scale: .96 })];
+const PEOPLE = [ME, MOM, BAKER, MAIL, GA, GB, ...KIDS, ...W5];
+function only(...a) { PEOPLE.forEach(c => c.g.visible = a.includes(c)); DOG.g.visible = false; PIG.g.visible = false; UMB.visible = false; SANDW.visible = false; RAIN.visible = false; if (PHONE.parent) PHONE.parent.remove(PHONE); TAGS.forEach(q => q.sp.visible = false); FLARES.forEach(f => f.visible = false); lightsOff(); }
+function act(ch, x, z, ry, a, t, y = 0, mood = 'neutral', amt = 1) { place(ch, x, z, ry, y); pose2(ch, a, t, amt); ch.setMood(blinkMood(mood, t, x)); }
+function phoneOn(ch) { PHONE.position.set(0, -1.3, .32); PHONE.rotation.set(-1.2, 0, 0); ch.armR.add(PHONE); }
+function lookTown(m) { look4b('day'); SKY3.visible = false; scene.background = skyTex; starPts.material.opacity = 0;
+  if (m === 'day') { paintSky('#3d8ee8', '#9fd0f5', '#e8f4ff'); scene.fog = new THREE.Fog(0xcfe4f5, 90, 360); sun.intensity = 2.6; sun.color.set(0xfff0dc); hemi.intensity = .9; hemi.color.set(0xdfe8ff); hemi.groundColor.set(0x6a8a5a); renderer.toneMappingExposure = .82; scene.environmentIntensity = .4; bloom3.strength = .14; }
+  if (m === 'golden') { paintSky('#4a78c8', '#f2b48a', '#ffe0b0'); scene.fog = new THREE.Fog(0xf2d8b8, 90, 360); sun.intensity = 2.8; sun.color.set(0xffd0a0); hemi.intensity = .7; hemi.color.set(0xffe0c0); hemi.groundColor.set(0x6a7a4a); renderer.toneMappingExposure = .85; scene.environmentIntensity = .35; bloom3.strength = .18; }
+  if (m === 'night') { bloom3.strength = .25; paintSky('#04060f', '#0c1430', '#1c2850'); scene.fog = new THREE.Fog(0x141c34, 30, 160); sun.intensity = .55; sun.color.set(0x9fb0ff); hemi.intensity = .45; hemi.color.set(0x7f90d0); hemi.groundColor.set(0x2a3048); renderer.toneMappingExposure = 1.0; scene.environmentIntensity = .18; } }
+// ---------- 2D overlays ----------
+function stamp(txt, t, at, y = 560, col = '#ffd23a', rot = -.06, dur = 2.2) { const k = t - at; if (k < 0 || k > dur) return; const e = backOut(k / .3), o = k > dur - .3 ? 1 - (k - dur + .3) / .3 : 1; g.save(); g.globalAlpha = o; g.translate(W / 2, y); g.rotate(rot); g.scale(lerp(2.2, 1, e), lerp(2.2, 1, e)); g.font = '900 78px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 60; g.fillStyle = 'rgba(0,0,0,.75)'; rrect(-w / 2, -58, w, 116, 18); g.fill(); g.lineWidth = 6; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.fillText(txt, 0, 4); g.restore(); }
+// ---------- shots ----------
+const D = i => (ST[i + 1] || TOTAL) - ST[i];
+const DOOR = V3(-9.3, 0, 6);
+function render(t) {
+  const i = sceneIdx(t), k = t - ST[i]; let shake = 0; DOF.on = false; setVis('TOWN'); HH.wins.forEach(w => w.material = M9.winOff); BK.wins.forEach(w => w.material = M9.winOff); HH.dr.visible = true;
+  if (i === 0) { // hook: a busy street, a number over every head
+    lookTown('day'); only(GA, GB, MAIL, ...W5); const nums = ['127', '3', '58', '891', '12', '40'];
+    const ws = [[GA, -4.6, 30, 1.0], [GB, 4.4, 6, -1.0], [MAIL, 5.6, 26, 1.0], [W5[0], -5.8, 12, 1.0], [W5[1], 6.2, 15, -1.0], [W5[2], -5.2, 2, 1.0]];
+    ws.forEach(([c, x, z0, dir], j) => { const z = z0 + dir * t * 1.6; act(c, x, z, dir > 0 ? 0 : Math.PI, 'walk', t + j * .3, 0, j % 2 ? 'happy' : 'neutral'); tagOn(j, c, nums[j], j === 1 ? '#7fdfff' : '#ffffff', 1.5, cl((t - .35 - j * .12) / .25)); });
+    const e = sm4(k / 3.8); camAt(V3(lerp(2.5, 1.2, e), lerp(2.6, 4.6, e), lerp(40, 33, e)), V3(lerp(-1, 0, e), lerp(4.6, 5, e), lerp(18, 16, e)), 46); }
+  else if (i === 1) { // two strangers count down 1 -> 0 and meet
+    lookTown('day'); only(GA, GB); const mk = 1.9, wk = cl(k / mk);
+    const ax = lerp(-3.6, -1.05, wk), bx = lerp(3.6, 1.05, wk);
+    act(GA, ax, 14, Math.PI / 2, k < mk ? 'walk' : 'wave', t, 0, k < mk ? 'neutral' : 'happy'); act(GB, bx, 14, -Math.PI / 2, k < mk ? 'walk' : 'cheer', t + .2, 0, k < mk ? 'neutral' : 'grin');
+    const zz = k > mk; const pop = zz ? backOut(cl((k - mk) / .35)) : 1; tagOn(0, GA, zz ? '0' : '1', zz ? GOLD9 : '#fff', 1.5 * pop); tagOn(1, GB, zz ? '0' : '1', zz ? GOLD9 : '#fff', 1.5 * pop);
+    if (zz) { ringAt(0, V3(0, 5.2, 14), (k - mk) / 1.0, 6, 0xffd23a); flareAt(0, V3(0, 3.6, 14.2), 7, .5 * (1 - cl((k - mk) / 1.2)), '#ffe8a0'); }
+    const e = sm4(k / 3.7); camAt(V3(lerp(-1.0, .8, e), 3.8, lerp(27.5, 25, e)), V3(0, 3.9, 14), 40); }
+  else if (i === 2) { // baker 300, mailman 12, dog 4
+    lookTown('day'); only(BAKER, MAIL, ME); const L = D(2);
+    if (k < L * .34) { act(BAKER, 8.7, 20.3, -Math.PI / 2, 'wave', t, 0, 'happy'); tagOn(0, BAKER, '300', '#fff', 1.6, cl(k / .2)); BAKER.g.visible = true; ME.g.visible = false; MAIL.g.visible = false; const e = sm4(k / (L * .34)); camAt(V3(lerp(2.4, 3.0, e), 3.7, lerp(24.8, 23.8, e)), V3(8.7, 3.5, 20.3), 40); }
+    else if (k < L * .67) { const q = k - L * .34; BAKER.g.visible = false; ME.g.visible = false; act(MAIL, 5.8, lerp(4, 9, q / (L * .33)), 0, 'walk', t, 0, 'happy'); tagOn(1, MAIL, '12', '#fff', 1.6, cl(q / .2)); camAt(V3(2.2, 3.6, lerp(15.5, 18, q / (L * .33))), V3(5.8, 4.3, lerp(5, 9, q / (L * .33))), 40); }
+    else { const q = k - L * .67; BAKER.g.visible = false; MAIL.g.visible = false; dogAt(-6.6, 12.5, .5, t); act(ME, -8.0, 10.6, .5, 'point', t, 0, 'wow'); tagOn(2, null, '4', '#fff', 1.1 * backOut(cl(q / .3)), 1, V3(-6.6 + Math.sin(.5) * .9, 3.2, 12.5 + Math.cos(.5) * .9)); tagOn(3, ME, '0', GOLD9, 1.3, .0);
+      camAt(V3(lerp(-3.2, -3.8, q / 2), 2.2, lerp(18.5, 17.6, q / 2)), V3(-6.8, 2.2, 12.2), 40); } }
+  else if (i === 3) { // mine says zero
+    lookTown('day'); only(ME); const e = sm4(k / D(3)), up = k > 1.2;
+    act(ME, -3, 10, 0, up ? 'lookup' : 'idle', t, 0, up ? 'sad' : 'neutral'); tagOn(0, ME, '0', GOLD9, 1.5 * (1 + .06 * Math.sin(t * 5)));
+    flareAt(0, V3(-3, 4.45 + .0, 10), 4.5, .22 + .08 * Math.sin(t * 5), '#ffe8a0');
+    camAt(V3(-3 + lerp(.6, -.4, e), lerp(3.2, 2.6, e), lerp(16.5, 14.6, e)), V3(-3, lerp(3.2, 4.0, e), 10), 36); }
+  else if (i === 4) { // school yard: everyone with zero has a friend; I sit alone
+    lookTown('golden'); only(ME, ...KIDS); const pr = [[KIDS[0], 15.5, -31, -.6, 'cheer'], [KIDS[1], 17, -32.2, -2.4, 'talk'], [KIDS[2], 13.4, -38.5, 2.6, 'wave'], [KIDS[3], 15, -39.8, -.6, 'talk']];
+    pr.forEach(([c, x, z, ry, a], j) => { act(c, x, z, ry, a, t + j * .5, 0, j % 2 ? 'grin' : 'happy'); tagOn(j, c, '0', GOLD9, 1.25); });
+    act(ME, 12, -24.6, 0, 'sit', t, 0, 'sad'); ME.g.position.y += .25; tagOn(5, ME, '0', GOLD9, 1.25);
+    if (k < 2.4) { const e = sm4(k / 2.4); camAt(V3(lerp(4, 5, e), lerp(6, 5, e), lerp(-14, -15.5, e)), V3(14, 2.6, -32), 44); }
+    else { const e = sm4((k - 2.4) / 2.3); camAt(V3(lerp(11.2, 12.4, e), 3.2, lerp(-17, -18, e)), V3(12, 2.3, -24.6), 38); } }
+  else if (i === 5) { // tests: hug the mailman, share lunch with a pigeon
+    lookTown('golden'); const L = D(5);
+    if (k < L * .5) { only(ME, MAIL); act(ME, 4.4, 0, Math.PI / 2, 'holdUp', t, 0, 'grin'); act(MAIL, 6.25, 0, -Math.PI / 2, 'idle', t, 0, 'wow'); MAIL.armL.rotation.z = -.5; MAIL.armR.rotation.z = .5;
+      tagOn(0, ME, '0', GOLD9, 1.3); tagOn(1, MAIL, '12', '#fff', 1.4); camAt(V3(5.3, 3.4, 7.8), V3(5.3, 3.4, 0), 40); }
+    else { only(ME); const q = k - L * .5; act(ME, -7.85, -20.8, Math.PI / 2, 'hold', t, 0, 'smirk'); ME.g.position.y += .2; PIG.g.visible = true; PIG.g.position.set(-7.6, 1.32, -18.9); PIG.g.rotation.set(0, -Math.PI / 2, Math.sin(t * 9) > .6 ? -.35 : 0); PIG.g.scale.setScalar(.95);
+      SANDW.visible = true; SANDW.position.set(-7.6, 1.3, -19.8); tagOn(0, ME, '0', GOLD9, 1.3);
+      camAt(V3(lerp(-4.4, -4.8, q / 2.8), 2.5, lerp(-16.4, -16.8, q / 2.8)), V3(-7.6, 1.7, -19.4), 40); } }
+  else if (i === 6) { // Broken Number
+    lookTown('golden'); only(ME, KIDS[0], KIDS[1], KIDS[3]);
+    act(KIDS[0], -1.6, -4.4, Math.PI + .3, 'point', t, 0, 'grin'); act(KIDS[1], -3.4, -5.4, Math.PI + .5, 'cheer', t * 1.4, 0, 'grin'); act(KIDS[3], 3.2, -6.2, Math.PI - .7, 'point', t + .3, 0, 'smirk');
+    act(ME, 0, -10.5, 0, 'idle', t, 0, 'sad'); ME.headG.rotation.x = .25; tagOn(0, ME, '0', GOLD9, 1.4 * (k > .4 ? 1 + .25 * Math.sin(cl((k - .4) / .5) * Math.PI) : 1));
+    [KIDS[0], KIDS[1], KIDS[3]].forEach((c, j) => tagOn(j + 1, c, ['0', '0', '0'][j], GOLD9, 1.2));
+    const e = sm4(k / D(6)); camAt(V3(lerp(.4, .1, e), lerp(4.4, 4.0, e), lerp(-1.6, -3.4, e)), V3(0, 3.4, -10.5), 38); }
+  else if (i === 7) { // night rain, staring at my phone
+    lookTown('night'); only(ME); const u = k / D(7), z = lerp(30, 13.5, u), x = -2.6;
+    act(ME, x, z, Math.PI, 'walk', t * .8, 0, 'sad'); ME.headG.rotation.x = .42; ME.armR.rotation.x = -1.15; phoneOn(ME); tagOn(0, ME, '0', GOLD9, 1.2, .8);
+    pl(0, x, 3.3, z - .8, '#8ab8ff', 6, 4); pl(1, -7.8, 7, z - 4, '#ffd890', 30, 18); HH.wins.forEach(w => w.material = M9.win);
+    rainAt(t, V3(x, 0, z), 1, 36);
+    if (u < .5) camAt(V3(x - 1.4, 3.4, z - 6.2), V3(x, 3.4, z), 40); else camAt(V3(x + 4.5, 5.5, z + 3.5), V3(x, 3, z - 1), 44); }
+  else if (i === 8) { // for once, I looked up
+    lookTown('night'); only(ME); const x = -2.6, z = 13.5, up = sm4((k - .5) / 1.2);
+    act(ME, x, z, Math.PI, 'idle', t, 0, up > .5 ? 'wow' : 'sad'); ME.headG.rotation.x = lerp(.42, -.12, up); ME.armR.rotation.x = lerp(-1.15, -.2, up); phoneOn(ME); tagOn(0, ME, '0', GOLD9, 1.2, .8);
+    pl(0, x, 3.3, z - .8, '#8ab8ff', 6 * (1 - up), 4); pl(1, -7.8, 7, z - 4, '#ffd890', 30, 18); pl(2, -9.5, 3, 6, '#ffb860', 20 * up, 14); HH.wins.forEach(w => w.material = M9.win);
+    rainAt(t * lerp(1, .25, up), V3(x, 0, z), 1, 30);
+    const e = sm4(k / D(8)); camAt(V3(x, lerp(3.4, 3.0, e), z - lerp(4.4, 3.4, e)), V3(x, lerp(3.4, 3.6, e), z), 36); }
+  else if (i === 9) { // Mom at the door with an umbrella; above her head: zero
+    lookTown('night'); only(ME, MOM); HH.wins.forEach(w => w.material = M9.win); HH.dr.visible = false;
+    act(MOM, DOOR.x, DOOR.z, Math.PI / 2, 'idle', t, 0, k < 2.5 ? 'happy' : 'smirk'); MOM.armR.rotation.x = -.6; MOM.armR.rotation.z = .15; UMB.visible = true; UMB.position.set(DOOR.x + .3, 0, DOOR.z - .9); UMB.rotation.set(0, 0, -.06);
+    act(ME, -2.6, 10.6, -Math.PI / 2 - .5, 'idle', t, 0, 'wow'); tagOn(0, ME, '0', GOLD9, 1.2); tagOn(1, MOM, '0', GOLD9, 1.3 * (k > 2.6 ? backOut(cl((k - 2.6) / .4)) * 1.15 : 1));
+    pl(0, -10.6, 3.2, 6, '#ffb050', 40, 14); pl(1, -8.2, 6.5, 7.5, '#ffd090', 14, 10); flareAt(0, V3(-10, 1.8, 6), 5, .35, '#ffc070');
+    rainAt(t * .6, V3(-6, 0, 9), 1, 34, V3(DOOR.x + .3, 0, DOOR.z - .9));
+    if (k < 2.6) { const e = sm4(k / 2.6); camAt(V3(lerp(-.2, -.6, e), 4.2, lerp(15.4, 14.6, e)), V3(-8.8, 3.6, 6.4), 40); }
+    else { const e = sm4((k - 2.6) / 2.9); camAt(V3(lerp(-4.8, -5.4, e), lerp(3.9, 4.2, e), lerp(9.4, 8.6, e)), V3(DOOR.x, 3.5, DOOR.z), 36); } }
+  else if (i === 10) { // "Mine turned zero the day you were born."
+    lookTown('night'); only(ME, MOM); HH.wins.forEach(w => w.material = M9.win); HH.dr.visible = false; const wk = sm4(cl(k / 1.3));
+    const mx = lerp(DOOR.x, -6.6, wk), mz = lerp(DOOR.z, 8.6, wk); act(MOM, mx, mz, lerp(Math.PI / 2, .77, wk), wk < 1 ? 'walk' : 'talk', t, 0, 'happy');
+    MOM.armR.rotation.x = -.6; UMB.visible = true; UMB.position.set(lerp(DOOR.x + .3, -6.0, wk), 0, lerp(DOOR.z - .9, 9.6, wk)); UMB.rotation.set(0, 0, -.06);
+    act(ME, -4.6, 10.6, -Math.PI / 2 - .8, 'idle', t, 0, k < 3.2 ? 'wow' : 'sad'); if (k > 3.2) ME.headG.rotation.x = .2;
+    tagOn(0, ME, '0', GOLD9, 1.15); tagOn(1, MOM, '0', GOLD9, 1.2);
+    pl(0, -10.6, 3.2, 6, '#ffb050', 34, 14); pl(1, -5.6, 4.6, 9.8, '#ffd090', 8, 6); flareAt(0, V3(-10, 1.8, 6), 5, .3, '#ffc070');
+    rainAt(t * .6, V3(-5, 0, 10), 1, 30, UMB.position);
+    if (k < 3.0) camAt(V3(-1.0, 4.0, 4.8), V3(-5.6, 3.6, 9.6), 42); else camAt(V3(-8.6, 3.9, 9.6), V3(-4.6, 3.1, 10.6), 36); }
+  else { // walk in together; two zeros side by side
+    lookTown('night'); only(ME, MOM); HH.wins.forEach(w => w.material = M9.win); HH.dr.visible = false; const wk = sm4(cl((k - .8) / 4.5));
+    const px = lerp(-5.4, -9.6, wk), pz = lerp(9.6, 6.6, wk);
+    act(MOM, px - .9, pz - .5, -Math.PI / 2 - .6, wk > 0 && wk < 1 ? 'walk' : 'idle', t, 0, 'happy'); act(ME, px + .7, pz + .7, -Math.PI / 2 - .6, wk > 0 && wk < 1 ? 'walk' : 'idle', t + .3, 0, 'happy');
+    MOM.armR.rotation.x = -.6; UMB.visible = true; UMB.position.set(px, 0, pz + .1); UMB.rotation.set(0, 0, -.04);
+    tagOn(0, ME, '0', GOLD9, 1.15); tagOn(1, MOM, '0', GOLD9, 1.2);
+    pl(0, -10.6, 3.2, 6, '#ffb050', 40, 14); flareAt(0, V3(-10, 1.8, 6), 5, .35, '#ffc070'); rainAt(t * .6, V3(-6, 0, 8), 1, 36, UMB.position);
+    const e = sm4(k / 6); camAt(V3(lerp(-1.2, 2, e), lerp(4.2, 12, e), lerp(14.5, 20, e)), V3(lerp(-6, -8, e), lerp(4, 3.5, e), lerp(8.8, 7, e)), lerp(38, 46, e)); }
+  camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920);
+  shakeCam(t, shake); render3d(); blit3d();
+  // 2D beats
+  if (i === 6) stamp('BROKEN NUMBER', t, ST[6] + 1.3, 540, '#ff5a4a', -.05, 2.3);
+  if (i === 5 && k > D(5) * .5 + .4) stamp('STILL 0', t, ST[5] + D(5) * .5 + .4, 540, GOLD9, .05, 2.0);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.72)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#ffd23a'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>
