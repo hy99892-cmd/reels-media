@@ -1,0 +1,166 @@
+// ---------- gold ----------
+const GOLDM = new THREE.MeshStandardMaterial({ color: 0xffc43a, metalness: 1, roughness: .2, emissive: 0x5a3a00, emissiveIntensity: .35 });
+function goldify(o, on) { o.traverse(m => { if (!m.isMesh) return; if (on) { if (!m.userData.om) m.userData.om = m.material; m.material = GOLDM; } else if (m.userData.om) { m.material = m.userData.om; } }); }
+const SPARK = pixelBurst(70, ['#ffd23a', '#fff2b0', '#ffb020']); const SPARK2 = pixelBurst(60, ['#ffd23a', '#ffffff', '#ffe080']);
+// ---------- props ----------
+const PROPS = new THREE.Group(); scene.add(PROPS);
+const TABLE = new THREE.Group(); PROPS.add(TABLE);
+{ const top = rbox(4.2, .2, 2.2, smat('#fff', { map: cvTex(128, 64, (x, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#ffffff' : '#ff7a9a'; x.fillRect(i * 16, j * 16, 16, 16); } }) }), .05); top.position.y = 1.9; top.castShadow = top.receiveShadow = true; TABLE.add(top);
+  for (const [x, z] of [[-1.9, -.9], [1.9, -.9], [-1.9, .9], [1.9, .9]]) { const l = rbox(.16, 1.9, .16, M9.wood, .04); l.position.set(x, .95, z); TABLE.add(l); } }
+const CAKE = new THREE.Group(); TABLE.add(CAKE); CAKE.position.y = 2.0;
+{ const a = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .5, 28), smat('#ff8ab0', { roughness: .5 })); a.position.y = .25; CAKE.add(a); const b = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .4, 28), smat('#fff4e0', { roughness: .5 })); b.position.y = .7; CAKE.add(b);
+  const ic = new THREE.Mesh(new THREE.TorusGeometry(.75, .06, 8, 28), smat('#ffffff')); ic.rotation.x = Math.PI / 2; ic.position.y = .5; CAKE.add(ic); }
+const FLAMES = [];
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i < 6 ? .42 : .2; const c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .3, 6), smat(['#5ab0ff', '#ffd23a', '#ff6a8a'][i % 3])); c.position.set(Math.cos(a) * r, 1.05, Math.sin(a) * r); CAKE.add(c);
+  const f = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd080 })); f.scale.y = 1.8; f.position.set(Math.cos(a) * r, 1.27, Math.sin(a) * r); CAKE.add(f); FLAMES.push(f); }
+const TOAST = rbox(.62, .12, .58, smat('#d8a050', { roughness: .8 }), .08); PROPS.add(TOAST);
+const PLATE = new THREE.Mesh(new THREE.CylinderGeometry(.6, .5, .06, 20), smat('#f6f6f6')); TABLE.add(PLATE); PLATE.position.set(-1.1, 2.03, .3);
+function makeBike() { const g = new THREE.Group(); const fr = smat('#2ab0e8', { roughness: .4 }), tyre = smat('#1a1a1a');
+  for (const z of [-1.0, 1.0]) { const w = new THREE.Mesh(new THREE.TorusGeometry(.62, .08, 8, 24), tyre); w.rotation.y = Math.PI / 2; w.position.set(0, .7, z); w.castShadow = true; g.add(w); const hub = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .2, 8), fr); hub.rotation.z = Math.PI / 2; hub.position.set(0, .7, z); g.add(hub); }
+  const bar = (x1, y1, z1, x2, y2, z2) => { const a = V3(x1, y1, z1), b = V3(x2, y2, z2), L = a.distanceTo(b); const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, L, 8), fr); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); m.castShadow = true; g.add(m); };
+  bar(0, .7, -1, 0, 1.45, -.15); bar(0, .7, -1, 0, .75, .05); bar(0, .75, .05, 0, 1.45, -.15); bar(0, 1.45, -.15, 0, 1.5, .8); bar(0, .7, 1, 0, 1.75, .75); bar(0, .75, .05, 0, 1.5, .8);
+  const hb = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 8), smat('#222')); hb.rotation.z = Math.PI / 2; hb.position.set(0, 1.8, .72); g.add(hb); const st = rbox(.3, .1, .55, smat('#222'), .04); st.position.set(0, 1.55, -.2); g.add(st); scene.add(g); return g; }
+const BIKE = makeBike();
+const BALL = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), smat('#fff', { map: cvTex(128, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#151515'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(i * 24 + 10, (i % 2) * 30 + 16, 9, 0, 7); x.fill(); } }), flatShading: true })); BALL.castShadow = true; scene.add(BALL);
+const APPLE = new THREE.Group(); { const a = new THREE.Mesh(new THREE.SphereGeometry(.3, 16, 12), smat('#e8302a', { roughness: .4 })); APPLE.add(a); const s = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .2, 6), M9.trunk); s.position.y = .32; APPLE.add(s); const lf = rbox(.16, .03, .1, M9.leaf, .01); lf.position.set(.1, .34, 0); APPLE.add(lf); } scene.add(APPLE);
+const DOORP = rbox(1.7, 3.0, .3, M9.dark, .08); scene.add(DOORP);
+const CART = new THREE.Group(); { const b = rbox(2.4, .6, 3.6, M9.wood, .08); b.position.y = 1.0; b.castShadow = true; CART.add(b); for (const [x, z] of [[-1.3, -1.1], [1.3, -1.1], [-1.3, 1.1], [1.3, 1.1]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .2, 16), M9.dark); w.rotation.z = Math.PI / 2; w.position.set(x, .5, z); CART.add(w); }
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.2, 6), M9.wood); h.rotation.x = Math.PI / 2 - .35; h.position.set(0, 1.0, 2.7); CART.add(h); } scene.add(CART);
+const ICE = new THREE.Group(); { const c = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.0, 14), smat('#d8a050', { roughness: .8 })); c.rotation.x = Math.PI; ICE.add(c); [['#ff9ac0', .62], ['#fff4d0', .95], ['#7a4a2a', 1.25]].forEach(([col, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(.33, 14, 10), smat(col, { roughness: .6 })); s.position.y = y; ICE.add(s); }); const ch = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), smat('#e8202a')); ch.position.y = 1.6; ICE.add(ch); } scene.add(ICE);
+const PHONES = []; for (let i = 0; i < 4; i++) { const p = rbox(.36, .62, .07, smat('#111'), .05); const sc = new THREE.Mesh(new THREE.PlaneGeometry(.3, .52), new THREE.MeshStandardMaterial({ color: 0x8ac8ff, emissive: 0x6ab0ff, emissiveIntensity: 1.4 })); sc.position.z = -.04; sc.rotation.y = Math.PI; p.add(sc); PHONES.push(p); }
+// wishing well (right side lawn)
+const WELLP = V3(13.5, 0, -22);
+const WELL = new THREE.Group(); put(WELL, scene, WELLP.x, 0, WELLP.z);
+{ const stone = smat('#fff', { map: noiseTex('#9a9488', ['#8a8478', '#aaa498', '#7a7468'], 1400, 256, 2), roughness: .9 });
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.1, 1.5, 24, 1, true), stone); o.position.y = .75; o.castShadow = o.receiveShadow = true; WELL.add(o);
+  const inn = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 1.5, 24, 1, true), smat('#5a564e', { side: THREE.BackSide })); inn.position.y = .75; WELL.add(inn);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.86, .22, 8, 28), stone); rim.rotation.x = Math.PI / 2; rim.position.y = 1.5; WELL.add(rim);
+  const wat = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), new THREE.MeshStandardMaterial({ color: 0x2a7ab8, emissive: 0x0a3a6a, emissiveIntensity: .6, roughness: .1, metalness: .2 })); wat.rotation.x = -Math.PI / 2; wat.position.y = 1.1; WELL.add(wat);
+  for (const sx of [-1, 1]) { const p = rbox(.25, 3.4, .25, M9.wood, .04); p.position.set(sx * 1.9, 2.4, 0); WELL.add(p); }
+  const ax = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 4.0, 8), M9.wood); ax.rotation.z = Math.PI / 2; ax.position.y = 3.6; WELL.add(ax);
+  for (const sx of [-1, 1]) { const r = rbox(2.8, .14, 3.0, smat('#a8402e'), .04); r.position.set(sx * 1.2, 4.5, 0); r.rotation.z = -sx * .6; r.castShadow = true; WELL.add(r); }
+  const bk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .24, .45, 12), M9.wood); bk.position.set(.6, 2.6, 0); WELL.add(bk); const rp = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .9, 4), M9.fence); rp.position.set(.6, 3.15, 0); WELL.add(rp); }
+const WATERY = 1.1;
+// ---------- characters ----------
+const ME = avatar({ skin: '#c98d5e', hairStyle: 'spikyShort', hair: '#2a1a10', hat: 'cap', hatCol: '#e8402e', hatCol2: '#ffffff', shirt: '#7a4fd6', shirtKind: 'tee', print: '#ffd23a', pants: '#2a3a5a', shoes: '#ffd23a', headphones: true, scale: .86 });
+const SIS = avatar({ skin: '#c98d5e', hairStyle: 'ponytail', hair: '#2a1a10', shirt: '#ff6fa8', shirtKind: 'dress', pants: '#c98d5e', shoes: '#ffffff', scale: .62 });
+const MOM = avatar({ skin: '#c98d5e', hairStyle: 'bun', hair: '#2a1a10', shirt: '#2bae8a', shirtKind: 'cardigan', print: '#f2e2c0', pants: '#3a3a4a', shoes: '#3a2a1a' });
+const KEEP = avatar({ skin: '#eab48c', hairStyle: 'bald', mustache: '#eeeeee', wrinkles: true, glasses: true, shirt: '#5a6a8a', shirtKind: 'cardigan', print: '#d8d0b8', pants: '#4a3a2a', shoes: '#2a1a10', scale: .95 });
+const GA = avatar({ skin: '#f3cfa5', hairStyle: 'bob', hair: '#e8a040', shirt: '#ff8a2a', shirtKind: 'dress', pants: '#3a5aa0', shoes: '#fff' });
+const GB = avatar({ skin: '#a8714c', hairStyle: 'swoop', hair: '#111', shirt: '#3a7ad8', shirtKind: 'shirt', pants: '#e8e2d4', shoes: '#151515', hat: 'flatcap', hatCol: '#5a4a3a' });
+const GC = avatar({ skin: '#eab48c', hairStyle: 'afro', hair: '#6a3a1a', shirt: '#3ac0a0', shirtKind: 'hoodie', pants: '#2b2f3a', shoes: '#e8402e', scale: .9 });
+const GD = avatar({ skin: '#f3cfa5', hairStyle: 'bald', mustache: '#ddd', wrinkles: true, shirt: '#c84a3a', shirtKind: 'suit', pants: '#2a2a3a', scale: .96 });
+const PEOPLE = [ME, SIS, MOM, KEEP, GA, GB, GC, GD];
+function only(...a) { CAKE.visible = true; PEOPLE.forEach(c => c.g.visible = a.includes(c)); [TOAST, BIKE, BALL, APPLE, DOORP, CART, ICE, TABLE].forEach(o => o.visible = false); PHONES.forEach(p => { if (p.parent) p.parent.remove(p); }); FLARES.forEach(f => f.visible = false); SPARK.forEach(b => b.visible = false); SPARK2.forEach(b => b.visible = false); lightsOff(); }
+function act(ch, x, z, ry, a, t, y = 0, mood = 'neutral', amt = 1) { place(ch, x, z, ry, y); pose2(ch, a, t, amt); ch.setMood(blinkMood(mood, t, x)); }
+function handPos(ch, side = 'R') { ch.g.updateMatrixWorld(true); return (side === 'R' ? ch.armR : ch.armL).localToWorld(V3(0, -1.25, 0)); }
+function phoneUp(ch, j) { const p = PHONES[j]; p.position.set(0, -1.3, .25); p.rotation.set(-1.4, 0, 0); ch.armR.add(p); ch.armR.rotation.x = -2.2; ch.armR.rotation.z = .1; }
+function hugPose(ch, k = 1) { ch.armL.rotation.x = ch.armR.rotation.x = -1.3 * k; ch.armL.rotation.z = .55 * k; ch.armR.rotation.z = -.55 * k; }
+function candles(on) { FLAMES.forEach((f, i) => { f.visible = on; f.scale.set(1, 1.8 + Math.sin(performance.now() * .0 + i) * .2, 1); }); }
+const D = i => (ST[i + 1] || TOTAL) - ST[i];
+const DOOR = V3(-9.3, 0, 6), TBL = V3(-5.2, 0, 9.5);
+let goldState = {};
+function gset(key, obj, on) { if (goldState[key] !== on) { goldify(obj, on); goldState[key] = on; } }
+function setGold(o) { gset('toast', TOAST, !!o.toast); gset('bike', BIKE, !!o.bike); gset('ball', BALL, !!o.ball); gset('apple', APPLE, !!o.apple); gset('doorp', DOORP, true); gset('sis', SIS.g, !!o.sis); if (goldState.dr !== !!o.door) { HH.dr.material = o.door ? GOLDM : M9.dark; goldState.dr = !!o.door; } }
+function render(t) {
+  const i = sceneIdx(t), k = t - ST[i]; let shake = 0; DOF.on = false; setVis('TOWN'); HH.wins.forEach(w => w.material = M9.winOff); HH.dr.visible = true; ME.g.scale.setScalar(.86); SIS.g.scale.setScalar(.62);
+  setGold({ toast: i >= 2, bike: i >= 2 && !(i === 2 && k < D(2) * .34 + 1.0), ball: i >= 2, apple: i >= 4 && !(i === 4 && k < .7), door: i >= 3, sis: (i === 6 && k > 1.0) || i === 7 || i === 8 || i === 9 || (i === 10 && k < .55) });
+  if (i === 0) { // hook: birthday party on the street, 12 candles
+    lookTown('day'); only(ME, SIS, MOM, GA, GB, GD); TABLE.visible = true; put(TABLE, scene, TBL.x, 0, TBL.z, Math.PI / 2); candles(true);
+    act(ME, TBL.x - 2.0, TBL.z, Math.PI / 2, 'idle', t, 0, 'grin'); act(MOM, TBL.x - 1.3, TBL.z - 3.0, .5, 'cheer', t, 0, 'happy'); act(SIS, TBL.x + .1, TBL.z - 2.6, 0, 'cheer', t * 1.3, 0, 'happy');
+    act(GA, TBL.x + .9, TBL.z - 3.4, -.3, 'cheer', t + .4, 0, 'happy'); act(GB, TBL.x - 1.0, TBL.z + 3.2, Math.PI - .4, 'wave', t, 0, 'grin'); act(GD, TBL.x + 1.2, TBL.z + 3.6, Math.PI - .1, 'talk', t, 0, 'happy');
+    pl(0, TBL.x, 3.4, TBL.z, '#ffc070', 6, 5);
+    const e = sm4(k / D(0)); camAt(V3(lerp(9, 4.5, e), lerp(9, 4.6, e), lerp(20, 12.5, e)), V3(TBL.x - .8, lerp(2.6, 2.9, e), TBL.z), 44); }
+  else if (i === 1) { // blow out candles -> golden wish
+    lookTown('day'); only(ME, SIS, MOM); TABLE.visible = true; put(TABLE, scene, TBL.x, 0, TBL.z, Math.PI / 2); const blow = k > 1.4; candles(!blow);
+    act(ME, TBL.x - 2.0, TBL.z, Math.PI / 2, k > 2.2 ? 'holdUp' : 'idle', t, 0, k < 1.4 ? 'determined' : (k < 2.2 ? 'sleep' : 'wow')); if (k > .8 && k < 1.8) { ME.torsoG.rotation.x = .25; ME.headG.rotation.x = .2; }
+    if (k > 2.2) { ME.armL.rotation.x = ME.armR.rotation.x = -1.0; ME.headG.rotation.x = .3; }
+    act(MOM, TBL.x - 1.3, TBL.z - 3.0, .5, 'idle', t, 0, 'happy'); act(SIS, TBL.x + .1, TBL.z - 2.6, 0, 'idle', t, 0, 'wow');
+    const gk = (k - 2.0); if (gk > 0) { ringAt(0, V3(TBL.x - 2, 2.4, TBL.z), gk / 1.0, 7, 0xffd23a); burstAt(SPARK, V3(TBL.x - 2, 2.6, TBL.z), gk * .8, .45); flareAt(0, handPos(ME), 2.2, .55 + .2 * Math.sin(t * 9), '#ffd890'); flareAt(1, handPos(ME, 'L'), 2.2, .55 + .2 * Math.sin(t * 9 + 1), '#ffd890'); pl(0, TBL.x - 1.4, 2.6, TBL.z, '#ffc040', 20 * cl(gk), 8); }
+    if (k < 2.0) { const e = sm4(k / 2); camAt(V3(TBL.x + lerp(5.0, 4.2, e), 4.4, TBL.z + lerp(3.6, 2.6, e)), V3(TBL.x - 1.9, 3.0, TBL.z), 38); }
+    else { const e = sm4((k - 2) / (D(1) - 2)); camAt(V3(TBL.x + lerp(5.2, 4.2, e), lerp(4.2, 3.9, e), TBL.z + lerp(-2.2, -1.0, e)), V3(TBL.x - 2.0, 2.8, TBL.z), 40); } }
+  else if (i === 2) { // toast, bike, football
+    lookTown('day'); const L = D(2), a = L * .34, b = L * .67;
+    if (k < a) { only(ME); TABLE.visible = true; put(TABLE, scene, TBL.x, 0, TBL.z, Math.PI / 2); candles(false); TOAST.visible = true; act(ME, TBL.x - 2.0, TBL.z, Math.PI / 2, 'hold', t, 0, k < .9 ? 'happy' : 'wow');
+      CAKE.visible = false; ME.armR.rotation.x = -1.35; const hp = handPos(ME); TOAST.position.set(hp.x + .25, hp.y + .1, hp.z); TOAST.rotation.set(0, 0, .2); if (k > .5) { flareAt(0, TOAST.position, 3 * (1 - cl((k - .5) / .8)) + .4, .7, '#ffe080'); burstAt(SPARK, TOAST.position, (k - .5) * .7, .12); }
+      camAt(V3(TBL.x + 2.8, 3.2, TBL.z + 3.4), V3(TBL.x - 1.6, 2.4, TBL.z), 36); }
+    else if (k < b) { const q = k - a; only(ME); BIKE.visible = true; put(BIKE, scene, -3.0, 0, 16, 0); act(ME, -4.25, 16.6, Math.PI / 2, q > .6 ? 'reach' : 'walk', t, 0, q > 1.0 ? 'wow' : 'happy');
+      if (q > 1.0) { flareAt(0, V3(-3, 1.8, 16.7), 3.5 * (1 - cl((q - 1) / .8)) + .5, .7, '#ffe080'); ringAt(0, V3(-3, 1.2, 16), (q - 1.0) / .8, 4, 0xffd23a); }
+      camAt(V3(lerp(1.4, .8, q / 2), 2.8, lerp(21.5, 20.6, q / 2)), V3(-3.4, 1.9, 16.2), 40); }
+    else { const q = k - b; only(ME); BALL.visible = true; BALL.position.set(-1.4, .45, 14); BALL.rotation.set(0, 0, 0); const kick = q > .5 && q < .9;
+      act(ME, -2.4, 14.2, Math.PI / 2, q < .5 ? 'walk' : (q < 1.0 ? 'idle' : 'flail'), t * (q > 1 ? 1.4 : 1), q > 1.0 ? Math.abs(Math.sin(q * 9)) * .35 : 0, q < .9 ? 'determined' : 'shout');
+      if (kick) { ME.legR.rotation.x = -1.2 * Math.sin((q - .5) / .4 * Math.PI); } if (q > .85 && q < 1.3) shake = .12;
+      camAt(V3(lerp(1.6, 1.0, q / 2), 2.7, lerp(20.6, 20.0, q / 2)), V3(-1.9, 1.8, 14.1), 40); } }
+  else if (i === 3) { // golden door selfies
+    lookTown('day'); only(ME, GA, GB, GC, GD); const ppl = [[GA, -7.8, 7.8, Math.PI / 2 - .2], [GB, -6.6, 9.4, Math.PI / 2 - .5], [GC, -7.9, 4.2, Math.PI / 2 + .2], [GD, -6.4, 2.6, Math.PI / 2 + .5]];
+    ppl.forEach(([c, x, z, ry], j) => { act(c, x, z, ry, 'idle', t + j, 0, ['grin', 'wink', 'happy', 'grin'][j]); phoneUp(c, j); c.armR.rotation.x = -2.6; });
+    act(ME, -8.7, 6.0, Math.PI / 2, 'thumb', t, 0, 'grin');
+    for (let j = 0; j < 4; j++) { const ft = (k * 1.3 + j * .37) % 1; if (ft < .12) flareAt(j, handPos(ppl[j][0]), 3, (1 - ft / .12) * .8, '#ffffff'); }
+    pl(0, -9.0, 3, 6, '#ffc040', 14, 7);
+    const e = sm4(k / D(3)); camAt(V3(lerp(2.2, .6, e), lerp(3.8, 3.4, e), lerp(8.0, 6.6, e)), V3(-8.2, 2.9, 6.0), 44); }
+  else if (i === 4) { // starving, golden apple
+    lookTown('golden'); only(ME); APPLE.visible = true; act(ME, -8.0, 5.0, Math.PI / 2 + .3, 'hold', t, 0, k < 1.2 ? 'happy' : (k < 1.5 ? 'shout' : 'sad'));
+    const hp = handPos(ME); APPLE.position.set(hp.x + .3, hp.y + .25, hp.z + .1); if (k > 1.0 && k < 1.5) { ME.armR.rotation.x = -1.9; const hp2 = handPos(ME); APPLE.position.set(hp2.x + .2, hp2.y + .2, hp2.z); }
+    if (k > .7 && k < 1.6) flareAt(0, APPLE.position, 2.6 * (1 - cl((k - .7) / .8)) + .3, .6, '#ffe080'); if (k > 1.25 && k < 1.55) shake = .1;
+    const e = sm4(k / D(4)); camAt(V3(lerp(-3.0, -3.6, e), 3.1, lerp(8.6, 7.8, e)), V3(-7.8, 2.7, 5.2), 36); }
+  else if (i === 5) { // sister runs out to hug me
+    lookTown('golden'); only(ME, SIS); HH.dr.visible = k < .4; const u = cl((k - .4) / (D(5) - .6));
+    const sx = lerp(DOOR.x - .2, -5.6, u), sz = lerp(DOOR.z, 9.2, u); act(SIS, sx, sz, Math.atan2(-5.6 - DOOR.x, 9.2 - DOOR.z), u > 0 && u < 1 ? 'run' : 'idle', t, 0, 'happy'); if (u > 0) hugPose(SIS, .9);
+    act(ME, -4.4, 10.8, -Math.PI / 2 - .7, 'idle', t, 0, u < .5 ? 'happy' : 'scared');
+    if (k < 1.7) camAt(V3(.5, 3.0, 4.0), V3(-7.0, 2.0, 8.0), 42); else camAt(V3(-.6, 2.8, 5.0), V3(-5.0, 2.0, 9.6), 40); }
+  else if (i === 6) { // NO! too late
+    lookTown('golden'); only(ME, SIS); HH.dr.visible = false; const hit = 1.0;
+    act(ME, -4.4, 10.8, -Math.PI / 2 - .7, k < hit ? 'holdUp' : 'idle', t, 0, k < hit ? 'shout' : 'scared'); if (k >= hit) { ME.armL.rotation.x = ME.armR.rotation.x = -.7; ME.armL.rotation.z = .3; ME.armR.rotation.z = -.3; }
+    const u = cl(k / hit); act(SIS, lerp(-5.6, -5.15, u), lerp(9.2, 10.15, u), Math.atan2(-4.4 + 5.6, 10.8 - 9.2), k < hit ? 'run' : 'idle', k < hit ? t : ST[6] + hit, 0, 'grin'); hugPose(SIS, 1); if (k >= hit) SIS.setMood('grin');
+    if (k > hit) { const q = k - hit; flareAt(0, V3(-5.1, 1.8, 10.2), 5 * (1 - cl(q / .6)) + .3, .9, '#fff0b0'); ringAt(0, V3(-5.1, 1.6, 10.2), q / .6, 5, 0xffd23a); burstAt(SPARK, V3(-5.1, 1.8, 10.2), q * .7, .1); if (q < .25) shake = .2; }
+    if (k < hit) camAt(V3(1.0, 3.2, 4.8), V3(-4.9, 2.2, 10.4), 40); else { const e = sm4((k - hit) / (D(6) - hit)); camAt(V3(lerp(.8, -.2, e), lerp(3.0, 2.6, e), lerp(4.6, 5.6, e)), V3(-5.0, lerp(2.1, 1.8, e), 10.3), lerp(38, 34, e)); } }
+  else if (i === 7) { // the well keeper
+    lookTown('golden'); only(ME, KEEP); const L = D(7);
+    act(KEEP, WELLP.x - 2.6, WELLP.z + 1.4, -2.3, 'talk', t, 0, k < L * .55 ? 'determined' : 'smirk'); act(ME, WELLP.x - 5.4, WELLP.z + 4.2, .8, 'idle', t, 0, k < L * .55 ? 'sad' : 'wow');
+    if (k < L * .5) { const e = sm4(k / (L * .5)); camAt(V3(lerp(4.6, 5.2, e), 3.4, lerp(-21.6, -22.4, e)), V3(WELLP.x - 2.4, 3.0, WELLP.z + 1.6), 38); }
+    else { const e = sm4((k - L * .5) / (L * .5)); camAt(V3(lerp(1.5, 2.5, e), lerp(5.4, 4.8, e), lerp(-28.5, -27.5, e)), V3(WELLP.x - 3.4, 2.0, WELLP.z + 1.5), 44); } }
+  else if (i === 8) { // drag it all to the well; toss in toast, bike, ball, door
+    lookTown('golden'); only(ME); HH.dr.visible = false; const L = D(8), wk = cl(k / 1.8), px = lerp(WELLP.x - 9, WELLP.x - 3.4, sm4(wk)), pz = WELLP.z + 2.2;
+    act(ME, px, pz, Math.PI / 2, wk < 1 ? 'walk' : 'throw', k < 1.8 ? t : t * 1.6, 0, 'determined'); if (wk < 1) { ME.armR.rotation.x = .5; ME.torsoG.rotation.x = .25; }
+    CART.visible = true; put(CART, scene, px - 3.4, 0, pz, Math.PI / 2 + Math.PI);
+    const items = [[TOAST, .5, 0], [BALL, .45, 0], [BIKE, .5, 1], [DOORP, .55, 2]]; const T0 = [2.0, 2.8, 3.6, 4.5];
+    items.forEach(([o, sc, kind], j) => { o.visible = true; const base = V3(px - 3.4 + (j - 1.5) * .3, 1.4 + (kind ? .5 : .1), pz + (j - 1.5) * .7); const q = cl((k - T0[j]) / .7); const tgt = V3(WELLP.x, 2.0, WELLP.z);
+      if (q <= 0) { o.position.copy(base); o.rotation.set(kind === 1 ? 0 : 0, kind === 2 ? Math.PI / 2 : 0, kind === 2 ? Math.PI / 2 - .2 : 0); o.scale.setScalar(kind === 1 ? .55 : kind === 2 ? .6 : 1); }
+      else if (q < 1) { o.position.lerpVectors(base, tgt, q); o.position.y += Math.sin(q * Math.PI) * 4.0 - q * 1.2; o.rotation.x += .2; o.rotation.z += .15; }
+      else { o.visible = false; const sk = k - T0[j] - .7; if (sk < 1.0) { ringAt(j, V3(WELLP.x, WATERY + .05, WELLP.z), sk / .9, 3, 0x9fd8ff, true); flareAt(j, V3(WELLP.x, 1.8, WELLP.z), 2.2 * (1 - sk), .6, '#bfe8ff'); } } });
+    const e = sm4(k / L); camAt(V3(lerp(1.0, 3.0, e), lerp(6.0, 6.8, e), lerp(WELLP.z + 11, WELLP.z + 10, e)), V3(lerp(px - 1, WELLP.x - 2, e), 1.8, WELLP.z + 1.2), 46); }
+  else if (i === 9) { // carry my sister, hand in the water
+    lookTown('golden'); only(ME, SIS); const L = D(9), wk = sm4(cl(k / 2.2)); const px = lerp(WELLP.x - 7, WELLP.x - 3.0, wk), pz = lerp(WELLP.z + 5, WELLP.z + .6, wk), ry = Math.atan2(WELLP.x - px, WELLP.z - pz);
+    act(ME, px, pz, ry, wk < 1 ? 'walk' : 'idle', t * .7, 0, 'determined'); ME.armL.rotation.x = ME.armR.rotation.x = -1.15; ME.armL.rotation.z = .35; ME.armR.rotation.z = -.35; ME.torsoG.rotation.x = -.1;
+    const fx = Math.sin(ry), fz = Math.cos(ry); const dip = cl((k - 2.4) / .7);
+    place(SIS, px + fx * (.75 + dip * .5), pz + fz * (.75 + dip * .5), ry + Math.PI, .6 + dip * .25); pose2(SIS, 'idle', ST[6] + 1); hugPose(SIS, 1); SIS.g.rotation.x = -dip * .35; SIS.setMood('grin');
+    if (k > 3.0) { const q = k - 3.0; ringAt(0, V3(WELLP.x, WATERY + .05, WELLP.z), q / 1.0, 3.5, 0xbfe8ff, true); flareAt(0, V3(WELLP.x - .8, 1.7, WELLP.z), 2.5 * (1 - cl(q / .8)) + .3, .55, '#d8f0ff'); }
+    if (k < 2.2) { const e = sm4(k / 2.2); camAt(V3(px + lerp(-2.0, -3.0, e), 3.4, pz + 7.0), V3(px, 2.3, pz), 40); }
+    else camAt(V3(WELLP.x - 7.6, 3.2, WELLP.z - 4.0), V3(WELLP.x - 2.2, 2.0, WELLP.z + .3), 38); }
+  else if (i === 10) { // gold melts away, she blinks, hugs me
+    lookTown('golden'); only(ME, SIS); const px = WELLP.x - 3.4, pz = WELLP.z + 1.4;
+    act(ME, px, pz, Math.PI / 2 + .9, 'idle', t, 0, k < .6 ? 'wow' : (k < 1.6 ? 'happy' : 'grin')); const hg = sm4(cl((k - 1.4) / .5));
+    place(SIS, px + 1.15 * Math.sin(Math.PI / 2 + .9), pz + 1.15 * Math.cos(Math.PI / 2 + .9), Math.PI / 2 + .9 + Math.PI, 0); pose2(SIS, 'idle', t); hugPose(SIS, 1); SIS.setMood(k < .55 ? 'grin' : (k < 1.0 ? (k % .3 < .15 ? 'blink' : 'wow') : 'grin'));
+    if (hg > 0) { hugPose(ME, hg); ME.armL.rotation.x = ME.armR.rotation.x = -1.0 * hg; SIS.g.position.x -= Math.sin(Math.PI / 2 + .9) * .35 * hg; SIS.g.position.z -= Math.cos(Math.PI / 2 + .9) * .35 * hg; }
+    if (k < 1.6) { burstAt(SPARK2, V3(SIS.g.position.x, 1.4, SIS.g.position.z), (k - .4) * .6, .22); flareAt(0, V3(SIS.g.position.x, 1.6, SIS.g.position.z), 4 * (1 - cl((k - .45) / .9)) + .3, .8, '#fff0c0'); }
+    const e = sm4(k / D(10)), fa = Math.PI / 2 + .9, mx = px + Math.sin(fa) * .45, mz = pz + Math.cos(fa) * .45, d = lerp(6.8, 5.6, e); camAt(V3(mx + Math.cos(fa) * d, lerp(2.9, 2.6, e), mz - Math.sin(fa) * d), V3(mx, 2.1, mz), 38); }
+  else if (i === 11) { // years later: she wishes for ice cream
+    lookTown('day'); only(ME, SIS, MOM); TABLE.visible = true; put(TABLE, scene, TBL.x, 0, TBL.z, Math.PI / 2); ME.g.scale.setScalar(1.0); SIS.g.scale.setScalar(.84); const blow = k > 2.4; candles(!blow);
+    act(SIS, TBL.x - 2.0, TBL.z, Math.PI / 2, k > 2.6 ? 'holdUp' : 'idle', t, 0, k < 2.0 ? 'determined' : (k < 2.6 ? 'sleep' : 'grin')); if (k > 1.6 && k < 2.6) { SIS.torsoG.rotation.x = .25; }
+    act(ME, TBL.x - 1.2, TBL.z - 2.9, .6, k > 3.0 ? 'cheer' : 'idle', t, 0, k > 3.0 ? 'grin' : 'happy'); act(MOM, TBL.x - 1.0, TBL.z + 2.9, Math.PI - .6, 'idle', t, 0, 'happy');
+    if (k > 2.6) { ICE.visible = true; const hp = handPos(SIS), sc = backOut(cl((k - 2.6) / .5)); ICE.position.set(hp.x + .55, hp.y + .55, hp.z); ICE.scale.setScalar(sc * 1.2); ICE.rotation.set(0, 0, -.2); burstAt(SPARK, ICE.position, (k - 2.6) * .7, .12); }
+    const e = sm4(k / D(11)); camAt(V3(TBL.x + lerp(5.6, 4.4, e), lerp(4.0, 3.6, e), TBL.z + lerp(4.6, 3.0, e)), V3(TBL.x - 1.6, 2.9, TBL.z - .4), 40); }
+  else { // walk off together at sunset
+    lookTown('golden'); only(ME, SIS); const u = k / 6.5, z = lerp(12, 22, u);
+    act(ME, -2.2, z, 0, 'walk', t, 0, 'happy'); act(SIS, -.9, z + .1, 0, 'walk', t + .3, 0, 'grin'); ME.armR.rotation.z = -.35; SIS.armL.rotation.z = .5;
+    const e = sm4(cl(k / 6.3)); camAt(V3(lerp(-1.4, 2, e), lerp(3.0, 10, e), lerp(z + 6.5, z + 15, e)), V3(-1.6, lerp(2.2, 3.4, e), z), lerp(40, 48, e)); }
+  camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920);
+  shakeCam(t, shake); render3d(); blit3d();
+  // 2D beats
+  if (i === 0) stamp('ONE WISH', t, ST[0] + 2.4, 540, GOLD9, -.05, 1.6);
+  if (i === 2 && k > D(2) * .67 + .9) stamp('OUCH!', t, ST[2] + D(2) * .67 + .9, 540, '#ff5a4a', .06, 1.8);
+  if (i === 4 && k > 1.25) stamp('CLANK!', t, ST[4] + 1.25, 540, GOLD9, -.06, 1.8);
+  if (i === 6 && k > 1.0) stamp('TOO LATE', t, ST[6] + 1.0, 540, '#ff5a4a', .05, 1.6);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+const GOLD9 = '#ffd23a';
