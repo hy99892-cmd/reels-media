@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../three_post.js"></script><script src="lib.js"></script><script src="../world.js"></script><script src="../avatar.js"></script><script src="../world2.js"></script><script src="../world3.js"></script><script src="../world4.js"></script>
+<script>
+// ---------- Cubeville — "The snow globe" (standalone story): every night at nine the town shakes; the sky is glass; a giant little girl scared of the dark ----------
+const backOut = t => { t = cl(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const sm4 = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const SNOWM = smat('#fff', { map: noiseTex('#e2e9f3', ['#dfe7f2', '#ffffff', '#cdd8ea', '#f8fbff'], 3000, 256, 40), roughness: .9 });
+const CAPM = smat('#f7faff', { roughness: .75 }), FLOURM = smat('#f3eadb', { roughness: 1 });
+const M7 = { wood: smat('#7a5232', { roughness: .85 }), dark: smat('#2a1a12'), pine: smat('#24583a', { roughness: .9, flatShading: true }), trunk: smat('#4a3424'), coal: smat('#151515'), carrot: smat('#ff7a1a'), fence: smat('#8a6a4a'),
+  win: new THREE.MeshStandardMaterial({ color: 0x4a3a2a, emissive: 0xffb860, emissiveIntensity: 1.2, roughness: .4 }), winOff: smat('#2a3448', { roughness: .2, metalness: .3 }), ice: new THREE.MeshStandardMaterial({ color: 0xa8e8ff, transparent: true, opacity: .55, roughness: .05, metalness: .1, emissive: 0x3a8aaa, emissiveIntensity: .25, depthWrite: false }) };
+// house with pitched roof; caps = snow slabs on the roof (kept separate for the bare/fake/real-snow beats)
+function sHouse(parent, x, z, ry, w, d, h, col, roofCol, snowy = true, y = 0) {
+  const G = new THREE.Group(); put(G, parent, x, y, z, ry);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), smat(col, { roughness: .8 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; G.add(b);
+  const ov = .7, rh = w * .38, sh = new THREE.Shape(); sh.moveTo(-w / 2 - ov, 0); sh.lineTo(w / 2 + ov, 0); sh.lineTo(0, rh); sh.lineTo(-w / 2 - ov, 0);
+  const rg = new THREE.ExtrudeGeometry(sh, { depth: d + 1.2, bevelEnabled: false }); rg.translate(0, 0, -(d + 1.2) / 2); const roof = new THREE.Mesh(rg, smat(roofCol, { roughness: .7 })); roof.position.y = h; roof.castShadow = roof.receiveShadow = true; G.add(roof);
+  const L = Math.hypot(w / 2 + ov, rh), a = Math.atan2(rh, w / 2 + ov), caps = new THREE.Group(), flour = new THREE.Group(); G.add(caps); G.add(flour);
+  for (const s of [-1, 1]) { const c = rbox(L + .3, .55, d + 1.5, CAPM, .25); c.position.set(s * (w / 2 + ov) / 2, h + rh / 2 + .3, 0); c.rotation.z = -s * a; caps.add(c);
+    const f = rbox(L + .1, .3, d + 1.3, FLOURM, .12); f.position.set(s * (w / 2 + ov) / 2, h + rh / 2 + .2, 0); f.rotation.z = -s * a; flour.add(f); }
+  caps.visible = snowy; flour.visible = false;
+  // door, windows, chimney
+  const dr = rbox(1.7, 3.0, .3, M7.dark, .08); dr.position.set(0, 1.5, d / 2 + .05); G.add(dr); const knob = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), smat('#e8c25a', { metalness: .8, roughness: .3 })); knob.position.set(.55, 1.5, d / 2 + .25); G.add(knob);
+  const wins = []; for (const sx of [-1, 1]) { const fr = rbox(1.7, 1.7, .3, smat('#f4efe6'), .06); fr.position.set(sx * w * .3, h * .62, d / 2 + .05); G.add(fr); const wn = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, .2), M7.win); wn.position.set(sx * w * .3, h * .62, d / 2 + .15); G.add(wn); wins.push(wn); }
+  const ch = rbox(1.0, 2.6, 1.0, smat('#8a4a3a'), .06); ch.position.set(w * .25, h + rh * .7, -d * .2); G.add(ch); const chc = rbox(1.2, .35, 1.2, CAPM, .15); chc.position.set(w * .25, h + rh * .7 + 1.35, -d * .2); caps.add(chc);
+  const ledge = rbox(w + .4, .35, d + .4, CAPM, .15); ledge.position.y = .1; if (snowy) G.add(ledge);
+  return { G, caps, flour, wins, roofY: h + rh, h, rh, w, d };
+}
+function pine(parent, x, z, s = 1, y = 0) { const g = new THREE.Group(); put(g, parent, x, y, z, R(x + z) * 6); const tr = new THREE.Mesh(new THREE.CylinderGeometry(.3 * s, .4 * s, 2 * s, 8), M7.trunk); tr.position.y = s; g.add(tr);
+  for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.6 - i * .6) * s, 3 * s, 8), M7.pine); c.position.y = (2.6 + i * 1.6) * s; c.castShadow = true; g.add(c); const sc = new THREE.Mesh(new THREE.ConeGeometry((1.9 - i * .5) * s, 1.4 * s, 8), CAPM); sc.position.y = (3.5 + i * 1.6) * s; g.add(sc); } return g; }
+function snowman(parent, x, z, ry = 0, s = 1) { const g = new THREE.Group(); put(g, parent, x, 0, z, ry); [[1.3, 1.2], [.95, 3.1], [.7, 4.55]].forEach(([r, yy]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r * s, 16, 12), CAPM); b.position.y = yy * s; b.castShadow = true; g.add(b); });
+  const n = new THREE.Mesh(new THREE.ConeGeometry(.13 * s, .8 * s, 8), M7.carrot); n.rotation.x = Math.PI / 2; n.position.set(0, 4.55 * s, .95 * s); g.add(n); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.09 * s, 8, 6), M7.coal); e.position.set(sx * .25 * s, 4.75 * s, .62 * s); g.add(e); const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05 * s, .05 * s, 1.8 * s, 5), M7.trunk); arm.position.set(sx * 1.5 * s, 3.3 * s, 0); arm.rotation.z = sx * 1.0; g.add(arm); }
+  for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(.09 * s, 8, 6), M7.coal); bt.position.set(0, (2.7 + i * .4) * s, .93 * s); g.add(bt); } const hat = new THREE.Mesh(new THREE.CylinderGeometry(.45 * s, .45 * s, .8 * s, 14), M7.coal); hat.position.y = 5.4 * s; g.add(hat); const br = new THREE.Mesh(new THREE.CylinderGeometry(.7 * s, .7 * s, .08 * s, 14), M7.coal); br.position.y = 5.02 * s; g.add(br); return g; }
+const SN = 4200, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SN * 3); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const flakeT = cvTex(32, 32, (x, w, h) => { const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+const SNOW = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: .35, map: flakeT, transparent: true, depthWrite: false, opacity: .95 })); SNOW.frustumCulled = false; scene.add(SNOW);
+function snowAt(t, c, excl, rate = 1, span = 70) { for (let i = 0; i < SN; i++) { const sp = 2.2 + R(i + 2) * 1.6; let x = c.x + (R(i) - .5) * span + Math.sin(t * .7 + i) * .6, z = c.z + (R(i + 5) - .5) * span; let y = ((R(i + 9) * 45 - t * sp * rate) % 45 + 45) % 45 + Math.max(0, c.y - 15);
+    for (const e of excl) { if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) y = -999; } snowPos[i * 3] = x; snowPos[i * 3 + 1] = y; snowPos[i * 3 + 2] = z; } snowGeo.attributes.position.needsUpdate = true; SNOW.visible = true; }
+// ================= THE SNOW GLOBE =================
+const RG = 60, TWX = 0, TWZ = -34, TWH = 44;   // globe radius, radio tower position + platform height
+const T = newSet('TOWN', 0, 0);
+const LAMPM = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 1.6 });
+const CANDM = new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffb050, emissiveIntensity: 2.2 });
+{ const gr = new THREE.Mesh(new THREE.CircleGeometry(RG + .5, 96), SNOWM); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; T.add(gr);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 56), smat('#fff', { map: noiseTex('#d6dde8', ['#c4ccd8', '#e8edf4', '#b8c0cc'], 900, 256, 10), roughness: .9 })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -2); road.receiveShadow = true; T.add(road); }
+function lampP(parent, x, z) { const g = new THREE.Group(); put(g, parent, x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, 7, 8), smat('#2a2f3a')); p.position.y = 3.5; g.add(p); const hd = rbox(.8, .9, .8, smat('#2a2f3a'), .1); hd.position.y = 7.2; g.add(hd); const gl = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55), LAMPM); gl.position.y = 7.05; g.add(gl); const cap = rbox(1, .25, 1, CAPM, .1); cap.position.y = 7.75; g.add(cap); return g; }
+const COLS = [['#e8604c', '#5a2a2a'], ['#f2b134', '#6a3a2a'], ['#4cb5ae', '#2a3a5a'], ['#7a6fd6', '#3a2a4a'], ['#f08fb2', '#5a3a3a'], ['#6cc46a', '#3a4a2a'], ['#5aa0e8', '#2a2a3a'], ['#f6e7c8', '#7a3a2a']];
+const HOUSES = []; let hi = 0;
+for (const sx of [-1, 1]) for (const z of [20, 6, -8]) { const [c1, c2] = COLS[hi % COLS.length]; HOUSES.push(sHouse(T, sx * 14, z, sx === -1 ? Math.PI / 2 : -Math.PI / 2, 9, 8, 6.5 + R(hi) * 2, c1, c2, true)); hi++; }
+for (const z of [24, 13, 2, -9, -20]) { lampP(T, -6, z); lampP(T, 6, z - 4); }
+for (let i = 0; i < 26; i++) { const a = R(i + 11) * 6.28, r = 36 + R(i + 3) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - TWX, z - TWZ) < 9) continue; pine(T, x, z, .7 + R(i + 1) * .5); }
+for (let z = 26; z > -18; z -= 3) for (const sx of [-1, 1]) { const f = rbox(.25, 1.3, .25, M7.fence, .04); put(f, T, sx * 8.2, .65, z); const rl = rbox(.15, .2, 3, M7.fence, .03); put(rl, T, sx * 8.2, 1.0, z - 1.5); }
+const SM1 = snowman(T, 10.5, 11, -.6), SM2 = snowman(T, -10.5, -2, .8, .9);
+// radio tower (vertical lattice, ladder on the +z face, platform at TWH)
+{ const tw = new THREE.Group(); put(tw, T, TWX, 0, TWZ); const stl = smat('#c8443a', { roughness: .6, metalness: .3 }), wht = smat('#e8e8ee', { roughness: .6, metalness: .3 });
+  const beam = (a, b, r, m) => { const d = b.clone().sub(a), L = d.length(); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), m); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); c.castShadow = true; tw.add(c); };
+  for (const [x, z] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) beam(V3(x * 1.5, 0, z * 1.5), V3(x, TWH, z), .2, stl);
+  for (let y = 0; y < TWH; y += 5.5) { const w0 = lerp(2.4, 1.6, y / TWH), w1 = lerp(2.4, 1.6, (y + 5.5) / TWH), m = (Math.floor(y / 5.5) % 2) ? stl : wht;
+    for (const [ax, az, bx, bz] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) { beam(V3(ax * w0, y, az * w0), V3(bx * w1, y + 5.5, bz * w1), .08, m); beam(V3(ax * w0, y, az * w0), V3(bx * w0, y, bz * w0), .1, m); } }
+  for (const s of [-1, 1]) beam(V3(s * .6, 0, 2.5), V3(s * .6, TWH, 1.8), .07, smat('#d8d8d8', { metalness: .6, roughness: .3 }));
+  for (let y = .5; y < TWH; y += .8) { const zz = lerp(2.5, 1.8, y / TWH); beam(V3(-.6, y, zz), V3(.6, y, zz), .05, smat('#d8d8d8', { metalness: .6, roughness: .3 })); }
+  const pf = rbox(5, .4, 5, smat('#5a5f6a', { metalness: .4, roughness: .5 }), .05); pf.position.y = TWH - .2; tw.add(pf);
+  for (const [ax, az, bx, bz] of [[-2.4, -2.4, 2.4, -2.4], [2.4, -2.4, 2.4, 2.4], [-2.4, -2.4, -2.4, 2.4]]) { beam(V3(ax, TWH + 1.1, az), V3(bx, TWH + 1.1, bz), .06, wht); beam(V3(ax, TWH, az), V3(ax, TWH + 1.1, az), .06, wht); }
+  beam(V3(-1.9, TWH, -1.9), V3(-1.9, TWH + 4.2, -1.9), .1, wht); }
+const BEACON = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0xff2020, emissiveIntensity: 3 })); BEACON.position.set(TWX - 1.9, TWH + 4.4, TWZ - 1.9); scene.add(BEACON); BEACON.userData.keep = true;
+mergeInto(T);
+// ---------- the globe, its base and the girl's room ----------
+const GLOBE = new THREE.Group(); scene.add(GLOBE);
+const GLASSM = new THREE.MeshStandardMaterial({ color: 0xe8f4ff, transparent: true, opacity: .1, roughness: .04, metalness: .95, depthWrite: false, side: THREE.DoubleSide });
+const DOME = new THREE.Mesh(new THREE.SphereGeometry(RG, 72, 48, 0, Math.PI * 2, 0, Math.PI * .56), GLASSM); GLOBE.add(DOME);
+const RIMG = new THREE.Mesh(new THREE.SphereGeometry(RG * 1.003, 72, 48, 0, Math.PI * 2, 0, Math.PI * .56), new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide })); GLOBE.add(RIMG);
+const BASE = new THREE.Group(); GLOBE.add(BASE);
+{ const wood = smat('#6a3420', { roughness: .45, metalness: .1 }), gold = smat('#e8c25a', { roughness: .25, metalness: .9 });
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(RG * .98, RG * 1.12, 16, 72), wood); b1.position.y = -8.2; BASE.add(b1);
+  const b2 = new THREE.Mesh(new THREE.CylinderGeometry(RG * 1.14, RG * 1.18, 4, 72), wood); b2.position.y = -18; BASE.add(b2);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(RG * 1.02, 1.1, 10, 96), gold); band.rotation.x = Math.PI / 2; band.position.y = -1.5; BASE.add(band);
+  const plate = rbox(26, 6, 1, gold, .5); plate.position.set(0, -9, RG * 1.05); plate.rotation.x = -.12; BASE.add(plate); }
+const ROOM = new THREE.Group(); scene.add(ROOM);
+{ const top = rbox(700, 12, 420, smat('#b88a5a', { roughness: .5 }), 3); top.position.set(0, -26, 40); ROOM.add(top); const front = new THREE.Mesh(new THREE.BoxGeometry(700, 400, 20), smat('#8a5a34')); front.position.set(0, -232, 240); ROOM.add(front);
+  // her own little lamp (goes out at nine)
+  const lampG = new THREE.Group(); lampG.position.set(210, -20, 30); ROOM.add(lampG); const st = new THREE.Mesh(new THREE.CylinderGeometry(4, 14, 70, 24), smat('#f2e2c8')); st.position.y = 35; lampG.add(st); const shade = new THREE.Mesh(new THREE.CylinderGeometry(24, 40, 46, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffc070, emissiveIntensity: 1.4, side: THREE.DoubleSide })); shade.position.y = 86; lampG.add(shade); ROOM.userData.shade = shade;
+  // window with the moon, far behind
+  const wc = document.createElement('canvas'); wc.width = 512; wc.height = 640; const x = wc.getContext('2d'); const gr = x.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, '#0a1440'); gr.addColorStop(1, '#24346a'); x.fillStyle = gr; x.fillRect(0, 0, 512, 640); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${.3 + R(i) * .7})`; x.fillRect(R(i + 3) * 512, R(i + 7) * 640, 2, 2); } const mg = x.createRadialGradient(360, 170, 10, 360, 170, 140); mg.addColorStop(0, '#fffbe8'); mg.addColorStop(.3, '#fff2c0'); mg.addColorStop(.32, 'rgba(255,240,190,.35)'); mg.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = mg; x.fillRect(0, 0, 512, 640); x.strokeStyle = '#3a2a1e'; x.lineWidth = 26; x.strokeRect(0, 0, 512, 640); x.beginPath(); x.moveTo(256, 0); x.lineTo(256, 640); x.moveTo(0, 320); x.lineTo(512, 320); x.stroke();
+  const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; const win = new THREE.Mesh(new THREE.PlaneGeometry(420, 525), new THREE.MeshBasicMaterial({ map: wt, fog: false })); win.position.set(-380, 160, -700); ROOM.add(win);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3000, 2000), smat('#1c1830', { roughness: 1 })); wall.position.set(0, 300, -705); ROOM.add(wall); }
+const GIRL = avatar({ skin: '#f0c8a0', hairStyle: 'ponytail', hair: '#4a2614', shirt: '#ff9ac8', shirtKind: 'tee', print: '#ffffff', pants: '#ff9ac8', shoes: '#ffffff', scale: 62 });
+// ---------- characters inside ----------
+const ME = avatar({ skin: '#d9a27a', hairStyle: 'swoop', hair: '#e8d8a0', headphones: true, shirt: '#2bae8e', shirtKind: 'coat', inner: '#ffd23a', pants: '#2b2f3a', shoes: '#ff5a3a' });
+const MAIL = avatar({ skin: '#a8714c', hairStyle: 'spikyShort', hair: '#111', hat: 'cap', hatCol: '#2a4a9a', hatCol2: '#2a4a9a', mustache: '#1a1a1a', shirt: '#3a5ab8', shirtKind: 'shirt', print: '#ffd23a', pants: '#2a2f44', shoes: '#111' });
+const KIDS = [avatar({ skin: '#f3cfa5', hairStyle: 'ponytail', hair: '#e8a040', hat: 'beanie', hatCol: '#ffd23a', shirt: '#ff6fa8', shirtKind: 'coat', inner: '#fff', pants: '#3a5aa0', scale: .72 }), avatar({ skin: '#a8714c', hairStyle: 'afro', hair: '#111', shirt: '#3ac0a0', shirtKind: 'hoodie', pants: '#2b2f3a', scale: .7 })];
+const NB = avatar({ skin: '#c98d5e', hairStyle: 'bald', mustache: '#f2f2f2', brow: '#e8e8e8', glasses: true, shirt: '#e8604c', shirtKind: 'cardigan', print: '#f2e2c0', pants: '#3a3a4a', scale: .95 });
+const BAKER = avatar({ skin: '#eab48c', hairStyle: 'bob', hair: '#a83a1a', shirt: '#f2f2f2', shirtKind: 'shirt', print: '#e8604c', pants: '#3a3a4a', scale: .95 });
+const PEOPLE = [ME, MAIL, ...KIDS, NB, BAKER, GIRL];
+const CANDLES = []; for (let i = 0; i < 3; i++) { const c = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .5, 8), smat('#f2efe6')); c.add(b); const f = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), CANDM); f.position.y = .33; f.scale.y = 1.8; c.add(f); CANDLES.push(c); }
+function only(...a) { PEOPLE.forEach(c => c.g.visible = a.includes(c)); FLARES.forEach(f => f.visible = false); CANDLES.forEach(c => { if (c.parent) c.parent.remove(c); }); lightsOff(); }
+function act(ch, x, z, ry, a, t, y = 0, mood = 'neutral', amt = 1) { place(ch, x, z, ry, y); pose2(ch, a, t, amt); ch.setMood(blinkMood(mood, t, x)); }
+// snow that stays inside the globe; rate < 0 = flying up
+function snowG(t, c, rate = 1, span = 70, swirl = 0) { for (let i = 0; i < SN; i++) { const sp = 2.2 + R(i + 2) * 1.6; let x = c.x + (R(i) - .5) * span + Math.sin(t * .7 + i) * .6, z = c.z + (R(i + 5) - .5) * span; let y = ((R(i + 9) * 45 - t * sp * rate) % 45 + 45) % 45 + Math.max(0, c.y - 15);
+    if (swirl) { const a = swirl * t * (.5 + R(i + 4)), cx = x, cz = z; x = cx * Math.cos(a) - cz * Math.sin(a); z = cx * Math.sin(a) + cz * Math.cos(a); }
+    if (x * x + y * y + z * z > (RG - 1) * (RG - 1)) y = -999; snowPos[i * 3] = x; snowPos[i * 3 + 1] = y; snowPos[i * 3 + 2] = z; } snowGeo.attributes.position.needsUpdate = true; SNOW.visible = true; }
+function lookG(m, lightsOn = 0) { look4b('night'); bloom3.strength = .22 + lightsOn * .25; paintSky('#04060f', '#0c1230', '#1c2650'); starPts.material.opacity = m === 'room' ? 0 : .8; hemi.intensity = .55; hemi.color.set(0x8fa0ff); hemi.groundColor.set(0x3a4a7a); sun.intensity = .8; sun.color.set(0xa8b8ff); renderer.toneMappingExposure = 1.05; scene.environmentIntensity = .25;
+  if (m === 'room') { scene.fog = null; scene.background = new THREE.Color(0x0a0a16); hemi.intensity = .45; } else scene.fog = new THREE.Fog(0x141c40, 50, 260);
+  M7.win.emissiveIntensity = lightsOn ? 1.2 + lightsOn * 1.6 : .0; LAMPM.emissiveIntensity = .15 + lightsOn * (m === 'room' ? .9 : 1.8); }
+// whole-world shake: jitter the town + globe
+function quake(t, a) { const j = n => (R(Math.floor(t * 24) + n) - .5) * 2 * a; T.position.set(j(1) * .6, Math.abs(j(2)) * .9, j(3) * .6); GLOBE.position.copy(T.position); BEACON.position.set(TWX - 1.9 + T.position.x, TWH + 4.4 + T.position.y, TWZ - 1.9 + T.position.z); }
+function girlAt(z, mood, t, y = -160) { GIRL.g.visible = true; place(GIRL, 0, z, 0, y); pose2(GIRL, 'idle', t * .5); GIRL.setMood(mood); }
+function stamp(txt, t, at, y = 560, col = '#ffd23a', rot = -.06) { const k = t - at; if (k < 0 || k > 2.2) return; const e = backOut(k / .3), o = k > 1.9 ? 1 - (k - 1.9) / .3 : 1; g.save(); g.globalAlpha = o; g.translate(W / 2, y); g.rotate(rot); g.scale(lerp(2.2, 1, e), lerp(2.2, 1, e)); g.font = '900 78px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 60; g.fillStyle = 'rgba(0,0,0,.75)'; rrect(-w / 2, -58, w, 116, 18); g.fill(); g.lineWidth = 6; g.strokeStyle = col; g.stroke(); g.fillStyle = col; g.fillText(txt, 0, 4); g.restore(); }
+const D = i => (ST[i + 1] || TOTAL) - ST[i];
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]); let shake = 0; DOF.on = false; setVis('TOWN'); GLOBE.visible = true; DOME.visible = RIMG.visible = false; BASE.visible = false; ROOM.visible = false; quake(t, 0); BEACON.material.emissiveIntensity = (t % 1.2) < .6 ? 3 : .3;
+  ROOM.userData.shade.material.emissiveIntensity = 1.4;
+  if (i === 0) { // hook: calm aerial, then 9:00 — everything shakes
+    lookG('in', .25); only(NB, ...KIDS); const sh = cl((k - 1.4) / .3); quake(t, sh * .8);
+    act(KIDS[0], 2, 14, 2.6, sh > 0 ? 'flail' : 'run', t, 0, sh > 0 ? 'scared' : 'happy'); act(KIDS[1], -2, 18, 2.2, sh > 0 ? 'flail' : 'run', t + .3, 0, sh > 0 ? 'wow' : 'happy'); act(NB, 3, 4, -1, sh > 0 ? 'flail' : 'idle', t, 0, sh > 0 ? 'scared' : 'neutral');
+    const e = sm4(k / 4); camAt(V3(lerp(30, 20, e), lerp(30, 18, e), lerp(52, 42, e)), V3(0, lerp(8, 5, e), lerp(-14, 2, e)), 46); shake = sh * .5; snowG(t, V3(0, 0, 4), sh > 0 ? -2.2 : .7, 80, sh * .6); }
+  else if (i === 1) { lookG('in', .25); quake(t, .7); shake = .35;
+    if (k < 2.2) { only(NB); act(NB, 3, 15, -.6, 'flail', t, 0, 'scared'); camAt(V3(-4, 3.6, 25), V3(6, 4.2, 10), 46); snowG(t, V3(4, 0, 10), -2.2, 40, .4); }
+    else if (k < 4.3) { only(...KIDS); act(KIDS[0], -2, 10, .4, 'lookup', t, 0, 'wow'); act(KIDS[1], 1.5, 11, -.3, 'lookup', t, 0, 'wow'); camAt(V3(0, 1.4, 18), V3(0, 9, 0), 52); snowG(t, V3(0, 0, 6), -3, 40, .3); }
+    else { only(MAIL); act(MAIL, 10.5, 11.3, -.6, 'flail', t * 1.6, 6.1, 'scared'); MAIL.g.rotation.z = Math.PI; MAIL.g.rotation.x = .15; camAt(V3(4, 4.2, 19.5), V3(10.5, 3.6, 11), 42); snowG(t, V3(8, 0, 12), -1.5, 30, .2); } }
+  else if (i === 2) { lookG('in', .25); const sh = cl((k - 2.6) / .2); quake(t, sh * .7); shake = sh * .35;
+    if (k < 3.1) { only(NB, BAKER, ...KIDS); act(NB, -5.4, 13, 1.6, 'hold', t, 0, sh > 0 ? 'scared' : 'smirk'); act(BAKER, 5.4, 9, -1.6, 'hold', t, 0, sh > 0 ? 'scared' : 'neutral'); act(KIDS[0], -7.4, 16.5, .9, 'hold', t, 0, 'grin'); act(KIDS[1], -7.4, 10.8, 2.3, 'hold', t, 0, 'grin');
+      camAt(V3(0, 3.6, 27), V3(0, 2.8, 12), 46); snowG(t, V3(0, 0, 12), sh > 0 ? -2 : .6, 40); }
+    else { only(ME); act(ME, -6.4, 2.6, 1.57, 'hold', t, 0, k < 3.8 ? 'grin' : 'scared'); camAt(V3(-1.5, 3.4, 7.8), V3(-6.2, 3.3, 2.4), 40); snowG(t, V3(-4, 0, 4), -2, 40, .3); } }
+  else if (i === 3) { lookG('in', 0); only(ME); const u = cl((k - .4) / (D(3) - 1.2)), y = u * (TWH - .6);
+    act(ME, TWX, TWZ + 2.75, Math.PI, 'climb', t * 1.4, y, 'determined');
+    if (k < 3) camAt(V3(TWX + 5, 1.2, TWZ + 13), V3(TWX, lerp(4, 22, k / 3), TWZ), 50); else { const e = sm4((k - 3) / 3.5); camAt(V3(TWX + lerp(7, 4, e), y + lerp(4, 9, e), TWZ + lerp(8, 10, e)), V3(TWX, y + 1, TWZ + 1), lerp(44, 50, e)); }
+    snowG(t, V3(TWX, y, TWZ + 4), .6, 50); }
+  else if (i === 4) { lookG('in', 0); only(ME); const touch = cl((k - 1.6) / .4); DOME.visible = true; GLASSM.opacity = .1 + touch * .12;
+    act(ME, TWX, TWZ + .3, Math.PI * .85, touch > 0 ? 'holdUp' : 'lookup', t, TWH, touch > 0 ? 'wow' : 'neutral'); if (touch > 0) { ME.armL.rotation.x = -.4; ME.armR.rotation.x = -3.0; ME.headG.rotation.x = -.45; }
+    const cp = V3(TWX + .6, Math.sqrt(RG * RG - (TWZ + .6) ** 2) - .15, TWZ + .6); ringAt(0, cp, (k - 1.7) / 1.4, 10, 0xbfe8ff, true); ringAt(1, cp, (k - 2.2) / 1.6, 16, 0xbfe8ff, true); flareAt(0, cp, 6, touch * Math.max(0, 1 - (k - 1.8) / 2) * .7, '#dff4ff');
+    if (k < 1.6) camAt(V3(TWX + 6.5, TWH + 3.2, TWZ + 5.5), V3(TWX, TWH + 3.0, TWZ), 40); else camAt(V3(TWX + 5.4, TWH + 1.6, TWZ + 5.2), V3(TWX + .3, TWH + 4.4, TWZ - .4), 46);
+    snowG(t, V3(TWX, TWH - 10, TWZ), .5, 30); }
+  else if (i === 5) { // pull out through the glass: a snow globe on a nightstand
+    lookG('room', 0); only(ME); ROOM.visible = true; BASE.visible = true; DOME.visible = RIMG.visible = true; GLASSM.opacity = .16; act(ME, TWX, TWZ + .3, Math.PI * .85, 'holdUp', t, TWH, 'wow'); ME.armR.rotation.x = -3.0;
+    const e = sm4(k / 2.6), e2 = e * e; camAt(V3(lerp(TWX + 6, 40, e), lerp(TWH + 3, 34, e), lerp(TWZ + 6, 330, e2)), V3(lerp(TWX, 0, e), lerp(TWH + 2.5, 14, e), lerp(TWZ, 0, e)), lerp(44, 38, e));
+    pl(0, 0, 30, 0, '#9fb8ff', 30, 140); snowG(t, V3(0, 0, 0), .6, 120); }
+  else if (i === 6) { lookG('room', 0); only(ME); ROOM.visible = true; BASE.visible = true; DOME.visible = RIMG.visible = true; GLASSM.opacity = .14; girlAt(-150, 'sad', t);
+    pl(0, 0, 40, -80, '#8fa8ff', 60, 260); pl(1, 200, 80, 40, '#ffc070', 40, 400);
+    if (k < 2.4) { const e = sm4(k / 2.4); camAt(V3(lerp(70, 40, e), 38, lerp(270, 220, e)), V3(10, lerp(30, 42, e), -60), 42); }
+    else { act(ME, TWX, TWZ + .3, Math.PI, 'lookup', t, TWH, 'wow'); camAt(V3(TWX + 3.5, TWH + 2.4, TWZ + 6), V3(TWX - 2, TWH + 14, TWZ - 60), 52); }
+    snowG(t, V3(0, 0, 0), .5, 120); }
+  else if (i === 7) { // her lamp goes out; she shakes the globe
+    lookG('room', 0); only(); ROOM.visible = true; BASE.visible = true; DOME.visible = RIMG.visible = true; GLASSM.opacity = .14; const off = k > 1.2; ROOM.userData.shade.material.emissiveIntensity = off ? 0 : 1.4;
+    girlAt(-150, off ? 'scared' : 'sad', t); if (!off) pl(1, 200, 80, 40, '#ffc070', 60, 400); pl(0, 0, 40, -80, '#6a80d8', off ? 30 : 50, 260); if (off) hemi.intensity = .25;
+    const sh = cl((k - 3) / .3); quake(t, sh * 2.5); GIRL.g.position.x += (R(Math.floor(t * 20)) - .5) * sh * 3;
+    if (k < 3) { const e = sm4(k / 3); camAt(V3(lerp(60, 30, e), 40, lerp(240, 200, e)), V3(20, 40, -60), 42); } else { camAt(V3(-40, 30, 190), V3(0, 25, 0), 44); shake = sh * 1.2; }
+    snowG(t, V3(0, 0, 0), sh > 0 ? -3 : .5, 120, sh); }
+  else if (i === 8) { lookG('in', 0); quake(t, .5); shake = .3;
+    if (k < 1.6) { only(ME); const y = TWH * (1 - sm4(k / 1.4)); act(ME, TWX, TWZ + 2.75, Math.PI, 'hold', t, y, 'shout'); camAt(V3(TWX + 9, Math.max(2, y - 4), TWZ + 12), V3(TWX, y + 2, TWZ + 2), 50); snowG(t, V3(TWX, y, TWZ), -1.5, 40); }
+    else { only(ME, NB, BAKER); act(ME, 0, 12, 0, 'cheer', t, 0, 'shout'); act(NB, -6.4, 14, 1.5, 'hold', t, 0, 'wow'); act(BAKER, 5.4, 9.5, -1.6, 'hold', t, 0, 'wow'); camAt(V3(0, 3.2, 21), V3(0, 3.4, 12), 42); snowG(t, V3(0, 0, 12), -1.2, 40, .3); } }
+  else if (i === 9) { // lights on — one window at a time, then the whole globe glows
+    const on = cl(k / 3.2); lookG('in', on); only(NB, BAKER, ...KIDS, ME); quake(t, .4 * (1 - on)); shake = .2 * (1 - on);
+    act(NB, -6.4, 14, 1.1, 'hold', t, 0, 'happy'); act(BAKER, 5.4, 9.5, -1.3, 'hold', t, 0, 'happy'); act(KIDS[0], -2, 16, .3, 'hold', t, 0, 'grin'); act(KIDS[1], 2, 15.5, -.3, 'hold', t, 0, 'grin'); act(ME, 0, 11, 0, 'cheer', t, 0, 'happy');
+    [NB, BAKER, KIDS[0]].forEach((c, j) => { const cd = CANDLES[j]; cd.position.set(0, -1.35, .4); c.armR.add(cd); });
+    for (let j = 0; j < 4; j++) pl(j, (j % 2 ? 1 : -1) * 10, 4, 20 - j * 10, '#ffc070', 30 * on, 22);
+    if (k < 2.8) camAt(V3(0, 3.4, 26), V3(0, 3, 12), 46); else { const e = sm4((k - 2.8) / 3); camAt(V3(lerp(10, 34, e), lerp(10, 48, e), lerp(32, 60, e)), V3(0, 4, 0), 46); }
+    snowG(t, V3(0, 0, 8), .5, 70); }
+  else if (i === 10) { lookG('room', 1); only(); ROOM.visible = true; BASE.visible = true; DOME.visible = RIMG.visible = true; GLASSM.opacity = .14; ROOM.userData.shade.material.emissiveIntensity = 0;
+    const nk = sm4(cl((k - 2.6) / 2.2)); girlAt(lerp(-150, -96, nk), k < 1.2 ? 'scared' : (k < 2.6 ? 'happy' : 'sleep'), t, lerp(-160, -172, nk));
+    pl(0, 0, 20, 0, '#ffb860', 160, 260); pl(1, 0, 50, -50, '#ffc070', 90, 200); flareAt(0, V3(0, 12, 0), 70, .22, '#ffc070');
+    const e = sm4(k / D(10)); camAt(V3(lerp(110, 70, e), lerp(30, 34, e), lerp(250, 230, e)), V3(0, 30, -50), 40); snowG(t, V3(0, 0, 0), .4, 120); }
+  else { lookG('in', 1); only(ME, NB, BAKER, ...KIDS, GIRL); DOME.visible = RIMG.visible = true; GLASSM.opacity = .12; ROOM.visible = true; girlAt(-96, 'sleep', t, -172);
+    act(ME, 0, 10, Math.PI, 'lookup', t, 0, 'happy'); act(NB, -3, 12, Math.PI * .9, 'hold', t, 0, 'happy'); act(BAKER, 3, 12.5, -Math.PI * .9, 'hold', t, 0, 'happy'); act(KIDS[0], -1.5, 13, Math.PI, 'lookup', t, 0, 'grin'); act(KIDS[1], 1.6, 13.4, Math.PI, 'lookup', t, 0, 'grin');
+    [NB, BAKER].forEach((c, j) => { const cd = CANDLES[j]; cd.position.set(0, -1.35, .4); c.armR.add(cd); });
+    for (let j = 0; j < 4; j++) pl(j, (j % 2 ? 1 : -1) * 10, 4, 20 - j * 10, '#ffc070', 30, 22); pl(4, 0, 50, -70, '#ffd8a0', 120, 200);
+    if (k < 4.2) { const e = sm4(k / 4.2); camAt(V3(lerp(2, 0, e), lerp(2.2, 3, e), lerp(20, 24, e)), V3(0, lerp(4, 22, e), -40), 50); }
+    else { lookG('room', 1); ROOM.visible = true; BASE.visible = true; pl(0, 0, 20, 0, '#ffb860', 160, 260); pl(1, 0, 50, -50, '#ffc070', 90, 200); flareAt(0, V3(0, 12, 0), 70, .22, '#ffc070'); const e = sm4((k - 4.2) / 5); camAt(V3(lerp(60, 160, e), lerp(40, 70, e), lerp(220, 380, e)), V3(0, 25, -40), 40); }
+    snowG(t, V3(0, 0, 6), .4, 100); }
+  camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920);
+  shakeCam(t, shake); render3d(); blit3d();
+  if (i === 0) { stamp('9:00 PM', t, ST[0] + 1.3, 560, '#ff5a4a'); }
+  if (i === 2 && k < 2.6) stamp('8:59', t, ST[2] + .8, 560);
+  if (i === 7 && k > 1.2) stamp('9:00 PM', t, ST[7] + 1.25, 560, '#ff5a4a', .05);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function endCta(t, k) { const a = cl(k / .4); { g.save(); g.globalAlpha = a; const pg = g.createRadialGradient(W / 2, 700, 40, W / 2, 700, 620); pg.addColorStop(0, 'rgba(0,0,0,.72)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(0, 380, W, 640); g.restore(); }
+  g.save(); g.globalAlpha = a; glowText('Follow for more stories', W / 2, 600, 60, '#fff'); glowText('from Cubeville.', W / 2, 670, 60, '#ffd23a'); g.restore();
+  g.save(); g.globalAlpha = a; g.direction = 'rtl'; g.fillStyle = '#eee'; g.font = '800 52px CairoAR'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('تابِع لمزيدٍ من قصص مدينة المكعّبات.', W / 2, 770, 960); g.restore();
+  g.save(); g.globalAlpha = a * .8; glowText('@stronger_u_ar', W / 2, 850, 34, '#ccc'); g.restore(); }
+</script></body></html>
