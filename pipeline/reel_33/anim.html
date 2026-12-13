@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_33 — "One face for every room" (imaginative): a different mask in every room; the last room has a mirror and no face at all; he draws his own face back.
+CAPY = 400;
+const HERO = { hair: 'tuft' };
+const DX = [800, 1500, 2200, 2900], DL = ['FRIENDS', 'FAMILY', 'WORK', 'ONLINE'], DC = ['#ffb43a', '#8fc3ff', '#d9dbe6', '#ff6fb1'];
+const MT = ['party', 'quiet', 'work', 'online'], GX = 3700, HS = 2.1;
+const SPOK = JSON.parse(JSON.stringify(TL.cap.map(c => c[2])));
+const LN = ["He has a different face for every room.", "With his friends, he's the loud one. Always laughing, even when it isn't funny.", "With his family, he's the quiet one. Yes. Of course. No problem.", "At work, a perfect smile. Online, a perfect life.", "Door after door, he switched faster and faster, until his hands were full of faces.", "Then he opened the last door. A dark room, and a single mirror.", "He took off the mask, and looked. There was no face at all.", "He had been everyone for so long, he forgot how to be someone.", "So, slowly, he drew his own face back. Two eyes. One small, real smile.", "And he walked back through every door with the same face. Some people left. The right ones smiled back.", "Be the same person in every room. The right people will stay."];
+function wAt(i, word, nth = 0) { const s = LN[i].toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+const rgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+const ONLINE = wAt(3, 'online'), ROOM = wAt(5, 'dark') - .2, TOFF = wAt(6, 'took') + .15, NOFACE = wAt(6, 'there'), DROP = ST[7] + .35;
+const EYE1 = wAt(8, 'two') + .05, EYE2 = EYE1 + .45, SMILE = wAt(8, 'real') - .1;
+// ---------- sets ----------
+function corridor(t, warmK = 0) {
+  const wg = g.createLinearGradient(0, GY5 - 1100, 0, GY5); wg.addColorStop(0, '#07070d'); wg.addColorStop(1, warmK > 0 ? `rgb(${20 + 14 * warmK},${18 + 6 * warmK},${30})` : '#141422'); g.fillStyle = wg; g.fillRect(-1500, GY5 - 1100, 7000, 1100);
+  g.fillStyle = '#030306'; g.fillRect(-1500, GY5 - 3000, 7000, 1900);
+  g.strokeStyle = 'rgba(160,170,255,.06)'; g.lineWidth = 3; for (let x = -1400; x < 5400; x += 175) { g.beginPath(); g.moveTo(x, GY5 - 1000); g.lineTo(x, GY5); g.stroke(); }
+  line5(-1500, GY5 - 1000, 5500, GY5 - 1000, 'rgba(170,180,255,.18)', 3, 10);
+  for (let x = -1300; x < 5400; x += 650) { g.fillStyle = '#1c1c28'; g.fillRect(x - 50, GY5 - 1012, 100, 14); g.fillStyle = 'rgba(230,235,255,.85)'; g.shadowColor = '#cfd6ff'; g.shadowBlur = 25; g.fillRect(x - 40, GY5 - 998, 80, 6); g.shadowBlur = 0; beam(x, GY5 - 994, 60, 520, 994, '190,200,255', .07); }
+  const fg = g.createLinearGradient(0, GY5, 0, GY5 + 1400); fg.addColorStop(0, '#1b1b29'); fg.addColorStop(.2, '#0c0c14'); fg.addColorStop(1, '#000'); g.fillStyle = fg; g.fillRect(-1500, GY5, 7000, 3000);
+  g.strokeStyle = 'rgba(160,170,255,.08)'; g.lineWidth = 2; for (let x = -1400; x < 5400; x += 175) { g.beginPath(); g.moveTo(x, GY5); g.lineTo(x + (x - 1900) * .5, GY5 + 900); g.stroke(); }
+  line5(-1500, GY5, 5500, GY5, 'rgba(255,255,255,.22)', 2, 8);
+}
+// door: op 0..1 open, label drawn on the floor in front (keeps the caption block clean)
+function door(x, label, col, op, lab, t, wide = 1) {
+  const w = 250 * wide, h = 520 * wide, y0 = GY5 - h, c = rgb(col);
+  if (op > 0) { g.save(); g.globalCompositeOperation = 'lighter';
+    const rg = g.createRadialGradient(x, GY5 - h / 2, 20, x, GY5 - h / 2, 650 * wide); rg.addColorStop(0, `rgba(${c},${.42 * op})`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - 800 * wide, GY5 - h - 700, 1600 * wide, h + 1400);
+    const sg = g.createLinearGradient(0, GY5, 0, GY5 + 420); sg.addColorStop(0, `rgba(${c},${.5 * op})`); sg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = sg; g.beginPath(); g.moveTo(x - w / 2, GY5); g.lineTo(x + w / 2, GY5); g.lineTo(x + w / 2 + 260, GY5 + 420); g.lineTo(x - w / 2 - 260, GY5 + 420); g.fill(); g.restore(); }
+  g.fillStyle = '#05050a'; g.fillRect(x - w / 2 - 18, y0 - 18, w + 36, h + 18);
+  if (op > 0) { const ig = g.createLinearGradient(x, y0, x, GY5); ig.addColorStop(0, `rgba(${c},1)`); ig.addColorStop(.7, '#ffffff'); ig.addColorStop(1, `rgba(${c},1)`); g.save(); g.globalAlpha = cl(op * 1.5); g.fillStyle = ig; g.fillRect(x - w / 2, y0, w, h); g.restore(); }
+  const pw = w * (1 - op * .82); g.fillStyle = '#161620'; g.beginPath(); g.moveTo(x - w / 2, y0); g.lineTo(x - w / 2 + pw, y0 - 26 * op); g.lineTo(x - w / 2 + pw, GY5 + 26 * op); g.lineTo(x - w / 2, GY5); g.fill();
+  g.save(); g.strokeStyle = `rgba(${c},${.35 + .5 * lab})`; g.shadowColor = col; g.shadowBlur = 18 * lab; g.lineWidth = 4; g.stroke(); g.restore();
+  if (op < .5) { g.fillStyle = `rgba(${c},.9)`; g.beginPath(); g.arc(x - w / 2 + pw - 30, GY5 - h * .48, 9, 0, 7); g.fill(); }
+  if (lab > 0 && label) { g.save(); g.font = `900 ${Math.round(46 * wide)}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.globalAlpha = lab * .9; g.shadowColor = col; g.shadowBlur = 24; g.translate(x, GY5 + 120); g.scale(1, .8); g.fillText(label, 0, 0); g.restore(); }
+}
+function mirrorRoom(t, MX, lightK) {
+  const wg = g.createLinearGradient(0, GY5 - 1200, 0, GY5); wg.addColorStop(0, '#020205'); wg.addColorStop(1, '#0b0c14'); g.fillStyle = wg; g.fillRect(-2000, GY5 - 3000, 6000, 3000);
+  const fg = g.createLinearGradient(0, GY5, 0, GY5 + 900); fg.addColorStop(0, '#15161f'); fg.addColorStop(1, '#000'); g.fillStyle = fg; g.fillRect(-2000, GY5, 6000, 2000);
+  line5(-2000, GY5, 4000, GY5, 'rgba(255,255,255,.16)', 2, 8);
+  beam(MX - 120, GY5 - 1300, 80, 760, 1300, '200,215,255', .16 * lightK);
+  g.save(); g.globalCompositeOperation = 'lighter'; const pg = g.createRadialGradient(MX - 120, GY5 + 10, 10, MX - 120, GY5 + 10, 520); pg.addColorStop(0, `rgba(190,205,255,${.22 * lightK})`); pg.addColorStop(1, 'rgba(190,205,255,0)'); g.fillStyle = pg; g.save(); g.translate(0, GY5); g.scale(1, .22); g.translate(0, -GY5); g.fillRect(MX - 700, GY5 - 520, 1400, 1040); g.restore(); g.restore();
+  for (let i = 0; i < 26; i++) { const ph = (t * .05 + rnd(i)) % 1; g.fillStyle = `rgba(220,230,255,${.25 * lightK * Math.sin(Math.PI * ph)})`; g.beginPath(); g.arc(MX - 380 + rnd(i + 4) * 560, GY5 - 1200 + ph * 1150, 2 + rnd(i) * 2, 0, 7); g.fill(); }
+}
+const MW = 330, MH = 600;
+function mirrorFrame(MX, fn) {
+  const x0 = MX - MW / 2, y0 = GY5 - 40 - MH;
+  g.save(); g.fillStyle = '#0d1018'; g.fillRect(x0, y0, MW, MH);
+  const sg = g.createLinearGradient(x0, y0, x0 + MW, y0 + MH); sg.addColorStop(0, 'rgba(160,180,230,.18)'); sg.addColorStop(.5, 'rgba(60,70,100,.08)'); sg.addColorStop(1, 'rgba(160,180,230,.14)'); g.fillStyle = sg; g.fillRect(x0, y0, MW, MH);
+  g.beginPath(); g.rect(x0, y0, MW, MH); g.clip(); fn();
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(200,220,255,.05)'; g.beginPath(); g.moveTo(x0 + 40, y0); g.lineTo(x0 + 120, y0); g.lineTo(x0 + 20, y0 + MH); g.lineTo(x0 - 60, y0 + MH); g.fill(); g.restore();
+  g.save(); g.strokeStyle = '#c9d4f2'; g.shadowColor = '#9fb4ff'; g.shadowBlur = 22; g.lineWidth = 10; g.strokeRect(x0, y0, MW, MH); g.lineWidth = 3; g.strokeRect(x0 - 14, y0 - 14, MW + 28, MH + 28); g.restore();
+  g.save(); g.strokeStyle = '#6a7290'; g.lineWidth = 8; g.beginPath(); g.moveTo(MX - 110, GY5 - 40); g.lineTo(MX - 150, GY5); g.moveTo(MX + 110, GY5 - 40); g.lineTo(MX + 150, GY5); g.stroke(); g.restore();
+}
+// ---------- masks ----------
+function heart(x, y, r) { g.beginPath(); g.moveTo(x, y + r * .9); g.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .7, y - r * 1.4, x, y - r * .5); g.bezierCurveTo(x + r * .7, y - r * 1.4, x + r * 1.6, y - r * .2, x, y + r * .9); g.fill(); }
+function mask(x, y, r, type, a = 1, rot = 0, t = 0, flip = 1) {
+  if (a <= 0) return; const col = DC[MT.indexOf(type)], ink = '#0b0b10';
+  g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.scale(flip, 1);
+  let fill; if (type === 'online') { fill = g.createLinearGradient(-r, -r, r, r); fill.addColorStop(0, '#ff8cc4'); fill.addColorStop(1, '#7fe9ff'); }
+  else { fill = g.createRadialGradient(-r * .3, -r * .4, r * .1, 0, 0, r * 1.3); fill.addColorStop(0, '#ffffff'); fill.addColorStop(.35, col); fill.addColorStop(1, shade(col, -.35)); }
+  g.shadowColor = col; g.shadowBlur = r * .9; g.fillStyle = fill;
+  g.beginPath(); g.moveTo(0, -r * 1.12); g.bezierCurveTo(r * 1.15, -r * 1.12, r * 1.18, r * .45, 0, r * 1.18); g.bezierCurveTo(-r * 1.18, r * .45, -r * 1.15, -r * 1.12, 0, -r * 1.12); g.fill();
+  g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = r * .05; g.stroke();
+  g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = r * .11; const ex = r * .42, ey = -r * .18;
+  if (type === 'party') { for (const s of [-1, 1]) { g.beginPath(); g.arc(s * ex, ey + r * .08, r * .2, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    g.beginPath(); g.moveTo(-r * .55, r * .22); g.quadraticCurveTo(0, r * .3, r * .55, r * .22); g.quadraticCurveTo(r * .35, r * .95, 0, r * .92); g.quadraticCurveTo(-r * .35, r * .95, -r * .55, r * .22); g.fill();
+    g.fillStyle = '#ff5a6a'; g.beginPath(); g.ellipse(0, r * .72, r * .2, r * .12, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,90,90,.45)'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * .66, r * .2, r * .13, 0, 7); g.fill(); } }
+  if (type === 'quiet') { for (const s of [-1, 1]) { g.beginPath(); g.arc(s * ex, ey - r * .05, r * .17, Math.PI * .15, Math.PI * .85); g.stroke(); }
+    g.lineWidth = r * .08; g.beginPath(); g.moveTo(-r * .18, r * .52); g.lineTo(r * .18, r * .52); g.stroke(); }
+  if (type === 'work') { for (const s of [-1, 1]) { g.beginPath(); g.arc(s * ex, ey, r * .13, 0, 7); g.fill(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-r * .62, r * .3); g.lineTo(r * .62, r * .3); g.quadraticCurveTo(r * .5, r * .62, 0, r * .64); g.quadraticCurveTo(-r * .5, r * .62, -r * .62, r * .3); g.fill(); g.lineWidth = r * .06; g.stroke();
+    g.lineWidth = r * .035; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * r * .16, r * .32); g.lineTo(i * r * .16, r * .6); g.stroke(); } g.beginPath(); g.moveTo(-r * .6, r * .44); g.lineTo(r * .6, r * .44); g.stroke(); }
+  if (type === 'online') { for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * ex, ey, r * .13, r * .19, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(s * ex - r * .04, ey - r * .07, r * .05, 0, 7); g.fill(); g.fillStyle = ink; g.lineWidth = r * .05; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(s * (ex + r * .04 * (k - 1)), ey - r * .18); g.lineTo(s * (ex + r * .1 * (k - 1)), ey - r * .32); g.stroke(); } }
+    g.lineWidth = r * .1; g.beginPath(); g.moveTo(-r * .5, r * .3); g.quadraticCurveTo(0, r * .85, r * .5, r * .3); g.stroke();
+    g.globalCompositeOperation = 'lighter'; const tw = .5 + .5 * Math.sin(t * 7); g.fillStyle = `rgba(255,255,255,${.6 * tw})`; g.beginPath(); g.moveTo(r * .55, -r * .75); g.lineTo(r * .6, -r * .58); g.lineTo(r * .77, -r * .53); g.lineTo(r * .6, -r * .48); g.lineTo(r * .55, -r * .3); g.lineTo(r * .5, -r * .48); g.lineTo(r * .33, -r * .53); g.lineTo(r * .5, -r * .58); g.fill(); }
+  g.restore();
+}
+function headAt(x, y, s, p, face = 1) { const flip = face < -.3 ? -1 : 1; return [x + (p.h[0] * flip + face * 5) * s, y + p.h[1] * s]; }
+function handAt(x, y, s, p, k, face = 1) { const flip = face < -.3 ? -1 : 1; return [x + p[k][0] * flip * s, y + p[k][1] * s]; }
+function stack(x, y, n, s, t) { for (let j = 0; j < n; j++) mask(x + Math.sin(j * 1.7) * 10 * s, y - j * 7 * s, 16 * s, MT[j % 4], 1, (rnd(j) - .5) * .7, t); }
+function tie(x, y, s, p, face = 1) { const [nx, ny] = handAt(x, y, s, p, 'n', face); g.save(); g.fillStyle = '#3a6cff'; g.shadowColor = '#3a6cff'; g.shadowBlur = 14; g.translate(nx, ny + 6 * s); g.scale(s, s); g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.lineTo(6, 30); g.lineTo(0, 38); g.lineTo(-6, 30); g.fill(); g.restore(); }
+// progressive hand-drawn face on a blank head (local fig3 units)
+function drawFace(x, y, s, p, t) {
+  const [fx, fy] = [p.h[0] + 5, p.h[1]], ex = 7.5, ey = fy - 2, ink = '#0b0b10';
+  const e1 = cl((t - EYE1) / .3), e2 = cl((t - EYE2) / .3), sk = cl((t - SMILE) / .7);
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round';
+  for (const [cx, k] of [[fx - ex, e1], [fx + ex, e2]]) if (k > 0) { g.save(); g.translate(cx, ey); g.scale(backOut(k), backOut(k)); g.beginPath(); g.ellipse(0, 0, 2.7, 3.8, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-.9, -1.7, .95, 0, 7); g.fill(); g.restore(); }
+  let pen = null;
+  if (sk > 0) { const my = fy + 9; g.lineWidth = 2.4; g.beginPath(); const N = 24; for (let j = 0; j <= N * sk; j++) { const u = j / N, qx = (1 - u) * (1 - u) * (fx - 5) + 2 * (1 - u) * u * fx + u * u * (fx + 5), qy = (1 - u) * (1 - u) * (my - 1) + 2 * (1 - u) * u * (my + 4) + u * u * (my - 1); j ? g.lineTo(qx, qy) : g.moveTo(qx, qy); pen = [qx, qy]; } g.stroke(); }
+  g.restore();
+  if (t > EYE1 - .4 && t < EYE1 + .15) pen = [fx - ex, ey]; else if (t >= EYE1 + .15 && t < EYE2 + .15) pen = [fx + ex, ey]; else if (t >= SMILE + .7 || t < EYE1 - .4) pen = null; else if (t >= EYE2 + .15 && t < SMILE) pen = [fx - 5, fy + 8];
+  return pen;
+}
+function people(list, t) { for (const q of list) { if (q.a <= 0) continue; fig3(q.x, GY5, q.s || 1.85, q.p, { color: '#8a8ea0', glow: 'rgba(160,170,200,.4)', mood: q.mood, face: q.face ?? -1, t, alpha: q.a, hair: q.hair, shadow: true, reflect: true, blink: (t + q.x) % 3.3 < .12, talk: q.talk }); } }
+const LAUGH = { ...P.stand, h: [6, -168], n: [2, -148], le: [18, -112], re: [24, -110], lh: [10, -96], rh: [16, -92] };
+const BOW = { ...P.stand, h: [12, -158], n: [5, -144], le: [-6, -110], re: [10, -110], lh: [4, -86], rh: [12, -86] };
+const STIFF = { ...P.stand, le: [-16, -114], re: [16, -114], lh: [-16, -80], rh: [16, -80] };
+const PHONE = { ...P.stand, re: [20, -118], rh: [30, -140] };
+const WAVE = { ...P.stand, re: [22, -150], rh: [30, -186] };
+const KNEEL = { h: [16, -122], n: [10, -102], hip: [-8, -50], le: [12, -70], re: [18, -68], lh: [22, -42], rh: [28, -40], lk: [26, -36], rk: [-20, -14], lf: [22, 0], rf: [-50, 0] };
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i], END = ST[10] + VO[10] + .6;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const inRoom = (i === 5 && t >= ROOM) || (i >= 6 && i <= 8);
+  let hx = 1850, pose = idle2(t), mood = 'neutral', face = 1, look = [0, 0], dim = false, mk = null, mka = 1, z = 1.2, cx = 1850, cy = GY5 - 300, warm = -.04, leak = 0, aur = 0, nStack = 0, acc = null;
+  const op = [0, 0, 0, 0], lab = [1, 1, 1, 1]; let gop = 0; let crowd = [];
+  if (!inRoom) {
+    if (i === 0) { hx = 1850; mk = MT[Math.floor(t / .38) % 4]; pose = idle2(t); z = lerp(1.35, 1.6, sm(k / 2.8)); cx = 1860; cy = GY5 - 300; op.fill(.25); }
+    if (i === 1) { const j = 0; op[j] = eout(cl(k / .5)); hx = DX[j] - 150; mk = 'party'; const b = Math.abs(Math.sin(t * 9)); pose = mix(LAUGH, idle2(t), .3); pose = { ...pose, h: [pose.h[0] + 4 * b, pose.h[1] + 4 * b] }; z = lerp(1.2, 1.38, sm(k / 4)); cx = DX[j] + 60; cy = GY5 - 290;
+      crowd = [{ x: DX[j] + 130, p: k > 2.6 ? idle2(t + 1) : LAUGH, mood: k > 2.6 ? 'neutral' : 'happy', hair: 'spike' }, { x: DX[j] + 260, p: k > 2.9 ? idle2(t + 2) : LAUGH, mood: k > 2.9 ? 'neutral' : 'happy', hair: 'long' }]; }
+    if (i === 2) { const j = 1; op[j] = eout(cl(k / .5)); hx = DX[j] - 150; mk = 'quiet'; pose = mix(idle2(t, .5), BOW, .9); z = lerp(1.38, 1.25, sm(k / 4)); cx = DX[j] + 60; cy = GY5 - 300;
+      crowd = [{ x: DX[j] + 140, s: 2.05, p: mix(idle2(t + 1), { ...P.stand, re: [26, -130], rh: [40, -150] }, cl((k - .5) / .4) * (k < 3.4 ? 1 : 0)), mood: 'calm', talk: k > .6 && k < 1.6 ? t : 0, hair: 'bun' }, { x: DX[j] + 270, s: 2.1, p: idle2(t + 2), mood: 'neutral' }]; }
+    if (i === 3) { const on = t >= ONLINE, j = on ? 3 : 2, kk = on ? t - ONLINE : k; op[j] = eout(cl(kk / .4)); hx = DX[j] - 150; mk = on ? 'online' : 'work'; pose = on ? mix(idle2(t), PHONE, cl(kk / .3)) : STIFF; z = lerp(1.3, 1.42, sm(kk / 2.5)); cx = DX[j] + 60; cy = GY5 - 300;
+      crowd = on ? [{ x: DX[j] + 120, s: 1.6, p: PHONE, mood: 'happy' }, { x: DX[j] + 230, s: 1.6, p: PHONE, mood: 'smile', hair: 'long' }, { x: DX[j] + 330, s: 1.6, p: PHONE, mood: 'happy', hair: 'spike' }] : [{ x: DX[j] + 150, s: 2.0, p: STIFF, mood: 'neutral' }, { x: DX[j] + 280, s: 2.0, p: idle2(t + 4, .3), mood: 'neutral' }]; }
+    if (i === 4) { const wk = cl(k / (VO[4] + .2)); hx = lerp(DX[0] - 200, DX[3] + 260, wk); pose = gait(k * 15, .55); face = 1; const iv = lerp(.32, .09, wk); mk = MT[Math.floor(k / iv) % 4]; nStack = Math.min(12, Math.floor(wk * 13)); z = 1.15; cx = hx + 120; cy = GY5 - 320;
+      for (let j = 0; j < 4; j++) { const d = Math.abs(hx - DX[j]); op[j] = cl(1 - d / 420); } impact(t, ST[4] + VO[4] * .5, 8, .3); }
+    if (i === 5) { const wk = cl(k / 1.6); hx = lerp(DX[3] + 260, GX - 210, sm(wk)); pose = wk < 1 ? gait(k * 9, .2) : mix(idle2(t), { ...P.stand, re: [26, -128], rh: [50, -130] }, cl((k - 1.6) / .3)); mk = 'online'; nStack = 12; gop = eout(cl((k - 1.7) / .5)); z = lerp(1.0, 1.35, sm(k / 2.4)); cx = lerp(hx + 200, GX - 60, sm(k / 2)); cy = GY5 - 330; warm = -.1; }
+    if (i === 9) { const wk = cl((k - .2) / (VO[9] + .2)); hx = lerp(DX[3] + 330, DX[0] - 260, wk); pose = gait(k * 13, .42); face = -1; mood = 'smile'; acc = '#ff3b2f'; z = 1.12; cx = hx - 140; cy = GY5 - 410; warm = .06; for (let j = 0; j < 4; j++) op[j] = .6;
+      const react = (x) => cl((hx - (x - 60)) / -120); // 0 → 1 as he passes
+      const LEAVE = [true, false, true, false], cr = [];
+      for (let j = 0; j < 4; j++) { const xs = [DX[j] + 130, DX[j] + 250]; xs.forEach((x, n) => { const r = react(x); const leaves = n === 0 ? LEAVE[j] : (j === 3); if (leaves) { cr.push({ x: x + r * 160, p: r > 0 ? gait(t * 8 + n, 0) : idle2(t + x), face: r > 0 ? 1 : -1, mood: 'neutral', a: 1 - r, s: j === 3 ? 1.6 : 1.9 }); } else { cr.push({ x, p: r > .3 ? mix(idle2(t + x), WAVE, cl((r - .3) * 3)) : idle2(t + x), mood: r > .2 ? 'happy' : 'neutral', s: j === 3 ? 1.6 : 1.9, hair: ['spike', 'bun', 'long', 'tuft'][j] }); } }); }
+      crowd = cr; }
+    if (i === 10) { hx = 1850; pose = idle2(t); mood = k > .5 ? 'happy' : 'smile'; acc = '#ff3b2f'; z = lerp(1.25, 1.1, sm(k / 4)); cx = 1880; cy = GY5 - 330; warm = .12; leak = .35; aur = .35; op.fill(.8);
+      crowd = [{ x: 1580, p: WAVE, mood: 'happy', face: 1, hair: 'spike' }, { x: 2120, p: idle2(t + 3), mood: 'happy', hair: 'bun' }, { x: 2270, p: idle2(t + 5), mood: 'smile', s: 1.7, hair: 'long' }]; }
+    if (i === 6 || i === 7 || i === 8) { }
+    impact(t, ONLINE, 6, .25);
+    cam5(t, { z, x: cx, y: cy, drift: 1 });
+    corridor(t, i >= 9 ? 1 : 0);
+    for (let j = 0; j < 4; j++) door(DX[j], DL[j], DC[j], op[j], lab[j], t);
+    door(GX, '', '#cfe0ff', gop, 0, t, 1.1);
+    if (i === 3 && t >= ONLINE) { g.save(); g.globalCompositeOperation = 'lighter'; for (let n = 0; n < 22; n++) { const ph = ((t - ONLINE) * .7 + rnd(n)) % 1; g.globalAlpha = Math.sin(Math.PI * ph) * cl((t - ONLINE) / .3); g.fillStyle = n % 3 ? '#ff4f8a' : '#ffd27a'; heart(DX[3] - 250 + rnd(n + 2) * 700, GY5 - 200 - ph * 700, 14 + rnd(n) * 12); } g.restore(); }
+    people(crowd, t);
+    const hp = headAt(hx, GY5, HS, pose, face);
+    if (aur > 0) aura(hx, GY5, HS, t, aur, '255,215,140');
+    if (i === 4) afterimages((tt, al, cc) => { const kk = tt - ST[4], wk = cl(kk / (VO[4] + .2)); fig3(lerp(DX[0] - 200, DX[3] + 260, wk), GY5, HS, gait(kk * 15, .55), { color: cc, glow: cc, alpha: al * .6, shadow: false, dim: true }); }, t, 3, .05, '200,190,255');
+    fig3(hx, GY5, HS, pose, { ...HERO, mood, face, look, t, dim: !!mk || dim, accent: acc || undefined, wind: i === 9 ? .8 : .2, shadow: true, reflect: true, blink: (t % 3.1) < .12 });
+    if (mk) { const sw = i === 0 || i === 4 ? cl(((t % (i === 0 ? .38 : 1)) ) / .08) : 1; mask(hp[0] + 4 * HS, hp[1], 22 * HS * 1.08, mk, 1, 0, t); if (i === 0 || i === 4) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - sw) * .45; g.fillStyle = '#fff'; g.beginPath(); g.arc(hp[0], hp[1], 70, 0, 7); g.fill(); g.restore(); } }
+    if (mk === 'work') tie(hx, GY5, HS, pose, face);
+    if (nStack > 0) { const lh = handAt(hx, GY5, HS, pose, 'lh', face); stack(lh[0], lh[1] + 10, nStack, HS * .75, t); }
+    if (i === 1) { g.save(); g.font = '900 54px Mont'; g.textAlign = 'center'; for (let n = 0; n < 3; n++) { const ph = ((k * .9 + n / 3) % 1); g.globalAlpha = Math.sin(Math.PI * ph) * .9; g.fillStyle = '#ffb43a'; g.shadowColor = '#ffb43a'; g.shadowBlur = 18; g.fillText('HA', hp[0] + (n - 1) * 90 + Math.sin(ph * 6) * 12, hp[1] - 90 - ph * 160); } g.restore(); }
+    bokeh5(t, .35, i >= 9 ? '255,210,150' : '200,190,255', 14, .5);
+    g.restore();
+  } else {
+    // ===== the mirror room =====
+    const MX = 1500; let rx = MX - 330, rp = idle2(t); mood = 'neutral'; let refMask = null, refDim = false, fallK = -1;
+    if (i === 5) { const kk = t - ROOM; hx = lerp(MX - 620, rx, sm(cl(kk / 1.4))); pose = kk < 1.4 ? gait(kk * 8, 0) : idle2(t); mk = 'online'; nStack = 12; z = lerp(.9, 1.0, sm(kk / 2)); cx = MX - 160; cy = GY5 - 330; }
+    if (i === 6) { hx = rx; nStack = 12; const off = cl((t - TOFF) / .6); const UP = { ...P.stand, re: [28, -150], rh: [34, -168] }; pose = off < 1 ? mix(idle2(t), UP, sm(cl((t - TOFF + .3) / .3))) : mix(UP, idle2(t), sm(cl((t - TOFF - .6) / .4))); mk = off < 1 ? 'online' : null; dim = true; mood = 'shock';
+      const c1 = cl((t - NOFACE + .2) / .8); z = lerp(1.1, 2.6, sm(c1)); cx = lerp(MX - 160, MX + 2, sm(c1)); cy = lerp(GY5 - 330, GY5 - 40 - MH / 2 - 120, sm(c1)); impact(t, NOFACE + .1, 12, .4); }
+    if (i === 7) { hx = rx; dim = true; const kk = cl((k - .2) / .6); pose = mix(idle2(t), KNEEL, sm(kk)); fallK = t - DROP; z = lerp(1.25, 1.05, sm(k / 4)); cx = MX - 200; cy = GY5 - 300; warm = -.12; }
+    if (i === 8) { hx = rx; dim = true; const P0 = mix(KNEEL, idle2(t), sm(cl(k / 1.2))); pose = P0; const c1 = cl((k - .6) / 1.0), back = cl((t - SMILE - .9) / 1.2); z = lerp(1.05, 2.9, sm(c1)) - 1.4 * sm(back); cx = lerp(MX - 200, hx + 10, sm(c1)) + 120 * sm(back); cy = lerp(GY5 - 300, GY5 - 172 * HS + 20, sm(c1)) + 150 * sm(back); warm = lerp(-.1, .06, cl(k / 5)); if (t > SMILE + .5) acc = '#ff3b2f'; aur = .5 * cl((t - SMILE - .3) / .6); }
+    cam5(t, { z, x: cx, y: cy, drift: 1 });
+    mirrorRoom(t, MX, cl((t - ROOM) / .8));
+    const hp = headAt(hx, GY5, HS, pose, 1);
+    // reflection: facing left, inside the mirror
+    mirrorFrame(MX, () => { const rS = HS * .82, rX = MX + 20, rY = GY5 - 70; const rPose = pose; g.save(); g.globalAlpha = .85;
+      fig3(rX, rY, rS, rPose, { ...HERO, face: -1, mood: 'shock', dim: true, color: '#cfdcff', glow: 'rgba(150,180,255,.6)', shadow: false, accent: acc || undefined, t });
+      const rh = headAt(rX, rY, rS, rPose, -1);
+      if (mk) mask(rh[0] - 4 * rS, rh[1], 22 * rS * 1.08, mk, 1, 0, t, -1);
+      if (i === 8) { const sp = drawFace(rX, rY, rS, { ...rPose, h: [-rPose.h[0] - 10, rPose.h[1]] }, t); }
+      if (i === 6 && t > NOFACE - .3) { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(rh[0], rh[1], 5, rh[0], rh[1], 120); rg.addColorStop(0, `rgba(200,220,255,${.35 * cl((t - NOFACE + .3) / .5)})`); rg.addColorStop(1, 'rgba(200,220,255,0)'); g.fillStyle = rg; g.fillRect(rh[0] - 130, rh[1] - 130, 260, 260); }
+      g.restore(); });
+    if (aur > 0) aura(hx, GY5, HS, t, aur, '255,215,140');
+    let drawP = pose;
+    if (i === 8) { const pen = drawFace(-9999, -9999, 1, pose, t); if (pen) { drawP = { ...pose, re: [pen[0] + 14, pen[1] + 34], rh: [pen[0] + 4, pen[1] + 6] }; } }
+    fig3(hx, GY5, HS, drawP, { ...HERO, mood, face: 1, t, dim: true, accent: acc || undefined, wind: .2, shadow: true, reflect: true });
+    if (i === 8) { const pen = drawFace(hx, GY5, HS, pose, t); if (pen) { const px = hx + pen[0] * HS, py = GY5 + pen[1] * HS; g.save(); g.globalCompositeOperation = 'lighter'; const pg = g.createRadialGradient(px, py, 1, px, py, 26); pg.addColorStop(0, 'rgba(255,240,200,.9)'); pg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = pg; g.fillRect(px - 30, py - 30, 60, 60); g.restore(); } }
+    if (mk) { const off = i === 6 ? cl((t - TOFF) / .6) : 0; const rh = handAt(hx, GY5, HS, pose, 'rh', 1); const mx = lerp(hp[0] + 4 * HS, rh[0] + 30, sm(off)), my = lerp(hp[1], rh[1] - 10, sm(off)); mask(mx, my, 22 * HS * 1.08 * lerp(1, .8, off), mk, 1, off * .5, t); }
+    if (i === 6 && t >= TOFF + .6) { const rh = handAt(hx, GY5, HS, pose, 'rh', 1); mask(rh[0] + 24, rh[1] - 6, 22 * HS * .86, 'online', 1, .5, t); }
+    if (nStack > 0 && i !== 7) { const lh = handAt(hx, GY5, HS, pose, 'lh', 1); stack(lh[0], lh[1], nStack, HS * .9, t); }
+    if (i === 7) { // the masks fall and shatter
+      const lh = handAt(hx, GY5, HS, pose, 'lh', 1);
+      for (let j = 0; j < 13; j++) { const tj = fallK - j * .06; const typ = MT[j % 4]; if (tj < 0) { mask(lh[0] + Math.sin(j * 1.7) * 10 * HS, lh[1] - j * 7 * HS, 16 * HS, typ, 1, (rnd(j) - .5) * .7, t); continue; }
+        const y0 = lh[1] - j * 7 * HS, fallT = Math.sqrt(Math.max(1, (GY5 - 20 - y0)) / 1600); if (tj < fallT) { mask(lh[0] + (rnd(j + 3) - .5) * 200 * tj, y0 + 1600 * tj * tj, 16 * HS, typ, 1, tj * (rnd(j) - .5) * 14, t); }
+        else { const bx = lh[0] + (rnd(j + 3) - .5) * 200 * fallT; shards(bx, GY5 - 20, DROP + j * .06 + fallT, t, 10, DC[j % 4]); g.save(); g.globalAlpha = .5; g.fillStyle = DC[j % 4]; for (let q = 0; q < 4; q++) { g.beginPath(); g.ellipse(bx + (rnd(j * 7 + q) - .5) * 120, GY5 + 6, 10, 3, 0, 0, 7); g.fill(); } g.restore(); } }
+      impact(t, DROP + .45, 10, .4); }
+    bokeh5(t, .25, '180,200,255', 12, .3);
+    g.restore();
+  }
+  // ---- motion graphics (screen space) ----
+  if (i === 0) { strip5('ONE MAN. FOUR FACES.', t, .5, { y: 1690, size: 64, dur: 2.4 }); }
+  if (i === 1) strip5('FRIENDS: THE LOUD ONE', t, ST[1] + .6, { y: 1700, col: '#ffb43a', fg: '#111', size: 56, dur: 3.6 });
+  if (i === 2) { strip5('"YES."', t, wAt(2, 'yes'), { y: 1560, col: '#2a3550', size: 60, dur: 3.4, from: 1 }); strip5('"OF COURSE."', t, wAt(2, 'course') - .2, { y: 1660, col: '#2a3550', size: 60, dur: 2.6 }); strip5('"NO PROBLEM."', t, wAt(2, 'problem') - .2, { y: 1760, col: '#8fc3ff', fg: '#111', size: 60, dur: 1.8, from: 1 }); }
+  if (i === 3 && t < ONLINE) strip5('WORK: PERFECT SMILE', t, ST[3] + .3, { y: 1700, col: '#d9dbe6', fg: '#111', size: 56, dur: ONLINE - ST[3] - .3 });
+  if (i === 3 && t >= ONLINE) counter5(t, ONLINE + .2, 0, 12408, 1.4, { y: 1720, size: 120, col: '#ff6fb1', suffix: ' ♥' });
+  if (i === 4) { g.save(); g.textAlign = 'center'; g.font = '900 44px Mont'; g.fillStyle = '#bbb'; g.fillText('FACES', W / 2, 1610); g.font = '900 170px Mont'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(255,255,255,.6)'; g.shadowBlur = 28; g.textBaseline = 'middle'; g.fillText(String(Math.max(4, nStack)), W / 2, 1740); g.restore(); }
+  if (i === 6) slam5('NO FACE.', t, NOFACE + .1, { y: 1640, size: 160, dur: 2.6, out: .3 });
+  if (i === 7) strip5('EVERYONE… AND NO ONE', t, ST[7] + 1.2, { y: 1700, size: 58, dur: 3.0 });
+  if (i === 8 && t > SMILE + .2) slam5('YOU.', t, SMILE + .5, { y: 1660, size: 170, dur: 1.6, out: .3, accent: '#ffd27a' });
+  if (i === 9) strip5('SAME FACE. EVERY DOOR.', t, ST[9] + .5, { y: 1720, col: '#ff3b2f', size: 56, dur: 3.4 });
+  if (i === 10 && t < END) { slam5('SAME FACE.', t, ST[10] + .4, { y: 1600, size: 150, dur: 3.0, out: .3, accent: '#ffd27a' }); }
+  whip(t, ST[1], .3, 1); whip(t, ST[2], .3, 1); whip(t, ST[3], .3, 1); whip(t, ONLINE, .25, 1); zoomBlur(t, ST[4], .4, .08); zoomBlur(t, ROOM, .5, .14); zoomBlur(t, NOFACE + .1, .4, .1); zoomBlur(t, DROP + .45, .35, .08); whip(t, ST[9], .35, -1); zoomBlur(t, ST[10], .4, .08);
+  if (t > ROOM - .35 && t < ROOM + .1) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(230,240,255,${1 - Math.abs(t - ROOM + .12) / .25})`; g.fillRect(0, 0, W, H); g.restore(); }
+  film(t, { vig: inRoom ? .75 : .6, grain: .07, leak, leakCol: '255,200,120', warm, bloom: .28 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  iris(t, 0, .6, 540, 1000);
+  finish(t);
+}
+</script></body></html>

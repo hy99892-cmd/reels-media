@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_32 — "Easy isn't free" (motivational): a 3-second impossible jump onto a pillar, the crowd calls it easy; rewind 3,000 nights of falling; the clean jump; the ghosts of every fall.
+CAPY = 400; GY5 = 1450;
+const S = 1.75, PX = 660, PW = 84, PT = GY5 - 330, X0 = 170, XT = 470, GOLD2 = '#ffd27a';
+const SPOK = TL.cap.map(c => c[2]);
+const LINESP = ["Three seconds. One impossible jump.", "And the crowd says: he makes it look easy.", "Now rewind. Three thousand nights back.", "Night one. He jumps, and falls.", "Night one hundred. Rain. Nobody watching. He falls again.", "His friends were sleeping. He was falling. Again, and again, and again.", "Night two thousand. He lands. Barely.", "Night three thousand. Clean.", "Then one day, people finally watched. And they called it easy.", "It looks easy, because he paid for it years ago.", "Stop envying the result. Start paying the price."];
+function wAt(i, word) { const s = LINESP[i]; const p = Math.max(0, s.toLowerCase().indexOf(word.toLowerCase())); return ST[i] + VO[i] * (p / s.length); }
+const END = ST[10] + VO[10] + .7;
+const CROWD = []; for (let j = 0; j < 7; j++) CROWD.push({ x: 810 + j * 34 + (rnd(j) - .5) * 14, s: 1.15 + rnd(j + 4) * .2, ph: rnd(j + 2) * 6, hair: ['tuft', 'spike', 'bun', 'long', null, 'spike', 'bun'][j] });
+const CLAPP = ph => { const c = Math.abs(Math.sin(ph)); return { ...P.stand, le: [-22, -112], re: [22, -112], lh: [lerp(-4, -26, c), -120], rh: [lerp(4, 26, c), -120] }; };
+const FLAIL = t => ({ ...P.stand, h: [Math.sin(t * 9) * 8, -170], le: [-34, -140 + Math.sin(t * 12) * 20], lh: [-64, -170 + Math.sin(t * 12) * 40], re: [34, -140 - Math.sin(t * 12) * 20], rh: [64, -170 - Math.sin(t * 12) * 40], lf: [-10, 0], rf: [10, 0], lk: [-8, -41], rk: [8, -41] });
+// one jump attempt, k 0..1 -> {x, y, pose, rot, air, contact}
+function J(k, mode) {
+  const tx = mode === 'fail' ? PX - PW / 2 - 34 : PX, ty = mode === 'fail' ? GY5 - 175 : PT, hh = mode === 'fail' ? 110 : 250;
+  if (k < .3) { const u = k / .3; return { x: lerp(X0, XT, u * (2 - u) * .5 + u * .5), y: GY5, pose: gait(k * 42, cl(u * 1.6)), rot: 0, air: 0 }; }
+  if (k < .36) return { x: XT, y: GY5, pose: mix(K.crouch, gait(0, 1), 0) , rot: 0, air: 0 };
+  if (k < .76) { const a = (k - .36) / .4; const x = lerp(XT, tx, a), y = lerp(GY5, ty, a) - Math.sin(Math.PI * a) * hh;
+    const pose = track([[0, K.launch], [.25, K.tuck], [.75, K.tuck], [1, mode === 'fail' ? K.fly : K.launch]], a);
+    const rot = mode === 'fail' ? sm(cl((a - .2) / .8)) * Math.PI * 1.25 : sm(cl((a - .15) / .7)) * Math.PI * 2; return { x, y, pose, rot, air: 1 }; }
+  if (mode === 'fail') { const u = (k - .76) / .14; if (u < 1) return { x: lerp(tx, tx - 120, u), y: lerp(ty, GY5, u * u), pose: mix(K.fly, P.lie, u), rot: Math.PI * 1.25 * (1 - u) + 0, air: 1, contact: 1 }; return { x: tx - 120, y: GY5, pose: P.lie, rot: 0, air: 0, down: 1 }; }
+  const u = (k - .76) / .24; let pose = u < .35 ? K.heroLand : mix(K.heroLand, P.stand, sm((u - .35) / .65));
+  if (mode === 'wobble') { pose = u < .25 ? K.heroLand : FLAIL(k * 6); }
+  return { x: PX, y: PT, pose, rot: 0, air: 0, top: 1 };
+}
+function drawHero(st, o = {}) { const hip = 90 * S; g.save(); g.translate(st.x, st.y - hip); g.rotate(st.rot || 0); fig3(0, hip, S, st.pose, { face: 1, t: o.t, hair: 'tuft', accent: '#ff3b2f', shadow: !st.air, mood: o.mood || 'determined', blink: (o.t % 3.1) < .1, glow: o.glow, color: o.color, alpha: o.alpha, look: [1, -1], wind: o.wind }); g.restore(); }
+function pillar(a = 1, gold = 0) { g.save(); g.globalAlpha *= a; const gr = g.createLinearGradient(PX - PW / 2, 0, PX + PW / 2, 0); gr.addColorStop(0, '#15161f'); gr.addColorStop(.5, '#272a38'); gr.addColorStop(1, '#101118'); g.fillStyle = gr; g.fillRect(PX - PW / 2, PT, PW, GY5 - PT);
+  g.strokeStyle = 'rgba(160,175,240,.18)'; g.lineWidth = 2; for (let y = PT + 40; y < GY5; y += 46) { g.beginPath(); g.moveTo(PX - PW / 2, y); g.lineTo(PX + PW / 2, y); g.stroke(); }
+  g.shadowBlur = 18; g.shadowColor = gold ? 'rgba(255,200,110,.9)' : 'rgba(150,180,255,.7)'; g.strokeStyle = gold ? `rgba(255,210,130,${.5 + .4 * gold})` : 'rgba(170,190,255,.55)'; g.lineWidth = 4; g.beginPath(); g.moveTo(PX - PW / 2 - 8, PT); g.lineTo(PX + PW / 2 + 8, PT); g.stroke();
+  g.lineWidth = 2.5; g.beginPath(); g.moveTo(PX - PW / 2, PT); g.lineTo(PX - PW / 2, GY5); g.moveTo(PX + PW / 2, PT); g.lineTo(PX + PW / 2, GY5); g.stroke(); g.restore(); }
+function pages(t, t0, a = 1) { if (a <= 0) return; g.save(); for (let q = 0; q < 16; q++) { const ph = ((t - t0) * (.7 + rnd(q) * .6) + rnd(q + 3)) % 1, x = W + 120 - ph * (W + 300), y = 720 + rnd(q + 7) * 760 + Math.sin(ph * 9 + q) * 40; g.save(); g.globalAlpha = a * Math.sin(ph * Math.PI) * .85; g.translate(x, y); g.rotate(Math.sin(ph * 6 + q) * .8); g.fillStyle = '#e8e6df'; rrect(-34, -40, 68, 80, 6); g.fill(); g.fillStyle = '#ff3b2f'; g.fillRect(-34, -40, 68, 16); g.fillStyle = '#222'; g.font = '900 30px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(1 + Math.floor(rnd(q + Math.floor(t * 3)) * 30)), 0, 10); g.restore(); } g.restore(); }
+function vhs(t, a) { if (a <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let b = 0; b < 5; b++) { const y = ((rnd(b + Math.floor(t * 12)) * H) | 0), h = 20 + rnd(b + 9) * 60, dx = (rnd(b + Math.floor(t * 20)) - .5) * 70 * a; g.drawImage(c, 0, y, W, h, dx, y, W, h); }
+  g.globalAlpha = .1 * a; g.fillStyle = '#000'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+  g.globalAlpha = .18 * a; g.globalCompositeOperation = 'color'; g.fillStyle = '#4a6aa0'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = a * (Math.floor(t * 3) % 2 ? 1 : .55); g.font = '900 70px Mont'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.shadowColor = '#7fd0ff'; g.shadowBlur = 16; g.fillText('◀◀ REWIND', 60, 1580); g.restore(); }
+function label(txt, t, at, y = 1680, col = '#c8ccdc', size = 80) { if (t < at) return; const k = cl((t - at) / .25); g.save(); g.globalAlpha = k; g.font = `900 ${size}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 20; g.fillText(txt, W / 2, y + (1 - k) * 20); g.restore(); }
+function bubble(txt, x, y, t, at, dur = 2) { const k = (t - at) / dur; if (k < 0 || k > 1) return; const e = backOut(cl(k / .15)), o = k > .85 ? (1 - k) / .15 : 1; g.save(); g.globalAlpha = o; g.translate(x, y); g.scale(e, e); g.font = '900 44px Mont'; const w = g.measureText(txt).width + 50; g.fillStyle = 'rgba(20,22,32,.92)'; g.strokeStyle = '#c8ccdc'; g.lineWidth = 4; rrect(-w / 2, -44, w, 88, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(10, 44); g.lineTo(30, 84); g.lineTo(-20, 44); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 2); g.restore(); }
+function crowdDraw(t, mode, a = 1) { if (a <= 0) return; CROWD.forEach((c, j) => { let pose = idle2(t + c.ph), mood = 'neutral'; if (mode === 'clap') { pose = CLAPP(t * 9 + c.ph); mood = 'happy'; } if (mode === 'wow') { pose = { ...idle2(t + c.ph), lh: [-10, -150], rh: [10, -150], le: [-24, -120], re: [24, -120] }; mood = 'shock'; }
+  fig3(c.x, GY5, c.s, pose, { color: '#8a8ea0', glow: 'rgba(140,150,190,.45)', mood, face: -1, t, hair: c.hair, alpha: a, blink: ((t + c.ph) % 3.4) < .1 }); }); }
+function flashW(t, at, dur = .25, a = .8, col = '255,255,255') { const k = (t - at) / dur; if (k < 0 || k > 1) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(${col},${a * (1 - k)})`; g.fillRect(0, 0, W, H); g.restore(); }
+const JD = 2.5, J0 = 0.15, J8 = ST[8] + .2;
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = Math.max(0, t - ST[i]);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const present = i <= 1 || i >= 8, night = !present;
+  let hs = null, mood = 'determined', z = 1, cx = 560, cy = 1030, warm = 0, leak = 0, gold = 0, crowdMode = 'idle', crowdA = present ? 1 : 0, failDust = [];
+  // ---- hero state per scene ----
+  if (i <= 1) { const kk = cl((t - J0) / JD); hs = J(kk, 'clean'); if (kk >= 1) hs.pose = mix(P.stand, idle2(t), 1); mood = hs.air ? 'determined' : (kk > .8 ? 'smile' : 'determined'); z = lerp(1.06, 1.16, sm(t / 6)); cx = lerp(500, 620, sm(cl(t / 3))); if (i === 1) { crowdMode = 'clap'; z = lerp(1.16, 1.26, sm(k / 3)); cx = lerp(620, 700, sm(k / 3)); } else if (kk > .8) crowdMode = 'wow'; }
+  if (i === 2) { const kk = 1 - ((k * 1.5) % 1); hs = J(kk, 'clean'); crowdA = 1 - cl(k / 1.5); mood = 'determined'; z = 1.12; }
+  if (i === 3) { const kk = cl((t - ST[3] - .05) / 2.0); hs = J(kk, 'fail'); mood = hs.down ? 'tired' : (hs.contact ? 'shock' : 'determined'); z = lerp(1.08, 1.18, sm(k / 3)); if (hs.contact || hs.down) failDust.push(cl((t - ST[3] - .05 - 2.0 * .9) / .8)); }
+  if (i === 4 || i === 5) { const cyc = i === 4 ? 2.0 : 1.35, kk = (k % cyc) / cyc; hs = J(kk, 'fail'); mood = hs.down ? 'tired' : (hs.contact ? 'shock' : 'determined'); z = i === 4 ? 1.12 : lerp(1.1, 1.02, sm(k / 4)); failDust.push(cl((kk - .9) * cyc / .6)); }
+  if (i === 6) { const kk = cl((t - ST[6] - .05) / 2.2); hs = J(kk, 'wobble'); if (kk >= 1) hs.pose = FLAIL(t * .3 + 6); mood = kk > .8 ? 'shock' : 'determined'; z = lerp(1.1, 1.22, sm(k / 2.6)); cx = 600; }
+  if (i === 7) { const kk = cl((t - ST[7] - .05) / 2.0); hs = J(kk, 'clean'); if (kk >= 1) hs.pose = mix(P.stand, idle2(t), 1); mood = kk > .85 ? 'smile' : 'determined'; gold = cl((kk - .76) / .1); z = lerp(1.08, 1.2, sm(k / 2.8)); cx = 600; }
+  if (i === 8) { const kk = cl((t - J8) / 2.3); hs = J(kk, 'clean'); if (kk >= 1) hs.pose = idle2(t); crowdMode = kk > .8 ? 'clap' : 'idle'; mood = kk > .9 ? 'calm' : 'determined'; z = 1.1; cx = lerp(500, 640, sm(cl((t - J8) / 2.5))); }
+  if (i >= 9) { hs = { x: PX, y: PT, pose: idle2(t), rot: 0, air: 0, top: 1 }; mood = 'calm'; crowdMode = i === 9 ? 'clap' : 'idle';
+    if (i === 9) { z = lerp(1.1, 1.0, sm(k / 2.5)); cx = 600; cy = 1030; } else { z = lerp(1.0, 1.5, sm(k / 3)); cx = lerp(600, PX, sm(k / 2)); cy = lerp(1030, 885, sm(k / 3)); mood = 'determined'; } }
+  if (night) { warm = 0; } else { warm = .1; leak = .3; }
+  impact(t, J0 + JD * .76, 12); if (i === 3) impact(t, ST[3] + .05 + 2.0 * .76, 22); if (i === 7) impact(t, ST[7] + .05 + 2.0 * .76, 26); impact(t, wAt(10, 'Start'), 10);
+  cam5(t, { z, x: cx, y: cy, drift: 1 });
+  // ---- world ----
+  if (present) { skyMix('dusk', 'gold', i >= 8 ? .55 : .35); sun5(880, GY5 - 760, 70, .85, t); city5(t * 6, { lit: .6, tone: '#141226', seed: 5 }); }
+  else { const dk = i === 2 ? cl(k / 1.2) : 1; if (dk < 1) { skyMix('dusk', 'gold', .35); g.globalAlpha = dk; } skyMix('night', i === 7 ? 'dawn' : 'night', i === 7 ? sm(cl((t - ST[7] - 1.6) / 1.5)) * .5 : 0); g.globalAlpha = 1; stars5(t, .9); moon(220, GY5 - 900, 34, i === 7 ? .5 : 1); city5(t * 3, { lit: i === 5 ? 1 - cl(k / 3.5) * .9 : (i === 4 ? .35 : .5), tone: '#0b0c18', seed: 5 }); }
+  ground5(night ? '#07070d' : '#0c0a12', 'rgba(160,170,255,.18)', night ? 'rgba(255,200,140,.0)' : 'rgba(255,190,130,.25)', 0);
+  if (night) lamp5(300, 1, i === 5 ? .85 + .15 * Math.sin(t * 30) * (rnd(Math.floor(t * 8)) > .8 ? 1 : 0) : 1, 560);
+  pillar(1, gold);
+  // ghosts of every fall (scene 9)
+  if (i === 9 || i === 10) { const n = Math.floor(lerp(0, 46, cl((t - ST[9] - .3) / 2.2))); const ga = i === 10 ? 1 - cl(k / 1.2) : 1; for (let q = 0; q < n; q++) { const gx = 150 + rnd(q + 11) * 460, sc = .9 + rnd(q + 2) * .4, pz = [P.lie, P.sit, K.heroLand, P.sad][q % 4]; fig3(gx, GY5 + rnd(q + 5) * 30 - 10, sc, pz, { color: '#9fd8ff', glow: 'rgba(120,190,255,.6)', alpha: ga * (.16 + rnd(q) * .14), face: q % 2 ? 1 : -1, mood: 'tired', shadow: false, t }); } }
+  crowdDraw(t, crowdMode, crowdA);
+  // dust on landings / falls
+  failDust.forEach(d => dustPuff(PX - PW / 2 - 150, GY5, d, 1.6));
+  if (i <= 1) { const lk = (t - J0 - JD * .76) / .6; dustPuff(PX, PT, lk, 1.2); shock(PX, PT, lk / .6, '255,230,190', 260); }
+  if (i === 7) { const lk = (t - ST[7] - .05 - 2.0 * .76); shock(PX, PT, lk / .7, '255,210,130', 520); if (lk > 0) aura(PX, PT, S, t, cl(lk / .5) * (1 - cl((lk - 2) / .8)), '255,210,130'); }
+  if (i === 3) { const ck = t - ST[3] - .05 - 2.0 * .76; shock(PX - PW / 2, GY5 - 175, ck / .4, '255,255,255', 200); }
+  // hero
+  if (hs) { if (hs.air && (i === 0 || i === 7 || i === 8)) afterimages((tt, a) => { const kk = i === 0 ? cl((tt - J0) / JD) : i === 7 ? cl((tt - ST[7] - .05) / 2.0) : cl((tt - J8) / 2.3); drawHero(J(kk, 'clean'), { t: tt, alpha: a * .6, color: '#ffd9a0', glow: 'rgba(255,190,120,.5)' }); }, t, 4, .04);
+    drawHero(hs, { t, mood, glow: gold > 0 ? 'rgba(255,215,140,.95)' : undefined, wind: present ? .6 : 0 }); }
+  bokeh5(t, present ? .35 : .12, present ? '255,210,150' : '170,190,255', 12, .5);
+  g.restore();
+  if (i === 4 || i === 5) rain(t, i === 4 ? .9 : .7, 120);
+  // ---- screen-space graphics ----
+  if (i === 0) { slam5('3 SECONDS', t, ST[0] + .05, { y: 1660, size: 120, dur: 1.4, out: .2 }); slam5('IMPOSSIBLE', t, wAt(0, 'impossible') - .1, { y: 1660, size: 110, dur: 1.4, out: .2, accent: GOLD2 }); }
+  if (i === 1) { bubble('SO EASY!', 900, 860, t, ST[1] + .4, 2.4); slam5('EASY.', t, wAt(1, 'easy'), { y: 1660, size: 170, dur: 1.4, out: .2, accent: '#8a8ea0' }); }
+  if (i === 2) { pages(t, ST[2], 1); counter5(t, ST[2] + .3, 3000, 1, VO[2] + .2, { y: 1720, size: 120, col: '#cfe6ff', suffix: '' }); label('NIGHTS BACK', t, ST[2] + .3, 1810, '#9fb6d8', 50); }
+  if (i === 3) { label('NIGHT 1', t, ST[3] + .05, 1680, '#cfd3e6', 96); if (t > ST[3] + 2.0 * .9) label('FALLS: 1', t, ST[3] + 1.9, 1790, '#ff6a5a', 56); }
+  if (i === 4) { label('NIGHT 100', t, ST[4] + .05, 1680, '#cfd3e6', 96); counter5(t, ST[4] + .3, 2, 312, VO[4], { y: 1790, size: 56, col: '#ff6a5a', suffix: ' FALLS' }); slam5('NOBODY WATCHING', t, wAt(4, 'Nobody'), { y: 1540, size: 72, dur: 1.4, out: .2, accent: '#888', col: '#ccc' }); }
+  if (i === 5) { pages(t, ST[5], .9); counter5(t, ST[5] + .1, 101, 1999, VO[5] + .3, { y: 1680, size: 96, col: '#cfd3e6', suffix: '' }); label('NIGHTS', t, ST[5], 1600, '#9fb6d8', 44); counter5(t, ST[5] + .1, 312, 4871, VO[5] + .3, { y: 1790, size: 56, col: '#ff6a5a', suffix: ' FALLS' }); }
+  if (i === 6) { label('NIGHT 2,000', t, ST[6] + .05, 1680, '#cfd3e6', 96); slam5('BARELY.', t, wAt(6, 'Barely'), { y: 1800, size: 90, dur: 1.2, out: .2, accent: '#ff6a5a' }); }
+  if (i === 7) { label('NIGHT 3,000', t, ST[7] + .05, 1680, GOLD2, 96); slam5('CLEAN.', t, ST[7] + .05 + 2.0 * .78, { y: 1530, size: 150, dur: 1.4, out: .2, accent: GOLD2, col: GOLD2 }); }
+  if (i === 8) { bubble('EASY!', 920, 880, t, wAt(8, 'easy') - .3, 1.8); slam5('"EASY"', t, wAt(8, 'easy'), { y: 1700, size: 140, dur: 1.4, out: .2, accent: '#8a8ea0' }); }
+  if (i === 9) { counter5(t, ST[9] + .3, 0, 4871, 2.2, { y: 1690, size: 110, col: '#9fd8ff', suffix: '' }); label('FALLS NOBODY SAW', t, ST[9] + .3, 1800, '#9fd8ff', 54); }
+  if (i === 10 && t < END) { strip5('STOP ENVYING THE RESULT', t, ST[10] + .05, { y: 1640, size: 54, dur: 1.6, col: '#2a2a38' }); slam5('PAY THE PRICE.', t, wAt(10, 'paying'), { y: 1720, size: 110, dur: 2.2, out: .25, accent: '#ff3b2f' }); }
+  // transitions
+  if (i === 2) vhs(t, 1 - cl((k - VO[2] + .2) / .4));
+  whip(t, ST[2], .3, -1); flashW(t, ST[3] - .05, .25, .7); flashW(t, ST[4] - .05, .2, .5); flashW(t, ST[6] - .05, .2, .5); zoomBlur(t, ST[7] + .05 + 2.0 * .76, .45, .12); flashW(t, ST[7] + .05 + 2.0 * .76, .35, .8, '255,230,180'); whip(t, ST[8], .35, 1); zoomBlur(t, ST[9], .4, .06);
+  if (i === 5) { const kk = (k % 1.35); if (kk < .08) flashW(t, t - kk, .08, .35); }
+  film(t, { vig: .6, grain: .07, leak, leakCol: '255,190,120', warm, bloom: .3 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .55; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  finish(t);
+}
+</script></body></html>
