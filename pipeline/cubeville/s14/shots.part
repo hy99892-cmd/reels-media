@@ -1,0 +1,152 @@
+// ---------- shots ----------
+const SEATER = [PC, PF, GMA, K1, K2, BAKER, MAYOR, PA, PD, PE, PG, PB];
+function feast(t, skip = [], eat = 1) { SEATER.forEach((c, j) => { if (skip.includes(j)) return; c.g.visible = true; seat(c, j, t, j % 3 ? 'happy' : 'grin', eat); }); LOGS.visible = true; }
+function potOn(t, lvl = 1, col = 1, nb = 36, fk = 1, sk = 1) { POT.visible = true; soup(lvl, col, nb, t); fire(fk, t); steam(sk, t); if (fk > 0) pl(0, 0, 1.3, 0, '#ff9a40', 16 * fk * (1 + .12 * Math.sin(t * 17)), 16); }
+function fiddler(t, x = 1.3, z = 3.4, ry = -.4) { K3.g.visible = true; act(K3, x, z, ry, 'idle', t, 0, 'sleep'); K3.armL.rotation.x = -2.1; K3.armL.rotation.z = .9; K3.armR.rotation.x = -1.3; K3.armR.rotation.z = -.2 + Math.sin(t * 9) * .4; K3.headG.rotation.z = .25; inHand(FIDDLE, K3, 'L', V3(0, .05, .05)); FIDDLE.rotation.set(1.2, 0, .3); inHand(BOW, K3, 'R', V3(0, 0, .1)); BOW.rotation.set(0, 0, 1.4); }
+function fill(p, i = 5, col = '#ffe2c4', d = 14) { pl(4, p.x, p.y, p.z, col, i, d); }
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]); let shake = 0, warm = 0, cold = 0, vig = .35;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); SUND = [12, 40, 28];
+  if (i === 0) { // HOOK: every door has seven locks
+    lookS('dusk'); only(); cold = .25; snowAt(t, hw(HOOKH, 0, 0, 9), 1.2); const a = wt(0, 'SEVEN') - ST[0], tL = wt(0, 'LOCKS') - ST[0];
+    if (k < a - .2) { const e = sm4(k / (a - .2)); camAt(V3(lerp(1.6, .6, e), lerp(2.2, 2.0, e), lerp(72, 66, e)), V3(-6.5, 2.0, lerp(52, 50, e)), 48); }
+    else { const q = k - a + .2, e = sm4(q / (D(0) - a + .2)); for (let j = 0; j < 7; j++) { const tj = lerp(a, tL + .3, j / 6); setLock(HOOKH, j, cl((k - tj) / .07)); if (k >= tj && k < tj + .1) shake = .06; if (k >= tj) spark3(hw(HOOKH, .7, LOCKY[j] + .16, 4.4), ST[0] + tj, 10, '#ffe6a0', 260); }
+      camL(HOOKH, [lerp(4.4, 3.4, e), lerp(2.3, 2.0, e), lerp(9.6, 8.2, e)], [.45, 1.7, 4.3], 40); fill(hw(HOOKH, 2.5, 2.4, 7), 6); } }
+  else if (i === 1) { // I arrived on the coldest night, empty pot, empty stomach
+    lookS('dusk'); only(ME); cold = .3; const b = wt(1, 'With') - ST[1], c = wt(1, 'and an') - ST[1] - .1; ME.torsoG.add(PACK); PACK.visible = true; PACK.scale.setScalar(.42); PACK.position.set(0, .75, -.95); PACK.rotation.set(-Math.PI / 2, 0, 0);
+    if (k < b) { const z = lerp(70, 63, k / b); snowAt(t, V3(0, 0, z), 1.5, 46, 1.2); act(ME, -1, z, Math.PI, 'walk', t * .8, 0, 'sad'); hugSelf(ME, t); const e = sm4(k / b); camAt(V3(lerp(2.4, 1.6, e), lerp(1.7, 2.3, e), z - lerp(8.5, 7.0, e)), V3(-1, 2.2, z), 46); fill(V3(1, 3, z - 5), 4); }
+    else if (k < c) { snowAt(t, V3(0, 0, 61), 1.3, 46, 1.0); act(ME, -1, 61, Math.PI, 'holdUp', t, 0, 'sad'); ME.headG.rotation.x = .3; scene.add(PACK); PACK.scale.setScalar(.4); PACK.position.copy(fwd(ME, 1.25, 2.05)); PACK.rotation.set(-1.0, 0, Math.sin(t * 9) * .12);
+      const e = sm4((k - b) / (c - b)); camAt(V3(lerp(-.3, -.5, e), lerp(3.4, 3.1, e), 61 - lerp(5.2, 4.6, e)), V3(-1, 2.2, 61 - .6), 42); fill(V3(0, 3.5, 57), 5); }
+    else { snowAt(t, V3(0, 0, 61), 1.3, 46, 1.0); const st = wt(1, 'STOMACH') - ST[1]; act(ME, -1, 61, Math.PI + .2, 'idle', t, 0, k > st ? 'wow' : 'sad'); ME.armL.rotation.x = ME.armR.rotation.x = -.55; ME.armL.rotation.z = .55; ME.armR.rotation.z = -.55; if (k > st) { ME.torsoG.rotation.z = Math.sin(t * 38) * .04 * cl(1.4 - (k - st)); ME.torsoG.rotation.x = .12; }
+      const e = sm4((k - c) / (D(1) - c)); camAt(V3(lerp(.6, .3, e), lerp(2.3, 2.2, e), 61 - lerp(5.0, 4.2, e)), V3(-1.1, 2.1, 61), 42); fill(V3(0, 3, 57), 5); } }
+  else if (i === 2) { // the baker locks a single roll in a safe
+    lookS('dusk'); only(BAKER); SAFE.visible = true; snowAt(t, hw(BK, 0, 0, 8), .8); const b = wt(2, 'in a') - ST[2]; SAFED.rotation.y = -1.9; SAFEDIAL.rotation.z = 0; SAFEIN.color.set(0x3a3020); pl(1, ...hw(BK, 0, 3.8, 6).toArray(), '#ffd8a0', 8, 10);
+    if (k < b) { actL(BAKER, BK, 1.0, 4.85, 0, 'holdUp', t, k < b * .5 ? 'happy' : 'sleep'); BAKER.armL.rotation.x = BAKER.armR.rotation.x = -1.7; BAKER.armL.rotation.z = .35; BAKER.armR.rotation.z = -.35; ROLL.visible = true; ROLL.position.copy(fwd(BAKER, .8, 2.45)); ROLL.rotation.set(0, BK.ry + Math.PI / 2, Math.PI / 2);
+      const e = sm4(k / b); camL(BK, [lerp(-.8, -.3, e), 3.2, lerp(14.4, 13.4, e)], [1.2, 2.5, 5.0], 40); fill(hw(BK, 0, 3.2, 9), 5); }
+    else { const q = k - b; actL(BAKER, BK, 1.0, 4.85, -.5, 'idle', t, q > .9 ? 'smirk' : 'determined'); BAKER.armR.rotation.x = -1.3; BAKER.armR.rotation.z = .5;
+      const inside = hw(BK, 2.7, 2.35, 6.0), u = sm4(cl(q / .35)); ROLL.visible = true; ROLL.position.copy(fwd(BAKER, .8, 2.45).lerp(inside, u)); ROLL.rotation.set(0, BK.ry + Math.PI / 2, Math.PI / 2);
+      const cz = sm4(cl((q - .4) / .25)); SAFED.rotation.y = lerp(-1.9, 0, cz); if (q > .65) SAFEDIAL.rotation.z = (q - .65) * 14; if (q > .62 && q < .75) shake = .05;
+      camL(BK, [lerp(0, .4, cl(q)), 3.2, lerp(12.8, 12.0, cl(q))], [1.9, 2.4, 5.6], 38); fill(hw(BK, 1.5, 3.2, 9), 5); } }
+  else if (i === 3) { // grandma's cookie jar / the mayor's fridge
+    lookS('in'); const b = wt(3, "The mayor's") - ST[3];
+    if (k < b) { setVis('KA'); only(GMA); act(GMA, 200, -1.9, 0, 'idle', t, 0, k < b * .55 ? 'angry' : 'smirk'); GMA.armL.rotation.x = GMA.armR.rotation.x = -1.05; GMA.armL.rotation.z = .3; GMA.armR.rotation.z = -.3; JAR.visible = true; JAR.position.copy(fwd(GMA, .85, 2.25)); JAR.rotation.set(0, Math.sin(t * 2) * .1, 0);
+      pl(0, 200, 6.5, .5, '#ffd8a0', 30, 22); fill(V3(201.5, 3.2, 4.5), 7); const e = sm4(k / b); camAt(V3(lerp(201.4, 200.9, e), lerp(3.2, 2.9, e), lerp(5.2, 3.9, e)), V3(200, 2.55, -1.4), 40); }
+    else { setVis('KB'); only(MAYOR); const q = k - b; act(MAYOR, 255.3, -3.5, -.35, 'idle', t, 0, q < 1.3 ? 'smirk' : 'sleep'); MAYOR.armL.rotation.z = -1.25; MAYOR.armL.rotation.x = -.35; MAYOR.armR.rotation.x = -1.2 - Math.max(0, Math.sin(t * 8)) * .25; MAYOR.armR.rotation.z = .3;
+      pl(0, 260, 6.5, .5, '#ffd8a0', 30, 22); fill(V3(257.5, 3.4, 3.5), 7); const e = sm4(q / (D(3) - b)); camAt(V3(lerp(257.4, 257.0, e), lerp(3.3, 3.0, e), lerp(4.9, 3.9, e)), V3(254.7, 2.6, -3.4), 40); } }
+  else if (i === 4) { // knocking; click click click; nobody opened
+    lookS('dusk'); only(ME); cold = .25; const tk = [0, 1, 2].map(n => wt(4, 'CLICK', n) - ST[4]), tn = wt(4, 'NOBODY') - ST[4]; ME.torsoG.add(PACK); PACK.visible = true; PACK.scale.setScalar(.42); PACK.position.set(0, .75, -.95); PACK.rotation.set(-Math.PI / 2, 0, 0);
+    if (k < tk[0] - .08) { snowAt(t, hw(K1H, 0, 0, 8), 1); actL(ME, K1H, .2, 5.5, Math.PI, 'idle', t, 'happy'); knock(ME, t, 16); const e = sm4(k / tk[0]); camL(K1H, [lerp(5.0, 4.4, e), 2.9, lerp(12.6, 11.8, e)], [.2, 2.2, 4.9], 44); fill(hw(K1H, 2, 3, 8), 4); }
+    else if (k < tn - .08) { const n = k < tk[1] - .08 ? 0 : (k < tk[2] - .08 ? 1 : 2), h = [K1H, K2H, K3H][n], q = k - tk[n]; snowAt(t, hw(h, 0, 0, 8), 1); ME.g.visible = false;
+      setLock(h, 6, cl((q - .02) / .06)); setLock(h, 5, cl((q + .1) / .06)); h.piv.position.x = -.85 + (q > 0 && q < .25 ? Math.sin(q * 90) * .03 : 0); if (q > 0 && q < .12) shake = .07; if (q > .05) winLight(h, 0);
+      camL(h, [[2.6, 3.2, 2.2][n], [2.2, 1.9, 2.1][n], [8.8, 8.4, 8.6][n]], [.5, [1.4, 1.6, 1.5][n], 4.3], 42); fill(hw(h, 2.2, 2.4, 7), 5); spark3(hw(h, .7, LOCKY[6] + .2, 4.45), ST[4] + tk[n], 12, '#ffe6a0', 300); }
+    else { const q = k - tn; snowAt(t, V3(0, 0, 0), 1.3, 50, 1.2); act(ME, 0, 2, .2, 'idle', t, 0, 'sad'); hugSelf(ME, t); ALLH.forEach((h, m) => winLight(h, q > .15 + (m % 9) * .1 ? .08 : 1)); [K1H, K2H, K3H].forEach(h => winLight(h, .08)); cold = .45;
+      const e = sm4(q / (D(4) - tn)); camAt(V3(lerp(3, 5, e), lerp(8, 13, e), lerp(14, 20, e)), V3(0, 1.4, 1), 46); } }
+  else if (i === 5) { // pot in the frozen plaza, snow, one grey stone
+    lookS('night'); only(ME); const ts = wt(5, 'filled') - ST[5], tsn = wt(5, 'SNOW,') - ST[5], td = wt(5, 'and dropped') - ST[5], tst = wt(5, 'STONE.') - ST[5]; snowAt(t, V3(0, 0, 0), 1, 50); pl(1, 0, 7, 6, '#ffd8a0', 6, 30);
+    if (k < ts) { const e = sm4(k / ts); potOn(t, 0, 0, 0, 0, 0); act(ME, 2.0, 1.8, face(2, 1.8, 0, 0), 'stoop', t, 0, 'determined'); ME.armL.rotation.x = ME.armR.rotation.x = -.9; camAt(V3(lerp(10, 6.5, e), lerp(17, 8, e), lerp(22, 14, e)), V3(0, 1.2, 0), 50); fill(V3(4, 6, 8), 4, '#ffe2c4', 20); }
+    else if (k < td) { const q = k - ts, fk = cl((k - tsn) / .4), lv = cl(q / (td - ts)) * .9; potOn(t, lv, 0, 0, fk, fk * .4); if (k > tsn) spark3(V3(0, .6, 0), ST[5] + tsn, 30, '#ffb040', 500);
+      const ph = (q * 1.3) % 1, up = ph > .45; act(ME, -1.7, -1.9, face(-1.7, -1.9, 0, 0), up ? 'holdUp' : 'stoop', t, 0, 'determined'); if (up) { ME.armL.rotation.x = ME.armR.rotation.x = -1.4 - (ph - .45) * 1.6; } else { ME.armL.rotation.x = ME.armR.rotation.x = .1; }
+      if (up) { SNOWB.visible = true; const hp = handPos(ME).lerp(handPos(ME, 'L'), .5); SNOWB.position.copy(hp.lerp(V3(0, 2.4, 0), sm4((ph - .45) / .55))); } else { SNOWB.visible = true; SNOWB.position.copy(fwd(ME, .9, .4)); }
+      const e = sm4(q / (td - ts)); camAt(V3(lerp(5.4, 4.6, e), lerp(3.9, 3.6, e), lerp(7.6, 8.2, e)), V3(-.5, 1.9, -.6), 42); fill(V3(5, 3.5, 6), 5); }
+    else { const q = k - td; potOn(t, .9, 0, 0, 1, .45); act(ME, -1.9, 1.6, face(-1.9, 1.6, 0, 0), 'idle', t, 0, 'determined'); ME.armR.rotation.x = -1.45; ME.armR.rotation.z = .15; const hp = handPos(ME), land = tst + .05;
+      if (k < tst - .25) { STONE.visible = true; STONE.position.copy(hp).add(V3(0, -.05, 0)); STONE.rotation.set(0, t, 0); FX2.push(tt => glints(tt, STONE.position, .7)); }
+      else if (k < land) { STONE.visible = true; const u = cl((k - tst + .25) / .3); STONE.position.set(hp.x, lerp(hp.y - .05, 1.85, u * u), hp.z); STONE.rotation.x = u * 3; }
+      dropsAt(DROPS, hp.x, 1.88, hp.z, k - land); ringAt(0, V3(hp.x, 1.9, hp.z), cl((k - land) / .9), 1.6, 0xd8f0ff, true); if (k > land && k < land + .12) shake = .05;
+      const e = sm4(q / (D(5) - td)); camAt(V3(lerp(2.3, 2.0, e), lerp(4.6, 4.3, e), lerp(5.2, 4.7, e)), V3(-1.1, 2.15, .8), 38); fill(V3(1, 4, 3), 4); } }
+  else if (i === 6) { // STONE SOUP! best in the world!
+    lookS('night'); only(ME); potOn(t, .92, .05, 0, 1, 1); snowAt(t, V3(0, 0, 0), .8, 50); act(ME, 0, -2.6, 0, 'cheer', t * 1.2, 0, 'shout'); const w = wt(6, 'WORLD!') - ST[6]; if (k > w && k < w + .2) shake = .06;
+    spark3(V3(0, 2.4, 0), ST[6] + .1, 34, '#ffd23a', 640); spark3(V3(0, 2.4, 0), ST[6] + w, 34, '#ffb050', 640); pl(1, 0, 4, 3, '#ffe0b0', 6, 12);
+    const e = sm4(k / D(6)); camAt(V3(lerp(-2.8, 2.8, e), lerp(2.5, 2.8, e), lerp(6.6, 6.0, e)), V3(0, 3.0, -2.6), 46); warm = .2; }
+  else if (i === 7) { // curtains moved; noses pressed against the glass
+    lookS('dusk'); const n = wt(7, 'NOSES') - ST[7]; cold = .1;
+    if (k < n) { only(GMA); const h = GH, bx = h.bay.bx; snowAt(t, hw(h, bx, 0, 9), .8); actL(GMA, h, bx, 4.75, 0, 'idle', t, k < n * .6 ? 'lookR' : 'wow', .12); const op = sm4((k - .25) / .9) * .55; h.bay.curt.forEach(cp => cp.scale.x = 1 - op);
+      const e = sm4(k / n); camL(h, [bx + lerp(.8, .4, e), 3.1, lerp(12.0, 10.6, e)], [bx, 2.9, 5.2], 38); fill(hw(h, bx, 3.4, 8), 4); }
+    else { only(K1, K2, PD); const h = K3H, bx = h.bay.bx, q = k - n; snowAt(t, hw(h, bx, 0, 9), .8); h.bay.curt.forEach(cp => cp.scale.x = 1 - sm4(q / .25) * .7);
+      actL(K1, h, bx - .55, 5.12, 0, 'idle', t, 'wow', 1.0); actL(K2, h, bx + .55, 5.12, 0, 'idle', t + 1, 'wow', 1.0); actL(PD, h, bx, 4.4, 0, 'idle', t + 2, 'wow', .3); [K1, K2].forEach(c => { c.armL.rotation.x = c.armR.rotation.x = -2.5; c.armL.rotation.z = -.25; c.armR.rotation.z = .25; c.headG.rotation.x = -.05; });
+      const e = sm4(q / (D(7) - n)); camL(h, [bx + lerp(.6, .2, e), 3.0, lerp(11.0, 10.0, e)], [bx, 2.9, 5.3], 38); fill(hw(h, bx, 3.4, 7.5), 4); } }
+  else if (i === 8) { // "it just needs a pinch of salt" — seven clicks — grandma comes out
+    lookS('night'); const tS = wt(8, 'SEVEN') - ST[8], tC = wt(8, 'CLICKS.') - ST[8], tG = wt(8, 'Grandma') - ST[8];
+    if (k < tS - .05) { only(ME); snowAt(t, V3(0, 0, 0), .8, 50); potOn(t, .92, .05, 0, 1, 1); act(ME, -2.35, .95, .9, 'idle', t, 0, k > tS - 1.1 ? 'lookR' : 'sleep'); ME.armR.rotation.x = -1.0 + Math.sin(t * 4) * .15; ME.armR.rotation.z = -.35; ME.headG.rotation.z = .12; ME.torsoG.rotation.x = k < 1.4 ? .1 : 0;
+      ladleAt(handPos(ME), V3(-.5 + Math.sin(t * 4) * .3, 1.75, .3 + Math.cos(t * 4) * .3)); const e = sm4(k / tS); camAt(V3(lerp(1.8, 1.4, e), lerp(3.1, 3.0, e), lerp(7.8, 7.0, e)), V3(-1.3, 2.5, .6), 44); fill(V3(0, 4, 6), 5); }
+    else if (k < tG + .45) { only(); snowAt(t, hw(GH, 0, 0, 8), .8); for (let j = 0; j < 7; j++) { const tj = lerp(tS, tC + .2, j / 6); setLock(GH, j, 1 - cl((k - tj) / .06), Math.max(0, k - tj - .12)); if (k >= tj) spark3(hw(GH, .7, LOCKY[j] + .16, 4.45), ST[8] + tj, 10, '#ffe6a0', 260); }
+      GH.piv.rotation.y = -sm4((k - tC - .1) / .4) * 1.5; camL(GH, [2.3, 2.0, 7.9], [.55, 1.65, 4.3], 42); fill(hw(GH, 2, 2.6, 7.5), 6); }
+    else { only(GMA); const q = k - tG - .45; snowAt(t, hw(GH, 0, 0, 8), .8); GH.piv.rotation.y = -1.5; GH.locks.forEach(L => L.g.visible = false); const z = lerp(4.4, 7.6, cl(q / 1.4)); actL(GMA, GH, 0, z, 0, q < 1.4 ? 'walk' : 'idle', t, 'grin'); GMA.armR.rotation.x = -2.7; GMA.armR.rotation.z = .2; inHand(SALT, GMA, 'R', V3(0, -.05, 0)); SALT.rotation.set(Math.PI, 0, Math.sin(t * 10) * .3);
+      FX2.push(tt => glints(tt, SALT.getWorldPosition(V3(0, 0, 0)), .6)); const e = sm4(q / (D(8) - tG - .45)); camL(GH, [lerp(-1.4, -1.0, e), lerp(2.3, 2.6, e), lerp(12.6, 13.4, e)], [0, 2.6, lerp(6.0, 7.0, e)], 44); fill(hw(GH, -1, 3, 11), 5); } }
+  else if (i === 9) { // a carrot would make it perfect — click — carrots, onions, potatoes
+    lookS('night'); const tc = wt(9, 'CLICK.') - ST[9], tca = wt(9, 'CARROTS.') - ST[9], to = wt(9, 'ONIONS.') - ST[9], tp = wt(9, 'POTATOES.') - ST[9];
+    if (k < tc - .1) { only(ME); snowAt(t, V3(0, 0, 0), .8, 50); potOn(t, .92, .1, 0, 1, 1); act(ME, -2.35, .95, .9, 'point', t, 0, k > .5 ? 'wink' : 'smirk'); ME.armR.rotation.x = -2.5; ME.armR.rotation.z = -.15;
+      const e = sm4(k / tc); camAt(V3(lerp(1.3, 1.0, e), 2.95, lerp(4.0, 3.6, e)), V3(-2.35, 2.75, .95), 40); fill(V3(0, 3.5, 3.5), 6); }
+    else if (k < tca + .3) { only(PB); const q = k - tc; snowAt(t, hw(K2H, 0, 0, 8), .8); for (let j = 0; j < 7; j++) setLock(K2H, j, 1 - cl(q / .05), Math.max(0, q - .1 - j * .02)); K2H.piv.rotation.y = -backOut(cl((q - .15) / .25)) * 1.8; if (q < .2) shake = .08;
+      const z = lerp(4.0, 7.0, cl((q - .2) / .7)); actL(PB, K2H, .1, z, 0, 'run', t, 'grin'); PB.armL.rotation.x = PB.armR.rotation.x = -1.3; BASKET.visible = true; BASKET.position.copy(fwd(PB, 1.05, 1.95)); spark3(hw(K2H, .7, 1.6, 4.5), ST[9] + tc, 30, '#ffe6a0', 500);
+      camL(K2H, [-2.4, 2.4, 10.6], [.3, 2.0, 5.2], 46); fill(hw(K2H, 2, 3, 9), 5); }
+    else { only(PA, PB, PE); snowAt(t, V3(0, 0, 0), .8, 50); const TH = [[PB, 2.9, -.9, tca + .4, CARROTS], [PA, -2.9, -.6, to + .3, ONIONS], [PE, .3, -3.1, tp + .2, POTATOES]]; let landed = 0, last = -9;
+      TH.forEach(([c, x, z, t0, items], n) => { const u = cl((k - t0 + .35) / .35); act(c, x, z, face(x, z, 0, 0), 'throw', t, 0, 'grin', u); items.forEach((o, j) => { const s0 = t0 + j * .14, s1 = s0 + .45; const tgt = V3((R(n * 3 + j) - .5) * 1.2, 1.9, (R(n * 3 + j + 7) - .5) * 1.2); if (k < s0) { o.visible = j === 0 && k > t0 - .5; if (o.visible) o.position.copy(handPos(c)); } else fly(o, handPos(c), tgt, s0, .45, k, 1.6); if (k >= s1) { landed++; last = Math.max(last, s1); } }); });
+      potOn(t, .92 + landed * .004, .1 + landed / 9 * .9, landed * 4, 1, 1); if (last > 0) dropsAt(DROPS, 0, 1.9, 0, k - last); const q = k - tca - .3, e = sm4(q / (D(9) - tca - .3));
+      camAt(V3(lerp(-.8, .8, e), lerp(6.4, 5.8, e), lerp(5.6, 5.0, e)), V3(0, 1.8, -.5), 48); fill(V3(0, 5, 4), 5); } }
+  else if (i === 10) { // even the baker opened his safe
+    lookS('night'); only(BAKER); SAFE.visible = true; snowAt(t, hw(BK, 0, 0, 8), .8); const ts = wt(10, 'SAFE.') - ST[10] - .3; SAFEIN.color.set(0x3a3020); SAFED.rotation.y = 0; pl(1, ...hw(BK, 0, 3.8, 6).toArray(), '#ffd8a0', 8, 10);
+    ROLL.visible = true; ROLL.position.copy(hw(BK, 2.7, 2.3, 6.0)); ROLL.rotation.set(0, BK.ry + Math.PI / 2, Math.PI / 2);
+    if (k < ts) { actL(BAKER, BK, 1.0, 4.85, -.2, 'idle', t, 'scared'); BAKER.armR.rotation.x = -1.0; BAKER.armR.rotation.z = .8; SAFEDIAL.rotation.z = -t * 9; BAKER.headG.rotation.x = Math.sin(t * 30) * .03; const e = sm4(k / ts); camL(BK, [lerp(0, .4, e), 3.1, lerp(12.6, 12.0, e)], [1.9, 2.5, 5.4], 38); fill(hw(BK, 1.5, 3.2, 9), 5); }
+    else { const q = k - ts, op = sm4(q / .35); SAFED.rotation.y = -op * 1.9; SAFEIN.color.set(mixCol('#3a3020', '#c8a050', op)); actL(BAKER, BK, 1.0, 4.85, -.3, 'idle', t, q < .5 ? 'wow' : 'grin'); BAKER.armR.rotation.x = -1.0; BAKER.armL.rotation.x = -.9;
+      const ip = hw(BK, 2.7, 2.4, 6.3); flareAt(0, ip, 1.5 * op, .55, '#ffd890'); pl(2, ip.x, ip.y, ip.z, '#ffd890', 6 * op, 7); FX2.push(tt => glints(tt, ROLL.position, op)); if (q < .2) shake = .04;
+      camL(BK, [lerp(.6, .9, cl(q)), 3.0, lerp(11.4, 10.8, cl(q))], [2.2, 2.4, 5.8], 38); fill(hw(BK, 2, 3.2, 9), 4); } }
+  else if (i === 11) { // the plaza fills with lights and music — the whole town eats together
+    lookS('night'); const tL = wt(11, 'LIGHTS,') - 1.1, tM = wt(11, 'LIGHTS,') - ST[11] + .1, tF = wt(11, 'For the') - ST[11] + .8; snowAt(t, V3(0, 0, 0), .6, 50); warm = .25;
+    const on = b => cl((t - (tL + (b.a + Math.PI) / 6.283 * .9)) / .12); bulbs(on, t);
+    if (k < tM - .1) { only(ME, K3); feast(t); potOn(t, .95, 1, 36, 1, 1); act(ME, -2.1, 1.6, face(-2.1, 1.6, 0, 0), 'idle', t, 0, 'grin'); ME.armR.rotation.x = -1.1; ladleAt(handPos(ME), V3(-.4, 1.7, .3)); fiddler(t);
+      const e = sm4(k / (tM - .1)); camAt(V3(lerp(-8, -3, e), lerp(15, 11, e), lerp(24, 20, e)), V3(0, 2.0, 0), 50); }
+    else if (k < tF - .1) { only(K1, K2, K3); feast(t, [0, 1, 3, 4, 10, 11]); potOn(t, .95, 1, 36, 1, 1); fiddler(t);
+      [[K1, -1.6, 3.2], [K2, -.2, 4.1]].forEach(([c, x, z], j) => { act(c, x, z, t * 3 * (j ? -1 : 1), 'cheer', t * 1.3 + j, Math.abs(Math.sin(t * 6 + j)) * .35, 'grin'); });
+      const e = sm4((k - tM) / (tF - tM)); camAt(V3(lerp(.8, -.4, e), 3.0, lerp(9.8, 8.8, e)), V3(.1, 2.2, 2.4), 44); FX2.push(tt => notes(tt, headPos(K3, .8), 1)); fill(V3(0, 3.5, 7), 5); }
+    else { only(ME); feast(t); potOn(t, .95, 1, 36, 1, 1); ME.g.visible = false; const q = k - tF + .1, e = sm4(q / (D(11) - tF + .1)), ph = lerp(-.7, .35, e);
+      camAt(V3(Math.sin(ph) * lerp(10.5, 9.5, e), lerp(10.5, 9.0, e), Math.cos(ph) * lerp(10.5, 9.5, e)), V3(0, 1.4, 0), 50); fill(V3(0, 5, 7), 4); warm = .35; } }
+  else if (i === 12) { // the old mayor tastes it — "I need the recipe"
+    lookS('night'); bulbs(1, t); snowAt(t, V3(0, 0, 0), .5, 50); potOn(t, .95, 1, 36, 1, 1); warm = .3; const tw = wt(12, 'and whispered') - ST[12];
+    if (k < tw - .1) { only(MAYOR); feast(t, [0, 1, 6, 10, 11]); act(MAYOR, 1.5, 2.6, -.25, 'idle', t, 0, k < 1.1 ? 'sleep' : 'wow'); MAYOR.armR.rotation.x = -2.0; MAYOR.armL.rotation.x = -1.6; MAYOR.armR.rotation.z = -.3; MAYOR.armL.rotation.z = .3;
+      const bw = BOWLS[15]; bw.visible = true; bw.position.copy(headPos(MAYOR, k > 1.1 ? -.25 : -.02, .8)); bw.rotation.set(k > 1.1 ? 0 : -.6, MAYOR.g.rotation.y, 0);
+      if (k > 1.3) { const u = ((k - 1.3) * .7) % 1; STONEGLOW.visible = false; const tp = MAYOR.headG.localToWorld(V3(.3, .62 - u * .55, .6)); BOWLS[14].visible = false; TEAR.visible = true; TEAR.position.copy(tp); }
+      const e = sm4(k / tw); camAt(V3(lerp(4.6, 4.2, e), 3.1, lerp(7.4, 6.8, e)), V3(1.45, 2.8, 2.6), 36); fill(V3(3.4, 3.3, 5.5), 6); }
+    else { only(MAYOR, ME); feast(t, [0, 1, 6, 10, 11]); const q = k - tw; act(MAYOR, 1.2, 2.6, -.55, 'idle', t, 0, 'wow'); MAYOR.torsoG.rotation.z = .1; MAYOR.torsoG.rotation.x = .08; MAYOR.armR.rotation.x = -1.45; MAYOR.armR.rotation.z = -.25; act(ME, -.5, 2.9, .5, 'idle', t, 0, q < 1.2 ? 'wow' : 'smirk');
+      const e = sm4(q / (D(12) - tw)); camAt(V3(lerp(.7, .5, e), 3.1, lerp(11.4, 10.4, e)), V3(.35, 2.7, 2.7), 40); fill(V3(.5, 3.4, 7), 6); } }
+  else if (i === 13) { // so I gave him the stone
+    lookS('night'); bulbs(1, t); snowAt(t, V3(0, 0, 0), .5, 50); potOn(t, .95, 1, 36, 1, 1); warm = .35; only(MAYOR, ME); feast(t, [0, 1, 6, 10, 11]);
+    act(ME, -.5, 2.8, .75, 'idle', t, 0, 'happy'); ME.armR.rotation.x = -1.35; ME.armR.rotation.z = -.1; act(MAYOR, 1.3, 2.5, -.75, 'idle', t, 0, k < 1.1 ? 'wow' : 'grin'); MAYOR.armL.rotation.x = -1.25; MAYOR.armL.rotation.z = -.1;
+    const u = sm4((k - .45) / .8), a = handPos(ME), b = handPos(MAYOR, 'L'); STONE.visible = true; STONE.position.copy(a.clone().lerp(b, u)).add(V3(0, .08 + Math.sin(u * Math.PI) * .35, 0)); STONE.rotation.y = t;
+    STONEGLOW.visible = true; STONEGLOW.position.copy(STONE.position); STONEGLOW.scale.setScalar(.9 + .2 * Math.sin(t * 5)); STONEGLOW.material.opacity = .55; FX2.push(tt => glints(tt, STONE.position, .9)); if (k > 1.25) spark3(b, ST[13] + 1.25, 30, '#ffd23a', 420);
+    const e = sm4(k / D(13)); camAt(V3(lerp(.2, .5, e), lerp(3.0, 2.85, e), lerp(9.8, 9.0, e)), V3(.45, 2.45, 2.6), 40); fill(V3(.5, 3.2, 6), 6); }
+  else if (i === 14) { // next winter: every lock gone, a stone on every table
+    const tA = wt(14, 'And on') - ST[14], tS = wt(14, 'STONE.') - ST[14];
+    if (k < tA - .1) { lookS('day'); only(GMA, K1, K2, PE, PB, PG); STATIC_LOCKS.forEach(m => m.visible = false); ANIMH.forEach(h => { h.piv.rotation.y = -1.4; h.locks.forEach(L => L.g.visible = false); }); snowAt(t, V3(0, 0, -8), .35, 50); SUND = [14, 40, 30];
+      actL(GMA, K3H, .5, 6.2, 0, 'wave', t, 'grin'); actL(PG, K2H, .6, 6.3, .3, 'wave', t + 1, 'happy'); actL(PE, MH, -2.2, 6.6, .5, 'talk', t, 'happy'); actL(PB, MH, 1.9, 6.6, -.6, 'talk', t + 2, 'grin');
+      const tq = (t * .9) % 1; act(K1, -2.4, -7.5, .9, 'throw', t, 0, 'grin', cl(tq * 2)); act(K2, 2.6, -5.5, -2.2, k % 1.2 < .6 ? 'cheer' : 'run', t, Math.abs(Math.sin(t * 6)) * .2, 'grin'); SNOWB.visible = true; SNOWB.position.copy(handPos(K1).lerp(V3(2.6, 1.7, -5.5), cl(tq * 2 - 1)));
+      const e = sm4(k / tA); camAt(V3(lerp(-5, 5, e), lerp(4.2, 3.6, e), lerp(-2, -4, e)), V3(lerp(-3, 3, e), 3.0, -20), 46); fill(V3(0, 4, -8), 3); }
+    else { lookS('in'); setVis('KC'); only(PD, PE, K2); act(PD, 318.8, -1.5, 0, 'sit', t, sitY(.8, .9), 'happy'); act(PE, 321.2, -1.5, 0, 'sit', t + 1, sitY(.8, .92), 'grin'); act(K2, 323.0, .5, -Math.PI / 2, 'sit', t + 2, sitY(.8, .6), 'happy');
+      [PD, PE, K2].forEach((c, j) => { c.armR.rotation.x = -1.3 - Math.max(0, Math.sin(t * 2.5 + j * 2)) * .4; c.armL.rotation.x = -1.1; });
+      pl(0, 320, 6.5, .5, '#ffd8a0', 30, 22); const q = k - tA + .1, e = sm4(q / (D(14) - tA + .1)); camAt(V3(lerp(320.5, 320.15, e), lerp(3.7, 2.55, e), lerp(7.6, 2.9, e)), V3(320, lerp(2.5, 1.95, e), lerp(-.6, .5, e)), 40); fill(V3(320.4, 3.2, 4.5), 5);
+      if (k > tS - .2) { STONEGLOW.visible = true; STONEGLOW.position.set(320, 2.0, .5); STONEGLOW.scale.setScalar(1.2 * cl((k - tS + .2) / .4)); STONEGLOW.material.opacity = .5; FX2.push(tt => glints(tt, V3(320, 2.0, .5), 1)); } } }
+  else { // the stone was never the secret. we were.
+    lookS('night'); bulbs(1, t); snowAt(t, V3(0, 0, 0), .7, 50); potOn(t, .95, 1, 36, 1, 1); warm = .35; only(...PEOPLE);
+    const ROW = [[GMA, 150, 3.1], [BAKER, 180, 3.1], [PC, 210, 3.1], [PA, 135, 4.6], [PB, 160, 4.7], [PD, 200, 4.7], [PE, 225, 4.6], [PF, 112, 4.0], [PG, 248, 4.0]];
+    ROW.forEach(([c, a, r], j) => { const x = Math.sin(a * DEG) * r, z = Math.cos(a * DEG) * r; act(c, x, z, face(x, z, 0, 9) , j % 2 ? 'cheer' : 'wave', t + j * .7, 0, j % 3 ? 'grin' : 'happy'); });
+    act(ME, 2.5, 1.7, -.35, 'cheer', t, 0, 'grin'); act(MAYOR, -2.5, 1.7, .35, 'wave', t + .4, 0, 'grin'); act(K1, -1.15, 2.9, .1, 'cheer', t * 1.2, Math.abs(Math.sin(t * 5)) * .25, 'grin'); act(K2, 1.15, 2.9, -.1, 'cheer', t * 1.2 + 1, Math.abs(Math.sin(t * 5 + 1)) * .25, 'grin');
+    fiddler(t, 4.0, 1.2, -.6);
+    const e = sm4(k / (D(15) - .4)); camAt(V3(0, lerp(3.0, 15, e), lerp(10.5, 19, e)), V3(0, lerp(2.5, 1.0, e), 0), lerp(46, 52, e)); fill(V3(0, 4, 8), 5, '#ffe2c4', 18); }
+  // sun follows the camera target
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, 0, tg.z); sun.position.set(tg.x + SUND[0], SUND[1], tg.z + SUND[2]); }
+  FLAG.rotation.y = Math.sin(t * 2) * .2;
+  shakeCam(t, shake); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  // comic pops
+  if (i === 0) for (let j = 0; j < 7; j++) { const a = wt(0, 'SEVEN'), tj = lerp(a, wt(0, 'LOCKS') + .3, j / 6); pop(String(j + 1), hw(HOOKH, .7, LOCKY[j] + .1, 4.4), t, tj, '#ffd23a', 62, 3, 95, 0, .08); }
+  if (i === 1) pop('GRRROWL…', fwd(ME, .5, 1.6), t, wt(1, 'STOMACH'), '#ffd23a', 66, 1.3, 0, -40, -.08);
+  if (i === 2) pop('CLICK!', SAFE.position.clone().add(V3(0, 1.3, 0)), t, wt(2, 'in a') + .62, '#ffd23a', 78, .9, 0, 0, .1);
+  if (i === 3) pop('MINE!', V3(200.6, 4.1, -1.9), t, wt(3, 'PADLOCK.') + .25, '#ff6a5a', 80, 1.2, 60, 0, .12);
+  if (i === 4) { pop('KNOCK KNOCK', hw(K1H, 0, 3.8, 4.4), t, ST[4] + .2, '#ffffff', 64, 1.4, 0, 0, -.05); [0, 1, 2].forEach(n => pop('CLICK!', hw([K1H, K2H, K3H][n], .7, 2.6, 4.4), t, wt(4, 'CLICK', n), '#ffd23a', 92, .65, -60, 0, n % 2 ? .1 : -.1)); }
+  if (i === 5) pop('PLOP', V3(-.9, 2.4, .7), t, wt(5, 'STONE.') + .05, '#9fd8ff', 72, .8, 0, -60, .1);
+  if (i === 8 && t > wt(8, 'SEVEN') - .05 && t < wt(8, 'Grandma') + .45) for (let j = 0; j < 7; j++) { const tj = lerp(wt(8, 'SEVEN'), wt(8, 'CLICKS.') + .2, j / 6); pop(String(7 - j), hw(GH, .7, LOCKY[j] + .1, 4.4), t, tj, '#7aff9a', 58, .7, 95, 0, .08); }
+  if (i === 9 && t > wt(9, 'CLICK.') - .1 && t < wt(9, 'CARROTS.') + .3) pop('CLICK!', hw(K2H, .7, 2.6, 4.4), t, wt(9, 'CLICK.'), '#ffd23a', 92, .7, -40, 0, -.1);
+  if (i === 14 && t < wt(14, 'And on') - .1) stamp('NEXT WINTER', t, ST[14] + .1, 470, '#9fd8ff', -.04, 2.6, 66);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+const TEAR = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0x9fd8ff, emissive: 0x3a8aff, emissiveIntensity: .6, roughness: .1 })); TEAR.scale.y = 1.4; prop(TEAR);

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_36 — "Red mode" (motivational): a grey line man pinned under a boulder called WHAT WILL THEY SAY; the crowd talks,
+// years pass, his heartbeat builds — "Enough." — he turns red, cracks race through the rock, he destroys it; the crowd goes silent.
+CAPY = 400;
+const LN = TL.cap.map(c => c[2]);
+const LT = ["Four words crushed him flat. What will they say?", "Every time he tried to get up, the voices came. Who does he think he is?", "He'll fail. Stay in your lane. And he listened.", "So he stayed down. One year. Five years. Ten.", "Not because the rock was heavy. Because he kept agreeing with it.", "Then one night, lying there, he heard his own heartbeat getting louder.", "And one word came out.", "Enough.", "And something in him turned red.", "He didn't lift that rock. He destroyed it.", "And the crowd? Silent. They always go quiet when you stop asking for permission.", "Look. Some days, you don't need motivation.", "You need to be angry at who you've become."];
+function wAt(i, word, nth = 0) { const s = LT[i].toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+SKIES.grey = [[0, '#06070b'], [.55, '#11131b'], [1, '#272a35']];
+SKIES.greyday = [[0, '#151821'], [.55, '#2b2f3b'], [1, '#575b68']];
+SKIES.ash = [[0, '#030305'], [.55, '#08090e'], [1, '#14151c']];
+SKIES.ember = [[0, '#070304'], [.5, '#1a0a0b'], [1, '#4d1512']];
+// ---------- layout + key times ----------
+const HX = 540, HS = 2.3, R0 = 270, RMAX = 330;
+const IMP = wAt(0, 'crushed') + .02;
+const TRY = wAt(1, 'tried'), VOICES = wAt(1, 'voices'), WHO = wAt(1, 'who') - .1;
+const FAIL = ST[2] + .05, LANE = wAt(2, 'stay') - .05, LISTEN = wAt(2, 'listened');
+const Y1 = wAt(3, 'one'), Y5 = wAt(3, 'five'), Y10 = wAt(3, 'ten');
+const AGREE = wAt(4, 'agreeing');
+const ENOUGH = ST[7] + .1, RED0 = wAt(8, 'red') - .05;
+const RISE0 = ST[8] + VO[8] + .25, DEST = wAt(9, 'destroyed') + .02;
+const SILENT = wAt(10, 'silent'), WALK0 = ST[11] + .2, ANGRY = wAt(12, 'angry');
+const END = ST[12] + VO[12] + .35;
+// heartbeat times: accelerate, stop for "Enough.", one huge beat at red, then racing
+const HB = []; { let x = ST[5] + .35, iv = .95; while (x < ST[7] - .25) { HB.push(x); x += iv; iv = Math.max(.36, iv * .9); } x = RED0; while (x < DEST) { HB.push(x); x += .3; } }
+// screen <-> world
+let CX = 540, CY = 960, CZ = 1;
+const w2s = (x, y) => [540 + (x - CX) * CZ, 960 + (y - CY) * CZ];
+function hexMix(a, b, k) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), m = (s) => Math.round(lerp(p >> s & 255, q >> s & 255, k)); return `rgb(${m(16)},${m(8)},${m(0)})`; }
+// ---------- hero poses (facing right, feet/origin at 0) ----------
+const PRONE = { h: [118, -58], n: [92, -36], hip: [0, -24], le: [118, -22], lh: [150, -6], re: [110, -18], rh: [142, -4], lk: [-46, -14], lf: [-94, -8], rk: [-44, -10], rf: [-92, -4] };
+const FLAT = { h: [124, -26], n: [94, -26], hip: [0, -22], le: [122, -12], lh: [156, -5], re: [114, -10], rh: [150, -4], lk: [-46, -12], lf: [-94, -7], rk: [-44, -9], rf: [-92, -4] };
+const PUSHUP = { h: [124, -92], n: [100, -70], hip: [0, -32], le: [104, -38], lh: [108, 0], re: [98, -36], rh: [102, 0], lk: [-46, -16], lf: [-94, -8], rk: [-44, -12], rf: [-92, -4] };
+const ALLF = { h: [104, -100], n: [78, -84], hip: [-14, -54], le: [92, -44], lh: [98, 0], re: [86, -44], rh: [92, 0], lk: [8, -6], lf: [-52, -4], rk: [4, -4], rf: [-56, -2] };
+const LIFTC = { h: [12, -140], n: [6, -118], hip: [-4, -62], le: [-34, -146], lh: [-26, -190], re: [42, -146], rh: [36, -190], lk: [-36, -36], lf: [-32, 0], rk: [36, -34], rf: [38, 0] };
+const DEEP = { h: [14, -120], n: [8, -98], hip: [-4, -46], le: [-40, -124], lh: [-30, -168], re: [46, -124], rh: [40, -168], lk: [-44, -28], rk: [44, -26], lf: [-34, 0], rf: [40, 0] };
+const PUSHF = { h: [4, -176], n: [2, -152], hip: [0, -84], le: [-12, -194], lh: [-18, -234], re: [16, -194], rh: [22, -234], lk: [-14, -42], rk: [16, -42], lf: [-28, 0], rf: [30, 0] };
+const STANDW = { ...K.power, h: [2, -172], n: [0, -150] };
+// grey crowd
+const LAUGH = { h: [-14, -168], n: [-4, -148], hip: [2, -82], le: [-14, -110], re: [22, -112], lh: [8, -96], rh: [26, -94], lk: [-11, -41], rk: [11, -41], lf: [-17, 0], rf: [17, 0] };
+const CROSS = { ...P.stand, le: [-22, -116], re: [22, -116], lh: [16, -112], rh: [-16, -110] };
+const HUSH = { ...P.stand, re: [16, -126], rh: [6, -150], h: [-6, -170] };
+const CROWD = [
+  { x: HX - 410, s: 1.8, face: 1, pose: 'point', hair: 'spike', ph: 0, back: 0 },
+  { x: HX - 300, s: 1.45, face: 1, pose: 'laugh', hair: 'bun', ph: 1.7, back: 1 },
+  { x: HX + 450, s: 1.75, face: -1, pose: 'point', hair: 'tuft', ph: 3.1, back: 0 },
+  { x: HX + 555, s: 1.45, face: -1, pose: 'cross', hair: 'long', ph: 4.4, back: 1 },
+  { x: HX - 500, s: 1.35, face: 1, pose: 'cross', hair: null, ph: 2.2, back: 1 }];
+// ---------- the boulder ----------
+const RP = []; for (let q = 0; q < 26; q++) { const a = q / 26 * Math.PI * 2; RP.push([a, 1 + .07 * Math.sin(3 * a + 1) + .05 * Math.sin(7 * a + 2) + .05 * (rnd(q + 40) - .5)]); }
+function rockPts(cx, cy, R, sq = 1) { return RP.map(([a, r]) => { let x = cx + Math.cos(a) * R * r * 1.08, y = cy + Math.sin(a) * R * r * sq; if (y > cy + R * .75) y = cy + R * .75 + (y - cy - R * .75) * .15; return [x, y]; }); }
+function polyPath(pts) { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); g.closePath(); }
+function rockFill(cx, cy, R, hot = 0) { const rg = g.createRadialGradient(cx - R * .35, cy - R * .45, R * .1, cx, cy, R * 1.2); rg.addColorStop(0, hexMix('#3c3f4b', '#5a2a26', hot * .6)); rg.addColorStop(.6, hexMix('#20222b', '#2a1413', hot * .6)); rg.addColorStop(1, '#0d0e13'); return rg; }
+// cracks (precomputed jagged polylines in rock units, from the push point near the bottom)
+const CRK = []; for (let c = 0; c < 11; c++) { const pts = [[(rnd(c + 3) - .5) * .3, .62]]; let a = -Math.PI / 2 + (c - 5) * .27 + (rnd(c) - .5) * .2, x = pts[0][0], y = pts[0][1]; for (let s = 0; s < 9; s++) { a += (rnd(c * 13 + s) - .5) * .7; const l = .13 + rnd(c * 7 + s) * .08; x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]); } CRK.push({ pts, d: .05 + rnd(c + 9) * .35 }); }
+function rockLabel(cx, cy, R, a = 1, hot = 0) { g.save(); g.translate(cx, cy - R * .05); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = R * .2; g.font = `900 ${fs}px Mont`;
+  g.globalAlpha *= a; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('WHAT WILL', 3, -fs * .58 + 4); g.fillText('THEY SAY?', 3, fs * .58 + 4);
+  g.fillStyle = hexMix('#c9ccd8', '#ffd0c8', hot); g.shadowColor = hot > 0 ? `rgba(255,70,50,${.9 * hot})` : 'rgba(200,205,230,.35)'; g.shadowBlur = 12 + 20 * hot; g.fillText('WHAT WILL', 0, -fs * .58); g.fillText('THEY SAY?', 0, fs * .58); g.restore(); }
+function boulder(cx, cy, R, t, o = {}) { const pts = rockPts(cx, cy, R, o.sq || 1), hot = o.hot || 0;
+  // contact shadow
+  g.save(); const sg = g.createRadialGradient(cx, cy + R * .78, 10, cx, cy + R * .78, R * 1.2); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(cx - R * 1.4, cy + R * .4, R * 2.8, R * .8); g.restore();
+  g.save(); polyPath(pts); g.fillStyle = rockFill(cx, cy, R, hot); g.fill(); g.clip();
+  // stone texture strokes
+  g.strokeStyle = 'rgba(160,165,190,.08)'; g.lineWidth = 3; for (let q = 0; q < 14; q++) { const a = rnd(q + 70) * 6.28, r = rnd(q + 71) * R * .8; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 30, y - 18, x + 60 + rnd(q) * 40, y - 6); g.stroke(); }
+  // vines / moss of the years
+  if (o.vine > 0) { g.strokeStyle = 'rgba(150,160,150,.35)'; g.lineWidth = 4; for (let q = 0; q < 7; q++) { const x0 = cx + (q - 3) * R * .3, L = R * 1.2 * cl(o.vine * 1.3 - q * .05); g.beginPath(); g.moveTo(x0, cy + R * .78); for (let s = 1; s <= 12; s++) { const u = s / 12; if (u * R * 1.2 > L) break; g.lineTo(x0 + Math.sin(u * 9 + q) * 16, cy + R * .78 - u * R * 1.2); } g.stroke(); } }
+  rockLabel(cx, cy, R, 1, hot * .7);
+  // inner red light + cracks
+  if (o.crack > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const ig = g.createRadialGradient(cx, cy + R * .6, 10, cx, cy + R * .6, R * 1.3); ig.addColorStop(0, `rgba(255,59,47,${.35 * o.crack})`); ig.addColorStop(1, 'rgba(255,59,47,0)'); g.fillStyle = ig; g.fillRect(cx - R * 1.3, cy - R * 1.2, R * 2.6, R * 2.4);
+    for (const c of CRK) { const k = cl((o.crack - c.d) / .6); if (k <= 0) continue; const n = c.pts.length - 1, m = k * n; g.beginPath(); g.moveTo(cx + c.pts[0][0] * R, cy + c.pts[0][1] * R); for (let s = 1; s <= Math.ceil(m); s++) { const f = Math.min(1, m - (s - 1)); const A = c.pts[s - 1], B = c.pts[s]; g.lineTo(cx + lerp(A[0], B[0], f) * R, cy + lerp(A[1], B[1], f) * R); }
+      for (const [w, col] of [[16, 'rgba(255,59,47,.35)'], [7, 'rgba(255,90,60,.9)'], [2.5, 'rgba(255,235,220,1)']]) { g.lineWidth = w; g.strokeStyle = col; g.stroke(); } } g.restore(); }
+  g.restore();
+  g.save(); polyPath(pts); g.strokeStyle = hot > 0 ? hexMix('#9a9fb4', '#ff6a50', hot) : '#9a9fb4'; g.shadowColor = hot > 0 ? '#ff3b2f' : 'rgba(170,180,220,.7)'; g.shadowBlur = 16 + hot * 14; g.lineWidth = 5; g.stroke(); g.restore();
+  return pts; }
+// ---------- hero timeline ----------
+function liftK(t) { return t < RISE0 ? 0 : cl((t - RISE0) / (DEST - .9 - RISE0)); }
+function heroState(t) { const i = sceneIdx(t); let x = HX, pose = PRONE, mood = 'tired', look = [0, 0], face = 1, blink = (t % 3.3) < .12, talk = 0;
+  if (t < IMP - .06) { x = HX + 150; pose = idle2(t); look = [1, -4]; mood = 'shock'; blink = false; if (t > IMP - .4) pose = mix(pose, K.crouch, sm((t - IMP + .4) / .3)); }
+  else if (t < IMP + .12) { const k = sm((t - IMP + .06) / .18); x = lerp(HX + 150, HX, k); pose = mix(K.crouch, PRONE, k); mood = 'shock'; }
+  else if (t < ST[1]) { pose = tremble(PRONE, t, 2); mood = 'shock'; look = [2, -1]; }
+  else if (i === 1) { const up = sm(cl((t - TRY) / .5)) * (1 - sm(cl((t - VOICES + .1) / .25))); pose = mix(PRONE, PUSHUP, up * .55); if (up > .1) pose = tremble(pose, t, 2.5); mood = up > .2 ? 'determined' : 'tired'; look = [2, -1]; if (t > VOICES) { mood = 'sad'; look = [-2, -2]; } }
+  else if (i === 2) { const d = sm(cl((t - LISTEN) / .6)); pose = mix(PRONE, FLAT, d * .8); mood = t > LANE ? 'sad' : 'tired'; look = [-2, 0]; blink = t > LISTEN + .3; }
+  else if (i === 3) { pose = mix(PRONE, FLAT, .8); mood = 'tired'; }
+  else if (i === 4) { const nod = Math.max(0, Math.sin((t - AGREE + .3) * 9)) * cl((t - AGREE + .3) / .3) * (1 - cl((t - AGREE - 1.2) / .3)); pose = mix(PRONE, FLAT, .8 - .25); pose = { ...pose, h: [pose.h[0], pose.h[1] + nod * 6] }; mood = 'sad'; talk = t > AGREE - .9 && t < AGREE + .4 ? t : 0; }
+  else if (i === 5) { const op = sm(cl((t - ST[5] - .6) / 1.2)); pose = mix(mix(PRONE, FLAT, .55), PRONE, op); mood = op > .5 ? 'neutral' : 'tired'; blink = op < .3 || (t % 2.9) < .1; look = [2, -1]; }
+  else if (i === 6) { pose = PRONE; mood = t > ST[6] + .5 ? 'determined' : 'neutral'; look = [2, 0]; }
+  else if (i === 7) { pose = tremble(PRONE, t, 1.5); mood = 'angry'; talk = t > ST[7] + .1 && t < ST[7] + .7 ? t * .4 : 0; blink = false; }
+  else if (i >= 8 && t < DEST) { const lk = liftK(t), ck = cl((t - (DEST - .9)) / .9); blink = false; mood = 'angry';
+    pose = track([[0, PRONE], [.28, PUSHUP], [.6, ALLF], [1, LIFTC]], lk); x = lerp(HX, HX + 70, sm(cl((lk - .5) / .5)));
+    if (t > DEST - .9) pose = track([[0, LIFTC], [.55, DEEP], [.82, DEEP], [1, PUSHF]], ck);
+    if (lk > 0) pose = tremble(pose, t, 1.2 + 1.5 * lk); else if (t > RED0) pose = tremble(PRONE, t, 2.5); look = lk > .6 ? [1, -3] : [2, -1]; }
+  else if (t >= DEST && i <= 10) { x = HX + 70; const a = t - DEST; pose = track([[0, PUSHF], [.5, PUSHF], [1.1, STANDW]], a); if (a > 1.1) pose = { ...STANDW, ...idle2(t, 1.5), lk: STANDW.lk, rk: STANDW.rk, lf: STANDW.lf, rf: STANDW.rf }; mood = a < 1.2 ? 'angry' : 'determined'; look = t > wAt(10, 'permission') ? [-2, 0] : [1, 0]; blink = (t % 3.7) < .1; face = t > wAt(10, 'permission') ? -1 : 1; }
+  if (i >= 11) { const wk = cl((t - WALK0) / (ST[12] - WALK0 - .1)); x = HX + 70 + 330 * sm(wk) + 0; face = 1; mood = 'determined'; pose = idle2(t, 1.2);
+    if (wk > 0 && wk < 1) { pose = gait((t - WALK0) * 7.2, .12); }
+    if (i === 12) { const tf = sm(cl((t - ST[12] + .1) / .5)); face = tf > .5 ? 0 : 1; pose = mix(idle2(t), P.fists, sm(cl((t - ANGRY + .3) / .35))); mood = t > ANGRY - .2 ? 'angry' : 'determined'; } }
+  return { x, y: GY5, pose, mood, look, face, blink, talk }; }
+function redK(t) { let k = sm(cl((t - RED0) / .7)); if (t > ENOUGH + .05 && t < RED0) { const f = (t - ENOUGH) * 10; k = Math.max(k, (Math.sin(f * 2.7) > .85 ? .7 : 0) * (t < ST[7] + .9 ? 1 : 0)); } return k; }
+// boulder state
+function rockR(t) { let R = R0; if (t > FAIL) R += 16 * sm(cl((t - FAIL) / .25)); if (t > LANE) R += 16 * sm(cl((t - LANE) / .25)); if (t > ST[3]) R += (RMAX - R0 - 32) * sm(cl((t - ST[3]) / (VO[3] + .3))); return R; }
+function rockPos(t, hs) { const R = rockR(t), lk = liftK(t); let bot = GY5 - 58, x = HX - 70;
+  if (t < IMP) { const k = cl(t / IMP); bot = lerp(GY5 - 1000, GY5 - 58, Math.pow(k, 1.6)); x = HX - 10 + 60 * k; }
+  // tried to get up / thuds
+  if (sceneIdx(t) === 1) { const up = sm(cl((t - TRY) / .5)) * (1 - sm(cl((t - VOICES + .1) / .25))); bot -= up * 24 + up * Math.sin(t * 50) * 2; }
+  for (const th of [IMP, VOICES, FAIL, LANE, Y1, Y5, Y10]) { const k = (t - th) / .3; if (k > 0 && k < 1) bot += Math.sin(k * Math.PI) * 14 * (1 - k); }
+  if (lk > 0 || t > DEST - .9) { const hb = hs.y + Math.min(hs.pose.lh[1], hs.pose.rh[1], hs.pose.h[1] - 24) * HS - 4; const lkk = sm(cl(lk * 1.6)); bot = lerp(bot, hb, lkk); x = lerp(x, hs.x + 14 * HS, sm(lk)); if (t > RED0 && t < DEST) bot += (rnd(Math.floor(t * 30)) - .5) * 6 * (lk + .3); }
+  return { x, cy: bot - R * .75, R, bot }; }
+// fragments (built once from the rock at DEST)
+let FR = null;
+function buildFrags() { const hs = heroState(DEST - .001), rp = rockPos(DEST - .001, hs); const pts = rockPts(rp.x, rp.cy, rp.R); const C = [rp.x + 10, rp.bot - rp.R * .2]; FR = [];
+  const N = 13, n = pts.length; let start = 0; for (let f = 0; f < N; f++) { const end = Math.round((f + 1) * n / N); const poly = [C]; for (let q = start; q <= end; q++) poly.push(pts[q % n]); start = end;
+    const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length; const dx = cx - C[0], dy = cy - C[1], d = Math.hypot(dx, dy) || 1;
+    const sp = 700 + rnd(f + 5) * 900; let vx = dx / d * sp * 1.2, vy = dy / d * sp - 650 - rnd(f) * 400; const vr = (rnd(f + 2) - .5) * 9;
+    let tl = 6; { let tt = 0; while (tt < 6) { tt += .01; if (cy + vy * tt + 1300 * tt * tt > GY5 - 30 && tt > .2) { tl = tt; break; } } }
+    FR.push({ poly, cx, cy, vx, vy, vr, tl, rest: rnd(f + 8) * .6 - .3 }); } FR.rp = rp; }
+function frags(t) { if (t < DEST) return; if (!FR) buildFrags(); const rp = FR.rp, k = t - DEST;
+  for (const f of FR) { const tt = Math.min(k, f.tl), x = f.cx + f.vx * tt + (k > f.tl ? f.vx * .04 * Math.min(1, (k - f.tl) * 3) : 0), y = f.cy + f.vy * tt + 1300 * tt * tt, r = f.vr * tt + (k > f.tl ? f.rest * cl((k - f.tl) * 4) : 0);
+    if (Math.abs(x - CX) > 1700 || y < CY - 2500) continue; const hot = cl(1 - k / 4) * .9 + .1;
+    g.save(); g.translate(x, y); g.rotate(r); g.translate(-f.cx, -f.cy); polyPath(f.poly); g.fillStyle = rockFill(rp.x, rp.cy, rp.R, hot * .5); g.fill(); g.save(); g.clip(); rockLabel(rp.x, rp.cy, rp.R, 1, hot * .5); g.restore();
+    g.strokeStyle = hexMix('#8a8fa4', '#ff5a40', hot); g.shadowColor = '#ff3b2f'; g.shadowBlur = 20 * hot; g.lineWidth = 5; g.stroke(); g.restore(); } }
+// ---------- crowd ----------
+function crowdState(t) { const out = []; CROWD.forEach((c, j) => { let x = c.x, s = c.s, a = 1, mood = 'happy', talk = 0, pose = idle2(t + c.ph);
+  if (c.pose === 'point') pose = { ...pose, re: [36, -146], rh: [72, -168] }; if (c.pose === 'laugh') { pose = tremble(LAUGH, t, 2); talk = t; } if (c.pose === 'cross') { pose = { ...CROSS }; mood = 'angry'; }
+  if (t < VOICES) a = 0; else a = cl((t - VOICES) / .5);
+  if (t > ST[3] && t < ST[5]) { const f = Math.floor(t * 3 + j * 1.7); x += (rnd(f + j) - .5) * 140; a *= .45 + .4 * rnd(f * 3 + j); }
+  if (t >= ST[5] - .4 && t < RED0 + .3) a *= 1 - cl((t - ST[5] + .4) / .8);
+  if (t >= RED0 + .3) { a = cl((t - RED0 - .3) / .6); mood = 'shock'; talk = 0; pose = mix(idle2(t + c.ph), { ...P.stand, le: [-24, -124], re: [24, -124], lh: [-16, -150], rh: [16, -150] }, sm(cl((t - DEST) / .4))); }
+  if (t >= DEST + .5) { const k = sm(cl((t - DEST - .5) / 2.2)); const dir = c.face > 0 ? -1 : 1; x += dir * 260 * k; s *= lerp(1, .72, k); a *= lerp(1, .55, k); if (k > 0 && k < 1) pose = gait(-(t - DEST) * 6, 0); else if (k >= 1) pose = j % 2 ? HUSH : { ...P.stand, lh: [-6, -150], le: [-20, -120] }; }
+  if (t > ST[11]) { const k = sm(cl((t - ST[11]) / 2)); if (c.face < 0) x += 240 * k; }
+  if (talk === 0 && t > VOICES && t < ST[3]) { const sp = (j === 2 && t > WHO && t < WHO + 1.6) || (j === 0 && t > FAIL && t < FAIL + 1.2) || (j === 3 && t > LANE && t < LANE + 1.3); if (sp) talk = t; }
+  out.push({ ...c, x, s, a, mood, talk, pose }); }); return out; }
+function drawCrowd(cs, t, back) { for (const c of cs) { if (!!c.back !== back || c.a <= 0) continue; fig3(c.x, GY5 - (c.back ? 26 : 0), c.s, c.pose, { color: '#8a8ea0', glow: 'rgba(140,150,190,.4)', mood: c.mood, face: c.face, t, hair: c.hair, alpha: c.a, talk: c.talk, blink: ((t + c.ph) % 3.4) < .1, look: [-c.face * -1 * 2, 0] }); } }
+// ---------- speech bubbles (screen space, kept between the caption block and the counters) ----------
+function bubbleS(lines, hx, hy, t, at, dur, o = {}) { const k = (t - at) / dur; if (k < 0 || k > 1) return; const e = backOut(cl(k / .12)), al = k > .85 ? (1 - k) / .15 : 1; const fs = o.fs || 50;
+  g.save(); g.font = `900 ${fs}px Mont`; const w = Math.max(...lines.map(l => g.measureText(l).width)) + 60, h = lines.length * fs * 1.15 + 40;
+  let bx = Math.max(40 + w / 2, Math.min(W - 40 - w / 2, hx + (o.dx || 0))), by = Math.max(800 + h / 2, hy - 110 - h / 2);
+  g.globalAlpha = al; g.translate(bx, by); g.scale(e, e); g.rotate(o.rot || 0); const sh = (o.shake || 0) * Math.sin(t * 60); g.translate(sh, 0);
+  g.fillStyle = 'rgba(16,17,24,.93)'; g.strokeStyle = o.col || '#a9adbf'; g.lineWidth = 5; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 20; rrect(-w / 2, -h / 2, w, h, 30); g.fill(); g.shadowBlur = 0; g.stroke();
+  const tx = Math.max(-1, Math.min(1, (hx - bx) / (w / 2))) * w * .3; g.beginPath(); g.moveTo(tx - 18, h / 2 - 3); g.lineTo(lerp(tx, hx - bx, .5), h / 2 + 46); g.lineTo(tx + 18, h / 2 - 3); g.fill(); g.beginPath(); g.moveTo(tx - 18, h / 2); g.lineTo(lerp(tx, hx - bx, .5), h / 2 + 46); g.lineTo(tx + 18, h / 2); g.stroke();
+  g.fillStyle = o.txt || '#e8e9f0'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, li) => g.fillText(l, 0, (li - (lines.length - 1) / 2) * fs * 1.15 + 3)); g.restore(); }
+const JEERS = ['LOL', 'LOSER.', 'TOO LATE.', 'SIT DOWN.', 'WHO?', 'TYPICAL.', 'DREAMER.', 'BE REAL.', 'HA HA', 'NOT YOU.'];
+// ---------- background ----------
+function skyS(a, b, k) { const hz = 960 + (GY5 - CY) * CZ; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const o = GY5; GY5 = Math.max(300, hz); skyMix(a, b, k); GY5 = o; g.restore(); return hz; }
+function starsS(t, a) { if (a <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 120; i++) { const x = rnd(i + 7) * W, y = rnd(i + 3) * 1100, tw = .5 + .5 * Math.sin(t * (1 + rnd(i) * 2) + i); g.globalAlpha = a * (.2 + .6 * tw) * (.3 + rnd(i + 1) * .7); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, .8 + rnd(i + 9) * 1.6, 0, 7); g.fill(); } g.restore(); }
+function cityW(lit, tone) { g.save(); g.translate(CX - W / 2, 0); city5(CX * .35, { a: .9, lit, tone, seed: 8 }); g.restore(); if (CZ < .9) for (const s of [-1, 1]) { g.save(); g.translate(CX - W / 2 + s * 2000, 0); city5(CX * .35 + s * 900, { a: .9, lit, tone, seed: 8 }); g.restore(); } }
+function groundW(redA) { const gr = g.createLinearGradient(0, GY5, 0, GY5 + 700); gr.addColorStop(0, '#1b1d26'); gr.addColorStop(.25, '#0b0c12'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(-3000, GY5, 8000, 3000);
+  g.save(); g.strokeStyle = 'rgba(160,170,220,.06)'; g.lineWidth = 2; for (let x = -1500; x < 3000; x += 150) { g.beginPath(); g.moveTo(x, GY5); g.lineTo(x + (x - HX) * .5, GY5 + 700); g.stroke(); } g.restore();
+  line5(-3000, GY5, 5000, GY5, redA > 0 ? `rgba(255,${Math.round(lerp(255, 90, redA))},${Math.round(lerp(255, 70, redA))},.3)` : 'rgba(255,255,255,.2)', 2, 8);
+  // low fog
+  g.save(); const fg = g.createLinearGradient(0, GY5 - 160, 0, GY5 + 20); fg.addColorStop(0, 'rgba(120,125,150,0)'); fg.addColorStop(1, 'rgba(120,125,150,.1)'); g.fillStyle = fg; g.fillRect(-3000, GY5 - 160, 8000, 180); g.restore(); }
+// ground cracks that glow red under him
+const GCR = []; for (let c = 0; c < 10; c++) { const dir = c % 2 ? 1 : -1; const pts = [[0, 0]]; let x = 0, y = 0; for (let s = 0; s < 7; s++) { x += dir * (40 + rnd(c * 9 + s) * 70); y += (rnd(c * 5 + s) - .4) * 14; pts.push([x, y]); } GCR.push({ pts, d: rnd(c + 1) * .3 }); }
+function groundCracks(x, y, k, a = 1) { if (k <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; for (const c of GCR) { const kk = cl((k - c.d) / .7); if (kk <= 0) continue; const n = Math.ceil(kk * (c.pts.length - 1)); g.beginPath(); g.moveTo(x + c.pts[0][0], y + c.pts[0][1] * .5 + 6); for (let s = 1; s <= n; s++) g.lineTo(x + c.pts[s][0], y + c.pts[s][1] * .5 + 6);
+  for (const [w, col] of [[14, `rgba(255,59,47,${.3 * a})`], [5, `rgba(255,90,60,${.9 * a})`], [2, `rgba(255,230,210,${a})`]]) { g.lineWidth = w; g.strokeStyle = col; g.stroke(); } } g.restore(); }
+function redGlow(x, y, r, a) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(x, y, 10, x, y, r); gg.addColorStop(0, `rgba(255,59,47,${.5 * a})`); gg.addColorStop(.5, `rgba(255,40,30,${.18 * a})`); gg.addColorStop(1, 'rgba(255,30,20,0)'); g.fillStyle = gg; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); }
+// embers rising (after red)
+function embers(t, a, x0, w) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const ph = (t * (.25 + rnd(i) * .3) + rnd(i + 5)) % 1, x = x0 + (rnd(i + 2) - .5) * w + Math.sin(t * 2 + i) * 20, y = GY5 - ph * 1100; g.globalAlpha = a * (1 - ph) * .8; g.fillStyle = rnd(i + 3) > .5 ? '#ff6a48' : '#ffb08a'; g.beginPath(); g.arc(x, y, 2 + rnd(i + 4) * 3, 0, 7); g.fill(); } g.restore(); }
+function invertFrame(t, at, dur = .07) { const k = t - at; if (k < 0 || k > dur) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); }
+// heartbeat trace (screen space)
+function spike(d) { if (d < -.12 || d > .3) return 0; if (d < 0) return Math.sin((d + .12) / .12 * Math.PI) * .12; if (d < .03) return -d / .03 * .25; if (d < .07) return -.25 + (d - .03) / .04 * 1.25; if (d < .11) return 1 - (d - .07) / .04 * 1.35; if (d < .14) return -.35 + (d - .11) / .03 * .35; return Math.sin((d - .14) / .16 * Math.PI) * .18; }
+function ekg(t, y, a, col) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); const span = 2.2, x0 = 60, x1 = W - 60;
+  for (let x = x0; x <= x1; x += 4) { const tt = t - (x1 - x) / (x1 - x0) * span; let v = 0; for (const b of HB) v += spike(tt - b); const big = tt > RED0 - .05 && tt < RED0 + .3 ? 1.6 : 1; const yy = y - v * 120 * big; x === x0 ? g.moveTo(x, yy) : g.lineTo(x, yy); } g.stroke();
+  g.fillStyle = col; g.beginPath(); { let v = 0; for (const b of HB) v += spike(t - b); g.arc(x1, y - v * 120, 9, 0, 7); } g.fill(); g.restore(); }
+function bpm(t) { let last = -1, prev = -1; for (const b of HB) if (b <= t) { prev = last; last = b; } if (prev < 0) return 58; return Math.round(Math.min(190, 60 / (last - prev))); }
+// ---------- main ----------
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = Math.max(0, t - ST[i]);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const rk = redK(t), hs = heroState(t), rp = rockPos(t, hs);
+  const headW = (s) => { const fl = s.face < -.3 ? -1 : 1; return [s.x + s.pose.h[0] * fl * HS, s.y + s.pose.h[1] * HS]; };
+  const hw = headW(hs);
+  // ---- camera ----
+  let z = 1, cx = HX + 60, roll = 0, feetS = 1490, warm = -.05, leak = 0, vig = .62, leakCol = '255,80,60';
+  const frame2 = (Z, hx, hy, sy) => { z = Z; cx = hx; return hy - (sy - 960) / Z; };
+  let cy;
+  if (i === 0) { z = t < IMP ? lerp(1.2, 1.1, sm(t / IMP)) : lerp(1.2, 1.05, sm((t - IMP) / 1.8)); cx = t < IMP ? HX + 110 : HX + 60; cy = GY5 - 560 / z; }
+  else if (i === 1) { z = lerp(1.08, 1.0, sm(k / 2.5)); cx = HX + 60; cy = GY5 - 530 / z; }
+  else if (i === 2) { z = lerp(1.0, 1.05, sm(k / 3)); cx = HX + 60; cy = GY5 - 530 / z; }
+  else if (i === 3) { z = lerp(1.0, 1.08, sm(k / 4)); cx = HX + 60; cy = GY5 - 530 / z; }
+  else if (i === 4) { const p = sm(cl(k / 1.2)); z = lerp(1.0, 1.45, p); cx = lerp(HX + 60, HX + 65, p); cy = lerp(GY5 - 530 / 1.08, hw[1] - (1360 - 960) / 1.45, p); }
+  else if (i === 5) { z = lerp(1.45, 1.75, sm(k / 4.6)); cx = lerp(HX + 65, hw[0] - 120, sm(k / 4.6)); cy = hw[1] - (1330 - 960) / z; }
+  else if (i === 6 || i === 7) { z = i === 6 ? lerp(1.75, 2.15, sm(k / 2)) : 2.2 + k * .05; cx = hw[0] - 120 + (i === 7 ? 0 : 0); cy = hw[1] - (1300 - 960) / z; roll = i === 7 ? -.02 : 0; }
+  else if (i === 8 || (i === 9 && t < DEST)) { const p = sm(cl((t - RED0 - .4) / 1.4)); z = lerp(2.25, 1.0, p); cx = lerp(hw[0] - 120, HX + 100, p); const c1 = hw[1] - (1300 - 960) / 2.25, c2 = GY5 - 640 / 1.0; cy = lerp(c1, c2, p); if (t > DEST - .9) { z = lerp(1.0, 1.06, sm((t - DEST + .9) / .7)); cy = GY5 - 660 / z; } }
+  else if (i === 9 || i === 10) { const a = t - DEST; z = lerp(1.06, .9, sm(cl(a / 2.5))); cx = HX + 90; cy = GY5 - 560 / z; if (i === 10) { z = lerp(.9, 1.05, sm(k / 5)); cy = GY5 - 540 / z; } }
+  else if (i === 11) { z = lerp(1.2, 1.35, sm(k / 3)); cx = hs.x + 40; cy = GY5 - 530 / z; }
+  else { z = lerp(1.45, 1.6, sm(k / 3)); cx = hs.x; cy = GY5 - 540 / z; }
+  // heartbeat camera pulse
+  for (const b of HB) { const d = t - b; if (d > 0 && d < .25 && i >= 5) z *= 1 + .018 * Math.sin(d / .25 * Math.PI); }
+  CX = cx; CY = cy; CZ = z;
+  // ---- sky ----
+  let skyA = 'grey', skyB = 'grey', skyK = 0, starA = .4;
+  if (i === 3) { skyB = 'greyday'; skyK = .5 + .5 * Math.sin((t - ST[3]) * 9); starA = .2; }
+  if (i >= 5 && i <= 8) { skyA = 'ash'; skyB = 'ember'; skyK = rk * .8; starA = .9; }
+  if (i >= 9) { skyA = 'ash'; skyB = 'ember'; skyK = t < DEST ? .8 : lerp(1, .7, cl((t - DEST) / 3)); starA = .6; }
+  skyS(skyA, skyB, skyK); starsS(t, starA);
+  cam5(t, { z, x: cx, y: cy, roll, drift: i >= 6 && i <= 7 ? .5 : 1 });
+  cityW(i === 3 ? .5 + .5 * Math.sin((t - ST[3]) * 9) : i >= 5 ? .15 : .35, '#0e1017');
+  groundW(rk);
+  // crowd behind
+  const cs = crowdState(t); drawCrowd(cs, t, true);
+  // impact craters
+  if (i <= 1) { dustPuff(rp.x - rp.R * .6, GY5, (t - IMP) / 1.1, 5); dustPuff(rp.x + rp.R * .7, GY5, (t - IMP) / 1.1, 5); }
+  // the falling rock's shadow
+  if (t < IMP) { const k0 = cl(t / IMP); g.save(); g.fillStyle = `rgba(0,0,0,${.25 + .5 * k0})`; g.beginPath(); g.ellipse(rp.x, GY5 + 4, R0 * lerp(.6, 1.2, k0), 26 * lerp(.6, 1, k0), 0, 0, 7); g.fill(); g.restore(); }
+  // ground cracks + red glow under him
+  const gk = t > RED0 ? cl((t - RED0) / 1.2) : 0;
+  if (gk > 0) { const gx = t < DEST ? hw[0] - 60 : hs.x; groundCracks(gx, GY5, gk * (t > DEST ? 1.6 : .9), t > DEST + 4 ? .7 : 1); redGlow(hs.x + (t < RISE0 ? 120 : 0), GY5 - 60, 700, .6 * rk); }
+  if (t > DEST) crater(hs.x, GY5, (t - DEST) / 1.1, 1.6);
+  // hero
+  const hcol = hexMix('#c3c6d2', '#ff3b2f', rk), hglow = rk > 0 ? `rgba(255,${Math.round(lerp(200, 59, rk))},${Math.round(lerp(220, 47, rk))},${lerp(.55, .95, rk)})` : 'rgba(200,205,230,.55)';
+  if (rk > 0) { const aur = t < DEST ? (liftK(t) > 0 ? .35 : .6) : t < DEST + 2 ? 1.1 : .75; if (hs.pose.h[1] > -80) redGlow(hw[0], hw[1], 300, rk * aur); else aura(hs.x, hs.y, HS, t, rk * aur, '255,59,47'); }
+  if (t > RED0 && t < RED0 + 1.2) charge(hw[0], hw[1], (t - RED0) / 1.2, '255,90,60', 36);
+  if (t > DEST - .25 && t < DEST + .5) afterimages((tt, al) => { const s2 = heroState(tt); fig3(s2.x, s2.y, HS, s2.pose, { color: '#ff3b2f', glow: '#ff3b2f', alpha: al * .7, shadow: false, dim: true, face: s2.face }); }, t, 4, .04, '255,59,47');
+  fig3(hs.x, hs.y, HS, hs.pose, { color: hcol, glow: hglow, mood: hs.mood, face: hs.face, look: hs.look, t, blink: hs.blink, talk: hs.talk, hair: 'tuft', shadow: true, lw: 7.5 + rk * 1.5, wind: rk });
+  // rock (in front of the hero) or its fragments
+  if (t < DEST) { const ck = t > RED0 ? cl((t - RISE0 + .2) / (DEST - RISE0)) * 1.1 : 0; boulder(rp.x, rp.cy, rp.R, t, { hot: rk * .8, crack: ck, vine: t > ST[3] ? cl((t - ST[3]) / (VO[3] + .6)) * (1 - rk) : 0 }); if (t > RISE0) for (let q = 0; q < 6; q++) { const ph = ((t - RISE0) * 1.4 + rnd(q)) % 1; g.save(); g.globalAlpha = (1 - ph) * .6; g.fillStyle = '#9a9488'; g.fillRect(rp.x + (rnd(q + 3) - .5) * rp.R * 1.6, rp.bot - rp.R * 1.4 * rnd(q + 6) + ph * 500, 6, 6); g.restore(); } }
+  else frags(t);
+  if (t > DEST) { shock(hs.x, GY5 - 300, (t - DEST) / .7, '255,90,60', 1100); shock(hs.x, GY5 - 300, (t - DEST - .12) / .8, '255,230,220', 800); shards(hs.x, GY5 - 420, DEST, t, 40, '#ff6a48'); sparks(hs.x, GY5 - 420, DEST, t, 40, '#ffb08a', 900); }
+  // crowd in front
+  drawCrowd(cs, t, false);
+  if (t > DEST) embers(t, cl((t - DEST) / 1) * (i >= 11 ? .7 : 1), hs.x, 1600);
+  bokeh5(t, .22, rk > .5 ? '255,110,90' : '170,180,220', 12, .4);
+  // EKG + world-space heartbeat rings around the head
+  if (i >= 5 && i <= 7) for (const b of HB) { const d = (t - b) / .7; if (d > 0 && d < 1) { g.save(); g.globalAlpha = (1 - d) * .5; g.strokeStyle = '#d0d3e0'; g.lineWidth = 4; g.beginPath(); g.arc(hw[0] - 40, hw[1] + 40, 60 + d * 200, 0, 7); g.stroke(); g.restore(); } }
+  g.restore();
+  // ---- bubbles (screen space) ----
+  const sh = (c) => w2s(c.x, GY5 - 172 * c.s - (c.back ? 26 : 0));
+  if (i >= 1 && i <= 2) { const C2 = cs[2], C0 = cs[0], C3 = cs[3]; const [ax, ay] = sh(C2); bubbleS(['WHO DOES HE', 'THINK HE IS?'], ax, ay, t, WHO, ST[2] - WHO + .1, { dx: -120, rot: .03 });
+    const [bx0, by0] = sh(C0); bubbleS(["HE'LL FAIL."], bx0, by0, t, FAIL, 2.2, { dx: 60, rot: -.04 }); const [cx3, cy3] = sh(C3); bubbleS(['STAY IN', 'YOUR LANE.'], cx3, cy3, t, LANE, ST[3] - LANE + .2, { dx: -80, rot: .04 }); }
+  if (i === 3) { let n = 0; for (let tt = ST[3] + .3; tt < ST[4] - .3; tt += .42, n++) { const c = cs[n % 5], [px, py] = sh(c); bubbleS([JEERS[n % JEERS.length]], px + (rnd(n) - .5) * 200, py - rnd(n + 1) * 120, t, tt, .9, { fs: 40, rot: (rnd(n + 2) - .5) * .2 }); } }
+  if (i === 4) { const [px, py] = w2s(hw[0], hw[1]); bubbleS(["...THEY'RE RIGHT."], px - 160, py, t, AGREE - .6, ST[5] - AGREE + .3, { fs: 44, col: '#70748a', txt: '#b9bccb' }); }
+  if (i === 10) { for (const [j, at] of [[0, SILENT + .1], [2, SILENT + .25], [3, SILENT + .4]]) { const c = cs[j], [px, py] = sh(c); bubbleS(['...'], px, py, t, at, 2.2, { fs: 52 }); } }
+  // ---- motion graphics ----
+  if (i === 0) { slam5('CRUSHED.', t, IMP, { y: 1690, size: 190, dur: wAt(0, 'what') - IMP - .15, out: .15, accent: '#c3c6d2' }); strip5('WHAT WILL THEY SAY?', t, wAt(0, 'what') - .05, { y: 1740, col: '#c3c6d2', fg: '#111', size: 60, dur: ST[1] - wAt(0, 'what') - .1 }); }
+  if (i === 1) strip5('THE VOICES', t, VOICES, { y: 1740, col: '#c3c6d2', fg: '#111', size: 58, dur: ST[2] - VOICES - .3 });
+  if (i === 2) strip5('AND HE LISTENED.', t, LISTEN - .1, { y: 1740, col: '#c3c6d2', fg: '#111', size: 58, dur: ST[3] - LISTEN - .2 });
+  if (i === 3 && t > Y1 - .2) { const v = t < Y5 ? 1 : t < Y10 ? Math.round(lerp(1, 5, sm(cl((t - Y5 + .3) / .4)))) : Math.round(lerp(5, 10, sm(cl((t - Y10 + .3) / .4)))), pop = 1 + .15 * Math.max(0, 1 - Math.min(...[Y1, Y5, Y10].map(y => Math.abs(t - y))) / .2);
+    g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = cl((t - Y1 + .2) / .3) * (1 - cl((t - ST[4] + .1) / .3)); g.font = '900 40px Mont'; g.fillStyle = '#b9bccb'; g.fillText('YEARS UNDER IT', W / 2, 1600); g.translate(W / 2, 1720); g.scale(pop, pop); g.font = '900 170px Mont'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(200,205,230,.7)'; g.shadowBlur = 30; g.fillText(String(v), 0, 0); g.restore(); }
+  if (i === 4) strip5('HE AGREED WITH IT.', t, AGREE - .2, { y: 1760, col: '#c3c6d2', fg: '#111', size: 58, dur: ST[5] - AGREE });
+  if (i >= 5 && i <= 8 && t < RED0 + 1.5) { const a = cl((t - ST[5] - .2) / .4) * (1 - cl((t - RED0) / .25)); const col = rk > .3 ? '#ff3b2f' : '#d0d3e0'; ekg(t, 1790, a, col); g.save(); g.globalAlpha = a; g.font = '900 44px Mont'; g.textAlign = 'left'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; const bp = t > ST[7] - .25 && t < RED0 ? '--' : bpm(t); g.fillText('♥ ' + bp + ' BPM', 70, 1620); g.restore(); }
+  if (i === 7) slam5('ENOUGH.', t, ENOUGH, { y: 1640, size: 200, dur: ST[8] - ENOUGH - .1, out: .2, accent: '#ff3b2f' });
+  if (i === 8 && t > RED0) slam5('RED MODE', t, RED0 + .05, { y: 1700, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[9] - RED0 - .4, out: .2 });
+  if (i === 9 && t > DEST) slam5('DESTROYED.', t, DEST, { y: 1720, size: 140, col: '#fff', accent: '#ff3b2f', dur: ST[10] - DEST - .3, out: .2 });
+  if (i === 10) strip5('SILENT.', t, SILENT, { y: 1740, col: '#c3c6d2', fg: '#111', size: 66, dur: ST[11] - SILENT - .3 });
+  if (i === 11) strip5('NOT MOTIVATION.', t, wAt(11, 'motivation') - .1, { y: 1740, col: '#c3c6d2', fg: '#111', size: 62, dur: ST[12] - wAt(11, 'motivation') - .1 });
+  if (i === 12 && t < END) { slam5('ANGRY.', t, ANGRY - .05, { y: 1660, size: 210, col: '#ff3b2f', accent: '#ffffff', dur: END - ANGRY, out: .2 }); strip5("AT WHO YOU'VE BECOME", t, wAt(12, 'who') - .05, { y: 1810, col: '#ff3b2f', size: 50, dur: END - wAt(12, 'who') - .1 }); }
+  // ---- impacts + transitions ----
+  impact(t, IMP, 34, .6); for (const th of [VOICES, FAIL, LANE]) impact(t, th, 12, .35); for (const y of [Y1, Y5, Y10]) impact(t, y, 8, .3); impact(t, RED0, 16, .5); if (t > RISE0 && t < DEST) SHAKE = Math.max(SHAKE, 3 + 5 * liftK(t)); impact(t, DEST, 40, .8); impact(t, ANGRY, 10, .35);
+  zoomBlur(t, IMP, .35, .14); whip(t, ST[1], .3, 1); zoomBlur(t, ST[3], .35, .08); whip(t, ST[4], .3, -1); zoomBlur(t, ST[5], .4, .08); zoomBlur(t, RED0, .45, .14); zoomBlur(t, DEST, .5, .2); whip(t, ST[11], .3, 1); zoomBlur(t, ANGRY, .3, .08);
+  invertFrame(t, IMP, .07); invertFrame(t, DEST, .07); flash(t, DEST + .07, .45, .5, '255,120,100'); flash(t, RED0, .3, .35, '255,59,47');
+  if (i >= 5 && i <= 7) { for (const b of HB) { const d = (t - b) / .3; if (d > 0 && d < 1) { g.save(); g.globalCompositeOperation = 'multiply'; const vg = g.createRadialGradient(540, 960, 400, 540, 960, 1200); vg.addColorStop(0, 'rgba(255,255,255,1)'); vg.addColorStop(1, `rgba(${rk > .3 ? '140,40,40' : '90,90,100'},1)`); g.globalAlpha = (1 - d) * .6; g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore(); } } }
+  if (i >= 8) { warm = lerp(-.05, .07, rk); leak = t > DEST ? .18 * cl(1 - (t - DEST) / 5) + .06 : .08 * rk; }
+  if (i >= 5 && i <= 7) vig = .75;
+  film(t, { vig, grain: .05, leak, leakCol, warm, bloom: .26 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .6; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  finish(t);
+}
+</script></body></html>
