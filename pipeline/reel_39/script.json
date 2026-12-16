@@ -1,0 +1,17 @@
+[
+["I'm fine.", 0.9, "\"I'm fine.\"", "«أنا بخير.»", ["fine.\""]],
+["Every time someone asked if he was okay, he smiled, and said it.", 0.92, "Every time someone asked if he was okay… he smiled, and said it.", "كلّما سأله أحدٌ إن كان بخير… كان يبتسم، ويقولها.", ["okay…", "smiled,"]],
+["Mom, on the phone. I'm fine.", 0.9, "Mom, on the phone. \"I'm fine.\"", "أمُّه، على الهاتف. «أنا بخير.»", ["Mom,", "fine.\""]],
+["A friend at a café. I'm fine.", 0.9, "A friend at a café. \"I'm fine.\"", "صديقٌ في المقهى. «أنا بخير.»", ["friend", "fine.\""]],
+["His boss. I'm fine.", 0.9, "His boss. \"I'm fine.\"", "مديرُه في العمل. «أنا بخير.»", ["boss.", "fine.\""]],
+["A message at midnight. I'm fine.", 0.9, "A message at midnight. \"I'm fine.\"", "رسالةٌ في منتصف الليل. «أنا بخير.»", ["midnight.", "fine.\""]],
+["Every I'm fine was a stone in his bag. And the bag kept growing.", 0.92, "Every \"I'm fine\" was a stone in his bag. And the bag kept growing.", "كلُّ «أنا بخير» كانت حجرًا في حقيبته. والحقيبةُ تكبر وتكبر.", ["stone", "growing."]],
+["Until he couldn't stand anymore. And the smile started to crack.", 0.9, "Until he couldn't stand anymore. And the smile started to crack.", "حتى لم يعُد يقوى على الوقوف. وبدأت الابتسامةُ تتشقّق.", ["stand", "crack."]],
+["Then one friend knelt in front of him, and asked again, quietly.", 0.88, "Then one friend knelt in front of him… and asked again, quietly:", "ثمّ جثا صديقٌ أمامه… وسأله من جديد، بهدوء:", ["knelt", "quietly:"]],
+["Are you really okay?", 0.84, "\"Are you REALLY okay?\"", "«هل أنت بخيرٍ حقًّا؟»", ["REALLY"]],
+["No. I'm not okay.", 0.8, "\"No… I'm not okay.\"", "«لا… لستُ بخير.»", ["\"No…", "not", "okay.\""]],
+["And hands came from everywhere. Each one took a stone.", 0.9, "And hands came from everywhere. Each one took a stone.", "فامتدّت الأيدي من كلِّ مكان. وأخذت كلُّ يدٍ حجرًا.", ["hands", "everywhere."]],
+["The stones turned to light. And for the first time, he stood up straight.", 0.9, "The stones turned to light. And for the first time… he stood up straight.", "تحوّلت الحجارةُ إلى نور. ولأوّل مرّة… وقف مستقيمًا.", ["light.", "straight."]],
+["The heaviest thing you carry, is the sentence, I'm fine.", 0.86, "The heaviest thing you carry is the sentence: \"I'm fine.\"", "أثقلُ ما تحمله… هو جملة: «أنا بخير.»", ["heaviest", "\"I'm", "fine.\""]],
+["Say it. Someone is waiting to help you carry it.", 0.86, "Say it. Someone is waiting to help you carry it.", "قُلها. هناك من ينتظر أن يساعدك في حملها.", ["Say", "help"]]
+]

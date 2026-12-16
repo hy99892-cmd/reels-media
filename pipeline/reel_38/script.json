@@ -1,0 +1,17 @@
+[
+["Twelve publishers said no.", 0.88, "Twelve publishers said NO.", "اثنا عشر ناشرًا قالوا: لا.", ["Twelve", "NO."]],
+["Edinburgh, the early nineties. A single mother, living on very little.", 0.9, "Edinburgh, the early nineties. A single mother, living on very little.", "إدنبرة، مطلعَ التسعينيات. أمٌّ وحيدة تعيشُ على القليلِ جدًّا.", ["single", "mother,", "little."]],
+["She wrote a book about a boy wizard in cafés, while her baby slept.", 0.9, "She wrote a book about a boy wizard in cafés… while her baby slept.", "كتبت روايةً عن صبيٍّ ساحرٍ في المقاهي… بينما كان طفلُها نائمًا.", ["book", "baby", "slept."]],
+["Page by page, the stack grew.", 0.88, "Page by page, the stack grew.", "صفحةً بعد صفحة… كبُرت الرُّزمة.", ["Page", "grew."]],
+["Her agent sent it out. The first publisher said no.", 0.9, "Her agent sent it out. The first publisher said NO.", "أرسلها وكيلُها إلى الناشرين. الناشرُ الأوّل قال: لا.", ["first", "NO."]],
+["The second said no. The third. The fifth. The ninth.", 0.95, "The second said NO. The third. The fifth. The ninth.", "الثاني قال: لا. ثمّ الثالث. ثمّ الخامس. ثمّ التاسع.", ["NO.", "ninth."]],
+["Twelve publishers. Twelve doors. All of them said no.", 0.9, "Twelve publishers. Twelve doors. All of them said NO.", "اثنا عشر ناشرًا. اثنا عشر بابًا. كلُّها قالت: لا.", ["Twelve", "doors.", "NO."]],
+["Anyone would have stopped there.", 0.86, "Anyone would have stopped there.", "أيُّ أحدٍ كان سيتوقّفُ هنا.", ["stopped"]],
+["But there was a thirteenth door. Small. A little London publisher called Bloomsbury.", 0.9, "But there was a 13th door. Small. A little London publisher called Bloomsbury.", "لكن كان هناك بابٌ ثالثَ عشر. صغير. دارُ نشرٍ صغيرة في لندن اسمُها بلومزبري.", ["13th", "door.", "Bloomsbury."]],
+["The chairman gave the first chapter to his eight-year-old daughter, Alice.", 0.9, "The chairman gave the first chapter to his 8-year-old daughter, Alice.", "أعطى رئيسُ الدار الفصلَ الأوّل لابنته أليس، ذاتِ الثماني سنوات.", ["first", "chapter", "Alice."]],
+["She read it, and asked for more.", 0.86, "She read it… and asked for MORE.", "قرأته… وطلبت المزيد.", ["MORE."]],
+["In nineteen ninety-seven, they printed it. Just five hundred copies.", 0.9, "In 1997, they printed it. Just 500 copies.", "في عام ١٩٩٧ طبعوه. خمسمئة نسخةٍ فقط.", ["1997,", "500"]],
+["Her name was J. K. Rowling. Her books have sold over five hundred million copies.", 0.9, "Her name was J.K. Rowling. Her books have sold over 500 million copies.", "اسمُها ج. ك. رولينغ. وقد بِيعَ من كتبها أكثرُ من خمسمئة مليون نسخة.", ["J.K.", "Rowling.", "500", "million"]],
+["Twelve doors said no. She only needed one.", 0.86, "Twelve doors said NO. She only needed ONE.", "اثنا عشر بابًا قالت: لا. ولم تكن تحتاجُ إلّا إلى بابٍ واحد.", ["NO.", "ONE."]],
+["Door thirteen only opens for people who knock thirteen times.", 0.84, "Door 13 only opens for people who knock 13 times.", "البابُ الثالثَ عشر لا يُفتَح إلّا لمن يطرقُ ثلاثَ عشرةَ مرّة.", ["13", "knock", "times."]]
+]
