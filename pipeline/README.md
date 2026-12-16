@@ -94,3 +94,21 @@ Template: `pipeline/demo2d` (anim.html + audio.py) with the shared `pipeline/lib
 - SCENES: `skyMix(a,b,k)` colour journeys (night/dusk/dawn/gold/room), `city5` parallax with lit windows, `hills5`, `ground5` glossy floor, `lamp5`+`beam` volumetric light, `fgBlur` foreground depth, `bokeh5`, `stars5`, `moon`, `sun5`.
 - MOTION GRAPHICS: `slam5` word slams (overshoot + RGB split + underline), `strip5` slanted strips, `counter5`, `bubble5`-style speech bubbles, `shards`, `shock`, `speedLines`; camera `cam5(t,{z,x,y,roll,drift})` + `impact(t,at,amt)` shake; transitions `zoomBlur`, `whip`, `iris`; finish every frame with `film(t,{vig,grain,leak,warm,bloom})` before captions.
 - MUSIC: real-instrument score `score(M, seed, mood)` (pipeline/compose.py + pipeline/sf samples; copy compose.py, sfx.py and sf/ into /home/claude/tools) — a NEW seed every reel; and `finalize(M,'.',T-1.2,music=0.2,duckamt=0.6)` — the user said the music was far too loud: keep it quiet under the voice. Do not use the old synth ostinato/pad beds.
+
+
+## ONE-IDEA FORMAT (user 2026-12-16 — from what_opia reels he loved: 23K–170K likes; "amazing idea, drawings and sound")
+- ONE idea per reel, 30–45 s, said in very few words. Title metaphor in 1–3 words (e.g. "HALF", "ONE", "99°").
+- 0–2 s hook = a striking close-up metaphor shot (a drop, a domino, a bubble, a match flame) drawn big and cinematic in our style, with the key word slamming in.
+- Then our glowing line stickmen on near-black, minimal scenes. Big bold kinetic text: white words + ONE glowing RED keyword per line (slam5 / strip5). Few words on screen at a time.
+- Optional: one real, fact-checked number/study as the turning point (name the source in the caption).
+- End on a short punch line + a one-word call to comment ("What are you skipping today? 👇").
+- Calm-but-powerful music, same quiet level rules as v5.
+
+## INTERACTIVE FORMAT (user 2026-12-16 — from neggeclips "your birth month = your anime character", 15K likes, comments full of months)
+- Ask for a ONE-WORD comment in the first 2 s AND again at the end: a month, a number, a letter (A/B/C/D), a colour. Make the viewer pick BEFORE the reveal.
+- Show a clear list/cards (months, doors, letters) so everyone finds "theirs".
+- Always one complete video — never "part 1/2" (user rule for our account).
+- Put the question in the caption too, and pin nothing that links out.
+
+## COVER IMAGE (user 2026-12-16)
+Every reel's cover (thumbnailOffset) is a hand-picked frame: headline fully readable, no half word, character clear, no blur/flash. Pick from a contact sheet of 6–10 candidates; same offset on Instagram, YouTube and TikTok.

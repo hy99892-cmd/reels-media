@@ -31,6 +31,16 @@
 - reel_13 — "The black hole" (IMAGINATIVE/sci-fi, from [PRIORITY] idea: hook 'The problem is... you.'; astronaut drifts into a black hole blaming stars/ship/luck, orbited by TOMORROW / ONE MORE VIDEO / 3 A.M.; at the edge the hole is a mirror with his own face; lets go and fires his engine; 'so is the way out') — 2026-12-03 18:00 Baghdad
 
 # Ideas queue
+## TOP PRIORITY — from the user's 15 reels (DM 2026-12-15/16, reviewed 2026-12-16). User: "do whatever you like, the important thing is that the reels SUCCEED". Our own scripts, don't copy
+Rules: at least every other day the 11:00 motivational reel uses the ONE-IDEA format (README "ONE-IDEA FORMAT"), and at least one reel a day is INTERACTIVE (asks viewers to comment one word/number/letter, see README "INTERACTIVE FORMAT"). Week of 12-07 we had 0 comments.
+- [ONE-IDEA][PRIORITY] "99 degrees": water at 99 °C is just hot water; one more degree and it boils (at sea level). Hook: macro bubble rising, red word "ONE". Line: "You're not failing. You're at 99." (physics, simple — state "at sea level")
+- [ONE-IDEA][PRIORITY] "1% a day": 1.01^365 ≈ 37.8 vs 0.99^365 ≈ 0.03 (math, exact). Hook: a domino knocking a slightly bigger domino; red word "37×". Line: "Small is not slow. Small is compound."
+- [ONE-IDEA][PRIORITY] "The ping": every notification pulls your focus away; research by Gloria Mark (UC Irvine) is often quoted as ~23 minutes to fully refocus — FACT-CHECK the exact figure before use. Hook: a drop hitting still water; red word "PING". Line: "Your focus isn't weak. It's interrupted."
+- [ONE-IDEA] "The skipped day": a chain of 30 glowing links, one missing link, the whole chain drops. Red word "ONE". Line: "Never miss twice." (fiction/metaphor)
+- [INTERACTIVE][PRIORITY][CUBEVILLE] "Your birth month = your power in Cubeville": all 12 months in ONE complete video (~60–75 s, no parts), each month a quick card: character + power + one-line twist (e.g. "March: you can pause time — but only for others"). Start: "Write your month in the comments BEFORE you see it." End: "Which month got robbed? Comment below." (fiction)
+- [INTERACTIVE][PRIORITY] "Pick a door": three glowing doors labelled 1/2/3 (Comfort / Fear / Unknown). "Pick one. Comment the number before the end." Reveal what was behind each, the Fear door leads to the man he could be. (fiction)
+- [INTERACTIVE] "Which one are you? A, B, C or D": four stickmen hit the same wall — A quits, B complains, C waits, D climbs one brick at a time. "Comment your letter. Be honest." (fiction)
+- [INTERACTIVE][CUBEVILLE] "In this town, a stone shows your hidden rank — mine showed a number nobody had seen" → complete story with twist (rank = number of times you got back up). End: "What would yours show? Comment a number." (fiction, standalone)
 ## PRIORITY — from the user's reels (DM 2026-12-09 15:55–20:39, answered in DM 2026-12-09 21:45). User: "the hype is all about SPEED, MOTION and CAMERA PERSPECTIVE". Our own scripts, don't copy
 - [PRIORITY][LOOP 12–15 s] "OBSESSION runs": the user's 11x-speed idea in our black style — one runner with "OBSESSION" above his head, speed counter ticks 1x, 2x… 11x, background streaks faster, the ground cracks into fire at 11x. End text: "Obsession doesn't have a top speed." No narration, epic slowed music. (fiction)
 ## New ideas (research 2026-12-09 evening) — our own scripts, don't copy
