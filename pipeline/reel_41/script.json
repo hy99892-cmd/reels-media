@@ -1,0 +1,17 @@
+[
+["Pick a door. Comment the number before the end.", 0.95, "Pick a door. Comment the number BEFORE the end.", "اخترْ بابًا. واكتبْ رقمَه في التعليقات قبل النهاية.", ["BEFORE"]],
+["Door one: comfort. Door two: fear. Door three: the unknown.", 0.9, "Door 1: comfort. Door 2: fear. Door 3: the unknown.", "البابُ الأوّل: الراحة. الثاني: الخوف. الثالث: المجهول.", ["fear."]],
+["Choose. No changing it later.", 0.88, "Choose. No changing it later.", "اخترْ الآن. ولا تُغيِّرْ رأيَك لاحقًا.", ["Choose."]],
+["Door one. Comfort. A soft sofa, warm light, the same show again.", 0.9, "Door 1. Comfort. A soft sofa, warm light, the same show again.", "البابُ الأوّل. الراحة. أريكةٌ ناعمة، وضوءٌ دافئ، والبرنامجُ نفسُه مرّةً أخرى.", ["same"]],
+["One year. Five years. Ten.", 0.86, "One year. Five years. Ten.", "سنة. خمسُ سنوات. عشر.", ["Ten."]],
+["Comfortable. And exactly the same in ten years.", 0.88, "Comfortable. And exactly the SAME in 10 years.", "مرتاح… وهو نفسُه تمامًا بعد عشرِ سنوات.", ["SAME"]],
+["Door three. The unknown. Fog, and a path that changes every time you look.", 0.9, "Door 3. The unknown. Fog… and a path that changes every time you look.", "البابُ الثالث. المجهول. ضباب… وطريقٌ يتغيّرُ كلّما نظرتَ إليه.", ["changes"]],
+["He walked for days, and ended up right where he started.", 0.9, "He walked for days… and ended up right where he started.", "مشى أيّامًا… ثمّ وجدَ نفسَه حيث بدأ تمامًا.", ["started."]],
+["Not knowing is not the same as moving.", 0.86, "Not knowing is not the same as moving.", "ألّا تعرفَ الطريق… ليس كأن تمشيَ فيه.", ["moving."]],
+["Door two. Fear. The one that shakes when you come near.", 0.9, "Door 2. Fear. The one that shakes when you come near.", "البابُ الثاني. الخوف. البابُ الذي يرتجفُ كلّما اقتربت.", ["Fear."]],
+["Everything in him screamed: run. He opened it anyway.", 0.9, "Everything in him screamed: RUN. He opened it anyway.", "كلُّ ما فيه صرخ: اهرب. لكنّه فتحه رغم ذلك.", ["RUN."]],
+["A storm. Endless stairs. And at the top, the man he could become.", 0.88, "A storm. Endless stairs. And at the top… the man he could become.", "عاصفة. درجٌ لا ينتهي. وفي القمّة… الرجلُ الذي يمكنُ أن يكونَه.", ["become."]],
+["Every step was terror. Every step made him stronger.", 0.9, "Every step was terror. Every step made him stronger.", "كلُّ درجةٍ كانت رعبًا. وكلُّ درجةٍ جعلته أقوى.", ["stronger."]],
+["The door you're most afraid of is the only one with you behind it.", 0.86, "The door you're most afraid of is the only one with YOU behind it.", "البابُ الذي تخافُه أكثر… هو الوحيدُ الذي تقفُ أنتَ خلفه.", ["YOU"]],
+["Which door did you pick? Be honest. Comment one, two, or three.", 0.88, "Which door did you pick? Be honest. Comment 1, 2 or 3.", "أيَّ بابٍ اخترت؟ كن صادقًا. واكتبْ ١ أو ٢ أو ٣ في التعليقات.", ["honest."]]
+]

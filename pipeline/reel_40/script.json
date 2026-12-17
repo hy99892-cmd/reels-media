@@ -1,0 +1,14 @@
+[
+["Ninety-nine degrees.", 0.85, "99°.", "تسعٌ وتسعون درجة.", ["99°."]],
+["At ninety-nine degrees, water is just hot water.", 0.88, "At 99 degrees, water is just hot water.", "عند تسعٍ وتسعين درجة… الماءُ مجرّدُ ماءٍ ساخن.", ["hot"]],
+["At one hundred, it boils.", 0.84, "At 100°… it boils.", "وعند مئة درجة… يغلي.", ["boils."]],
+["One degree. That's the whole difference.", 0.86, "One degree. That's the whole difference.", "درجةٌ واحدة. هذا هو الفرقُ كلُّه.", ["One"]],
+["He trained every single day. Ninety-nine days. Nothing changed.", 0.9, "He trained every single day. 99 days. Nothing changed.", "تدرّب كلَّ يومٍ دون انقطاع. تسعةٌ وتسعون يومًا. ولم يتغيّر شيء.", ["Nothing"]],
+["People laughed. Then, they walked away.", 0.88, "People laughed. Then they walked away.", "ضحك الناس… ثمّ رحلوا.", ["away."]],
+["On day ninety-nine, he almost quit.", 0.84, "On day 99… he almost quit.", "في اليوم التاسع والتسعين… كاد يستسلم.", ["quit."]],
+["But he gave it one more.", 0.82, "But he gave it ONE more.", "لكنّه أعطاها محاولةً واحدةً أخرى.", ["ONE"]],
+["And everything changed.", 0.82, "And everything changed.", "فتغيّر كلُّ شيء.", ["everything"]],
+["You're not failing. You're at ninety-nine.", 0.86, "You're not failing. You're at 99.", "أنت لستَ فاشلًا. أنت عند الدرجة التاسعة والتسعين.", ["99."]],
+["Don't quit at ninety-nine.", 0.8, "Don't quit at 99.", "لا تستسلم عند التاسعة والتسعين.", ["quit"]],
+["What's your one degree today? Comment one word.", 0.88, "What's your 1 degree today? Comment ONE word.", "ما درجتُك الواحدة اليوم؟ اكتب كلمةً واحدة في التعليقات.", ["ONE"]]
+]

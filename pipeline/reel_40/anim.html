@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_40 — "99°" (ONE-IDEA): water at 99 °C is just hot water, at 100 it boils. He trains 99 days, nothing changes,
+// people leave, he almost quits at 99 — one more strike → 100° → the pot erupts in gold.
+CAPY = 390;
+const HS = 2.2;
+GY5 = 1500;
+const LN = ["Ninety-nine degrees.", "At ninety-nine degrees, water is just hot water.", "At one hundred, it boils.", "One degree. That's the whole difference.", "He trained every single day. Ninety-nine days. Nothing changed.", "People laughed. Then, they walked away.", "On day ninety-nine, he almost quit.", "But he gave it one more.", "And everything changed.", "You're not failing. You're at ninety-nine.", "Don't quit at ninety-nine.", "What's your one degree today? Comment one word."];
+function wAt(i, word, nth = 0) { const s = LN[i].toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+const handAt = (x, y, s, p, k, face) => { const f = face < -.3 ? -1 : 1; return [x + p[k][0] * f * s, y + p[k][1] * s]; };
+
+// ---------- key times ----------
+const SLAM0 = .32, JUST = wAt(1, 'just'), HUND = wAt(2, 'hundred'), BOILW = wAt(2, 'boils'), ONE3 = wAt(3, 'one'), DIFF = wAt(3, 'difference');
+const D99 = wAt(4, 'ninety'), NOTH = wAt(4, 'nothing'), LAUGH = wAt(5, 'laughed'), WALKED = wAt(5, 'walked');
+const ALMOST = wAt(6, 'almost'), QUITT = wAt(6, 'quit'), BUTT = ST[7] + .1, GAVE = wAt(7, 'gave'), ONEW = wAt(7, 'one'), MOREW = wAt(7, 'more');
+const BIGHIT = MOREW + .12, BOOM = BIGHIT + .3, EVERYT = wAt(8, 'everything');
+const NOTF = wAt(9, 'not'), N99 = wAt(9, 'ninety'), Q99 = wAt(10, 'ninety'), COMM = wAt(11, 'comment');
+const END = ST[11] + VO[11] + .5;
+// strikes: accelerating montage in line 4, three tired ones in line 5
+const STK = []; { const a = ST[4] + .35, b = NOTH - .3, n = 16; for (let k = 0; k < n; k++) STK.push(a + (b - a) * Math.pow(k / (n - 1), .7)); }
+STK.push(ST[5] + .35, ST[5] + 1.2, ST[5] + 2.05);
+const TEMPS = [90, 92, 93, 94, 95, 96, 96, 97, 97, 97, 98, 98, 98, 98, 99, 99, 99, 99, 99];
+const FLY = .28; // fireball travel time
+
+// ---------- poses (facing right; drawn with face -1 = facing the pot on the left) ----------
+const READY = { ...P.stand, h: [4, -170], n: [2, -148], le: [16, -124], lh: [34, -142], re: [-6, -120], rh: [12, -138], lk: [-12, -41], rk: [16, -41], lf: [-22, 0], rf: [24, 0] };
+const KNEEL = { h: [20, -120], n: [10, -100], hip: [-2, -50], le: [16, -74], re: [22, -72], lh: [22, -44], rh: [30, -40], lk: [18, -8], rk: [24, -6], lf: [-30, -2], rf: [-24, 0] };
+const LAUGHP = { ...P.stand, h: [-8, -168], n: [-4, -148], le: [-18, -118], lh: [-2, -100], re: [22, -118], rh: [8, -98] };
+const BIGWIND = { h: [-14, -150], n: [-12, -130], hip: [0, -70], le: [-40, -112], re: [10, -108], lh: [-62, -128], rh: [22, -128], lk: [-24, -38], rk: [24, -36], lf: [-36, 0], rf: [34, 0] };
+const BIGSTRIKE = { h: [26, -150], n: [18, -130], hip: [0, -72], le: [58, -128], re: [-24, -112], lh: [100, -120], rh: [-14, -134], lk: [30, -38], rk: [-26, -34], lf: [46, 0], rf: [-38, 0] };
+
+// ---------- sprites ----------
+function mkPuff(col) { const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const x = c2.getContext('2d'); const rg = x.createRadialGradient(64, 64, 2, 64, 64, 64); rg.addColorStop(0, `rgba(${col},.9)`); rg.addColorStop(.45, `rgba(${col},.35)`); rg.addColorStop(1, `rgba(${col},0)`); x.fillStyle = rg; x.fillRect(0, 0, 128, 128); return c2; }
+const PUFF = mkPuff('235,240,255'), PUFFG = mkPuff('255,214,140'), FIREB = mkPuff('255,170,70');
+const SB = document.createElement('canvas'); SB.width = 135; SB.height = 240; const sbx = SB.getContext('2d'); sbx.imageSmoothingQuality = 'high';
+function cheapBloom(a = .35) { sbx.clearRect(0, 0, 135, 240); sbx.drawImage(c, 0, 0, 135, 240); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(SB, 0, 0, W, H); g.restore(); }
+
+// ---------- state over time ----------
+function lastStrike(t) { let n = -1; for (let k = 0; k < STK.length; k++) if (t >= STK[k] + FLY) n = k; return n; }
+function TEMP(t) { if (t < HUND) return 99; if (t < ST[3] - .2) return 100; if (t < ST[4] - .2) return 99; if (t < BOOM) { const n = lastStrike(t); return n < 0 ? 89 : TEMPS[n]; } if (t < ST[9] - .15) return 100; return 99; }
+function BOIL(t) { if (t < HUND) return .1; if (t < ST[3] - .2) return .15 + 1.05 * sm((t - HUND) / .7); if (t < BOOM) return .1; if (t < ST[9] - .15) return .1 + 1.5 * sm((t - BOOM) / .45); return .12; }
+function FIRE(t) { if (t < ST[4] - .2 || t > ST[9] - .15) return .7; let f = t < ST[6] ? .55 : t < BOOM ? lerp(.55, .2, sm((t - ST[6]) / 1.2)) : 0;
+  for (const s of STK) { const d = t - s - FLY; if (d > -.02) f += .9 * Math.exp(-Math.max(0, d) * 5); }
+  if (t > BOOM - .02) f = Math.max(f, 2.3 - .5 * sm((t - BOOM) / 2)); return f; }
+const GOLD_K = t => t < BOOM ? 0 : sm((t - BOOM) / .5) * (1 - sm((t - (ST[9] - .45)) / .3));
+
+// ---------- drawing ----------
+function flames(cx, base, w, inten, t) { if (inten <= 0) return; g.save(); g.globalCompositeOperation = 'lighter';
+  const bg = g.createRadialGradient(cx, base - 30, 10, cx, base - 30, w * .9 * Math.min(1.6, .6 + inten * .5)); bg.addColorStop(0, `rgba(255,140,50,${Math.min(.6, .25 * inten)})`); bg.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = bg; g.fillRect(cx - w * 1.5, base - w * 1.5, w * 3, w * 2);
+  const n = 11; for (let L = 0; L < 2; L++) for (let i = 0; i < n; i++) { const u = i / (n - 1) - .5; const fx = cx + u * w * (L ? .7 : 1); const hgt = (55 + 50 * rnd(i + L * 9)) * inten * (L ? .55 : 1) * (.8 + .25 * Math.sin(t * 9 + i * 1.7) + .15 * Math.sin(t * 23 + i)) * (1 - Math.abs(u) * .8); const wd = w / n * (L ? 1.1 : 1.6);
+    const gr = g.createLinearGradient(0, base, 0, base - hgt); gr.addColorStop(0, L ? 'rgba(255,250,220,.9)' : 'rgba(255,200,90,.85)'); gr.addColorStop(.5, L ? 'rgba(255,210,120,.5)' : 'rgba(255,110,30,.5)'); gr.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(fx - wd / 2, base); g.quadraticCurveTo(fx - wd * .7, base - hgt * .5, fx + Math.sin(t * 7 + i) * wd * .4, base - hgt); g.quadraticCurveTo(fx + wd * .7, base - hgt * .5, fx + wd / 2, base); g.fill(); }
+  g.fillStyle = 'rgba(255,190,100,.8)'; for (let i = 0; i < 10 * Math.min(2, inten); i++) { const ph = (t * (.6 + rnd(i) * .6) + rnd(i + 3)) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(cx + (rnd(i + 7) - .5) * w + Math.sin(ph * 8 + i) * 12, base - ph * 160 * Math.min(1.5, inten), 2.2, 0, 7); g.fill(); }
+  g.restore(); }
+function potPath(x0, x1, rim, bot, r) { g.beginPath(); g.moveTo(x0, rim); g.lineTo(x0, bot - r); g.quadraticCurveTo(x0, bot, x0 + r, bot); g.lineTo(x1 - r, bot); g.quadraticCurveTo(x1, bot, x1, bot - r); g.lineTo(x1, rim); }
+// glass pot on a stand over a fire. o: t, boil, fire, temp, gold, base, ns (number size), pop, seed, single (one big bubble time)
+function pot(cx, rim, w, h, o) { const t = o.t, x0 = cx - w / 2, x1 = cx + w / 2, bot = rim + h, r = Math.min(70, w * .12), boil = o.boil || 0, gk = o.gold || 0, sd = o.seed || 0, base = o.base ?? bot + 160;
+  const ws = rim + h * .16, A = 2 + boil * 9;
+  // stand + fire
+  g.save(); g.strokeStyle = 'rgba(190,200,230,.55)'; g.lineWidth = 6; g.lineCap = 'round'; g.shadowColor = 'rgba(180,190,255,.5)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x0 + w * .16, bot + 14); g.lineTo(x0 + w * .08, base); g.moveTo(x1 - w * .16, bot + 14); g.lineTo(x1 - w * .08, base); g.moveTo(x0 + w * .1, bot + 16); g.lineTo(x1 - w * .1, bot + 16); g.stroke(); g.restore();
+  flames(cx, base - 8, w * .62, o.fire || 0, t);
+  // glass interior
+  g.save(); potPath(x0, x1, rim, bot, r); g.closePath(); g.fillStyle = 'rgba(8,11,22,.92)'; g.fill(); g.clip();
+  // water
+  g.beginPath(); g.moveTo(x0 - 10, bot + 10); for (let x = x0 - 10; x <= x1 + 10; x += 12) g.lineTo(x, ws + Math.sin(x * .03 + t * 3 + sd) * A + Math.sin(x * .071 - t * 4.3) * A * .6); g.lineTo(x1 + 10, bot + 10); g.closePath();
+  const wg = g.createLinearGradient(0, ws, 0, bot); const hk = cl(boil * .5 + gk); wg.addColorStop(0, `rgb(${Math.round(lerp(20, 160, hk))},${Math.round(lerp(64, 90, hk))},${Math.round(lerp(120, 40, hk))})`); wg.addColorStop(1, `rgb(${Math.round(lerp(6, 120, hk))},${Math.round(lerp(22, 50, hk))},${Math.round(lerp(52, 20, hk))})`); g.fillStyle = wg; g.fill();
+  g.save(); g.globalCompositeOperation = 'lighter'; const fg = g.createRadialGradient(cx, bot + 20, 10, cx, bot + 20, w * .7); fg.addColorStop(0, `rgba(255,140,60,${Math.min(.5, .14 * (o.fire || 0) + .3 * gk)})`); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(x0, ws, w, h);
+  // caustic shimmer
+  g.strokeStyle = 'rgba(140,200,255,.07)'; g.lineWidth = 3; for (let q = 0; q < 5; q++) { g.beginPath(); for (let x = x0; x <= x1; x += 20) { const y = ws + 40 + q * (h * .15) + Math.sin(x * .02 + t * 1.3 + q * 2) * 12; x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+  g.restore();
+  // bubbles
+  const nb = Math.floor(5 + 62 * Math.min(1.6, boil)); g.lineWidth = 2.2;
+  for (let i = 0; i < nb; i++) { const spd = (.22 + rnd(i * 7.7 + sd) * .35) * (.55 + boil * 1.3), ph = (t * spd + rnd(i * 1.3 + sd)) % 1; const bx = x0 + 18 + rnd(i * 3.1 + sd) * (w - 36) + Math.sin(t * 3 + i) * 3 * (1 + boil * 2); const by = bot - 12 - ph * (bot - ws - 6); const br = (2.5 + rnd(i * 5.3) * 6) * (.5 + ph * .9) * (1 + boil * .9);
+    g.globalAlpha = .75 * Math.min(1, ph * 6); g.strokeStyle = gk > .3 ? '#ffe9c0' : '#dff0ff'; g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(bx - br * .35, by - br * .35, br * .22, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  // nucleation beads trembling on the floor
+  g.fillStyle = 'rgba(220,240,255,.55)'; for (let i = 0; i < 16; i++) { const bx = x0 + r + rnd(i + 40 + sd) * (w - 2 * r), j = Math.sin(t * 40 + i * 3) * (.6 + boil); g.beginPath(); g.arc(bx + j, bot - 5, 2.5 + rnd(i + 2) * 3, 0, 7); g.fill(); }
+  // one hero bubble (callback to the hook)
+  if (o.single !== undefined && t > o.single) { const k = t - o.single, by = bot - 40 - Math.pow(k, 1.4) * 120, bx = cx - w * .22 + Math.sin(k * 5) * 6, br = 24 + k * 3; if (by > ws + br) { g.save(); g.shadowColor = '#bfe4ff'; g.shadowBlur = 20; g.strokeStyle = '#eaf6ff'; g.lineWidth = 4; g.beginPath(); g.arc(bx, by, br, 0, 7); g.stroke(); g.restore(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(bx - br * .35, by - br * .4, br * .18, 0, 7); g.fill(); } }
+  // surface line
+  g.save(); g.strokeStyle = gk > .3 ? 'rgba(255,230,170,.9)' : 'rgba(190,225,255,.8)'; g.lineWidth = 3.5; g.shadowColor = g.strokeStyle; g.shadowBlur = 14; g.beginPath(); for (let x = x0; x <= x1; x += 10) { const y = ws + Math.sin(x * .03 + t * 3 + sd) * A + Math.sin(x * .071 - t * 4.3) * A * .6; x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore();
+  g.restore();
+  // splashes
+  if (boil > .4) { g.save(); g.fillStyle = gk > .3 ? 'rgba(255,230,170,.9)' : 'rgba(210,235,255,.85)'; const nd = Math.floor((boil - .4) * 40); for (let i = 0; i < nd; i++) { const ph = (t * (1.4 + rnd(i) * .8) + rnd(i + 11)) % 1; const dx = x0 + 30 + rnd(i * 2.7 + 5) * (w - 60); g.globalAlpha = 1 - ph; g.beginPath(); g.arc(dx + (rnd(i) - .5) * 60 * ph, ws - Math.sin(Math.PI * ph) * (30 + rnd(i + 1) * 70) * boil, 3 + rnd(i + 4) * 3, 0, 7); g.fill(); } g.restore(); }
+  // glass walls
+  g.save(); const gc = gk > .3 ? '255,224,160' : '225,235,255'; g.strokeStyle = `rgba(${gc},.95)`; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round'; g.shadowColor = `rgba(${gc},.9)`; g.shadowBlur = 22; potPath(x0, x1, rim, bot, r); g.stroke();
+  g.shadowBlur = 0; g.lineWidth = 4; g.beginPath(); g.moveTo(x0 - 16, rim - 4); g.lineTo(x0 + 4, rim); g.moveTo(x1 + 16, rim - 4); g.lineTo(x1 - 4, rim); g.stroke();
+  g.strokeStyle = `rgba(${gc},.22)`; g.lineWidth = 5; g.beginPath(); g.moveTo(x0 + 18, rim + 40); g.lineTo(x0 + 18, bot - r - 10); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(x1 - 22, rim + 70); g.lineTo(x1 - 22, rim + h * .45); g.stroke();
+  // measuring ticks on the glass
+  g.strokeStyle = `rgba(${gc},.3)`; g.lineWidth = 2.5; for (let q = 1; q < 6; q++) { const y = rim + h * q / 6.5; g.beginPath(); g.moveTo(x1 - 6, y); g.lineTo(x1 - (q % 2 ? 30 : 18), y); g.stroke(); }
+  g.restore();
+  // temperature on the glass
+  if (o.temp !== undefined) { const ns = o.ns || w * .27, tc = o.temp >= 100 ? (gk > .3 ? '#ffe2a0' : '#ff3b2f') : '#ffffff', pop = o.pop || 1; g.save(); g.translate(cx, (ws + bot) / 2 + 6 + (o.tremble || 0) * Math.sin(t * 50)); g.scale(pop, pop); g.font = `900 ${Math.round(ns)}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(o.temp + '°', 4, 6); g.shadowColor = tc; g.shadowBlur = 30; g.fillStyle = tc; g.fillText(o.temp + '°', 0, 0); g.shadowBlur = 0; g.globalAlpha = .5; g.fillText(o.temp + '°', 0, 0); g.restore(); }
+  // steam
+  const ns2 = Math.floor(4 + Math.min(1.6, boil) * 26); g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < ns2; i++) { const ph = (t * (.22 + .2 * rnd(i + sd)) * (1 + boil * .6) + rnd(i * 2.3 + sd)) % 1; const px = x0 + 30 + rnd(i * 4.1 + sd) * (w - 60) + Math.sin(ph * 5 + i) * 30 * (1 + ph); const py = ws - ph * (150 + 300 * Math.min(1.6, boil)); const s = (50 + ph * 200) * (.5 + .45 * Math.min(1.6, boil));
+    g.globalAlpha = Math.sin(Math.PI * ph) * (.08 + .12 * Math.min(1, boil)); g.drawImage(gk > .3 && i % 3 ? PUFFG : PUFF, px - s / 2, py - s / 2, s, s); }
+  g.restore(); }
+function bgDark(top = '#04050b', bot = '#0c0e1a') { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, top); bg.addColorStop(1, bot); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+function heroD(x, p, o = {}) { fig3(x, GY5 - (o.lift || 0), HS, p, { face: o.face ?? -1, mood: o.mood || 'determined', hair: 'tuft', accent: '#ff3b2f', t: o.t, reflect: !o.lift, wind: o.wind || 0, look: o.look, tear: o.tear, glow: o.glow, shadow: !o.lift }); }
+function fireball(x, y, s, a = 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.drawImage(FIREB, x - 80 * s, y - 80 * s, 160 * s, 160 * s); g.fillStyle = 'rgba(255,250,220,.95)'; g.beginPath(); g.arc(x, y, 12 * s, 0, 7); g.fill(); g.restore(); }
+
+// ---------- HOOK: macro shot of water at 99° ----------
+function thermo(x, top, bot, v, t, o = {}) { const tw = 64, br = 66, y0 = bot - br - 40, yTop = top + 60; const Y = d => lerp(y0, yTop, (d - 94) / 7);
+  g.save(); g.lineCap = 'round'; // glass tube
+  g.fillStyle = 'rgba(10,14,26,.85)'; rrect(x - tw / 2, top, tw, bot - top - br, tw / 2); g.fill(); g.beginPath(); g.arc(x, bot - br, br, 0, 7); g.fill();
+  // mercury
+  const mt = Y(v) + Math.sin(t * 37) * 3 + Math.sin(t * 61) * 2; g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff2a1f'; g.shadowBlur = 30; g.fillRect(x - 15, mt, 30, bot - br - mt); g.beginPath(); g.arc(x, bot - br, br - 14, 0, 7); g.fill(); g.beginPath(); g.arc(x, mt, 15, Math.PI, 0); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 9, mt + 10, 5, bot - br - mt - 20);
+  // glass outline
+  g.strokeStyle = 'rgba(230,238,255,.95)'; g.lineWidth = 6; g.shadowColor = 'rgba(200,220,255,.9)'; g.shadowBlur = 20; g.beginPath(); g.moveTo(x - tw / 2, bot - br - 30); g.lineTo(x - tw / 2, top + tw / 2); g.arc(x, top + tw / 2, tw / 2, Math.PI, 0); g.lineTo(x + tw / 2, bot - br - 30); g.stroke(); g.beginPath(); g.arc(x, bot - br, br, -Math.PI / 2 + .5, Math.PI * 1.5 - .5); g.stroke(); g.shadowBlur = 0;
+  // scale
+  g.font = '900 40px Mont'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let d = 95; d <= 100; d++) { const y = Y(d); const red = d === 100; g.strokeStyle = red ? '#ff3b2f' : 'rgba(230,238,255,.8)'; g.lineWidth = red ? 6 : 4; g.beginPath(); g.moveTo(x - tw / 2 - 10, y); g.lineTo(x - tw / 2 - (red ? 70 : 40), y); g.stroke(); g.fillStyle = red ? '#ff3b2f' : 'rgba(230,238,255,.8)'; if (red) { g.shadowColor = '#ff3b2f'; g.shadowBlur = 18; } g.fillText(String(d), x - tw / 2 - (red ? 80 : 52), y); g.shadowBlur = 0;
+    if (d < 100) for (let q = 1; q < 5; q++) { const yy = lerp(y, Y(d + 1), q / 5); g.strokeStyle = 'rgba(230,238,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - tw / 2 - 10, yy); g.lineTo(x - tw / 2 - 24, yy); g.stroke(); } }
+  g.restore(); }
+function sHook(t) { bgDark('#02040a', '#020610');
+  const z = lerp(1.0, 1.07, sm(t / 2.3)); cam5(t, { z, x: W / 2, y: 1100, drift: .7 }); impact(t, SLAM0, 18, .5);
+  const SY = 700; // water surface
+  // air above: faint steam
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const ph = (t * .18 + rnd(i + 3)) % 1; const s = 160 + ph * 260; g.globalAlpha = Math.sin(Math.PI * ph) * .1; g.drawImage(PUFF, rnd(i) * W - s / 2, SY - 40 - ph * 380 - s / 2, s, s); } g.restore();
+  // water body
+  g.beginPath(); g.moveTo(-200, 2300); for (let x = -200; x <= W + 200; x += 14) g.lineTo(x, SY + Math.sin(x * .012 + t * 2) * 10 + Math.sin(x * .031 - t * 3.1) * 5); g.lineTo(W + 200, 2300); g.closePath();
+  const wg = g.createLinearGradient(0, SY, 0, 1900); wg.addColorStop(0, '#0f3768'); wg.addColorStop(.6, '#071d3e'); wg.addColorStop(1, '#2a1406'); g.fillStyle = wg; g.fill();
+  g.save(); g.clip();
+  // light shafts from the surface
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const bx = 80 + i * 190 + Math.sin(t * .6 + i) * 30; const gr = g.createLinearGradient(0, SY, 0, SY + 900); gr.addColorStop(0, 'rgba(120,190,255,.12)'); gr.addColorStop(1, 'rgba(120,190,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(bx - 30, SY); g.lineTo(bx + 30, SY); g.lineTo(bx + 120, SY + 900); g.lineTo(bx - 20, SY + 900); g.fill(); }
+  // heat from below
+  const hg = g.createRadialGradient(W / 2, 1950, 20, W / 2, 1950, 900); hg.addColorStop(0, 'rgba(255,120,40,.45)'); hg.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = hg; g.fillRect(-200, 1000, W + 400, 1000);
+  g.strokeStyle = 'rgba(140,200,255,.08)'; g.lineWidth = 4; for (let q = 0; q < 7; q++) { g.beginPath(); for (let x = -100; x <= W + 100; x += 24) { const y = SY + 120 + q * 150 + Math.sin(x * .015 + t * 1.2 + q * 2) * 22; x === -100 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+  g.globalCompositeOperation = 'source-over';
+  // tiny bubbles drifting up
+  g.lineWidth = 2; for (let i = 0; i < 26; i++) { const ph = (t * (.12 + rnd(i) * .12) + rnd(i + 9)) % 1, bx = rnd(i * 3 + 1) * W + Math.sin(t * 2 + i) * 6, by = 1800 - ph * 1100, br = 3 + rnd(i + 5) * 6; g.globalAlpha = .6 * Math.sin(Math.PI * ph); g.strokeStyle = '#dff0ff'; g.beginPath(); g.arc(bx, by, br, 0, 7); g.stroke(); }
+  g.globalAlpha = 1;
+  // floor of the pot with trembling beads
+  line5(-200, 1810, W + 200, 1810, 'rgba(230,238,255,.8)', 5, 18);
+  for (let i = 0; i < 22; i++) { const bx = rnd(i + 70) * W, j = Math.sin(t * 45 + i * 3) * 1.4; g.fillStyle = 'rgba(220,240,255,.7)'; g.beginPath(); g.arc(bx + j, 1800, 4 + rnd(i + 2) * 6, Math.PI, 0); g.fill(); }
+  // THE bubble: swells on the floor, breaks free, rises trembling
+  const bx0 = 175; let br, by; const det = .55; if (t < det) { br = lerp(16, 58, sm(t / det)); by = 1806 - br * .85; } else { const k = t - det; br = 58 + k * 4; by = 1806 - 58 * .85 - Math.pow(k, 1.35) * 300; }
+  const bxx = bx0 + (t > det ? Math.sin((t - det) * 6) * 10 : 0);
+  g.save(); g.globalCompositeOperation = 'lighter'; const bg2 = g.createRadialGradient(bxx, by, br * .3, bxx, by, br * 2.4); bg2.addColorStop(0, 'rgba(150,210,255,.18)'); bg2.addColorStop(1, 'rgba(150,210,255,0)'); g.fillStyle = bg2; g.fillRect(bxx - br * 2.5, by - br * 2.5, br * 5, br * 5); g.restore();
+  g.save(); g.translate(bxx, by); g.scale(1 + Math.sin(t * 13) * .04, 1 - Math.sin(t * 13) * .04); g.fillStyle = 'rgba(200,230,255,.10)'; g.beginPath(); g.arc(0, 0, br, 0, 7); g.fill(); g.strokeStyle = '#eef8ff'; g.lineWidth = 5; g.shadowColor = '#bfe4ff'; g.shadowBlur = 24; g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-br * .38, -br * .4, br * .2, br * .13, -.6, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, br * .78, .3, 1.3); g.stroke(); g.restore();
+  for (let q = 0; q < 4; q++) { const k = t - det - q * .18; if (k < 0) continue; const yy = 1790 - Math.pow(k, 1.35) * 260; g.strokeStyle = 'rgba(230,245,255,.7)'; g.lineWidth = 2.5; g.beginPath(); g.arc(bx0 + 20 + Math.sin(k * 7 + q) * 8, yy, 6 + q * 2, 0, 7); g.stroke(); }
+  g.restore();
+  // surface glow line
+  g.save(); g.strokeStyle = 'rgba(190,225,255,.85)'; g.lineWidth = 4; g.shadowColor = '#9fd0ff'; g.shadowBlur = 16; g.beginPath(); for (let x = -200; x <= W + 200; x += 14) { const y = SY + Math.sin(x * .012 + t * 2) * 10 + Math.sin(x * .031 - t * 3.1) * 5; x === -200 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore();
+  // giant thermometer, mercury trembling under the red 100 line
+  thermo(905, 760, 1790, 99 + .45 + Math.sin(t * 3) * .08, t);
+  g.restore();
+  return { vig: .7, warm: 0, leak: 0 }; }
+
+// ---------- POT (lines 1–2) ----------
+const PX = 380, PR = 900, PW = 620, PH = 430;
+function sPot(t) { bgDark('#03040a', '#0a0c18'); const i = sceneIdx(t);
+  let z, cx, cy; const u = sm(cl((t - ST[1] + .15) / 1.6)); z = lerp(2.2, 1.22, u); cx = lerp(PX - 40, PX + 160, u); cy = lerp(1180, 1110, u);
+  if (i === 2) { z = 1.22 - .12 * sm(cl((t - HUND) / 1.4)); cx = PX + 160; cy = 1110; }
+  cam5(t, { z, x: cx, y: cy }); impact(t, HUND, 24, .6); impact(t, BOILW, 14, .5);
+  stars5(t, .25); ground5('#0a0b14');
+  const temp = TEMP(t), pop = 1 + .25 * Math.max(0, 1 - Math.abs(t - HUND) / .18);
+  pot(PX + 160, PR, PW, PH, { t, boil: BOIL(t), fire: FIRE(t) * (t > HUND ? 1.5 : 1), temp, base: GY5, pop, tremble: temp === 99 ? 1.5 : 0 });
+  if (t > HUND) shock(PX + 160, PR + 70, (t - HUND) / .8, '255,120,90', 700);
+  g.restore(); return { vig: .66, warm: t > HUND ? .05 : -.04, leak: 0 }; }
+// ---------- two pots: 99 vs 100 (line 3) ----------
+function sTwo(t) { bgDark('#03040a', '#0a0c18'); cam5(t, { z: 1, x: W / 2, y: 980 + 20 * sm((t - ST[3]) / 3), drift: .6 }); stars5(t, .2); ground5('#0a0b14');
+  pot(285, 1020, 400, 330, { t, boil: .1, fire: .6, temp: 99, base: GY5, ns: 120, seed: 3, tremble: 1.2 });
+  pot(800, 1020, 400, 330, { t, boil: 1.25, fire: 1.6, temp: 100, base: GY5, ns: 120, seed: 9 });
+  // +1° bridge
+  const k = sm(cl((t - ONE3 + .1) / .4)); if (k > 0) { g.save(); g.globalAlpha = k; g.strokeStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 20; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(430, 990); g.quadraticCurveTo(542, 900 - 20 * k, 655 * k + 430 * (1 - k), 990); g.stroke();
+    if (k > .9) { g.beginPath(); g.moveTo(655, 990); g.lineTo(632, 966); g.moveTo(655, 990); g.lineTo(626, 994); g.stroke(); } g.font = '900 64px Mont'; g.textAlign = 'center'; g.fillStyle = '#ff3b2f'; g.fillText('+1°', 542, 900); g.restore(); }
+  g.restore(); return { vig: .62, warm: 0, leak: 0 }; }
+
+// ---------- HERO WORLD (lines 4–10) ----------
+const HX = 880;
+function heroState(t) { // returns {x, p, face, mood, lift, look}
+  let x = HX, face = -1, mood = 'determined', lift = 0, look = [-2, 1];
+  if (t < ST[6] - .1) { // strikes
+    let p = READY; let prev = -9; for (const s of STK) if (s <= t) prev = s;
+    if (prev > 0) p = mix(K.strike, READY, sm((t - prev) / .3));
+    let nx = null; for (const s of STK) if (s > t) { nx = s; break; }
+    if (nx !== null) { const gap = Math.max(.2, nx - Math.max(prev, nx - 1.2)); const wu = Math.min(.34, gap * .62); if (t > nx - wu) { const k = (t - (nx - wu)) / wu; p = k < .72 ? mix(p, K.windup, sm(k / .72)) : mix(K.windup, K.strike, sm((k - .72) / .28)); } }
+    if (t > ST[5]) mood = 'tired';
+    return { x, p: t > ST[5] ? mix(p, P.sad, .15) : p, face, mood, lift, look }; }
+  if (t < QUITT + .25) { const k = sm((t - ST[6] + .1) / .6); return { x, p: mix(READY, KNEEL, k), face, mood: 'sad', lift, look: [0, 3], tear: ((t - ST[6]) * .6) % 1 }; }
+  if (t < BUTT) { const k = sm((t - QUITT - .25) / .5); const wk = Math.max(0, t - QUITT - .6); x = HX + wk * 55; const p0 = mix(KNEEL, P.sad, k); return { x, p: wk > 0 ? mix(p0, gait(wk * 5.2, 0), sm(wk / .3)) : p0, face: k > .5 ? 1 : -1, mood: 'sad', lift, look: [0, 2] }; }
+  const xs = HX + Math.max(0, BUTT - QUITT - .6) * 55;
+  if (t < GAVE) return { x: xs, p: mix(gait((BUTT - QUITT - .6) * 5.2, 0), P.sad, sm((t - BUTT) / .3)), face: 1, mood: 'sad', lift, look: [-1, 0] };
+  if (t < BIGHIT) { const k = sm((t - GAVE) / .35); let p = mix(P.sad, K.crouch, k); const w = sm((t - (ONEW - .05)) / (BIGHIT - ONEW - .05)); p = mix(p, BIGWIND, w); p = tremble(p, t, 1.2 + 2 * w); x = lerp(xs, HX, sm((t - GAVE) / .5)); return { x, p, face: -1, mood: 'determined', lift, look: [-3, 0] }; }
+  if (t < BOOM + .5) return { x: HX, p: mix(BIGWIND, BIGSTRIKE, sm((t - BIGHIT) / .08)), face: -1, mood: 'angry', lift, look: [-3, 1] };
+  if (t < ST[9] - .15) { const k = sm((t - BOOM - .5) / .9); lift = 150 * k + Math.sin(t * 2) * 8 * k; return { x: HX, p: mix(BIGSTRIKE, K.levitate, k), face: -1, mood: k > .5 ? 'happy' : 'determined', lift, look: [-2, -2] }; }
+  return { x: HX, p: idle2(t), face: -1, mood: 'calm', lift: 0, look: [-2, 0] }; }
+function people(t) { if (t < ST[5] - .2 || t > ST[6] + .6) return; const a = cl((t - ST[5] + .2) / .3);
+  [[1010, 1.78, 0], [1105, 1.7, 1], [1195, 1.62, 2]].forEach(([x0, s, q]) => { let x = x0, p, face = -1; const wk = t - WALKED + .1 - q * .12;
+    if (wk < 0) { const b = Math.abs(Math.sin((t + q) * 11)) * 4; p = { ...LAUGHP, h: [LAUGHP.h[0] - b, LAUGHP.h[1] + b * .5], n: [LAUGHP.n[0], LAUGHP.n[1] + b * .3] }; p = mix(idle2(t + q), p, sm((t - LAUGH + .3) / .3)); }
+    else { face = 1; x = x0 + wk * 190; p = gait(wk * 8, .15); }
+    fig3(x, GY5, s, p, { face, color: '#8a8ea0', glow: 'rgba(140,150,190,.35)', mood: wk < 0 ? 'happy' : 'neutral', alpha: a * .9, t, talk: wk < 0 && t > LAUGH - .2 ? t : 0 }); }); }
+function camWorld(t) { const i = sceneIdx(t); let z, x, y;
+  if (i === 4) { const u = sm((t - ST[4]) / 5); z = lerp(1.04, 1.1, u); x = 570; y = 1030; }
+  else if (i === 5) { const u = sm((t - ST[5] + .15) / .8); z = lerp(1.1, .92, u); x = lerp(560, 640, u); y = 1010; }
+  else if (i === 6) { const u = sm((t - ST[6] + .1) / 2.2); z = lerp(.92, 1.3, u); x = lerp(640, 830, u); y = lerp(1010, 1230, u); }
+  else if (i === 7 || i === 8) { if (t < BIGHIT) { const u = sm((t - ST[7] + .15) / 2); z = lerp(1.3, 1.4, u); x = lerp(830, 800, u); y = lerp(1230, 1250, u); }
+    else { const u = sm((t - BIGHIT) / .35), u2 = sm((t - BIGHIT - .35) / 3.5); z = lerp(1.4, .92, u) - .1 * u2; x = lerp(800, 540, u); y = lerp(1250, 1000, u) - 40 * u2; } }
+  else if (i === 9) { const u = sm((t - ST[9] + .15) / 3); z = lerp(1.4, 1.5, u); x = 850; y = 1290; }
+  else { const u = sm((t - ST[10] + .15) / 2.6); z = lerp(1.05, 1.75, u); x = lerp(560, PX, u); y = lerp(1060, 1160, u); }
+  return { z, x, y }; }
+function sWorld(t) { const i = sceneIdx(t), gk = GOLD_K(t);
+  // background: dark, days flicker during the montage, gold after the boil
+  let top = '#04050b', bot = '#0c0e1a'; bgDark(top, bot);
+  if (i === 4) { const day = .5 + .5 * Math.sin((t - ST[4]) * 6.5); g.fillStyle = `rgba(40,60,120,${.18 * day * cl((t - ST[4]) / .5)})`; g.fillRect(0, 0, W, H); }
+  if (gk > 0) { const gg = g.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, `rgba(60,32,22,${gk})`); gg.addColorStop(.6, `rgba(150,80,36,${gk * .7})`); gg.addColorStop(1, `rgba(30,16,8,${gk})`); g.fillStyle = gg; g.fillRect(0, 0, W, H); }
+  const C = camWorld(t); cam5(t, { z: C.z, x: C.x, y: C.y });
+  for (const s of STK) impact(t, s + FLY, 7, .25); impact(t, BOOM, 34, .8); impact(t, BIGHIT, 10, .3);
+  stars5(t, .3 * (1 - gk)); ground5('#0a0b14', 'rgba(160,170,255,.18)', gk > 0 ? `rgba(255,190,120,${.5 * gk})` : 'rgba(0,0,0,0)');
+  // giant light from the pot after the boil
+  if (gk > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(PX, PR, 20, PX, PR, 1500); rg.addColorStop(0, `rgba(255,214,140,${.42 * gk})`); rg.addColorStop(.5, `rgba(255,170,90,${.12 * gk})`); rg.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = rg; g.fillRect(PX - 1500, PR - 1500, 3000, 3000); g.restore();
+    rays(PX, PR - 40, .35 * gk, t * .5, '#ffe2a0', 260); }
+  const temp = TEMP(t); let pop = 1; for (let k = 0; k < STK.length; k++) { const d = t - STK[k] - FLY; if (d >= 0 && d < .2 && TEMPS[k] !== (k ? TEMPS[k - 1] : 0)) pop = 1 + .22 * (1 - d / .2); } if (t > BOOM && t < BOOM + .25) pop = 1 + .4 * (1 - (t - BOOM) / .25);
+  const single = i === 10 ? ST[10] + .1 : undefined;
+  pot(PX, PR, PW, PH, { t, boil: BOIL(t), fire: FIRE(t), temp, base: GY5, pop, gold: gk, tremble: temp === 99 && t > ST[5] ? 2 : 0, single });
+  // gold steam eruption
+  if (t > BOOM) { const k = t - BOOM; g.save(); g.globalCompositeOperation = 'lighter'; for (let q = 0; q < 34; q++) { const ph = (k * (.35 + rnd(q) * .3) + rnd(q + 5) * .6); if (ph > 1.6) continue; const pp = ph % 1; const s = 120 + pp * 520; g.globalAlpha = Math.sin(Math.PI * pp) * .3 * gk; g.drawImage(q % 3 ? PUFFG : PUFF, PX + (rnd(q + 2) - .5) * 520 * (.4 + pp) - s / 2, PR - 30 - pp * 1300 - s / 2, s, s); } g.restore();
+    shock(PX, PR + 60, k / .9, '255,220,150', 1100); shock(PX, PR + 60, (k - .15) / 1.1, '255,255,255', 1500); }
+  people(t);
+  const S = heroState(t);
+  if (t > GAVE && t < BOOM + .6) { const k = cl((t - GAVE) / (BIGHIT - GAVE)); aura(S.x, GY5, HS, t, (.35 + .5 * k) * (t > BIGHIT ? 1 - cl((t - BIGHIT) / .6) : 1), '255,90,60'); charge(S.x - 30, GY5 - 150 * HS * .6, t < BIGHIT ? k : 0, '255,200,140', 34); }
+  if (gk > 0) aura(S.x, GY5 - S.lift, HS, t, .32 * gk, '255,205,120');
+  heroD(S.x, S.p, { face: S.face, mood: S.mood, t, lift: S.lift, look: S.look, tear: S.tear, glow: gk > .3 ? 'rgba(255,220,150,.9)' : undefined });
+  // fireballs: hand → fire under the pot
+  const tgt = [PX + 40, GY5 - 70];
+  for (const s of STK) { const k = (t - s) / FLY; if (k < 0 || k > 1) continue; const P0 = handAt(HX, GY5, HS, K.strike, 'lh', -1); const x = lerp(P0[0], tgt[0], k), y = lerp(P0[1], tgt[1], k) - Math.sin(Math.PI * k) * 60; for (let q = 4; q >= 1; q--) { const kk = Math.max(0, k - q * .06); fireball(lerp(P0[0], tgt[0], kk), lerp(P0[1], tgt[1], kk) - Math.sin(Math.PI * kk) * 60, .5 - q * .07, .5); } fireball(x, y, .7); }
+  if (t > BIGHIT && t < BOOM + .05) { const k = cl((t - BIGHIT) / (BOOM - BIGHIT)); const P0 = handAt(HX, GY5, HS, BIGSTRIKE, 'lh', -1); for (let q = 6; q >= 0; q--) { const kk = Math.max(0, k - q * .05); fireball(lerp(P0[0], tgt[0], kk), lerp(P0[1], tgt[1], kk) - Math.sin(Math.PI * kk) * 40, 1.8 - q * .15, q ? .5 : 1); } }
+  g.restore();
+  if (i === 6 || (i === 7 && t < GAVE + .4)) { g.save(); rain(t, .4 * cl((t - ST[6] - .3) / .5) * (1 - cl((t - GAVE) / .4)), 80); g.restore(); }
+  if (gk > 0) bokeh5(t, .45 * gk, '255,210,140', 24, .8);
+  return { vig: .66 - .1 * gk, warm: lerp(-.04, .08, gk), leak: .18 * gk, leakCol: '255,190,110' }; }
+
+// ---------- ASK (line 11) ----------
+function sAsk(t) { bgDark('#04030a', '#120608'); const k = t - ST[11] + .15; cam5(t, { z: 1 + .03 * sm(k / 3), x: W / 2, y: H / 2, drift: .6 });
+  g.save(); g.lineWidth = 2; for (let i = 0; i < 30; i++) { const ph = (t * (.1 + rnd(i) * .1) + rnd(i + 9)) % 1, bx = rnd(i * 3 + 1) * W, by = 1900 - ph * 1300, br = 3 + rnd(i + 5) * 7; g.globalAlpha = .45 * Math.sin(Math.PI * ph); g.strokeStyle = '#ffd0c8'; g.beginPath(); g.arc(bx + Math.sin(t + i) * 8, by, br, 0, 7); g.stroke(); } g.restore();
+  const e = backOut(cl(k / .4)), pul = 1 + .03 * Math.sin(t * 4);
+  g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(W / 2, 1060, 20, W / 2, 1060, 520); rg.addColorStop(0, 'rgba(255,60,40,.35)'); rg.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = rg; g.fillRect(0, 500, W, 1100); g.restore();
+  g.save(); g.strokeStyle = 'rgba(255,90,70,.7)'; g.lineWidth = 5; g.shadowColor = '#ff3b2f'; g.shadowBlur = 20; g.beginPath(); g.arc(W / 2, 1060, 250 * e * pul, 0, 7); g.stroke(); g.globalAlpha = .35; g.beginPath(); g.arc(W / 2, 1060, (290 + 20 * Math.sin(t * 3)) * e, 0, 7); g.stroke(); g.restore();
+  g.save(); g.translate(W / 2, 1075); g.scale(e * pul, e * pul); g.font = '900 300px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff2a1f'; g.shadowBlur = 50; g.fillText('1°', 20, 0); g.shadowBlur = 0; g.globalAlpha = .4; g.fillStyle = '#fff'; g.fillText('1°', 20, 0); g.restore();
+  g.restore(); return { vig: .62, warm: 0, leak: 0 }; }
+
+// ---------- main ----------
+function counterTxt(txt, y, size, col, pop = 1) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(W / 2, y); g.scale(pop, pop); g.font = `900 ${size}px Mont`; g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 14; g.fillText(txt, 0, 0); g.shadowColor = col; g.shadowBlur = 20; g.globalAlpha = .5; g.fillText(txt, 0, 0); g.restore(); }
+function arrowDown(x, y, t, a) { const b = Math.sin(t * 6) * 10; g.save(); g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 16; g.beginPath(); g.moveTo(x, y - 40 + b); g.lineTo(x, y + 30 + b); g.moveTo(x - 30, y + 2 + b); g.lineTo(x, y + 32 + b); g.lineTo(x + 30, y + 2 + b); g.stroke(); g.restore(); }
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  let F; if (i === 0) F = sHook(t); else if (i <= 2) F = sPot(t); else if (i === 3) F = sTwo(t); else if (i <= 10) F = sWorld(t); else F = sAsk(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  // ---- transitions first (they would smear the text) ----
+  zoomBlur(t, ST[1] - .1, .4, .16); zoomBlur(t, HUND, .4, .1); whip(t, ST[3] - .12, .3, 1); whip(t, ST[4] - .12, .3, -1); zoomBlur(t, ST[6] - .1, .4, .08);
+  zoomBlur(t, BOOM, .5, .2); zoomBlur(t, ST[9] - .12, .4, .12); zoomBlur(t, ST[10] - .12, .35, .08); zoomBlur(t, ST[11] - .12, .4, .12);
+  flash(t, SLAM0, .25, .35, '255,70,50'); flash(t, HUND, .3, .4, '255,240,230'); flash(t, BOOM, .7, .85, '255,225,170'); flash(t, BIGHIT, .15, .3, '255,120,80'); flash(t, ST[9] - .12, .3, .3, '255,255,255');
+  cheapBloom(i >= 7 && t > BOOM && t < ST[9] - .15 ? .45 : .32);
+  film(t, { vig: F.vig, grain: .05, leak: F.leak || 0, leakCol: F.leakCol || '255,190,120', warm: F.warm, bloom: 0 });
+  if (i >= 1 && i <= 10) { const pg = g.createLinearGradient(0, 1400, 0, 1760); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = pg; g.fillRect(0, 1400, W, 520); }
+  // ---- kinetic text ----
+  if (i === 0) slam5('99°', t, SLAM0, { x: 520, y: 1230, size: 330, col: '#ff3b2f', accent: '#ffffff', dur: ST[1] - SLAM0 - .4, out: .2 });
+  if (i === 1) { strip5('99 °C', t, ST[1] + .15, { y: 1700, col: '#d9dbe6', fg: '#111', size: 60, dur: JUST - ST[1] - .45 }); slam5('JUST HOT WATER.', t, JUST - .05, { y: 1700, size: 104, dur: ST[2] - JUST - .35, out: .15 }); }
+  if (i === 2) { slam5('100°', t, HUND - .03, { y: 1690, size: 230, col: '#ff3b2f', accent: '#ffffff', dur: ST[3] - HUND - .4, out: .2 }); strip5('AT SEA LEVEL', t, HUND + .35, { y: 1850, col: '#2a2d3c', fg: '#e9ebf5', size: 40, dur: ST[3] - HUND - .7, from: 1 }); }
+  if (i === 3) { slam5('ONE DEGREE.', t, ONE3 - .05, { y: 1690, size: 120, dur: DIFF - ONE3 - .25, out: .12 }); strip5('THE WHOLE DIFFERENCE', t, DIFF - .1, { y: 1700, col: '#ff3b2f', size: 56, dur: ST[4] - DIFF - .4, from: 1 }); }
+  if (i === 4) { strip5('EVERY. SINGLE. DAY.', t, ST[4] + .15, { y: 1690, col: '#d9dbe6', fg: '#111', size: 54, dur: NOTH - ST[4] - .4 }); slam5('NOTHING.', t, NOTH - .04, { y: 1690, size: 160, dur: ST[5] - NOTH - .3, out: .15 }); }
+  if (i >= 4 && i <= 6) { const d = Math.round(1 + 98 * Math.pow(cl((t - ST[4]) / (D99 + .35 - ST[4])), 1.25)); const pop = d === 99 ? 1 + .3 * Math.max(0, 1 - (t - D99 - .35) / .2) : 1; counterTxt('DAY ' + d, 1840, 60, d === 99 ? '#ff3b2f' : '#e9ebf5', pop); }
+  if (i === 5) { strip5('THEY LAUGHED', t, LAUGH - .1, { y: 1690, col: '#2a2d3c', fg: '#e9ebf5', size: 56, dur: WALKED - LAUGH - .2 }); strip5('THEY LEFT', t, WALKED - .05, { y: 1690, col: '#ff3b2f', size: 64, dur: ST[6] - WALKED - .3, from: 1 }); }
+  if (i === 6) slam5('ALMOST QUIT.', t, ALMOST - .05, { y: 1690, size: 120, dur: ST[7] - ALMOST - .3, out: .2 });
+  if (i === 7 && t < BOOM) slam5('ONE MORE.', t, ONEW - .05, { y: 1690, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: BOOM - ONEW - .1, out: .1 });
+  if (i >= 7 && t > BOOM && t < ST[9] - .15) slam5('100°', t, BOOM + .05, { y: 1680, size: 260, col: '#ffe9b8', accent: '#ffd27a', dur: ST[9] - BOOM - .5, out: .2 });
+  if (i === 9) { strip5('NOT FAILING.', t, NOTF - .1, { y: 1690, col: '#d9dbe6', fg: '#111', size: 60, dur: N99 - NOTF - .25 }); slam5('99°', t, N99 - .04, { y: 1690, size: 240, col: '#ff3b2f', accent: '#ffffff', dur: ST[10] - N99 - .3, out: .15 }); }
+  if (i === 10) { slam5("DON'T QUIT", t, ST[10] + .08, { y: 1630, size: 130, dur: ST[11] - ST[10] - .35, out: .15 }); slam5('AT 99°', t, Q99 - .05, { y: 1790, size: 110, col: '#ff3b2f', accent: '#ffffff', dur: ST[11] - Q99 - .3, out: .15, rot: .03 }); }
+  if (i === 11 && t < END) { strip5('COMMENT ONE WORD', t, COMM - .1, { y: 1690, col: '#ffffff', fg: '#111', size: 60, dur: END - COMM + .5 }); if (t > COMM + .2) arrowDown(W / 2, 1830, t, cl((t - COMM - .2) / .3) * cl((END - t) / .3)); }
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .62; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  finish(t);
+}
+</script></body></html>
