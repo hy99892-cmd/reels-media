@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_44 — "PING" (ONE-IDEA + INTERACTIVE): every notification is a drop in still water.
+// He builds a floating staircase of light over a still lake; each ping = a drop -> ripples -> the staircase shakes apart, he slides to the bottom.
+// Fact: Gloria Mark (UC Irvine) — about 23 minutes to get back to a task after an interruption. Turn: phone face-down, water still, one unbroken gold rise.
+CAPY = 390;
+const HS = 1.75;
+GY5 = 1450;
+const LN = ["Ping.", "How many pings did you get today? Comment the number.", "Every notification is a drop in still water.", "He was deep in focus, building his dream.", "Ping. He looks.", "And everything he built falls apart.", "Ping. Again. Ping. Again.", "Researcher Gloria Mark found that after an interruption,", "it takes about twenty-three minutes to get back to a task.", "Twenty-three minutes. For one ping.", "So he turned it over.", "The water went still. And he rose.", "Your focus isn't weak. It's interrupted.", "How many pings stole your day? Comment the number."];
+function wAt(i, word, nth = 0) { const s = LN[i].toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+const GOLDC = '#ffd27a', ICE = '#eaf4ff';
+
+// ---------- key times ----------
+const TI = .55;                                   // hook drop impact
+const COMMW1 = wAt(1, 'comment'), DROPW = wAt(2, 'drop'), FOCUSW = wAt(3, 'focus'), LOOKS = wAt(4, 'looks');
+const APARTW = wAt(5, 'apart'), AG1 = wAt(6, 'again'), AG2 = wAt(6, 'again', 1);
+const GLORIA = wAt(7, 'gloria'), TW23 = wAt(8, 'twenty'), ONEPING = wAt(9, 'ping'), FLIP = wAt(10, 'over') - .05;
+const STILLW = wAt(11, 'still'), ANDW = wAt(11, 'and'), ROSEW = wAt(11, 'rose'), WEAKW = wAt(12, 'weak'), INTW = wAt(12, 'interrupted'), COMM2 = wAt(13, 'comment');
+const END = ST[13] + VO[13] + .45;
+// pings (drop impacts)
+const PINGS = [wAt(4, 'ping'), wAt(6, 'ping'), wAt(6, 'ping', 1)];
+{ const e = ST[6] + VO[6]; [.1, .42, .7, .95].forEach(d => PINGS.push(e + d)); }
+const B0 = ST[2] + .75, RATE0 = 7.05 / (PINGS[0] - B0), RATE = 3.3, CAP0 = 7.4;
+const C = [], D = [], R = [];
+PINGS.forEach((p, i) => { if (i === 0) { C.push(wAt(5, 'falls') - .55); D.push(1.0); R.push(PINGS[1] - .5); } else { C.push(p + .3); D.push(.5); R.push(i === 1 ? p + .95 : Infinity); } });
+const RS = ANDW - .05 + .3, NF = 14, RE = RS + 2.45;   // the rise
+const SUMMIT = RE;
+
+// ---------- poses ----------
+const PHONEP = { ...P.stand, h: [9, -163], n: [4, -146], le: [-10, -110], lh: [8, -100], re: [22, -112], rh: [30, -128] };
+const PLACE = { h: [30, -142], n: [20, -122], hip: [-4, -68], le: [36, -96], re: [28, -92], lh: [46, -44], rh: [38, -40], lk: [16, -36], rk: [6, -34], lf: [-6, 0], rf: [14, 0] };
+const SLIDE = { h: [-20, -116], n: [-14, -96], hip: [0, -40], le: [-34, -122], re: [-8, -126], lh: [-50, -150], rh: [-18, -158], lk: [26, -46], rk: [34, -40], lf: [54, -14], rf: [60, -8] };
+const SITPH = { ...P.sit, h: [12, -124], n: [4, -104], le: [12, -78], re: [24, -76], lh: [28, -94], rh: [34, -98] };
+const BALANCE = { ...P.stand, h: [-6, -168], le: [-40, -136], re: [40, -136], lh: [-76, -140], rh: [76, -144] };
+const FLIPDN = { ...K.crouch, h: [26, -132], n: [18, -112], re: [36, -72], rh: [58, -26], le: [6, -84], lh: [-10, -60] };
+const jointAt = (x, y, s, p, k, face) => { const f = face < -.3 ? -1 : 1; return [x + p[k][0] * f * s, y + p[k][1] * s]; };
+
+// ---------- helpers ----------
+const SB = document.createElement('canvas'); SB.width = 135; SB.height = 240; const sbx = SB.getContext('2d');
+function cheapBloom(a = .35) { sbx.clearRect(0, 0, 135, 240); sbx.drawImage(c, 0, 0, 135, 240); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(SB, 0, 0, W, H); g.restore(); }
+function bgDark(top = '#03040a', bot = '#0a0d1a') { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, top); bg.addColorStop(1, bot); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+const eIn = t => t * t;
+
+// ---------- water ----------
+// screen-space mirrored reflection of everything above wl, with ripple wobble
+function reflectPass(wl, amp, t, a = .42, tint = '8,12,26') {
+  if (wl >= H) return; snap(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const y0 = Math.max(0, wl); const wg = g.createLinearGradient(0, y0, 0, H); wg.addColorStop(0, `rgb(${tint})`); wg.addColorStop(1, '#010207'); g.fillStyle = wg; g.fillRect(0, y0, W, H - y0);
+  const sh = 4; g.globalAlpha = a;
+  for (let y = y0; y < H; y += sh) { const d = y - wl, sy = wl - d - sh; if (sy < 0) break; const off = amp * Math.sin(d * .075 - t * 7.5) * Math.min(1, d / 50) + amp * .5 * Math.sin(d * .21 + t * 5); g.drawImage(BUF, 0, sy, W, sh, off, y, W, sh); }
+  g.globalAlpha = 1; const dk = g.createLinearGradient(0, y0, 0, H); dk.addColorStop(0, 'rgba(1,2,7,0)'); dk.addColorStop(1, 'rgba(1,2,7,.75)'); g.fillStyle = dk; g.fillRect(0, y0, W, H - y0);
+  // waterline sheen
+  g.globalCompositeOperation = 'lighter'; const ln = g.createLinearGradient(0, 0, W, 0); ln.addColorStop(0, 'rgba(140,170,255,0)'); ln.addColorStop(.5, 'rgba(160,190,255,.22)'); ln.addColorStop(1, 'rgba(140,170,255,0)'); g.fillStyle = ln; g.fillRect(0, wl - 1, W, 2);
+  g.restore(); }
+// a glowing water drop (teardrop, tip up)
+function dropShape(x, y, r, st, a = 1, red = 0) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(1 / Math.sqrt(st), 1);
+  g.beginPath(); g.moveTo(0, -r * 2.5 * st); g.bezierCurveTo(r * .35, -r * 1.6 * st, r * 1.02, -r * .6, r, 0); g.arc(0, 0, r, 0, Math.PI); g.bezierCurveTo(-r * 1.02, -r * .6, -r * .35, -r * 1.6 * st, 0, -r * 2.5 * st); g.closePath();
+  const gr = g.createRadialGradient(-r * .3, -r * .2, r * .1, 0, 0, r * 1.6); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.45, 'rgba(170,205,255,.55)'); gr.addColorStop(1, 'rgba(60,90,160,.25)');
+  g.fillStyle = gr; g.shadowColor = red ? 'rgba(255,70,50,.9)' : 'rgba(190,215,255,.9)'; g.shadowBlur = r * 1.1; g.fill(); g.shadowBlur = 0;
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = Math.max(1.5, r * .07); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(-r * .38, -r * .35, r * .14, r * .3, -.4, 0, 7); g.fill(); g.restore(); }
+// rings on the water (call with clip below the waterline). s = size scale, ratio = ellipse flattening
+function rings(x, y, tau, s = 1, ratio = .2, col = '210,225,255', n = 4, a = 1) { if (tau < 0 || tau > 3.2) return; g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) { const k = tau - i * .14; if (k <= 0) continue; const rx = 520 * s * Math.pow(k, .72), al = a * Math.max(0, 1 - k / 2.6) * (1 - i * .16);
+    g.globalAlpha = al; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(1.2, 6 * s * (1 - k / 3)); g.shadowColor = `rgb(${col})`; g.shadowBlur = 14 * s; g.beginPath(); g.ellipse(x, y, rx, rx * ratio, 0, 0, 7); g.stroke();
+    g.globalAlpha = al * .35; g.lineWidth = Math.max(1, 14 * s * (1 - k / 3)); g.shadowBlur = 0; g.beginPath(); g.ellipse(x, y + 4 * s, rx * .97, rx * ratio * .97, 0, 0, 7); g.stroke(); }
+  g.restore(); }
+// crown splash + Worthington jet
+function splash(x, y, tau, s = 1, col = '225,235,255') { if (tau < 0 || tau > 1.2) return; g.save(); g.fillStyle = `rgb(${col})`; g.shadowColor = `rgb(${col})`; g.shadowBlur = 10 * s;
+  for (let i = 0; i < 14; i++) { const an = (i / 14) * Math.PI * 2, vx = Math.cos(an) * (120 + 90 * rnd(i)) * s, vy = (300 + 260 * rnd(i + 5)) * s, dz = Math.sin(an) * 18 * s;
+    const px = x + vx * tau, py = y + dz - vy * tau + 900 * s * tau * tau; if (py > y + dz + 2) continue; g.globalAlpha = 1 - tau / 1.2; g.beginPath(); g.arc(px, py, (3.2 + 3 * rnd(i + 9)) * s, 0, 7); g.fill(); }
+  // jet
+  const jk = tau / .62; if (jk < 1) { const hgt = 170 * s * Math.sin(Math.PI * jk), wd = 9 * s * (1 - jk * .5); g.globalAlpha = .9; g.beginPath(); g.moveTo(x - wd, y); g.quadraticCurveTo(x - wd * .3, y - hgt * .6, x, y - hgt); g.quadraticCurveTo(x + wd * .3, y - hgt * .6, x + wd, y); g.closePath(); g.fill();
+    if (jk > .35) { const dy = y - hgt - 18 * s - 60 * s * Math.sin(Math.PI * Math.min(1, (jk - .35) / .65)); g.beginPath(); g.arc(x, dy, 7 * s, 0, 7); g.fill(); } }
+  g.restore(); }
+
+// ---------- staircase ----------
+const SX0 = 300, SW = 66, SH = 52, BH = 42, BASEX = 236;
+const stepTop = j => GY5 - 8 - (j + 1) * SH, stepCX = j => SX0 + SW * (j + .5);
+function heroPos(l) { if (l <= 0) return [BASEX, GY5 - 8]; const n = Math.floor(l), f = l - n; const P0 = n === 0 ? [BASEX, GY5 - 8] : [stepCX(n - 1), stepTop(n - 1)], P1 = [stepCX(n), stepTop(n)]; return [lerp(P0[0], P1[0], f), lerp(P0[1], P1[1], f)]; }
+function block(x, top, a, col, glowCol, rot = 0, flash = 0) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, top + BH / 2); g.rotate(rot); const w = SW + 4;
+  const fg = g.createLinearGradient(0, -BH / 2, 0, BH / 2); fg.addColorStop(0, 'rgba(40,52,84,.95)'); fg.addColorStop(1, 'rgba(8,10,20,.95)'); g.fillStyle = fg; rrect(-w / 2, -BH / 2, w, BH, 7); g.fill();
+  g.strokeStyle = col; g.lineWidth = 3.4; g.shadowColor = glowCol; g.shadowBlur = 20 + 30 * flash; g.stroke(); g.shadowBlur = 0;
+  // glowing top edge (the step he stands on)
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-w / 2 + 6, -BH / 2 + 1); g.lineTo(w / 2 - 6, -BH / 2 + 1); g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha *= .35 + .6 * flash; const ig = g.createLinearGradient(0, -BH / 2, 0, BH / 2); ig.addColorStop(0, glowCol); ig.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ig; rrect(-w / 2 + 3, -BH / 2 + 3, w - 6, BH - 6, 5); g.fill();
+  g.restore(); }
+function baseRock() { g.save(); g.fillStyle = '#0d1020'; g.beginPath(); g.moveTo(BASEX - 120, GY5 + 4); g.quadraticCurveTo(BASEX - 100, GY5 - 14, BASEX - 40, GY5 - 9); g.lineTo(BASEX + 60, GY5 - 9); g.quadraticCurveTo(BASEX + 92, GY5 - 10, BASEX + 104, GY5 + 4); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(170,190,255,.55)'; g.lineWidth = 2.5; g.shadowColor = 'rgba(150,180,255,.8)'; g.shadowBlur = 12; g.stroke(); g.restore(); }
+
+// ---------- state machine (pings / build / collapse) ----------
+function bFree(t) { // built height ignoring the finale
+  let i = -1; for (let k = 0; k < PINGS.length; k++) if (PINGS[k] <= t) i = k;
+  if (i < 0) return { b: t < B0 ? 0 : Math.min(CAP0, RATE0 * (t - B0)), st: 'build', i };
+  return { i, h: hAt(i) };
+}
+const HMEMO = {};
+function hAt(i) { if (HMEMO[i] !== undefined) return HMEMO[i]; const p = PINGS[i]; let h; if (i === 0) h = Math.min(CAP0, RATE0 * (p - B0)); else h = p >= R[i - 1] ? Math.max(0, RATE * (p - R[i - 1])) : 0; return HMEMO[i] = h; }
+function state(t) {
+  const f = bFree(t); if (f.i < 0) return { st: 'build', b: f.b, i: -1 };
+  const i = f.i, h = f.h, p = PINGS[i];
+  if (t < C[i]) return { st: 'wobble', b: h, i, h };
+  if (t < C[i] + D[i]) return { st: 'collapse', b: h, i, h, u: (t - C[i]) / D[i] };
+  if (t >= R[i]) return { st: 'build', b: RATE * (t - R[i]), i };
+  return { st: 'down', b: 0, i, since: t - C[i] - D[i] };
+}
+function wobbleAmp(t) { let a = 0; PINGS.forEach((p, i) => { const arr = p + (i === 0 ? .45 : .18); if (t > arr && t < C[i] + .1) a = Math.max(a, i === 0 ? 2 + 9 * cl((t - arr) / (C[i] - arr)) : 7); }); return a; }
+function rippleAmp(t) { let a = .25; const all = [DROPW, ...PINGS]; all.forEach((p, i) => { if (t > p) a += (i === 0 ? 5 : 8) * Math.exp(-(t - p) / 1.1); }); if (t > FLIP) a *= Math.max(0, 1 - (t - FLIP) / 1.2); if (t > FLIP + 1.2) a = .15; return a; }
+// world drops: impact time, x, depth offset (toward the viewer), size
+const WDROPS = [{ t: DROPW, x: 860, dz: 70, s: .75 }, ...PINGS.map((p, i) => ({ t: p, x: [760, 600, 880, 420, 940, 620, 330][i], dz: [60, 90, 50, 110, 70, 130, 80][i], s: i === 0 ? 1 : .8 }))];
+function worldDrops(t, M, wlS) { // falling drops (camera space)
+  for (const d of WDROPS) { const tau = d.t - t; if (tau < 0 || tau > .7) continue; const y = GY5 + d.dz - .5 * 7000 * tau * tau; dropShape(d.x, y, 15 * d.s, 1 + Math.min(1.4, 7000 * tau / 2600), 1, 1); } }
+function worldRings(t) { for (const d of WDROPS) { const tau = t - d.t; rings(d.x, GY5 + d.dz, tau, .9 * d.s, .2); splash(d.x, GY5 + d.dz, tau, .75 * d.s); } }
+// falling blocks of collapse i
+function fallBlocks(t, i, h, col, glowCol) { const n = Math.ceil(h - 1e-6); const out = [];
+  for (let j = 0; j < n; j++) { const fs = C[i] + (n - 1 - j) / Math.max(1, n) * D[i] * .55, a = j === n - 1 && h % 1 > 0 ? cl((h % 1) / .4) : 1;
+    const tau = t - fs; const x0 = stepCX(j), y0 = stepTop(j);
+    if (tau < 0) { const am = 9; block(x0 + am * Math.sin(t * 30 + j * 1.3), y0 + am * .4 * Math.sin(t * 25 + j), a, col, glowCol, .03 * Math.sin(t * 20 + j), 0); continue; }
+    const vx = (rnd(j + i * 13) - .3) * 220, y = y0 + 2400 * tau * tau * .5 - 160 * tau; if (y > GY5 + 10) continue;
+    block(x0 + vx * tau, y, a * (1 - cl((y - GY5 + 40) / 50)), col, glowCol, (rnd(j * 3 + i) - .5) * 5 * tau, Math.max(0, 1 - tau * 4)); }
+}
+function fallSplashes(t) { // splashes where collapse blocks hit the water
+  for (let i = 0; i < PINGS.length; i++) { const h = hAt(i), n = Math.ceil(h - 1e-6); for (let j = 0; j < n; j++) { const fs = C[i] + (n - 1 - j) / Math.max(1, n) * D[i] * .55, y0 = stepTop(j), dyy = GY5 + 10 - y0;
+    // solve 1200 τ² − 160 τ − dyy = 0
+    const tau = (160 + Math.sqrt(160 * 160 + 4 * 1200 * dyy)) / 2400, te = fs + tau, k = t - te; if (k < 0 || k > 2.5) continue; const vx = (rnd(j + i * 13) - .3) * 220, x = stepCX(j) + vx * tau;
+    rings(x, GY5 + 26, k, .45, .2, '200,215,255', 2, .8); splash(x, GY5 + 26, k, .45); } } }
+function evSplashTimes() { const L = []; for (let i = 0; i < PINGS.length; i++) { const h = hAt(i), n = Math.ceil(h - 1e-6); for (let j = 0; j < n; j++) { const fs = C[i] + (n - 1 - j) / Math.max(1, n) * D[i] * .55, dyy = GY5 + 10 - stepTop(j); L.push(fs + (160 + Math.sqrt(160 * 160 + 4 * 1200 * dyy)) / 2400); } } return L; }
+
+// hero (world) for t in the ping/collapse part
+function heroCore(t) {
+  // finale & phone part
+  if (t >= ST[7] - .2) {
+    if (t < ST[10] - .55) return { x: BASEX, y: GY5 - 8, p: SITPH, face: 1, mood: 'tired', look: [2, 3], phone: 1 };
+    if (t < FLIP - .32) { const u = sm((t - ST[10] + .55) / .5); return { x: BASEX, y: GY5 - 8, p: mix(track([[0, SITPH], [.5, K.rise], [1, PHONEP]], u), PHONEP, 0), face: 1, mood: u > .8 ? 'determined' : 'tired', look: [2, 3], phone: 1 }; }
+    if (t < FLIP) { const u = sm((t - FLIP + .32) / .32); return { x: BASEX, y: GY5 - 8, p: mix(PHONEP, FLIPDN, u), face: 1, mood: 'determined', look: [2, 2], phone: 1, flipU: u }; }
+    if (t < RS - .3) { const u = sm((t - FLIP - .35) / .6); return { x: BASEX, y: GY5 - 8, p: mix(FLIPDN, idle2(t), u), face: 1, mood: u > .5 ? 'calm' : 'determined', look: [2 - u * 1, -u], phoneDown: 1 }; }
+    if (t < RS) { const u = sm((t - RS + .3) / .3); return { x: BASEX, y: GY5 - 8, p: mix(idle2(t), K.crouch, u), face: 1, mood: 'determined', look: [3, -1], phoneDown: 1, gold: u }; }
+    if (t < RE) { const u = (t - RS) / (RE - RS), b = NF * Math.pow(u, 1.25), [x, y] = heroPos(b); return { x, y: y - 6 * Math.abs(Math.sin(b * Math.PI)), p: gait(b * Math.PI, 1), face: 1, mood: 'determined', look: [3, -1], phoneDown: 1, gold: 1, run: 1, b }; }
+    const [x, y] = heroPos(NF), u = t - RE; const p = track([[0, K.heroLand], [.35, K.heroLand], [.75, K.rise], [1.1, K.victory], [1.5, mix(K.victory, idle2(t), .2)]], u);
+    return { x, y, p, face: u > .9 ? 0 : 1, mood: u > .6 ? 'happy' : 'determined', look: [0, -1], phoneDown: 1, gold: 1, b: NF };
+  }
+  const S = state(t);
+  if (S.st === 'build') { const b = S.i < 0 ? S.b : S.b, N = Math.floor(b), f = b - N, capped = S.i < 0 && b >= CAP0;
+    if (t < B0) return { x: BASEX, y: GY5 - 8, p: idle2(t), face: 1, mood: 'calm', look: [2, 1] };
+    if (S.i >= 0 && t - R[S.i] < .35 && S.i !== 0) { /* quick restart */ }
+    if (capped) { return { x: heroPos(N)[0], y: heroPos(N)[1], p: PLACE, face: 1, mood: 'determined', look: [2, 2] }; }
+    let p, l = N, hop = 0;
+    if (f < .55) p = track([[0, P.stand], [.22, PLACE], [.45, PLACE], [.55, K.crouch]], f);
+    else { const u = (f - .55) / .45; p = track([[0, K.crouch], [.35, K.launch], [.75, K.crouch], [1, P.stand]], u); l = N + sm(u); hop = Math.sin(Math.PI * cl(u)) * 26; }
+    const [x, y] = heroPos(l); return { x, y: y - hop, p, face: 1, mood: S.i === 0 ? 'determined' : 'determined', look: [2, 2], placeA: f < .55 ? cl(f / .4) : 1, N };
+  }
+  if (S.st === 'wobble') { const [x, y] = heroPos(S.h), am = wobbleAmp(t), sh = am * Math.sin(t * 30) * .6; const look = S.i === 0 ? cl((t - PINGS[0]) / .25) : 1;
+    const late = S.i === 0 && t > C[0] - .35; const p = late ? mix(PHONEP, BALANCE, sm((t - C[0] + .35) / .25)) : mix(S.h > 0 ? PLACE : SITPH, PHONEP, sm(look));
+    return { x: x + sh, y, p: tremble(p, t, late ? 3 : 0), face: 1, mood: late ? 'shock' : 'neutral', look: late ? [0, -2] : [2, 3], phone: late ? 0 : sm(look), badge: 1 }; }
+  if (S.st === 'collapse') { const u = cl((S.u - .12) / .88), l = S.h * (1 - eIn(u)), [x, y] = heroPos(l); const p = S.u < .12 ? mix(BALANCE, SLIDE, S.u / .12) : SLIDE; return { x, y: y + (l > 0 ? 6 : 0), p: tremble(p, t, 2), face: 1, mood: 'shock', look: [-2, -1], slide: 1 }; }
+  // down
+  const k = S.since; if (S.i >= 2) return { x: BASEX, y: GY5 - 8, p: mix(K.crouch, SITPH, sm(k / .3)), face: 1, mood: 'tired', look: [2, 3], phone: sm(k / .4), badge: 1 };
+  return { x: BASEX, y: GY5 - 8, p: mix(K.heroLand, P.stand, sm((k - .05) / .3)), face: 1, mood: 'tired', look: [2, 1] };
+}
+function phoneAt(x, y, s, a, badge = 0, n = 0, flip = 0) { if (a <= .02) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(-.25 + flip * .25); g.scale(s, s * Math.cos(flip * Math.PI));
+  const back = Math.cos(flip * Math.PI) < 0;
+  g.fillStyle = '#0e1018'; rrect(-8, -14, 16, 28, 3); g.fill(); g.strokeStyle = back ? 'rgba(120,125,150,.8)' : 'rgba(230,235,255,.85)'; g.lineWidth = 1.4; g.stroke();
+  if (!back) { g.fillStyle = 'rgba(150,190,255,.9)'; rrect(-6.5, -12, 13, 24, 2); g.fill();
+    g.globalCompositeOperation = 'lighter'; const pg = g.createRadialGradient(0, 0, 2, 0, 0, 50); pg.addColorStop(0, 'rgba(140,180,255,.45)'); pg.addColorStop(1, 'rgba(120,160,255,0)'); g.fillStyle = pg; g.fillRect(-50, -50, 100, 100); g.globalCompositeOperation = 'source-over';
+    if (badge) { g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 10; g.beginPath(); g.arc(7, -13, 5.2, 0, 7); g.fill(); g.shadowBlur = 0; if (n) { g.fillStyle = '#fff'; g.font = '900 7px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 7, -12.6); } } }
+  else { g.fillStyle = 'rgba(150,155,175,.7)'; g.beginPath(); g.arc(-4, -9, 1.6, 0, 7); g.fill(); }
+  g.restore(); }
+function pingsAt(t) { let n = 0; PINGS.forEach(p => { if (p <= t) n++; }); return n; }
+
+// ---------- camera ----------
+function camAt(t) {
+  const hx = k => heroCore(Math.max(ST[2], t - k * .07));
+  let ax = 0, ay = 0; for (let k = 0; k < 5; k++) { const h = hx(k); ax += h.x; ay += h.y; } ax /= 5; ay /= 5;
+  const follow = { z: 1.22, x: ax + 120, y: ay - 190 };
+  if (t < ST[3] - .1) { const u = sm((t - ST[2] + .15) / 2.6); return { z: lerp(.86, 1.22, u), x: lerp(560, follow.x, u), y: lerp(GY5 - 330, follow.y, u) }; }
+  if (t < ST[7] - .3) return follow;
+  const fact = { z: .96, x: 520, y: GY5 - 300 };
+  if (t < ST[10] - .6) { const u = sm((t - ST[7] + .3) / 1.0); return { z: lerp(follow.z, fact.z, u), x: lerp(follow.x, fact.x, u), y: lerp(follow.y, fact.y, u) }; }
+  const close = { z: 2.15, x: BASEX + 70, y: GY5 - 175 };
+  if (t < FLIP + .6) { const u = sm((t - ST[10] + .6) / .55); return { z: lerp(fact.z, close.z, u), x: lerp(fact.x, close.x, u), y: lerp(fact.y, close.y, u) }; }
+  const still = { z: 1.05, x: BASEX + 280, y: GY5 - 260 };
+  if (t < RS) { const u = sm((t - FLIP - .6) / (RS - FLIP - .6)); return { z: lerp(close.z, still.z, u), x: lerp(close.x, still.x, u), y: lerp(close.y, still.y, u) }; }
+  const h = heroCore(t), run = { z: 1.0, x: h.x + 90, y: h.y - 230 };
+  if (t < RE) { const u = sm((t - RS) / .5); return { z: lerp(still.z, run.z, u), x: lerp(still.x, run.x, u), y: lerp(still.y, run.y, u) }; }
+  const wide = { z: .64, x: 800, y: 700 }, u = sm((t - RE - .25) / 1.5); const push = sm((t - RE - 1.8) / 4);
+  return { z: lerp(run.z, wide.z, u) + .05 * push, x: lerp(run.x, wide.x, u), y: lerp(run.y, wide.y, u) };
+}
+
+// ================= HOOK: macro drop =================
+const HZ = 1150;
+const HDROPS = [{ t: TI, x: 540, y: 1420, r: 58, s: 1.9, ratio: .3, g: 4200 }, { t: 2.65, x: 260, y: 1250, r: 18, s: .7, ratio: .22, g: 6000 }, { t: 3.75, x: 840, y: 1300, r: 22, s: .85, ratio: .24, g: 6000 }];
+function hookScene(t, ask = 0) {
+  bgDark('#020309', '#07091a'); cam5(t, { z: 1 + .03 * sm(t / 4), x: W / 2, y: H / 2, drift: .5 }); if (!ask) impact(t, TI, 18, .5);
+  stars5(t, .3, 90);
+  // far mist glow over the horizon
+  g.save(); g.globalCompositeOperation = 'lighter'; const mg = g.createRadialGradient(540, HZ - 40, 10, 540, HZ - 40, 700); mg.addColorStop(0, 'rgba(120,150,255,.16)'); mg.addColorStop(1, 'rgba(120,150,255,0)'); g.fillStyle = mg; g.fillRect(-200, HZ - 800, 1480, 900); g.restore();
+  // falling drops (above water)
+  if (!ask) for (const d of HDROPS) { const tau = d.t - t; if (tau < 0 || tau > 1) continue; const y = d.y - .5 * d.g * tau * tau; if (y < -200) continue; dropShape(d.x, y, d.r, 1 + Math.min(.9, d.g * tau / 4000), 1, 1); }
+  // jets/crown before the reflection so they mirror too
+  if (!ask) for (const d of HDROPS) splash(d.x, d.y, t - d.t, d.s);
+  const M = g.getTransform(); g.restore();
+  let amp = .2; if (!ask) HDROPS.forEach(d => { if (t > d.t) amp += 7 * d.s * Math.exp(-(t - d.t) / 1.3); }); else amp = .8;
+  reflectPass(M.f + M.d * HZ, amp, t, .5);
+  g.save(); g.setTransform(M); g.beginPath(); g.rect(-300, HZ, 1700, 1400); g.clip();
+  // the drop's own reflection while approaching
+  if (!ask) for (const d of HDROPS) { const tau = d.t - t; if (tau < 0 || tau > .5) continue; const y = d.y - .5 * d.g * tau * tau; g.save(); g.translate(0, 2 * d.y); g.scale(1, -1); dropShape(d.x, y, d.r, 1.3, .28); g.restore(); }
+  if (!ask) for (const d of HDROPS) rings(d.x, d.y, t - d.t, d.s, d.ratio, d === HDROPS[0] ? '255,225,220' : '210,225,255', 5);
+  else { for (let q = 0; q < 3; q++) rings(540, 1500, ((t - ST[13] + q * 1.1) % 3.3), 1.2, .26, '210,225,255', 2, .5); }
+  // red shock ring on the big impact
+  if (!ask) { const k = (t - TI) / .7; if (k > 0 && k < 1) { g.save(); g.globalAlpha = (1 - k) * .7; g.strokeStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 30; g.lineWidth = 10 * (1 - k) + 2; g.beginPath(); g.ellipse(540, 1420, 60 + 900 * eout(k), (60 + 900 * eout(k)) * .3, 0, 0, 7); g.stroke(); g.restore(); } }
+  g.restore();
+  return { vig: .72, warm: 0, leak: 0 };
+}
+
+// ================= WORLD =================
+function hud(t) { const a0 = cl((t - PINGS[0] + .05) / .25) * (1 - cl((t - ST[10] + .4) / .35)); if (a0 <= 0) return; const n = pingsAt(t), lastP = PINGS[n - 1] || 0, pop = 1 + .35 * Math.max(0, 1 - (t - lastP) / .22);
+  g.save(); g.globalAlpha = a0; g.textAlign = 'right'; g.textBaseline = 'middle';
+  g.font = '900 34px Mont'; g.fillStyle = '#9aa3c0'; g.fillText('PINGS', 1015, 790);
+  g.save(); g.translate(1015, 852); g.scale(pop, pop); g.font = '900 86px Mont'; g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 16; g.fillText(String(n), 0, 0); g.shadowColor = '#fff'; g.shadowBlur = 18; g.globalAlpha *= .4; g.fillText(String(n), 0, 0); g.restore();
+  const ma = cl((t - TW23 + .05) / .3); if (ma > 0) { g.globalAlpha = a0 * ma; const roll = cl((t - ST[9] - .25) / 1.7), mins = t < ST[9] + .25 ? 23 : Math.round(lerp(23, n * 23, eout(roll))); const mp = 1 + .3 * Math.max(0, 1 - (t - TW23) / .25) + (roll >= 1 ? .25 * Math.max(0, 1 - (t - ST[9] - 1.95) / .25) : 0);
+    g.font = '900 34px Mont'; g.fillStyle = '#ff8a7f'; g.fillText('MINUTES LOST', 1015, 930); g.save(); g.translate(1015, 994); g.scale(mp, mp); g.font = '900 86px Mont'; g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 26; g.fillText(String(mins), 0, 0); g.restore(); }
+  g.restore(); }
+function clockOnWater(t) { const a = cl((t - TW23 + .3) / .4) * (1 - cl((t - ST[10] + .7) / .4)); if (a <= 0) return; const cx = 640, cy = GY5 + 190, rx = 360, ry = 92;
+  g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = 'rgba(200,215,255,.5)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.stroke();
+  for (let i = 0; i < 60; i++) { const an = -Math.PI / 2 + i / 60 * Math.PI * 2, l = i % 5 === 0 ? .86 : .93; g.lineWidth = i % 5 === 0 ? 4 : 2; g.beginPath(); g.moveTo(cx + Math.cos(an) * rx * l, cy + Math.sin(an) * ry * l); g.lineTo(cx + Math.cos(an) * rx, cy + Math.sin(an) * ry); g.stroke(); }
+  const sw = sm(cl((t - TW23 + .1) / 1.1)) * 23 / 60; g.strokeStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 24; g.lineWidth = 12; g.beginPath(); g.ellipse(cx, cy, rx * .78, ry * .78, 0, -Math.PI / 2, -Math.PI / 2 + sw * Math.PI * 2); g.stroke();
+  const an = -Math.PI / 2 + sw * Math.PI * 2; g.strokeStyle = '#fff'; g.shadowColor = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * rx * .7, cy + Math.sin(an) * ry * .7); g.stroke();
+  g.restore(); }
+function worldScene(t) {
+  const fin = t > RS - .4, gold = cl((t - RS + .2) / .6);
+  bgDark(fin ? '#05040c' : '#02030a', fin ? '#130d16' : '#0a0d1c');
+  const Cm = camAt(t); cam5(t, { z: Cm.z, x: Cm.x, y: Cm.y, drift: .6 });
+  PINGS.forEach(p => impact(t, p, 10, .35)); impact(t, C[0] + .1, 14, .5); impact(t, FLIP, 22, .45); impact(t, SUMMIT, 26, .6);
+  // sky: stars + far mist + horizon glow
+  g.save(); g.translate(Cm.x - W / 2, Cm.y - H / 2); stars5(t, .35); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; const hg = g.createRadialGradient(Cm.x, GY5 - 60, 10, Cm.x, GY5 - 60, 1300); hg.addColorStop(0, fin ? `rgba(255,190,110,${.08 + .14 * gold})` : 'rgba(110,140,255,.12)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hg; g.fillRect(Cm.x - 2000, GY5 - 1600, 4000, 1700); g.restore();
+  // back water band (behind the steps) up to the far horizon
+  { const hz = GY5 - 70; const bw = g.createLinearGradient(0, hz, 0, GY5); bw.addColorStop(0, 'rgba(14,18,36,1)'); bw.addColorStop(1, 'rgba(8,11,24,1)'); g.fillStyle = bw; g.fillRect(Cm.x - 3000, hz, 6000, 72);
+    g.strokeStyle = fin ? `rgba(255,200,140,${.15 + .2 * gold})` : 'rgba(150,175,255,.22)'; g.lineWidth = 2 / Cm.z; g.beginPath(); g.moveTo(Cm.x - 3000, hz); g.lineTo(Cm.x + 3000, hz); g.stroke(); }
+  // summit light
+  if (t > SUMMIT - .1) { const [sx, sy] = heroPos(NF); const k = cl((t - SUMMIT) / .6); g.save(); g.globalCompositeOperation = 'lighter'; const sg = g.createRadialGradient(sx, sy - 150, 10, sx, sy - 150, 900); sg.addColorStop(0, `rgba(255,210,130,${.35 * k})`); sg.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = sg; g.fillRect(sx - 1000, sy - 1100, 2000, 2000); g.restore(); rays(sx, sy - 160, .3 * k, t, '#ffe2a0', 130); }
+  baseRock();
+  // steps
+  const H0 = heroCore(t);
+  if (!fin) {
+    const S = t >= ST[7] - .2 ? { st: 'none' } : state(t);
+    const wob = wobbleAmp(t);
+    if (S.st === 'build') { const b = S.b, N = Math.floor(b), f = b - N, capped = S.i < 0 && b >= CAP0;
+      for (let j = 0; j < N; j++) block(stepCX(j), stepTop(j), 1, ICE, 'rgba(150,200,255,.85)');
+      if (!capped && H0.placeA !== undefined && t >= B0) { const a = H0.placeA; block(stepCX(N), stepTop(N) + (1 - a) * 10, a, ICE, 'rgba(170,215,255,.95)', 0, 1 - a); if (a < 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - a) * .8; const pg = g.createRadialGradient(stepCX(N), stepTop(N) + 20, 2, stepCX(N), stepTop(N) + 20, 90); pg.addColorStop(0, 'rgba(200,230,255,.9)'); pg.addColorStop(1, 'rgba(200,230,255,0)'); g.fillStyle = pg; g.fillRect(stepCX(N) - 90, stepTop(N) - 70, 180, 180); g.restore(); } }
+      if (capped) for (let j = N; j < Math.ceil(b); j++) block(stepCX(j), stepTop(j), cl((b - j) / .4), ICE, 'rgba(150,200,255,.85)'); }
+    else if (S.st === 'wobble') { const n = Math.ceil(S.h - 1e-6); for (let j = 0; j < n; j++) { const a = j === n - 1 && S.h % 1 > 0 ? cl((S.h % 1) / .4) : 1; block(stepCX(j) + wob * Math.sin(t * 30 + j * 1.3) * (.4 + j / 8), stepTop(j) + wob * .4 * Math.sin(t * 25 + j), a, ICE, 'rgba(150,200,255,.85)', .012 * wob * Math.sin(t * 21 + j), 0); } }
+    else if (S.st === 'collapse') fallBlocks(t, S.i, S.h, ICE, 'rgba(150,200,255,.85)');
+  } else {
+    const b = H0.b ?? (t < RS ? 0 : NF);
+    for (let j = 0; j < NF; j++) { const ap = t < RS ? 0 : cl((b + 2.2 - j) / .5); if (ap <= 0) continue; const fl = t < RE ? Math.max(0, 1 - (b + 2.2 - j) / 1.2) : .25 + .25 * Math.sin(t * 3 + j * .6) * cl((t - SUMMIT) / .5);
+      block(stepCX(j), stepTop(j) + (1 - ap) * 30, ap, '#ffe3a6', 'rgba(255,200,110,.95)', 0, fl); }
+  }
+  // phone lying face-down on the rock
+  if (H0.phoneDown) { g.save(); g.fillStyle = '#0b0c12'; g.strokeStyle = 'rgba(130,135,160,.8)'; g.lineWidth = 2; rrect(BASEX + 58 * 1.0, GY5 - 15, 44, 7, 3); g.fill(); g.stroke(); g.restore(); }
+  // hero
+  const { x, y } = H0; const gl = H0.gold || 0;
+  if (H0.run) afterimages((tt, al, col) => { const h2 = heroCore(tt); fig3(h2.x, h2.y, HS, h2.p, { face: 1, alpha: al, color: '#ffd27a', glow: col, shadow: false, mood: 'determined' }); }, t, 5, .045, '255,200,110');
+  if (gl > 0) aura(x, y, HS, t, (.25 + (t > SUMMIT ? .2 : 0)) * gl, '255,205,120');
+  fig3(x, y, HS, H0.p, { face: H0.face, mood: H0.mood, look: H0.look, hair: 'tuft', accent: '#ff3b2f', t, glow: gl ? 'rgba(255,214,140,.95)' : 'rgba(255,255,255,.75)', color: gl ? '#fff6e2' : undefined, shadow: !H0.slide, blink: H0.mood === 'calm' && (t % 3.1) < .12 });
+  if (H0.phone) { const rh = jointAt(x, y, HS, H0.p, 'rh', H0.face); phoneAt(rh[0] - 4, rh[1] - 14, HS * 1.15, H0.phone, H0.badge || t > PINGS[0] ? 1 : 0, Math.min(99, pingsAt(t) + (t > ST[9] ? 0 : 0)), H0.flipU || 0); }
+  if (t > SUMMIT) shock(x, y - 150, (t - SUMMIT) / .7, '255,225,170', 900);
+  // drops falling (above the water)
+  worldDrops(t);
+  const M = g.getTransform(); g.restore();
+  // reflection
+  const wl = M.f + M.d * GY5 + M.b * 0; reflectPass(wl, rippleAmp(t), t, fin ? .5 : .45, fin ? '16,12,18' : '8,12,26');
+  g.save(); g.setTransform(M); g.beginPath(); g.rect(-5000, GY5, 12000, 6000); g.clip();
+  worldRings(t); fallSplashes(t); clockOnWater(t);
+  // calm ring when the phone goes down
+  { const k = t - FLIP; if (k > 0 && k < 2.2) rings(BASEX + 80, GY5 + 40, k, .9, .2, '255,236,200', 2, .7); }
+  if (t > SUMMIT) rings(heroPos(NF)[0], GY5 + 60, t - SUMMIT, 1.6, .2, '255,215,150', 3, .6);
+  g.restore();
+  return { vig: .66, warm: .07 * gold, leak: .2 * gold, leakCol: '255,190,110' };
+}
+
+// ================= ASK =================
+function bell(x, y, s, t) { g.save(); g.translate(x, y); g.rotate(Math.sin(t * 14) * .25 * Math.max(0, Math.sin(t * 2.2))); g.scale(s, s); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 14;
+  g.beginPath(); g.moveTo(-26, 18); g.quadraticCurveTo(-22, 8, -22, -6); g.quadraticCurveTo(-22, -32, 0, -34); g.quadraticCurveTo(22, -32, 22, -6); g.quadraticCurveTo(22, 8, 26, 18); g.closePath(); g.stroke(); g.beginPath(); g.arc(0, 26, 7, 0, Math.PI); g.stroke(); g.beginPath(); g.moveTo(0, -34); g.lineTo(0, -42); g.stroke();
+  g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.beginPath(); g.arc(22, -28, 11, 0, 7); g.fill(); g.restore(); }
+function askScene(t) { const F = hookScene(t, 1); const k = cl((t - ST[13] + .05) / .45), e = backOut(k); if (k <= 0) return F;
+  g.save(); g.translate(540, 1080); g.scale(e, e);
+  g.fillStyle = 'rgba(12,14,26,.92)'; rrect(-440, -150, 880, 300, 56); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4; g.shadowColor = 'rgba(190,210,255,.8)'; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 0;
+  bell(-330, 0, 1.6, t);
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '900 50px Mont'; g.fillStyle = '#c9cfe6'; g.fillText('PINGS TODAY', -240, -52);
+  const settle = COMM2 + .1, v = t < settle ? String(Math.floor(rnd(Math.floor(t * 16)) * 120)) : '?'; const pp = t > settle ? 1 + .35 * Math.max(0, 1 - (t - settle) / .25) : 1;
+  g.save(); g.translate(-240, 46); g.scale(pp, pp); g.font = '900 120px Mont'; g.fillStyle = '#ff3b2f'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 30; g.fillText(v, 0, 0); g.restore();
+  g.restore(); return F; }
+function arrowDown(x, y, t, a) { if (a <= 0) return; const b = Math.sin(t * 6) * 10; g.save(); g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 16; g.beginPath(); g.moveTo(x, y - 40 + b); g.lineTo(x, y + 30 + b); g.moveTo(x - 30, y + 2 + b); g.lineTo(x, y + 32 + b); g.lineTo(x + 30, y + 2 + b); g.stroke(); g.restore(); }
+
+// ================= main =================
+function sceneOf(t) { if (t < ST[2] - .15) return 0; if (t < ST[13] - .15) return 1; return 2; }
+function render(t) {
+  SHAKE = 0; const sc = sceneOf(t), i = sceneIdx(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const F = [hookScene, worldScene, askScene][sc](t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  // transitions first
+  whip(t, ST[2] - .15, .3, 1); zoomBlur(t, PINGS[0], .35, .08); zoomBlur(t, C[0] + .1, .4, .1); zoomBlur(t, ST[7] - .3, .4, .08); zoomBlur(t, FLIP, .3, .07); zoomBlur(t, RS, .45, .14); zoomBlur(t, SUMMIT, .5, .2); whip(t, ST[13] - .15, .3, -1);
+  flash(t, TI, .3, .45, '255,80,60'); flash(t, FLIP, .25, .25, '255,255,255'); flash(t, SUMMIT, .5, .65, '255,228,170');
+  cheapBloom(sc === 1 && t > RS ? .42 : .32);
+  film(t, { vig: F.vig, grain: .05, leak: F.leak || 0, leakCol: F.leakCol || '255,190,120', warm: F.warm, bloom: 0 });
+  { const pg = g.createLinearGradient(0, 1480, 0, 1820); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = pg; g.fillRect(0, 1480, W, 440); }
+  // kinetic text (bottom band)
+  if (sc === 0) { slam5('PING', t, TI, { x: 540, y: 965, size: 300, col: '#ff3b2f', accent: '#ffffff', dur: ST[2] - TI - .5, out: .2 });
+    strip5('HOW MANY PINGS TODAY?', t, ST[1] + .1, { y: 1640, col: '#ffffff', fg: '#111', size: 54, dur: ST[2] - ST[1] - .45 }); strip5('COMMENT THE NUMBER', t, COMMW1 - .1, { y: 1770, col: '#ff3b2f', fg: '#fff', size: 54, dur: ST[2] - COMMW1 - .3, from: 1 }); }
+  if (sc === 1) {
+    if (i === 2) { strip5('1 PING =', t, ST[2] + .15, { y: 1660, col: '#ffffff', fg: '#111', size: 56, dur: ST[3] - ST[2] - .45 }); slam5('1 DROP.', t, DROPW - .05, { y: 1790, size: 120, col: '#ff3b2f', accent: '#ffffff', dur: ST[3] - DROPW - .35, out: .15 }); }
+    if (i === 3) slam5('FOCUS.', t, FOCUSW - .05, { y: 1720, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[4] - FOCUSW - .4, out: .15 });
+    if (i === 4) { slam5('PING.', t, PINGS[0] - .02, { y: 1690, size: 160, col: '#ff3b2f', accent: '#ffffff', dur: LOOKS - PINGS[0] - .1, out: .1 }); slam5('HE LOOKS.', t, LOOKS - .05, { y: 1700, size: 110, dur: ST[5] - LOOKS - .1, out: .15 }); }
+    if (i === 5) slam5('APART.', t, APARTW - .05, { y: 1720, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[6] - APARTW - .25, out: .15 });
+    if (i === 6) { slam5('AGAIN.', t, AG1 - .05, { y: 1700, size: 140, col: '#ff3b2f', accent: '#ffffff', dur: AG2 - AG1 - .35, out: .1 }); slam5('AGAIN.', t, AG2 - .05, { y: 1700, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[7] - AG2 - .5, out: .15 }); }
+    if (i === 7 || i === 8) strip5('GLORIA MARK · UC IRVINE', t, GLORIA - .15, { y: 1640, col: '#ffffff', fg: '#111', size: 46, dur: ST[9] - GLORIA - .2 });
+    if (i === 8) slam5('23 MIN', t, TW23 - .05, { y: 1790, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[9] - TW23 - .2, out: .15 });
+    if (i === 9) { strip5('FOR ONE', t, ST[9] + 1.0, { y: 1650, col: '#ffffff', fg: '#111', size: 56, dur: ST[10] - ST[9] - 1.3 }); slam5('PING.', t, ONEPING - .05, { y: 1785, size: 150, col: '#ff3b2f', accent: '#ffffff', dur: ST[10] - ONEPING - .35, out: .15 }); }
+    if (i === 10) slam5('FACE DOWN.', t, FLIP, { y: 1720, size: 124, col: '#ff3b2f', accent: '#ffffff', dur: ST[11] - FLIP - .2, out: .15 });
+    if (i === 11) { strip5('STILL.', t, STILLW - .1, { y: 1660, col: '#ffffff', fg: '#111', size: 58, dur: ROSEW - STILLW - .1 }); slam5('ROSE.', t, ROSEW - .05, { y: 1760, size: 160, col: '#ff3b2f', accent: '#ffd27a', dur: ST[12] - ROSEW - .1, out: .15 }); }
+    if (i === 12) { strip5('NOT WEAK.', t, WEAKW - .15, { y: 1650, col: '#ffffff', fg: '#111', size: 58, dur: ST[13] - WEAKW - .5 }); slam5('INTERRUPTED.', t, INTW - .05, { y: 1780, size: 112, col: '#ff3b2f', accent: '#ffffff', dur: ST[13] - INTW - .4, out: .15 }); }
+    hud(t);
+  }
+  if (sc === 2 && t < END) { strip5('COMMENT THE NUMBER', t, COMM2 - .15, { y: 1660, col: '#ff3b2f', fg: '#fff', size: 58, dur: END - COMM2 }); arrowDown(W / 2, 1800, t, cl((t - COMM2 - .3) / .3) * cl((END - t) / .3)); }
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .62; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  { const f = cl((TOTAL - .1 - t) / .5); if (f < 1) { g.globalAlpha = 1 - f; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
+}
+window.EV = { TI, hookDrops: HDROPS.map(d => d.t), wdrop: DROPW, pings: PINGS, C, D, splashes: evSplashTimes(), FLIP, RS, RE, SUMMIT, END, B0, RATE0, RATE, R };
+</script></body></html>
