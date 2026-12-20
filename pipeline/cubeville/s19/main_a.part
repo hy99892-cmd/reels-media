@@ -1,0 +1,43 @@
+// ================= faces: extra moods (squint, nervous) + band-aid on the cheek =================
+const _drawFace0 = drawFace;
+drawFace = function (x, W2, H2, mood, o) {
+  if (mood !== 'squint' && mood !== 'nervous') _drawFace0(x, W2, H2, mood, o);
+  else {
+    x.clearRect(0, 0, W2, H2); const cx = W2 / 2, ey = 104, ex = 82, eye = o.eye || '#1d1712', L = cx - ex, Rr = cx + ex; x.lineCap = 'round'; x.lineJoin = 'round';
+    if (o.blush !== false) { x.fillStyle = 'rgba(255,110,120,.28)'; x.beginPath(); x.ellipse(cx - 128, 168, 30, 16, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx + 128, 168, 30, 16, 0, 0, 7); x.fill(); }
+    const bw = o.brow || eye;
+    if (mood === 'squint') { x.strokeStyle = eye; x.lineWidth = 12; for (const px of [L, Rr]) { x.beginPath(); x.moveTo(px - 28, ey + 6); x.quadraticCurveTo(px, ey - 4, px + 28, ey + 6); x.stroke(); }
+      x.strokeStyle = bw; x.lineWidth = 13; x.beginPath(); x.moveTo(L - 28, ey - 40); x.lineTo(L + 26, ey - 22); x.stroke(); x.beginPath(); x.moveTo(Rr + 28, ey - 40); x.lineTo(Rr - 26, ey - 22); x.stroke();
+      x.fillStyle = '#3a1210'; x.beginPath(); x.ellipse(cx + 14, 204, 14, 9, -.2, 0, 7); x.fill(); }
+    else { for (const px of [L, Rr]) { x.fillStyle = '#fff'; x.strokeStyle = eye; x.lineWidth = 5; x.beginPath(); x.ellipse(px, ey, 30, 38, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = eye; x.beginPath(); x.arc(px + (o.look || 14), ey + 4, 12, 0, 7); x.fill(); }
+      x.strokeStyle = bw; x.lineWidth = 11; for (const px of [L, Rr]) { x.beginPath(); x.moveTo(px - 26, ey - 58); x.lineTo(px + 26, ey - 62); x.stroke(); }
+      x.fillStyle = '#3a1210'; x.beginPath(); x.roundRect(cx - 50, 178, 100, 34, 10); x.fill(); x.fillStyle = '#fff'; x.fillRect(cx - 46, 182, 92, 26); x.strokeStyle = '#c8c0b8'; x.lineWidth = 3; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(cx - 46 + i * 15.3, 182); x.lineTo(cx - 46 + i * 15.3, 208); x.stroke(); } }
+    if (o.glasses) { x.strokeStyle = '#2a2a2a'; x.lineWidth = 8; x.beginPath(); x.arc(L, ey, 48, 0, 7); x.stroke(); x.beginPath(); x.arc(Rr, ey, 48, 0, 7); x.stroke(); x.beginPath(); x.moveTo(L + 48, ey - 6); x.lineTo(Rr - 48, ey - 6); x.stroke(); }
+    if (o.mustache) { x.fillStyle = o.mustache; x.beginPath(); x.ellipse(cx - 26, 172, 30, 13, .2, 0, 7); x.ellipse(cx + 26, 172, 30, 13, -.2, 0, 7); x.fill(); }
+  }
+  if (o.bandaid) { x.save(); x.translate(W2 / 2 + 132, 150); x.rotate(-.5); x.fillStyle = '#f2c48a'; x.strokeStyle = '#c8905a'; x.lineWidth = 3; x.beginPath(); x.roundRect(-38, -13, 76, 26, 12); x.fill(); x.stroke(); x.fillStyle = '#e8b070'; x.fillRect(-12, -11, 24, 22); x.fillStyle = '#c8905a'; for (const [a, b] of [[-6, -5], [6, -5], [-6, 5], [6, 5]]) { x.beginPath(); x.arc(a, b, 2, 0, 7); x.fill(); } x.restore(); }
+  if (o.frost) { x.fillStyle = '#fff4f8'; x.beginPath(); x.ellipse(W2 / 2 - 60, 70, 70, 34, .3, 0, 7); x.ellipse(W2 / 2 + 90, 150, 46, 30, -.2, 0, 7); x.ellipse(W2 / 2 - 140, 190, 34, 22, 0, 0, 7); x.fill(); x.fillStyle = '#ff6fa8'; x.beginPath(); x.arc(W2 / 2 - 40, 60, 9, 0, 7); x.fill(); }
+  if (o.wet) { x.fillStyle = 'rgba(120,200,255,.85)'; for (const [a, b] of [[-150, 40], [160, 60], [-60, 20], [100, 200]]) { x.beginPath(); x.ellipse(W2 / 2 + a, b, 8, 13, 0, 0, 7); x.fill(); } }
+};
+function refreshFace(ch) { const m = ch.mood; ch.mood = null; ch.setMood(m || 'neutral'); }
+// ================= late textures (redrawn after the fonts load) =================
+const LATE = []; function lateTex(w, h, draw) { const t = cvTex(w, h, draw); LATE.push([t, draw, w, h]); return t; }
+const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _e4 = new THREE.Euler(), _o3 = new THREE.Object3D(), _pa = new THREE.Object3D();
+// ================= particle pools (from s18) =================
+const FIRET = cvTex(64, 64, (x, w, h) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+const SMOKET = cvTex(64, 64, (x, w, h) => { for (let j = 0; j < 5; j++) { const cx = 20 + R(j) * 24, cy = 20 + R(j + 4) * 24, r = 12 + R(j + 8) * 10; const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); } });
+function mkPool(n, smoke = false) { const arr = []; for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smoke ? SMOKET : FIRET, transparent: true, depthWrite: false, blending: smoke ? THREE.NormalBlending : THREE.AdditiveBlending, toneMapped: false })); s.visible = false; s.renderOrder = 5; scene.add(s); arr.push(s); } return arr; }
+const PC = {}; for (const [k, v] of Object.entries({ fire: ['#ffd070', '#ff9a30', '#ff5a14', '#a01e08'], gold: ['#fff0b0', '#ffd060', '#ffa020', '#e85a10'], ice: ['#ffffff', '#c8f6ff', '#7ad6ff', '#3a8ae8'], bolt: ['#ffffff', '#fff27a', '#d09aff', '#8a5aff'], smoke: ['#e2e6ee', '#c4cad4', '#a4aab4', '#8a9098'] })) PC[k] = v.map(c => new THREE.Color(c));
+const _ed = V3(0, 0, 0), _eu = V3(0, 0, 0), _ev = V3(0, 0, 0);
+// emit: p origin, dir (vector, its length = travel), a intensity; o: rate, spread, size, col, cone (spread grows), op, frac, t0 (burst start => one-shot)
+function emit(pool, p, dir, t, a, o = {}) { const n = pool.length, rate = o.rate || 1.4, spread = o.spread ?? .5, size = o.size || 1, cols = PC[o.col || 'fire'], frac = o.frac ?? 1;
+  const L = dir.length(); _ed.copy(dir).normalize(); _eu.set(0, 1, 0); if (Math.abs(_ed.y) > .9) _eu.set(1, 0, 0); _eu.cross(_ed).normalize(); _ev.copy(_ed).cross(_eu);
+  pool.forEach((s, i) => { if (a <= 0 || i >= n * frac) { s.visible = false; return; } let ph;
+    if (o.t0 !== undefined) { ph = (t - o.t0) / (o.dur || .8) - R(i + 1) * .35; if (ph < 0 || ph > 1) { s.visible = false; return; } } else ph = (t * rate * (.75 + R(i) * .5) + R(i + 3)) % 1;
+    s.visible = true; const an = R(i + 5) * 6.283 + (o.swirl || 0) * t, rr = spread * (o.cone ? (.15 + ph * 1.1) : (1 - ph * .85)) * Math.sqrt(R(i + 7)), wob = (o.wob ?? .12) * Math.sin(t * 9 + i);
+    s.position.copy(p).addScaledVector(_ed, L * ph * (.7 + R(i + 9) * .5)).addScaledVector(_eu, Math.cos(an) * rr + wob).addScaledVector(_ev, Math.sin(an) * rr);
+    if (o.grav) s.position.y -= o.grav * ph * ph;
+    const sz = size * (o.cone ? (.35 + ph * 1.2) : o.smoke ? (.4 + ph * 1.6) : (1 - ph * .65)) * (.7 + R(i + 11) * .6); s.scale.setScalar(sz);
+    const ci = Math.min(3, Math.floor(ph * 4)), cf = ph * 4 - ci; s.material.color.copy(cols[ci]).lerp(cols[Math.min(3, ci + 1)], cf);
+    s.material.opacity = a * (o.op ?? 1) * Math.pow(Math.sin(Math.min(1, ph * 1.15) * Math.PI), .6) * (o.smoke ? .55 : 1); }); }
+function poolOff(pool) { pool.forEach(s => s.visible = false); }

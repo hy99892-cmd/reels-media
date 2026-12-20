@@ -1,0 +1,197 @@
+// ================= s19 helpers =================
+function emoPop(txt, p, t, at, fs = 90, dur = 1.2, dx = 0, dy = 0) { const k = t - at; if (k < 0 || k > dur) return; const [x, y, z] = scr(p); if (z > 1) return; const e = backOut(cl(k / .22)), o = cl((dur - k) / .25); g.save(); g.globalAlpha = o; g.translate(x + dx, y + dy - k * 70); g.scale(e, e); g.font = `${fs}px ${EMO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 0); g.restore(); }
+function hearts(t, p, t0, t1, n = 5) { for (let j = 0; j < n; j++) emoPop('❤️', p, t, t0 + j * (t1 - t0) / n, 56 + R(j) * 30, 1.3, (R(j + 3) - .5) * 260, -40 - R(j + 5) * 60); }
+let SUND = [14, 40, 26];
+const SPX = 0, SPZ = MZ + 2.6, SPY = .9; // the spot in front of the mirror (top tier of the dais)
+function atMirror(ch, t, mood = 'neutral', a = 'idle') { act(ch, SPX, SPZ, Math.PI, a, t, SPY, mood); }
+function facing(ch, t, mood = 'neutral', a = 'idle') { act(ch, SPX, SPZ, 0, a, t, SPY, mood); }
+// superman crawl: feet at (x,z), heading ry, face down; reach = right arm points down
+function crawl(ch, x, z, ry, t, kick = 1, y = .24) { place(ch, x, z, ry, y); pose2(ch, 'idle', t); ch.g.rotation.x = Math.PI / 2; ch.torsoG.position.y = 1.28; ch.armL.rotation.set(-2.95, 0, .12); ch.armR.rotation.set(-2.95, 0, -.12); ch.headG.rotation.x = -.75;
+  ch.legL.rotation.set(Math.sin(t * 16) * .35 * kick, 0, 0); ch.legR.rotation.set(-Math.sin(t * 16) * .35 * kick, 0, 0); ch.g.visible = true; }
+function rideShoulders(t, lx, lz, mood = 'grin', arms = 'cheer') { const s = LEO.g.scale.x; act(LEO, lx, lz, Math.PI, 'idle', t, 0, 'grin'); LEO.armL.rotation.set(-.95, 0, .3); LEO.armR.rotation.set(-.95, 0, -.3);
+  act(ME, lx, lz + .74, Math.PI, 'idle', t, 1.62 + Math.abs(Math.sin(t * 4)) * .03, mood); ME.legL.rotation.set(-1.45, 0, -.55); ME.legR.rotation.set(-1.45, 0, .55); ME.torsoG.rotation.x = .12;
+  if (arms === 'cheer') { ME.armL.rotation.set(0, 0, -2.6 + Math.sin(t * 8) * .2); ME.armR.rotation.set(0, 0, 2.6 - Math.sin(t * 8 + 1) * .2); } else if (arms === 'point') { ME.armR.rotation.set(-1.5, 0, -.1); ME.armL.rotation.set(0, 0, -2.5 + Math.sin(t * 8) * .2); } }
+function knotCounter(t, t0, t1, n) { if (t < t0 || t > t1 + .3) return; const o = cl((t - t0) / .2) * cl((t1 + .3 - t) / .3); g.save(); g.globalAlpha = o; g.translate(W / 2, 330); g.rotate(-.03);
+  g.font = '900 46px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(22,18,30,.88)'; rrect(-250, -112, 500, 210, 34); g.fill(); g.lineWidth = 6; g.strokeStyle = '#ffd23a'; g.stroke();
+  g.fillStyle = '#ffd23a'; g.fillText('KNOTS LEFT', 0, -66); g.font = '900 120px Mont'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(String(n), 0, 26); g.fillStyle = '#fff'; g.fillText(String(n), 0, 26); g.restore(); }
+function roarGag(t, t0, t1) { const k = t - t0; if (k < 0 || t > t1 + .9) return; g.save(); g.translate(W / 2, 520); g.rotate(-.07); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if (t < t1) { const e = backOut(cl(k / .2)); g.scale(e * (1 + Math.sin(t * 60) * .02), e); g.font = '900 210px Mont'; g.lineWidth = 34; g.strokeStyle = '#16121e'; g.strokeText('ROAR!', 0, 0); g.fillStyle = '#ffd23a'; g.fillText('ROAR!', 0, 0); }
+  else { const q = t - t1, s = lerp(1, .26, sm4(cl(q / .18))); g.scale(s, s); g.globalAlpha = cl((t1 + .9 - t) / .2); g.font = '900 210px Mont'; g.lineWidth = 34; g.strokeStyle = '#16121e'; g.strokeText('squeak.', 0, 0); g.fillStyle = '#ffffff'; g.fillText('squeak.', 0, 0); } g.restore(); }
+const ANIMS = ['lion', 'eagle', 'bear', 'mouse'];
+// ---------- reset per frame ----------
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); }); }
+function resetFX() { CRG.visible = false; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff); spiritsOff();
+  ROPES.visible = KNOTS.visible = false; BUNDLE.visible = HOOKROPE.visible = false; BALL.visible = false; RINGO.visible = false; CROIS.visible = false; CRATE.visible = false; FENCEG.visible = false; FESTG.visible = false; MACH.visible = false;
+  FLAPDOOR.rotation.set(0, 0, 0); FLAPDOOR.position.set(FLAPX + .05, .62, FLAPZ); mirrorSet(0, null, 0, 0); lightsOff(); FX2 = []; }
+function festOn(t, crazy = 0) { FESTG.visible = MACH.visible = true; machAt(t, .35, crazy); }
+function bundleAt(y = 9.4) { BUNDLE.visible = HOOKROPE.visible = true; BUNDLE.position.set(0, y, 23.6); BUNDLE.rotation.set(.3, 1, 0); beam(HOOKROPE, V3(0, 10.3, 23.6), V3(0, y + .9, 23.6)); }
+function lookFest() { lookTown('golden'); renderer.toneMappingExposure = .8; rim.intensity = 1.2; rim.color.set(0xffd0a0); bloom3.strength = .16; SUND = [-18, 30, -22]; }
+const KIDN = () => [[LEO, -.9, 23.6], [MIA, 1.3, 23.0], [BRUNO, .4, 25.4], [EX[1], -1.9, 25.3]];
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, grey = 0, vig = .26;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); SUND = [14, 40, 26]; lookDay(); resetFX(); only();
+  const W0 = tt => wt(i, tt) - ST[i];
+  if (i === 0) { // HOOK: the mirror shows your true animal... mine showed a mouse
+    const tM = W0('Mine') - .12, tMo = W0('MOUSE.') - .15; crowdUpd(t, 'cheer', .8);
+    if (k < tM) { only(LEO, MIA, BRUNO); atMirror(LEO, t, 'grin', 'cheer'); act(MIA, -2.6, MZ + 5.6, Math.PI - .3, 'cheer', t, 0, 'grin'); act(BRUNO, 2.8, MZ + 5.9, Math.PI + .3, 'cheer', t + 1, 0, 'grin'); confetti(V3(0, 0, MZ + 6), t, 22, .8);
+      const fl = Math.max(0, 1 - Math.abs(k - .25) / .25); mirrorSet(t, 'lion', cl((k - .2) / .3), fl, 3); const u = sm4(cl((k - .3) / 1.6));
+      spiritAt('lion', V3(0, lerp(4.2, 9.4, u), MZ + .6 + u * 1.2), lerp(2, 8.5, u), cl((k - .3) / .3)); { const a = t * .9; spiritAt('eagle', V3(Math.cos(a) * 7, 8.5 + Math.sin(t * 2) * .4, MZ + 2 + Math.sin(a) * 4), 3.2, 1); spiritAt('bear', V3(-6.5, 6.4 + Math.sin(t * 1.6) * .3, MZ + 1.5), 3.6, .9); }
+      ringAt(0, V3(0, GY, MZ + .3), (k - .2) / .7, 8, 0xffd060); if (k > .35 && k < .7) shake = .12; pl(0, 0, GY, MZ + 2, '#ffc060', 10 * fl + 3, 20);
+      const e = sm4(k / tM); camAt(V3(lerp(-3.8, -2.4, e), lerp(1.4, 1.9, e), MZ + lerp(13, 10.2, e)), V3(lerp(-.4, 0, e), lerp(5.6, 6.0, e), MZ), 52); }
+    else if (k < tMo) { const q = k - tM; only(ME); atMirror(ME, t, 'wow'); ME.headG.rotation.x = -.25; const fl = Math.max(0, 1 - Math.abs(q - .2) / .22); mirrorSet(t, 'mouse', cl((q - .25) / .3), fl, 2);
+      pl(0, 0, GY, MZ + 2, '#bff0ff', 8 * fl + 2, 14); crowdUpd(t, 'idle'); const e = sm4(q / (tMo - tM)); camAt(V3(lerp(1.5, 1.1, e), lerp(2.3, 2.5, e), MZ + lerp(7.6, 6.6, e)), V3(0, lerp(3.6, 3.9, e), MZ), 46); }
+    else { const q = k - tMo; only(ME); facing(ME, t, 'wow'); ME.armL.rotation.set(-.4, 0, -.5); ME.armR.rotation.set(-.4, 0, .5); ME.headG.rotation.z = Math.sin(t * 30) * .02; mirrorSet(t, 'mouse', 1, 0, 1); crowdUpd(t, q > .5 ? 'laugh' : 'gasp');
+      const s = backOut(cl(q / .3)); spiritAt('mouse', headPos(ME, .7, 0).add(V3(1.05, .1, .4)), 1.05 * Math.max(.01, s), 1); pl(0, 0, GY, MZ + 2, '#bff0ff', 3, 14);
+      const e = sm4(q / (Di - tMo)); camAt(V3(lerp(1.1, .8, e), lerp(2.6, 2.6, e), SPZ + lerp(5.0, 4.4, e)), V3(.15, lerp(3.2, 3.25, e), MZ + 1.3), 46); if (q < .15) shake = .05;
+      FX2.push(tt => { emoPop('😱', headPos(ME, 1.0), tt, ST[0] + tMo + .1, 80, 1.1, -170, -40); twinkles(tt, V3(0, GY, MZ), .6, 140, 6, '190,240,255'); }); } }
+  else if (i === 1) { // WHAT WOULD THE MIRROR SHOW YOU?
+    only(ME); facing(ME, t, k < 1 ? 'wow' : 'happy', 'shrug'); crowdUpd(t, 'idle'); const ci = Math.floor(k / .42) % 4, ph = (k / .42) % 1; mirrorSet(t, ANIMS[ci], cl(ph / .25) * cl((1 - ph) / .2), ph < .12 ? (1 - ph / .12) * .5 : 0, 2.5);
+    spiritAt('mouse', headPos(ME, .7, 0).add(V3(1.0, .05 + Math.abs(Math.sin(t * 5)) * .12, .4)), 1.0, 1); pl(0, 0, GY, MZ + 2, '#c8a0ff', 4, 14);
+    const e = sm4(k / Di); camAt(V3(lerp(-1.0, -.6, e), lerp(2.7, 2.6, e), SPZ + lerp(4.8, 4.2, e)), V3(.1, 3.3, MZ + 1.3), 46);
+    FX2.push(tt => tagCard(tt, ST[1] + .05, 'WHAT WOULD IT SHOW YOU?', 'COMMENT ONE ANIMAL', 285)); }
+  else if (i === 2) { // 12th birthday, the old mirror... Leo got a giant golden lion
+    const tMy = W0('My') - .1, tG = W0('GIANT') - .25;
+    if (k < tMy) { only(LEO, MIA, BRUNO, ME, EX[0]); crowdUpd(t, 'cheer', .7); confetti(V3(0, 0, MZ + 6), t, 22, .7); mirrorSet(t, null, 0, 0, 1);
+      [[LEO, -2.6], [MIA, -1.1], [BRUNO, .5], [ME, 2.0], [EX[0], 3.4]].forEach(([ch, x], j) => act(ch, x, MZ + 6.8 + (j % 2) * .3, Math.PI, 'idle', t + j, 0, 'happy'));
+      const e = sm4(k / tMy); camAt(V3(lerp(7, 4.5, e), lerp(11, 6.5, e), MZ + lerp(24, 17, e)), V3(0, lerp(3.5, 4.2, e), MZ + 1), 48);
+      FX2.push(tt => stamp('12TH BIRTHDAY', tt, ST[2] + .4, 560, '#ffd23a', -.05, tMy - .4, 90)); }
+    else if (k < tG) { const q = k - tMy; only(LEO); atMirror(LEO, t, 'wow'); LEO.headG.rotation.x = -.2; const fl = Math.max(0, 1 - Math.abs(q - .35) / .3); mirrorSet(t, 'lion', cl((q - .4) / .35), fl, 3); crowdUpd(t, 'gasp');
+      pl(0, 0, GY, MZ + 2, '#ffc060', 9 * fl + 3, 16); const e = sm4(q / (tG - tMy)); camAt(V3(lerp(-1.6, -1.1, e), lerp(2.6, 2.8, e), MZ + lerp(8, 6.8, e)), V3(0, 4.0, MZ), 46); }
+    else { const q = k - tG; only(LEO); act(LEO, SPX, SPZ + .3, .15, q > .3 ? 'cheer' : 'idle', t, SPY, 'grin'); mirrorSet(t, 'lion', 1, Math.max(0, 1 - q / .4), 3); crowdUpd(t, 'cheer', 1.2); confetti(V3(0, 0, MZ + 6), t, 22, 1);
+      const u = sm4(cl(q / 1.2)); spiritAt('lion', V3(0, lerp(4.2, 9.6, u), MZ + .4 + u * .8), lerp(2, 9.5, u), 1); ringAt(0, V3(0, GY, MZ + .4), q / .8, 10, 0xffd060); flareAt(0, V3(0, GY, MZ + .5), 6 * (1 - cl(q / .5)), 1 - cl(q / .5), '#ffe0a0'); if (q < .45) shake = .14 * (1 - q / .45);
+      pl(0, 0, 7, MZ + 3, '#ffc060', 10, 26); const e = sm4(q / (Di - tG)); camAt(V3(lerp(2.6, 3.2, e), lerp(1.3, 1.1, e), MZ + lerp(9.5, 10.5, e)), V3(.2, lerp(5.0, 6.2, e), MZ + 1), 50);
+      FX2.push(tt => pop('ROAR!', V3(0, 11.5, MZ + 1), tt, ST[2] + tG + .2, '#ffd23a', 110, 1.3, 0, 0, -.08)); } }
+  else if (i === 3) { // Mia eagle, Bruno bear, then me... a tiny mouse
+    const tB = W0('Bruno') - .1, tMe = W0('Then') - .05;
+    if (k < tB) { only(MIA); atMirror(MIA, t, 'grin'); crowdUpd(t, 'cheer'); const fl = Math.max(0, 1 - Math.abs(k - .15) / .2); mirrorSet(t, 'eagle', cl((k - .15) / .25), fl, 3); const u = sm4(cl((k - .3) / 1.0));
+      spiritAt('eagle', V3(lerp(0, -3.5, u), lerp(GY, 8.6, u), MZ + .6 + u * 2), lerp(1.6, 5, u), cl((k - .3) / .2), Math.sin(t * 6) * .1); pl(0, 0, GY, MZ + 2, '#9fd8ff', 6 * fl + 3, 14);
+      const e = sm4(k / tB); camAt(V3(lerp(-3.2, -2.8, e), lerp(2.4, 2.2, e), MZ + lerp(7.4, 6.8, e)), V3(-.8, lerp(4.4, 5.4, e), MZ), 48); }
+    else if (k < tMe) { const q = k - tB; only(BRUNO); atMirror(BRUNO, t, 'grin', q > .5 ? 'cheer' : 'idle'); crowdUpd(t, 'cheer'); const fl = Math.max(0, 1 - Math.abs(q - .15) / .2); mirrorSet(t, 'bear', cl((q - .15) / .25), fl, 3); const u = sm4(cl((q - .3) / 1.0));
+      spiritAt('bear', V3(lerp(0, 3.2, u), lerp(GY, 8.0, u), MZ + .6 + u * 2), lerp(1.6, 5.4, u), cl((q - .3) / .2)); spiritAt('eagle', V3(-4 + Math.sin(t) * .5, 8.8, MZ + 2.6), 4, .8); pl(0, 0, GY, MZ + 2, '#ffa060', 6 * fl + 3, 14); if (q > .3 && q < .55) shake = .08;
+      const e = sm4(q / (tMe - tB)); camAt(V3(lerp(3.4, 3.0, e), lerp(2.4, 2.2, e), MZ + lerp(7.6, 7.0, e)), V3(.8, lerp(4.4, 5.4, e), MZ), 48); }
+    else { const q = k - tMe; only(ME); atMirror(ME, t, 'neutral'); ME.headG.rotation.x = -.3; crowdUpd(t, q > .7 ? 'gasp' : 'idle'); const fl = Math.max(0, 1 - Math.abs(q - .25) / .25); mirrorSet(t, 'mouse', cl((q - .45) / .3), fl, 2);
+      spiritAt('bear', V3(4.2, 8.2 + Math.sin(t * 1.5) * .3, MZ + 3), 5.4, .9); spiritAt('eagle', V3(-4.2, 9.0 + Math.sin(t * 1.9) * .3, MZ + 3), 4.6, .9); spiritAt('lion', V3(0, 11.2, MZ + 2), 6.4, .85);
+      const ms = backOut(cl((q - .9) / .3)); if (q > .9) spiritAt('mouse', V3(.9, SPY + 1.1 + Math.abs(Math.sin(t * 7)) * .2, SPZ + .4), .9 * Math.max(.01, ms), 1); pl(0, 0, GY, MZ + 2, '#bff0ff', 6 * fl + 2, 14);
+      const e = sm4(q / (Di - tMe)); camAt(V3(lerp(.9, .7, e), lerp(1.2, 1.1, e), MZ + lerp(8.0, 7.2, e)), V3(0, lerp(4.6, 5.4, e), MZ), 52); } }
+  else if (i === 4) { // everybody laughed... even Leo
+    const tE = W0('EVEN') - .1; mirrorSet(t, 'mouse', .7, 0, 1);
+    if (k < tE) { only(LEO, MIA, BRUNO); crowdUpd(t, 'laugh'); [[LEO, -2.2], [MIA, 0], [BRUNO, 2.3]].forEach(([ch, x], j) => { act(ch, x, MZ + 7.2 - j % 2 * .4, Math.PI, 'idle', t, 0, 'grin'); laugh(ch, t + j * .3, .9); });
+      const e = sm4(k / tE); camAt(V3(lerp(.6, .3, e), lerp(2.4, 2.5, e), MZ + lerp(1.2, 1.6, e)), V3(0, 2.7, MZ + 9), 50);
+      FX2.push(tt => { pop('HAHA!', headPos(BRUNO, 1.2), tt, ST[4] + .05, '#ffffff', 90, 1.4, 40, -80, .1); pop('A MOUSE?!', headPos(MIA, 1.2), tt, ST[4] + .35, '#ffd23a', 70, 1.2, 0, -60, -.08); }); }
+    else { const q = k - tE; only(LEO); act(LEO, -.4, MZ + 7.2, Math.PI, 'point', t, 0, 'grin'); laugh(LEO, t, .8); LEO.armR.rotation.set(-1.5, 0, -.1); crowdUpd(t, 'laugh');
+      const e = sm4(q / (Di - tE)); camAt(V3(lerp(-1.4, -1.1, e), lerp(2.9, 2.85, e), MZ + 7.2 - lerp(4.8, 4.2, e)), V3(-.4, 2.85, MZ + 7.2), 44); FX2.push(tt => pop('HAHAHA', headPos(LEO, 1.1), tt, ST[4] + tE + .15, '#ff9a3a', 80, 1.2, -40, -60, -.1)); } }
+  else if (i === 5) { // after that he only hung out with the big animals
+    const tB = W0('BIG') - .3; mirrorSet(t, null, 0, 0, 1);
+    const wz = lerp(-6.5, 1.5, k / Di); only(ME, LEO, MIA, BRUNO); act(LEO, -.8, wz, 0, 'walk', t, 0, 'happy'); act(MIA, -2.4, wz - .6, 0, 'walk', t + .4, 0, 'happy'); act(BRUNO, .9, wz - .9, 0, 'walk', t + .8, 0, 'happy');
+    spiritAt('lion', headPos(LEO, 1.9), 2.4, .95); spiritAt('eagle', headPos(MIA, 1.9).add(V3(-.4, Math.sin(t * 3) * .2, 0)), 1.9, .95); spiritAt('bear', headPos(BRUNO, 1.9).add(V3(.4, 0, 0)), 2.2, .95);
+    if (k < tB) { act(ME, -1.6, -9.6, .15, 'idle', t, 0, 'sad'); const e = sm4(k / tB); camAt(V3(lerp(-3.6, -3.2, e), lerp(2.2, 2.4, e), -13.6), V3(-.6, 2.4, lerp(-3, -1, e)), 46); }
+    else { const q = k - tB; act(ME, -1.6, -9.6, .15, 'lookDown', t, 0, 'sad'); spiritAt('mouse', V3(-1.0, .55 + Math.abs(Math.sin(t * 6)) * .1, -8.6), .7, 1); const e = sm4(q / (Di - tB)); camAt(V3(lerp(-.9, -1.1, e), lerp(2.1, 2.0, e), lerp(-5.2, -5.6, e)), V3(-1.5, 1.95, -9.6), 46); vig = .4; } }
+  else if (i === 6) { // tried to be big... ROAR... squeak
+    const tR = W0('ROAR…') - .1, tS = W0('SQUEAK.') - .05; CRATE.visible = true; CRATE.position.set(3.5, .55, -5.5); mirrorSet(t, 'mouse', .5, 0, 1);
+    only(ME, LEO, MIA, BRUNO); [[LEO, 1.3, -10.2], [MIA, -.4, -9.6], [BRUNO, 3.2, -10.6]].forEach(([ch, x, z], j) => { act(ch, x, z, face(x, z, 3.5, -5.5), 'idle', t + j, 0, k > tS ? 'grin' : 'smirk'); if (k > tS + .1) laugh(ch, t + j * .3, .8); });
+    if (k < tR) { act(ME, 3.5, -5.5, Math.PI - .35, 'idle', t, 1.1, 'determined'); ME.torsoG.rotation.x = -.15; ME.armL.rotation.set(0, 0, -1.2); ME.armR.rotation.set(0, 0, 1.2); ME.armL.rotation.x = ME.armR.rotation.x = -.3;
+      const e = sm4(k / tR); camAt(V3(lerp(5.4, 5.0, e), lerp(2.0, 2.1, e), lerp(-9.8, -9.2, e)), V3(3.3, lerp(3.3, 3.4, e), -5.5), 50);
+      FX2.push(tt => stamp('TRYING TO BE BIG', tt, ST[6] + .2, 560, '#ffd23a', -.05, tR - .3, 74)); }
+    else { const q = k - tR; act(ME, 3.5, -5.5, Math.PI - .25, 'idle', t, 1.1, k < tS + .35 ? 'shout' : 'nervous'); ME.armL.rotation.set(-2.6, 0, .5); ME.armR.rotation.set(-2.6, 0, -.5); ME.torsoG.rotation.x = -.2; if (k > tS + .35) { ME.armL.rotation.set(0, 0, -.2); ME.armR.rotation.set(0, 0, .2); ME.torsoG.rotation.x = .1; }
+      crowdUpd(t, k > tS + .2 ? 'laugh' : 'idle'); const e = sm4(q / (Di - tR)); camAt(V3(lerp(3.1, 3.2, e), lerp(3.0, 3.1, e), lerp(-9.2, -9.6, e)), V3(3.45, 2.95, -5.5), 44); if (q < .3) shake = .06;
+      FX2.push(tt => { roarGag(tt, ST[6] + tR, ST[6] + tS); if (tt > ST[6] + tS + .4) sweat(tt, headPos(ME, .9), 1, -1); }); } }
+  else if (i === 7) { // fence / ring / cat flap
+    const tF = W0('found') - .1, tSl = W0('and SLIPPED') - .05, tRg = W0('RING,') - .2;
+    if (k < tF) { FENCEG.visible = true; only(ME, BRUNO); BALL.visible = true; const q = k;
+      if (q < 1.75) { const u = sm4(cl((q - .15) / 1.5)); crawl(ME, .4, lerp(-24.0, -28.3, u), Math.PI, t, 1); BALL.position.set(.6, .42, -31.2); act(BRUNO, -1.6, -25.6, Math.PI - .25, 'idle', t, 0, 'nervous'); BRUNO.armL.rotation.set(-1.6, 0, .2); BRUNO.armR.rotation.set(-1.6, 0, -.2);
+        const e = sm4(q / 1.75); camAt(V3(lerp(5.8, 5.2, e), lerp(2.2, 2.0, e), lerp(-33.6, -33.2, e)), V3(.3, .8, lerp(-27.4, -29.0, e)), 48); FX2.push(tt => speedLines(tt, .35)); }
+      else { act(ME, .5, -30.6, 0, 'holdUp', t, 0, 'grin'); ME.armL.rotation.set(0, 0, -2.7); ME.armR.rotation.set(0, 0, 2.7); BALL.position.copy(headPos(ME, 1.75)); act(BRUNO, -1.4, -25.6, Math.PI - .1, 'idle', t, 0, 'wow');
+        const e = sm4((q - 1.75) / (tF - 1.75)); camAt(V3(lerp(2.2, 1.8, e), lerp(2.6, 2.7, e), lerp(-22.4, -23.0, e)), V3(.2, 2.4, -29), 44); FX2.push(tt => twinkles(tt, BALL.position, .7, 120, 5)); } }
+    else if (k < tSl) { const q = k - tF; only(ME, MAYOR); const reach = q < tRg - tF; RINGO.visible = true;
+      if (reach) { act(MAYOR, DRX - .9, DRZ - 1.9, .35, 'idle', t, 0, 'sad'); MAYOR.torsoG.rotation.x = .3; MAYOR.headG.rotation.x = .3; crawl(ME, DRX + 2.35, DRZ - .1, -Math.PI / 2, t, .3); ME.armR.rotation.set(-1.7 + Math.sin(t * 9) * .15, 0, 0); ME.headG.rotation.x = .1; RINGO.visible = false;
+        const e = sm4(q / (tRg - tF)); camAt(V3(DRX + lerp(1.4, 1.2, e), lerp(2.0, 1.8, e), DRZ + lerp(5.6, 5.0, e)), V3(DRX + .3, .9, DRZ - .6), 46); }
+      else { const q2 = q - (tRg - tF); act(MAYOR, DRX - 1.2, DRZ - 1.4, .7, 'idle', t, 0, 'wow'); MAYOR.armL.rotation.set(0, 0, -.9); MAYOR.armR.rotation.set(0, 0, .9); act(ME, DRX + .9, DRZ - .3, -1.0, 'idle', t, 0, 'grin'); ME.armR.rotation.set(-2.7, 0, -.2);
+        ME.g.updateMatrixWorld(true); RINGO.position.copy(handPos(ME, 'R')).add(V3(0, .22, 0)); RINGO.rotation.set(0, t * 2, 0); const e = sm4(q2 / (tSl - tRg)); camAt(V3(DRX + lerp(1.9, 1.6, e), lerp(2.3, 2.4, e), DRZ + lerp(3.6, 3.2, e)), V3(DRX + .2, 2.1, DRZ - .7), 46);
+        FX2.push(tt => { glints(tt, RINGO.position, 1, 1.2); pop('MY RING!', headPos(MAYOR, 1.1), tt, ST[7] + tRg + .25, '#ffd23a', 66, 1.2, -60, -40, -.08); }); } }
+    else { const q = k - tSl; only(ME); const u = sm4(cl(q / 1.2)); const fx = lerp(FLAPX + 3.4, FLAPX + 1.15, u); crawl(ME, fx, FLAPZ, -Math.PI / 2, t, u >= 1 ? 2.2 : 1, .2); ME.headG.rotation.x = -.2;
+      const fa = -lerp(0, 1.15, cl((q - .7) / .3)); FLAPDOOR.rotation.set(0, 0, fa); FLAPDOOR.position.set(FLAPX + .05 + Math.sin(fa) * .43, 1.05 - Math.cos(fa) * .43, FLAPZ);
+      const e = sm4(q / (Di - tSl)); camAt(V3(FLAPX + lerp(4.4, 3.9, e), lerp(1.5, 1.4, e), FLAPZ - lerp(2.4, 2.1, e)), V3(FLAPX + .9, .9, FLAPZ), 46);
+      FX2.push(tt => { emoPop('🥐', V3(FLAPX + .2, 1.9, FLAPZ), tt, ST[7] + W0('FLAP.') + .1, 90, 1.0, 0, -40); }); } }
+  else if (i === 8) { // festival day; the fun-fair machine goes crazy; a giant net drops
+    lookFest(); const tO = W0('the old') - .1, tD = W0('DROPPED') - .2, tLand = tD + .75; warm = .1;
+    const crazy = k < tO ? 0 : cl((k - tO) / 1.4); festOn(t, crazy); crowdUpd(t, k < tO ? 'cheer' : k < tD ? 'idle' : 'gasp', 1);
+    const kids = KIDN(); only(ME, ...kids.map(q => q[0]));
+    if (k < tD) bundleAt(9.4 + (crazy > .5 ? Math.sin(t * 20) * .15 : 0));
+    if (k < tO) { confetti(V3(0, 0, 22), t, 20, .6); kids.forEach(([ch, x, z], j) => act(ch, x, z, Math.PI + (j - 1.5) * .2, 'cheer', t + j, 0, 'grin')); act(ME, 3.9, 19.2, Math.PI + .4, 'idle', t, 0, 'happy');
+      const e = sm4(k / tO); camAt(V3(lerp(-3.8, -2.6, e), lerp(5.2, 4.4, e), lerp(7, 10, e)), V3(0, 5.4, 28), 50); FX2.push(tt => stamp('FESTIVAL DAY', tt, ST[8] + .15, 560, '#ffd23a', -.05, tO - .2, 96)); }
+    else if (k < tD) { const q = k - tO; kids.forEach(([ch, x, z], j) => act(ch, x, z, Math.PI + (j - 1.5) * .2, 'lookup', t + j, 0, 'wow')); act(ME, 3.9, 19.2, Math.PI + .4, 'lookup', t, 0, 'wow');
+      emit(SMK, V3(2.2, 14.6, MACHZ - .6), V3(0, 4, -1), t, crazy, { smoke: true, rate: 1.4, spread: .5, size: 1.4, col: 'smoke' }); shake = .05 * crazy; pl(1, 0, 9, MACHZ - 3, '#ff3a2a', 8 * crazy * (Math.floor(t * 10) % 2), 22);
+      const e = sm4(q / (tD - tO)); camAt(V3(lerp(5.2, 4.2, e), lerp(2.6, 3.4, e), MACHZ - lerp(11.5, 9.5, e)), V3(0, lerp(7.0, 8.0, e), MACHZ), 50);
+      FX2.push(tt => { for (let j = 0; j < 4; j++) spark3(V3(-2.3 + j * 1.5, 2.6 + j * 2, MACHZ + 1), ST[8] + tO + .6 + j * .45, 18, '#ffd23a', 420); pop('BZZZT!', V3(-2.5, 6, MACHZ + 1), tt, ST[8] + tO + 1.0, '#ff5a4a', 80, 1.0, 0, 0, -.1); pop('CLANK!', V3(2.6, 3, MACHZ + 1), tt, ST[8] + tO + 1.7, '#ffffff', 70, .9, 0, 0, .1); }); }
+    else { const q = k - tD, u = cl(q / .75); netAt(t, { drop: u, fromY: 9.4, push: q > .9 ? .5 : 0 }); kids.forEach(([ch, x, z], j) => act(ch, x, z, Math.PI + (j - 1.5) * .2, q < .75 ? 'lookup' : 'flail', t + j, 0, 'scared')); act(ME, 3.9, 19.2, Math.PI + .4, 'idle', t, 0, 'scared'); ME.armL.rotation.set(-2.4, 0, .3); ME.armR.rotation.set(-2.4, 0, -.3);
+      if (q > .7 && q < 1.05) shake = .16 * (1 - (q - .7) / .35); dustAt(V3(0, 0, 24), (q - .72) / .8, 10, 3.6);
+      const e = sm4(q / (Di - tD)); camAt(V3(lerp(6.6, 5.8, e), lerp(2.6, 2.2, e), lerp(13.4, 14.4, e)), V3(0, lerp(4.8, 2.8, e), 24), 50); } }
+  else if (i === 9) { // the lion pulled, the bear pushed; too strong to tear, too big to slip out
+    lookFest(); festOn(t, .15); warm = .08; const tBe = W0('The BEAR') - .1, tSt = W0('Too STRONG') - .1, tBg = W0('Too BIG') - .1; crowdUpd(t, 'gasp');
+    const kids = KIDN(); only(...kids.map(q => q[0])); netAt(t, { push: 1 });
+    kids.forEach(([ch, x, z], j) => { const tz = j === 0 ? x : x; act(ch, x, z, face(x, z, x * 2, NC.z + (z - NC.z) * 2), 'lunge', t + j, 0, j === 3 ? 'scared' : 'angry'); ch.g.position.y = 0; });
+    if (k < tBe) { act(LEO, -.9, 21.6, Math.PI, 'idle', t, 0, 'angry'); LEO.armL.rotation.set(-1.25, 0, .6); LEO.armR.rotation.set(-1.25, 0, -.6); LEO.torsoG.rotation.x = -.25 + Math.sin(t * 9) * .05;
+      spiritAt('lion', V3(-.9, 4.6, 24.6), 4.4, .55 + .15 * Math.sin(t * 9)); const e = sm4(k / tBe); camAt(V3(lerp(-.4, -.7, e), lerp(2.7, 2.6, e), lerp(16.4, 17.0, e)), V3(-.9, 2.7, 22), 42); }
+    else if (k < tSt) { const q = k - tBe; act(BRUNO, .4, 26.4, 0, 'lunge', t, 0, 'angry'); BRUNO.armL.rotation.set(-1.6, 0, .1); BRUNO.armR.rotation.set(-1.6, 0, -.1); BRUNO.torsoG.rotation.x = .35;
+      spiritAt('bear', V3(.4, 4.4, 24.0), 4.6, .55 + .15 * Math.sin(t * 8)); const e = sm4(q / (tSt - tBe)); camAt(V3(lerp(1.4, 1.0, e), lerp(2.6, 2.7, e), lerp(32.4, 31.6, e)), V3(.4, 2.6, 26), 42); }
+    else if (k < tBg) { const q = k - tSt; const e = sm4(q / (tBg - tSt)); camAt(V3(lerp(5.2, 4.6, e), lerp(3.4, 3.0, e), lerp(16.6, 17.4, e)), V3(0, 2.4, 24), 46); spiritAt('lion', V3(-1, 6.2, 24.4), 3.6, .5); spiritAt('bear', V3(1.4, 6.0, 25), 3.4, .5); shake = .03; }
+    else { const q = k - tBg; act(LEO, -.6, 21.0, Math.PI, 'idle', t, 0, 'nervous'); LEO.torsoG.rotation.x = .3; LEO.armL.rotation.set(-1.0, 0, .6); LEO.armR.rotation.set(-1.0, 0, -.6); LEO.headG.rotation.x = -.1;
+      const e = sm4(q / (Di - tBg)); camAt(V3(lerp(-.2, -.35, e), lerp(2.95, 2.9, e), lerp(16.6, 17.0, e)), V3(-.6, 2.75, 21), 40); FX2.push(tt => sweat(tt, headPos(LEO, .9), 1, 1)); } }
+  else if (i === 10) { // the knots were tiny... and so was I
+    lookFest(); festOn(t, .1); warm = .1; const tSo = W0('And') - .1; crowdUpd(t, 'idle'); const kids = KIDN(); only(...kids.map(q => q[0]));
+    kids.forEach(([ch, x, z], j) => act(ch, x, z, Math.PI + (j - 1.5) * .3, 'idle', t + j, 0, 'sad')); netAt(t, { push: .25 });
+    if (k < tSo) { const kp = NP[(NR - 4) * NL + 9]; const e = sm4(k / tSo); camAt(kp.clone().add(V3(lerp(.55, .35, e), lerp(.18, .1, e), -lerp(1.6, 1.1, e))), kp.clone().add(V3(0, 0, .4)), 36);
+      FX2.push(tt => { twinkles(tt, kp, .7, 60, 4); pop('tiny.', kp.clone().add(V3(0, .25, 0)), tt, ST[10] + W0('TINY…') - .05, '#ffd23a', 70, 1.0, 120, -60, -.1); }); }
+    else { const q = k - tSo; only(ME, ...kids.map(q2 => q2[0])); act(ME, .5, 18.6, Math.PI, 'idle', t, 0, 'determined'); ME.armL.rotation.set(0, 0, -.35); ME.armR.rotation.set(0, 0, .35); spiritAt('mouse', headPos(ME, .8).add(V3(.95, 0, -.3)), 1.0 + .08 * Math.sin(t * 6), 1);
+      pl(2, 1.2, 3, 16.8, '#ffe0a0', 4, 8); const e = sm4(q / (Di - tSo)); camAt(V3(lerp(1.2, 1.0, e), lerp(1.1, 1.3, e), lerp(14.6, 15.2, e)), V3(.5, 2.35, 18.6), 44); FX2.push(tt => twinkles(tt, headPos(ME, .8).add(V3(.95, 0, -.3)), .8, 90, 5, '190,240,255')); } }
+  else if (i === 11) { // slipped through the smallest gap; untied them, faster and faster
+    lookFest(); festOn(t, .1); warm = .08; const tU = W0('and UNTIED') - .1; const kids = KIDN(); crowdUpd(t, k > tU + 1 ? 'cheer' : 'gasp', .8);
+    only(ME, ...kids.map(q => q[0])); kids.forEach(([ch, x, z], j) => act(ch, x, z, Math.PI + (j - 1.5) * .3, 'idle', t + j, 0, 'wow'));
+    if (k < tU) { const gp = sm4(cl(k / .5)); netAt(t, { push: .2, gap: gp }); const u = sm4(cl((k - .2) / (tU - .3))); crawl(ME, .3, lerp(16.6, 19.9, u), 0, t, 1, .22);
+      const e = sm4(k / tU); camAt(V3(lerp(4.8, 4.2, e), lerp(1.4, 2.0, e), lerp(22.0, 18.2, e)), V3(.3, .5, lerp(18.8, 20.2, e)), 46); FX2.push(tt => speedLines(tt, .3)); }
+    else { const q = k - tU, U = Di - tU - .1, u = cl(q / U), n = Math.floor(NV * .62 * Math.pow(u, 1.7)); netAt(t, { untied: n, push: .1 });
+      const kp = knotPos(n), th = Math.atan2(kp.x - NC.x, kp.z - NC.z), rr = NETR + .55; const hx = NC.x + Math.sin(th) * rr, hz = NC.z + Math.cos(th) * rr; act(ME, hx, hz, th + Math.PI, 'idle', t, Math.max(0, kp.y - 2.6), 'determined');
+      ME.armL.rotation.set(-2.5 + Math.sin(t * 40) * .35, 0, .35); ME.armR.rotation.set(-2.5 - Math.sin(t * 40) * .35, 0, -.35); ME.headG.rotation.x = -.35;
+      const seg = Math.floor(q / .85) % 3; let cp, tg; if (seg === 0) { cp = V3(hx, 2.7, hz).add(V3(-Math.sin(th) * 3.0 + Math.cos(th) * 1.3, 0, -Math.cos(th) * 3.0 - Math.sin(th) * 1.3)); tg = V3(hx, 2.6 + ME.g.position.y, hz); }
+      else if (seg === 1) { cp = V3(6.5, 10.5, 14.5); tg = V3(0, 1.5, 23.6); } else { cp = V3(hx + Math.cos(th) * 3.6 + Math.sin(th) * 1.2, 2.1 + ME.g.position.y, hz - Math.sin(th) * 3.6 + Math.cos(th) * 1.2); tg = V3(hx, 2.4 + ME.g.position.y, hz); } camAt(cp, tg, seg === 0 ? 46 : 48);
+      if (seg !== 0) spiritAt('mouse', headPos(ME, .8).add(V3(0, .6, 0)), .8, .9);
+      FX2.push(tt => { knotCounter(tt, ST[11] + tU, ST[11] + Di + 3.2, NV - Math.floor(NV * .62 * Math.pow(cl((tt - ST[11] - tU) / U), 1.7)) ); speedLines(tt, .25 + .5 * u); const nn = Math.floor(NV * .62 * Math.pow(cl((tt - ST[11] - tU) / U), 1.7)); for (let j = Math.max(0, nn - 3); j < nn; j += 1) { const p = knotPos(j); const [x, y, z] = scr(p); if (z < 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,230,140,.8)'; g.beginPath(); g.arc(x, y, 14 + (nn - j) * 4, 0, 7); g.fill(); g.restore(); } } if (u > .05 && Math.floor(tt * 6) % 2 === 0) pop('POP!', kp, tt, Math.floor(tt * 3) / 3, '#ffd23a', 56, .33, 60, -50, .1); }); } }
+  else if (i === 12) { // the net fell open
+    lookFest(); festOn(t, 0); warm = .14; const kids = KIDN(); only(ME, ...kids.map(q => q[0])); crowdUpd(t, 'cheer', 1.3); confetti(V3(0, 0, 22), t, 20, 1);
+    const op = cl((k - .15) / .9); netAt(t, { untied: Math.floor(NV * .62), open: op });
+    kids.forEach(([ch, x, z], j) => { const ou = sm4(cl((k - .5 - j * .1) / .6)); const ax = x * (1 + ou * 1.3), az = NC.z + (z - NC.z) * (1 + ou * 1.3); act(ch, ax, az, Math.PI + (j - 1.5) * .3, k > .6 ? 'jump' : 'idle', t + j, 0, 'grin'); if (k > .6) { ch.armL.rotation.set(0, 0, -2.6); ch.armR.rotation.set(0, 0, 2.6); } });
+    act(ME, .4, 19.4, Math.PI, 'cheer', t, 0, 'grin'); spiritAt('lion', V3(-1, 7.6 + sm4(cl(k / .8)) * 1.5, 25), 6, cl((k - .4) / .4)); spiritAt('mouse', V3(.4, 4.0, 19.4), 1.0, 1);
+    ringAt(0, V3(0, .3, 24), (k - .2) / .9, 14, 0xffd060, true); dustAt(V3(0, 0, 24), (k - .2) / .9, 10, 4.2); if (k > .15 && k < .4) shake = .1;
+    const e = sm4(k / Di); camAt(V3(lerp(4.6, 5.4, e), lerp(2.0, 2.6, e), lerp(13.6, 12.4, e)), V3(0, 3.2, 22.6), 50); FX2.push(tt => flash(tt, ST[12] + .2, .3, .5)); }
+  else if (i === 13) { // keeper: the mirror never shows how strong you are... where you're needed, when nobody else fits
+    const tN = W0('The mirror') - .1, tI = W0('It shows') - .1;
+    if (k < tN) { lookFest(); festOn(t, 0); warm = .12; only(KEEPER); act(KEEPER, -3.2, 18.5, Math.PI - .3, 'idle', t, 0, blinkMood('happy', t)); crowdUpd(t, 'idle'); netAt(t, { untied: Math.floor(NV * .62), open: 1 }); pl(1, -2.6, 4, 15.5, '#ffd090', 4, 10);
+      const e = sm4(k / tN); camAt(V3(lerp(-2.3, -2.6, e), lerp(3.4, 3.5, e), lerp(13.6, 14.4, e)), V3(-3.2, 3.55, 18.5), 42); FX2.push(tt => glints(tt, headPos(KEEPER, .55, .65), .8, .7)); }
+    else if (k < tI) { const q = k - tN; lookTown('golden'); renderer.toneMappingExposure = .76; warm = .12; mirrorSet(t, 'mouse', 1, 0, 1.2); MIRGLOW.material.color.set('#ffd070'); MIRGLOW.material.opacity = .45; pl(0, 0, GY, MZ + 2.4, '#ffd070', 7, 14);
+      spiritsOff(); const e = sm4(q / (tI - tN)); camAt(V3(lerp(-2.2, -1.0, e), lerp(3.2, 3.8, e), MZ + lerp(10.5, 7.4, e)), V3(0, lerp(4.2, 4.0, e), MZ), 44); FX2.push(tt => twinkles(tt, V3(0, GY, MZ + .2), .8, 160, 7)); }
+    else { const q = k - tI; lookFest(); festOn(t, 0); warm = .14; only(ME); act(ME, 1.0, 18.5, Math.PI, 'idle', t, 0, q < 1.5 ? 'happy' : 'grin'); crowdUpd(t, 'idle'); netAt(t, { untied: Math.floor(NV * .62), open: 1 });
+      const mp = headPos(ME, .8).add(V3(.95, .05 + Math.sin(t * 3) * .06, -.3)); spiritAt('mouse', mp, 1.15, 1); SPIR.mouse.gl.material.opacity = .65; pl(2, 1.6, 3, 16.6, '#ffe0a0', 5, 8);
+      const e = sm4(q / (Di - tI)); camAt(V3(lerp(1.6, 1.3, e), lerp(2.35, 2.3, e), lerp(14.3, 14.9, e)), V3(1.05, 2.3, 18.5), 42);
+      FX2.push(tt => { twinkles(tt, mp, .9, 110, 7, '255,230,150'); inscription(tt, ST[13] + tI + .1, ST[13] + Di, [['WHERE YOU\'RE NEEDED…', ST[13] + tI + .2, '#ffe8b0'], ['WHEN NOBODY ELSE FITS.', ST[13] + W0('when') , '#ffd23a']]); }); } }
+  else if (i === 14) { // Leo held out his hand, sorry buddy; now I ride on his shoulders
+    lookFest(); festOn(t, 0); warm = .12; const tR = W0('Now') - .15; crowdUpd(t, k < tR ? 'idle' : 'cheer', .8); netAt(t, { untied: Math.floor(NV * .62), open: 1 });
+    if (k < tR) { only(ME, LEO); const ok = k > W0('“SORRY,') - .1; act(LEO, -.75, 19.4, Math.PI / 2 + .35, 'idle', t, 0, ok ? 'happy' : 'sad'); LEO.armR.rotation.set(-1.35, 0, -.05); LEO.headG.rotation.x = .15;
+      act(ME, 1.35, 19.4, -Math.PI / 2 - .25, 'idle', t, 0, k < 1.0 ? 'wow' : 'happy'); if (k > 1.7) ME.armR.rotation.set(-1.35, 0, .05);
+      const e = sm4(k / tR); camAt(V3(lerp(.4, .3, e), lerp(2.4, 2.5, e), lerp(13.6, 14.2, e)), V3(.3, 2.4, 19.4), 48);
+      FX2.push(tt => { bubble('SORRY, BUDDY.', headPos(LEO, 1.0), tt, ST[14] + W0('“SORRY,') - .05, tR - W0('“SORRY,') + .1, 60, -170, 46); if (tt > ST[14] + 1.9) hearts(tt, V3(.3, 2.0, 19.4), ST[14] + 1.9, ST[14] + tR, 3); }); }
+    else { const q = k - tR; only(ME, LEO); const lz = lerp(21, 17.5, q / (Di - tR)); rideShoulders(t, 0, lz); confetti(V3(0, 0, lz), t, 20, .6);
+      spiritAt('lion', V3(-2.6, 6.8 + Math.sin(t * 1.4) * .2, lz + 1.5), 4.2, .9); spiritAt('mouse', V3(2.4, 6.6 + Math.sin(t * 2) * .2, lz + 1.2), 2.2, 1);
+      const e = sm4(q / (Di - tR)); camAt(V3(lerp(1.8, 1.4, e), lerp(3.4, 3.5, e), lz - lerp(7.4, 6.8, e)), V3(0, 3.5, lz), 48); } }
+  else { // CTA
+    lookFest(); festOn(t, 0); warm = .1; crowdUpd(t, 'cheer', .8); netAt(t, { untied: Math.floor(NV * .62), open: 1 }); only(ME, LEO); const lz = 17.2; rideShoulders(t, 0, lz, 'grin', 'point'); confetti(V3(0, 0, lz), t, 20, .5);
+    spiritAt('lion', V3(-2.6, 6.8 + Math.sin(t * 1.4) * .2, lz + 1.5), 4.2, .9); spiritAt('mouse', V3(2.4, 6.6 + Math.sin(t * 2) * .2, lz + 1.2), 2.2, 1);
+    const e = sm4(k / 3); camAt(V3(lerp(1.4, 1.1, e), lerp(3.4, 3.5, e), lz - lerp(6.6, 6.0, e)), V3(0, 3.7, lz), 48);
+    FX2.push(tt => tagCard(tt, ST[15] + .1, 'WHAT WOULD IT SHOW YOU?', 'COMMENT ONE ANIMAL', 300, 'rgba(232,48,62,.96)', ST[15] + VO[15] + .5)); }
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, 0, tg.z); sun.position.set(tg.x + SUND[0], SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); confApply(); crowdApply(); render3d(); blit3d();
+  coldFX(grey); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .2, .4);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .6; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}

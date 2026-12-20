@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_47 — "OVERTHINKING vs ACTION — 1,000 plans vs 1 step" (imaginative + INTERACTIVE, O or A).
+// A giant chessboard floats in a violet storm of glowing question marks. OVERTHINKING is a levitating sorcerer with a crown of
+// watching eyes and orbiting "WHAT IF?" thoughts; he conjures clones and paper shields (WHAT IF? / NOT YET / WHAT WILL THEY SAY?).
+// ACTION (white, red scarf) just takes one step at a time: every step lights a tile and shatters an illusion; the shields tear like paper.
+// Overthinking raises a mountain-sized fortress of 10,000 plans; Action runs, jumps and dives straight through the gate — it collapses
+// into falling paper. Behind it: a tiny scared man waiting to feel READY (99%). Action makes one move; dawn; Overthinking takes his first step.
+CAPY = 360; GY5 = 1350;
+const S = 2.1;
+const OCOL = '#e6d4ff', OGLOW = 'rgba(160,80,255,.95)', VIO = '#c9a0ff';
+const SPOK = ["A thousand plans. One step. Which one are you? Comment oh, or eh.", "Overthinking is a sorcerer. Action is just a man who walks.", "Overthinking strikes first. A thousand clones. What if? Not yet. What will they say?", "Action takes one step. The first clone shatters. It was hollow.", "Step two. Step three. Every shield he raises is made of paper.", "So Overthinking builds a fortress. Ten thousand plans, as tall as a mountain.", "Action doesn't read a single one.", "He runs. He jumps. Straight through the gate.", "The fortress falls. It was only paper.", "And behind all that magic? Just a scared little man, waiting to feel ready.", "Overthinking makes a thousand plans. Action makes one move.", "Which one won your day? Comment oh, or eh."];
+function wAt(i, word, nth = 0) { const s = SPOK[i].toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+const vt = (i, s) => ST[i] + VOFF + s;
+SKIES.void = [[0, '#030209'], [.5, '#120a26'], [1, '#2c1448']];
+SKIES.dawnv = [[0, '#1c1a48'], [.45, '#6a3f86'], [.78, '#e0866e'], [1, '#ffcf9a']];
+function sprite(w, h, fn) { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; fn(c2.getContext('2d'), w, h); return c2; }
+const cloudSp = (hi, body) => sprite(400, 200, (x, w, h) => { for (let i = 0; i < 16; i++) { const u = i / 15, cx = 50 + u * 300 + (rnd(i + 3) - .5) * 40, cy = 120 - Math.sin(u * Math.PI) * 40 + rnd(i + 5) * 30, r = 34 + rnd(i + 7) * 38 + Math.sin(u * Math.PI) * 22; const rg = x.createRadialGradient(cx - r * .2, cy - r * .45, 2, cx, cy, r); rg.addColorStop(0, hi); rg.addColorStop(.45, body); rg.addColorStop(.85, body.replace(/[\d.]+\)$/, '.35)')); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); } });
+const CLOUDV = cloudSp('rgba(150,100,230,.9)', 'rgba(36,18,66,.95)'), CLOUDG = cloudSp('rgba(255,220,200,.95)', 'rgba(200,120,140,.9)');
+const SMB = document.createElement('canvas'); SMB.width = 135; SMB.height = 240; const sb = SMB.getContext('2d'); sb.imageSmoothingQuality = 'high';
+function bloomCheap(a = .3) { sb.globalCompositeOperation = 'copy'; sb.drawImage(c, 0, 0, 135, 240); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.drawImage(SMB, 0, 0, W, H); g.restore(); }
+function invertFrame(t, at, dur = .07) { const k = t - at; if (k < 0 || k > dur) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); }
+const mix2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+
+// ---------- poses (facing right) ----------
+const CALMP = { ...P.stand, le: [-14, -114], re: [16, -114], lh: [-8, -82], rh: [10, -82] };
+const FLYBACK = { h: [-46, -150], n: [-34, -130], hip: [0, -84], le: [-6, -168], re: [24, -156], lh: [14, -196], rh: [46, -186], lk: [22, -44], rk: [34, -54], lf: [30, -8], rf: [56, -24] };
+const LEV = { h: [0, -174], n: [0, -152], hip: [0, -84], le: [-28, -130], re: [28, -132], lh: [-52, -112], rh: [44, -150], lk: [-6, -46], rk: [7, -48], lf: [-4, -8], rf: [9, -12] };
+const CAST = { h: [6, -176], n: [2, -152], hip: [0, -84], le: [-26, -132], re: [32, -160], lh: [-46, -116], rh: [58, -196], lk: [-6, -46], rk: [7, -48], lf: [-4, -8], rf: [9, -12] };
+const THRUST = { h: [12, -172], n: [8, -150], hip: [0, -84], le: [-22, -128], re: [44, -150], lh: [-40, -110], rh: [86, -152], lk: [-8, -46], rk: [8, -48], lf: [-8, -8], rf: [12, -12] };
+const WIDE = { h: [0, -178], n: [0, -154], hip: [0, -84], le: [-36, -170], re: [36, -170], lh: [-70, -200], rh: [70, -200], lk: [-8, -46], rk: [8, -48], lf: [-6, -8], rf: [8, -12] };
+const SHIELDUP = { h: [6, -172], n: [2, -150], hip: [0, -84], le: [30, -140], re: [34, -132], lh: [66, -156], rh: [70, -130], lk: [-6, -46], rk: [7, -48], lf: [-4, -8], rf: [9, -12] };
+const SITHUG = { h: [12, -96], n: [4, -76], hip: [-16, -22], le: [20, -60], re: [24, -56], lh: [36, -44], rh: [40, -40], lk: [22, -66], rk: [26, -60], lf: [34, -2], rf: [40, 0] };
+const SITUP = { ...SITHUG, h: [8, -104], n: [2, -82] };
+const PUSHA = { re: [34, -130], rh: [72, -138] };
+const shiftY = (p, dy) => { const o = {}; for (const k in p) o[k] = [p[k][0], p[k][1] + dy]; return o; };
+
+// ---------- key times (from measured pauses in the voice files) ----------
+const STEP0W = vt(0, 1.41), WHICHW = vt(0, 2.13), COMMW = vt(0, 3.23);
+const SORCW = wAt(1, 'sorcerer'), ACTW = wAt(1, 'action'), WALKSW = wAt(1, 'walks');
+const STRIKEW = vt(2, .5), CLONEW = vt(2, 1.98), WHATIFW = vt(2, 3.5), NOTYETW = vt(2, 4.03), SAYW = vt(2, 4.5);
+const STEP1 = vt(3, 1.0), SHATW = vt(3, 2.45), HOLLW = vt(3, 3.45);
+const STEP2 = vt(4, .12), STEP3 = vt(4, 1.15), MADEW = vt(4, 3.4), STEP8 = vt(4, 4.13);
+const QST = [vt(4, 2.35), vt(4, 2.78), vt(4, 3.16), vt(4, 3.55)];
+const FORTW = vt(5, .3), RISE1 = vt(5, 2.3), TENKW = vt(5, 2.55), MOUNTW = vt(5, 4.11);
+const STEP9 = vt(6, .45), STEP10 = vt(6, 1.05), SINGLEW = wAt(6, 'single'), CROUCH = ST[7] - .35;
+const RUNW = vt(7, 0), JUMPW = vt(7, .98), THRUW = vt(7, 1.78), GATEW = vt(7, 2.5);
+const FALLSW = wAt(8, 'falls'), PAPERW = wAt(8, 'paper');
+const MAGICW = vt(9, .9), SCAREDW = vt(9, 2.07), READYW = vt(9, 3.68);
+const PLANS2 = vt(10, 0), MOVEW = vt(10, 2.82);
+const WHICH2 = vt(11, 0), COMM2 = vt(11, 1.4), END = ST[11] + VO[11] + .3;
+const BOLTS = [.15, CLONEW + .05, FORTW + .6, TENKW + .1, GATEW + .05];
+const KB0 = FORTW + .2, KB1 = FORTW + 1.0; // knock-back slide when the fortress erupts
+
+// ---------- Action's moves ----------
+const AX0 = 230; const MV = [];
+function mv(t, d, x1, c = 1, push = 0, kb = 0) { const x0 = MV.length ? MV.at(-1).x1 : AX0; MV.push({ t, d, x0, x1, c, push, kb }); }
+mv(STEP0W, .5, 280, 0); mv(WALKSW - .35, .55, 320, 0); mv(WALKSW + .25, .55, 360, 0);
+mv(STEP1, .55, 410); mv(STEP2, .5, 460, 1, 1); mv(STEP3, .5, 510, 1, 1);
+QST.forEach(q => mv(q, .34, MV.at(-1).x1 + 50, 1, 1)); mv(STEP8, .42, 760, 1, 1);
+mv(KB1, KB1 - KB0, 210, 0, 0, 1);
+mv(STEP9, .55, 260); mv(STEP10, .55, 310);
+const RD = JUMPW - .12 - RUNW, XJ = 310 + 150 * RD + 275 * RD; // run end
+const runPh = tau => 7 * tau + 9 * tau * tau / (2 * RD);
+const NRUN = Math.floor(runPh(RD) / Math.PI);
+const XA2 = 600, XA3 = 650; // after the gate; after the final move
+const OX0 = 830, FX = 760, FB = 1262, OTX = 860; // O start, fortress centre/base, tiny O
+function stepsAt(t) { let n = 0; for (const m of MV) if (m.c && t >= m.t) n++; if (t > RUNW) n += Math.min(NRUN, Math.floor(runPh(Math.min(t, JUMPW - .12) - RUNW) / Math.PI)); return n; }
+function lastStepT(t) { let s = -9; for (const m of MV) if (m.c && t >= m.t) s = m.t; if (t > RUNW && t < JUMPW) { const tau = t - RUNW; const n = Math.floor(runPh(Math.min(tau, RD)) / Math.PI); if (n > 0) { let lo = 0, hi = RD; for (let q = 0; q < 20; q++) { const mid = (lo + hi) / 2; if (runPh(mid) / Math.PI < n) lo = mid; else hi = mid; } s = RUNW + hi; } } return s; }
+const RUNSTEPS = []; for (let n = 1; n <= NRUN; n++) { let lo = 0, hi = RD; for (let q = 0; q < 24; q++) { const mid = (lo + hi) / 2; if (runPh(mid) / Math.PI < n) lo = mid; else hi = mid; } RUNSTEPS.push(+(RUNW + hi).toFixed(3)); }
+
+function Astate(t) {
+  const A = { x: AX0, y: GY5, pose: mix(idle2(t), CALMP, .4), face: 1, mood: 'calm', look: [0, 0], hide: 0, dash: 0, rot: 0, rx: 0, ry: 0, wind: .5 };
+  if (t < STRIKEW) A.mood = 'determined';
+  for (let j = 0; j < MV.length; j++) { const m = MV[j]; if (t < m.t - m.d) break; const u = cl((t - (m.t - m.d)) / m.d); A.x = lerp(m.x0, m.x1, m.kb ? eout(u) : sm(u));
+    if (u < 1) { if (m.kb) { A.pose = track([[0, FLYBACK], [.22, K.heroLand], [1, K.heroLand]], u); A.mood = 'determined'; A.wind = 1; } else A.pose = gait(j * Math.PI + u * Math.PI, m.d < .4 ? .35 : .06); }
+    else if (m.kb && t < m.t + 1.0) A.pose = mix(K.heroLand, mix(idle2(t), CALMP, .4), sm((t - m.t) / 1.0)); }
+  for (const m of MV) if (m.push) { const pk = Math.exp(-Math.pow((t - m.t + .05) / .17, 2)); if (pk > .01) { A.pose = { ...A.pose }; A.pose.re = mix2(A.pose.re, PUSHA.re, pk); A.pose.rh = mix2(A.pose.rh, PUSHA.rh, pk); } }
+  if (t >= ST[4] - .3 && t < KB0) A.mood = 'determined';
+  // crouch -> run -> jump -> dive
+  if (t >= CROUCH && t < RUNW) { A.pose = track([[0, mix(idle2(t), CALMP, .4)], [1, K.crouch]], cl((t - CROUCH) / .3)); A.mood = 'determined'; }
+  if (t >= RUNW && t < JUMPW - .12) { const tau = t - RUNW, u = tau / RD; A.pose = gait(runPh(tau), lerp(.35, 1, u)); A.x = 310 + 150 * tau + 275 * tau * tau / RD; A.dash = u > .25; A.mood = 'determined'; A.wind = 1; }
+  if (t >= JUMPW - .12 && t < THRUW) { const q = (t - JUMPW + .12) / (THRUW - JUMPW + .12); A.pose = track([[0, K.crouch], [.12, K.launch], [.4, K.tuck], [1, K.tuck]], q); A.x = lerp(XJ, XJ + 70, sm(q)); A.y = GY5 - 560 * eout(cl((q - .1) / .9)); A.dash = 1; A.mood = 'determined'; A.wind = 1; }
+  if (t >= THRUW && t < GATEW) { const q = (t - THRUW) / (GATEW - THRUW); const h = cl(q / .22), d = cl((q - .22) / .78); const x0 = XJ + 70, y0 = GY5 - 560, x1 = FX, y1 = GY5 - 70;
+    A.x = lerp(x0, x1, d * d); A.y = lerp(y0 - 30 * Math.sin(Math.PI * h), y1, d * d); A.pose = q < .22 ? mix(K.tuck, K.fly, h) : K.fly; A.rot = q < .22 ? lerp(0, 1.15, sm(h)) : 1.15; A.dash = 1; A.mood = 'angry'; A.wind = 1; }
+  if (t >= GATEW && t < GATEW + .9) A.hide = 1;
+  if (t >= GATEW + .9) { const q = t - GATEW - .9; A.x = XA2; A.pose = q < 1.2 ? track([[0, K.heroLand], [.5, K.heroLand], [1.2, K.rise]], q) : mix(K.rise, mix(idle2(t), CALMP, .4), sm((q - 1.2) / .8)); A.mood = 'determined'; A.wind = .8; }
+  if (t >= ST[9]) { A.x = XA2; A.pose = mix(idle2(t), CALMP, .4); A.mood = 'calm'; A.wind = .4; if (t > SCAREDW) { A.face = 1; A.look = [1.5, .5]; } }
+  if (t >= MOVEW - .45) { const u = cl((t - MOVEW + .45) / .5); A.x = lerp(XA2, XA3, sm(u)); if (u < 1) A.pose = gait(u * Math.PI, .1); A.mood = 'determined'; }
+  if (t >= ST[11]) { A.mood = 'smile'; A.look = [1.5, 0]; }
+  return A; }
+
+function Ostate(t) {
+  const O = { x: OX0, y: GY5 - 55 - Math.sin(t * 1.6) * 12, pose: mix(LEV, idle2(t), .15), face: -1, mood: 'smile', look: [-1.5, 0], s: S, eyes: 1, orbit: 1, staff: 1, alpha: 1, lev: 1 };
+  if (t < 1.3) { const u = cl((t - .05) / .35); O.pose = mix(LEV, CAST, sm(u) * (1 - sm(cl((t - 1.0) / .3)))); }
+  if (t > STEP0W && t < STEP0W + .9) { O.mood = 'shock'; }
+  if (t < SORCW - .4 && t > ST[1] - .2) O.eyes = cl((t - ST[1] + .2) / .6);
+  if (t >= ST[1] && t < ST[2]) { const u = cl((t - SORCW + .4) / .5); O.pose = mix(O.pose, WIDE, sm(u) * (1 - sm(cl((t - ACTW) / .5)))); O.mood = 'smile'; }
+  if (t >= ST[2] - .3 && t < ST[3]) { const u = (t - STRIKEW + .35); O.pose = track([[0, LEV], [.25, CAST], [.4, THRUST], [.9, THRUST], [1.3, LEV]], u); O.mood = 'angry';
+    if (t > CLONEW - .3) { O.pose = track([[0, LEV], [.3, WIDE], [1.2, WIDE], [1.5, LEV]], t - CLONEW + .3); O.mood = 'happy'; }
+    for (const w of [WHATIFW, NOTYETW, SAYW]) { const q = t - w + .2; if (q > 0 && q < .6) O.pose = mix(O.pose, SHIELDUP, Math.sin(Math.PI * q / .6)); }
+    O.look = [-1.5, 0]; }
+  if (t >= ST[3] && t < ST[5]) { O.mood = t < SHATW ? 'smile' : (t < ST[4] ? 'shock' : 'angry'); const u = cl((t - ST[4]) / (ST[5] - ST[4])); O.x = lerp(OX0, 940, sm(u));
+    for (const q0 of [STEP2, STEP3, ...QST, STEP8]) { const q = t - q0 + .35; if (q > 0 && q < .5) O.pose = mix(O.pose, SHIELDUP, Math.sin(Math.PI * q / .5)); }
+    if (t > STEP8 - .1) O.mood = 'shock'; }
+  if (t >= ST[5]) { const u = sm(cl((t - FORTW) / (RISE1 - FORTW))); O.x = lerp(940, FX, u); O.y = lerp(GY5 - 55, FB - 1335 * FS, u) - Math.sin(t * 1.6) * 12; O.pose = track([[0, LEV], [.3, WIDE], [1, WIDE]], u); O.mood = 'angry';
+    if (t > RISE1) { O.pose = mix(WIDE, CAST, sm(cl((t - RISE1) / .5))); O.mood = 'smile'; } }
+  if (t >= ST[6]) { O.pose = mix(CAST, THRUST, .5 + .5 * Math.sin(t * 7)); O.mood = 'angry'; }
+  if (t >= JUMPW - .2) { O.pose = mix(LEV, FLYBACK, .4); O.mood = 'shock'; }
+  if (t >= GATEW + .1) { const q = t - GATEW - .1; O.y = FB - 1335 * FS + 900 * q * q; O.pose = FLYBACK; O.alpha = cl(1 - q / 1.0); O.mood = 'shock'; }
+  if (t >= ST[9]) { O.x = OTX; O.y = GY5; O.s = S * .55; O.pose = SITHUG; O.eyes = 0; O.orbit = .25; O.staff = 0; O.mood = 'sad'; O.lev = 0; O.alpha = cl((t - MAGICW + .2) / .8); O.look = [-1.5, 1];
+    if (t > MOVEW + .15) { const u = cl((t - MOVEW - .15) / .5); O.pose = mix(SITHUG, SITUP, u); O.look = [-1.5, -1.5]; O.mood = u < 1 ? 'shock' : 'calm'; }
+    if (t >= WHICH2 - .3) { const u = cl((t - WHICH2 + .3) / 1.0); O.pose = track([[0, SITUP], [.5, K.rise], [1, mix(idle2(t), CALMP, .5)]], u); O.mood = 'calm'; }
+    if (t >= COMM2 - .45) { const u = cl((t - COMM2 + .45) / .5); O.x = lerp(OTX, OTX - 40, sm(u)); if (u < 1) O.pose = gait(u * Math.PI, .05); else O.pose = mix(idle2(t), CALMP, .5); O.mood = 'smile'; } }
+  return O; }
+
+// ---------- arena ----------
+const HZ = GY5 - 300, BD = 560, ZF = BD / (GY5 - HZ);
+const bp = (X, z) => [540 + X / z, HZ + BD / z];
+function litTile(t) { const L = {}; const add = (x, at, keep = .4) => { if (t < at) return; const X = (x - 540) * ZF, c = Math.floor((X + 1000) / 250); const k = `${c}`; const v = keep + (1 - keep) * Math.exp(-(t - at) * 2.2); L[k] = Math.max(L[k] || 0, v); };
+  for (const m of MV) if (!m.kb) add(m.x1 + 25, m.t, m.c ? .35 : .18); RUNSTEPS.forEach((rs, n) => add(310 + 150 * (rs - RUNW) + 275 * Math.pow(rs - RUNW, 2) / RD + 25, rs, .35)); if (t > COMM2) add(OTX - 40, COMM2, .3); return L; }
+function board(t, dawn) {
+  const L = litTile(t), X0 = -1000, z0 = 1, z1 = 3.4, R = 8;
+  // thickness / front face
+  const [ax, ay] = bp(X0, z0), [bx2] = bp(-X0, z0); const fg2 = g.createLinearGradient(0, ay, 0, ay + 90); fg2.addColorStop(0, hexL('#241a3e', '#5a3a50', dawn)); fg2.addColorStop(1, '#05030a'); g.fillStyle = fg2; g.fillRect(ax, ay, bx2 - ax, 90);
+  g.save(); g.globalCompositeOperation = 'lighter'; const ug = g.createRadialGradient(540, ay + 120, 10, 540, ay + 120, 700); ug.addColorStop(0, `rgba(140,70,255,${.22 * (1 - dawn * .5)})`); ug.addColorStop(1, 'rgba(140,70,255,0)'); g.fillStyle = ug; g.fillRect(-200, ay, 1480, 500); g.restore();
+  for (let r = 0; r < R; r++) { const za = z0 + (z1 - z0) * r / R, zb = z0 + (z1 - z0) * (r + 1) / R;
+    for (let c2 = 0; c2 < 8; c2++) { const Xa = X0 + c2 * 250, Xb = Xa + 250; const p1 = bp(Xa, za), p2 = bp(Xb, za), p3 = bp(Xb, zb), p4 = bp(Xa, zb);
+      const dark = (r + c2) % 2; g.fillStyle = dark ? hexL('#0a0714', '#2a1a2a', dawn) : hexL('#1c1534', '#6a4a5a', dawn); g.beginPath(); g.moveTo(...p1); g.lineTo(...p2); g.lineTo(...p3); g.lineTo(...p4); g.closePath(); g.fill();
+      if (r === 2 && L[c2]) { const v = L[c2]; g.fillStyle = `rgba(255,250,240,${.55 * v})`; g.fill(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,255,255,${.9 * v})`; g.lineWidth = 3; g.stroke(); g.restore(); } } }
+  // glowing grid lines
+  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(170,110,255,${.32 - dawn * .12})`; g.lineWidth = 2; g.beginPath();
+  for (let r = 0; r <= R; r++) { const z = z0 + (z1 - z0) * r / R; g.moveTo(...bp(X0, z)); g.lineTo(...bp(-X0, z)); } for (let c2 = 0; c2 <= 8; c2++) { const X = X0 + c2 * 250; g.moveTo(...bp(X, z0)); g.lineTo(...bp(X, z1)); } g.stroke();
+  g.strokeStyle = `rgba(200,150,255,${.7 - dawn * .3})`; g.lineWidth = 4; g.beginPath(); g.moveTo(...bp(X0, z0)); g.lineTo(...bp(-X0, z0)); g.stroke(); g.restore(); }
+function piece(type, x, y, s, t, a = 1) { g.save(); g.globalAlpha = a; g.translate(x, y + Math.sin(t * .6 + x) * 14); g.rotate(Math.sin(t * .3 + y) * .06); g.scale(s, s); g.beginPath();
+  if (type === 'king') { g.moveTo(-90, 0); g.lineTo(90, 0); g.lineTo(80, -30); g.lineTo(50, -40); g.lineTo(34, -230); g.lineTo(60, -250); g.lineTo(46, -270); g.lineTo(26, -270); g.lineTo(40, -330); g.lineTo(10, -340); g.lineTo(10, -370); g.lineTo(34, -370); g.lineTo(34, -390); g.lineTo(10, -390); g.lineTo(10, -420); g.lineTo(-10, -420); g.lineTo(-10, -390); g.lineTo(-34, -390); g.lineTo(-34, -370); g.lineTo(-10, -370); g.lineTo(-10, -340); g.lineTo(-40, -330); g.lineTo(-26, -270); g.lineTo(-46, -270); g.lineTo(-60, -250); g.lineTo(-34, -230); g.lineTo(-50, -40); g.lineTo(-80, -30); }
+  else if (type === 'rook') { g.moveTo(-80, 0); g.lineTo(80, 0); g.lineTo(70, -34); g.lineTo(46, -44); g.lineTo(40, -200); g.lineTo(62, -214); g.lineTo(62, -270); g.lineTo(38, -270); g.lineTo(38, -250); g.lineTo(14, -250); g.lineTo(14, -270); g.lineTo(-14, -270); g.lineTo(-14, -250); g.lineTo(-38, -250); g.lineTo(-38, -270); g.lineTo(-62, -270); g.lineTo(-62, -214); g.lineTo(-40, -200); g.lineTo(-46, -44); g.lineTo(-70, -34); }
+  else { g.moveTo(-70, 0); g.lineTo(70, 0); g.lineTo(60, -30); g.lineTo(34, -40); g.lineTo(18, -140); g.lineTo(36, -150); g.lineTo(18, -160); g.arc(0, -195, 40, Math.PI * .4, Math.PI * 2.6, true); g.lineTo(-36, -150); g.lineTo(-18, -140); g.lineTo(-34, -40); g.lineTo(-60, -30); }
+  g.closePath(); const pg = g.createLinearGradient(0, -420, 0, 0); pg.addColorStop(0, '#1a1030'); pg.addColorStop(1, '#07050e'); g.fillStyle = pg; g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(180,120,255,.55)'; g.lineWidth = 3 / s; g.stroke(); g.restore(); }
+const QM = Array.from({ length: 64 }, (_, i) => ({ a: rnd(i * 3) * 6.28, r: 160 + rnd(i * 5 + 1) * 820, sp: (.06 + rnd(i * 7) * .12) * (i % 5 ? 1 : -1), dy: (rnd(i * 11) - .5) * 700, sz: 40 + rnd(i * 13) * 110 }));
+function qStorm(t, a, cx = 540, cy = GY5 - 1050) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  QM.forEach((q, i) => { const an = q.a + t * q.sp, dz = Math.sin(an); const x = cx + Math.cos(an) * q.r, y = cy + dz * q.r * .28 + q.dy; const sz = q.sz * (.75 + .25 * dz);
+    g.globalAlpha = a * (.18 + .22 * (dz + 1) / 2) * (.7 + .3 * Math.sin(t * 2 + i)); g.font = `900 ${Math.round(sz)}px Mont`; g.fillStyle = i % 4 ? '#a070ff' : '#e0c8ff'; g.fillText('?', x, y); }); g.restore(); }
+function swirl(t, a, cx = 540, cy = GY5 - 1050) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) { const r0 = 120 + i * 95, ph = t * (.25 + i * .02) + i * 1.7; g.globalAlpha = a * (.10 + .05 * (i % 3)); g.strokeStyle = i % 2 ? '#8a50ff' : '#c090ff'; g.lineWidth = 3 + (i % 3) * 2; g.beginPath(); g.ellipse(cx, cy, r0 * 1.3, r0 * .36, 0, ph, ph + 2.2 + (i % 3) * .5); g.stroke(); } g.restore(); }
+function cloudBand(t, y, n, sz, a, spd, dawn = 0) { g.save(); for (let q = 0; q < n; q++) { const x = ((rnd(q * 5 + y) * 2400 + t * spd * (1 + rnd(q) * .5)) % 2400 + 2400) % 2400 - 700; g.globalAlpha = a * (.7 + .3 * rnd(q + 2)); g.drawImage(CLOUDV, x - sz / 2, y - sz / 4 + rnd(q + 9) * 60, sz, sz / 2); if (dawn > 0) { g.globalAlpha = a * dawn * .8; g.drawImage(CLOUDG, x - sz / 2, y - sz / 4 + rnd(q + 9) * 60, sz, sz / 2); } } g.restore(); }
+function bolt(seed, k, x0 = null) { if (k < 0 || k > 1) return; const a = (1 - k) * (k < .15 ? 1 : .7 + .3 * Math.sin(k * 60)); const sx = x0 ?? 100 + rnd(seed) * 880; let x = sx, y = -40; const pts = [[x, y]]; while (y < 600 + rnd(seed + 1) * 400) { y += 50 + rnd(seed + y) * 60; x += (rnd(seed + y * .3) - .5) * 130; pts.push([x, y]); }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; for (const [lw, al, col] of [[18, .2, '170,90,255'], [4, .95, '240,225,255']]) { g.globalAlpha = a * al; g.strokeStyle = `rgb(${col})`; g.lineWidth = lw; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } g.restore(); }
+function hexL(a, b, k) { const h = c => parseInt(c.slice(1), 16), p = h(a), q = h(b), m = (x, y) => Math.round(lerp(x, y, cl(k))); return `rgb(${m(p >> 16 & 255, q >> 16 & 255)},${m(p >> 8 & 255, q >> 8 & 255)},${m(p & 255, q & 255)})`; }
+function runeCircle(x, y, t, a = 1, r = 150) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(1, .22); g.globalAlpha = a; g.strokeStyle = '#a070ff'; g.shadowColor = '#8a40ff'; g.shadowBlur = 16; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.stroke();
+  g.rotate(t * .6); g.font = '900 34px Mont'; g.textAlign = 'center'; g.fillStyle = '#c9a0ff'; for (let i = 0; i < 10; i++) { g.save(); g.rotate(i / 10 * 6.28); g.translate(0, -r * .9); g.fillText(i % 2 ? '?' : '…', 0, 0); g.restore(); } g.restore(); }
+
+// ---------- paper ----------
+function sheetShape(w, h, seed, ink = '#4a2a8a', word = null, light = 1) { // draws a sheet centred at 0,0
+  g.fillStyle = `rgba(${Math.round(225 * light)},${Math.round(214 * light)},${Math.round(245 * light)},.95)`; g.fillRect(-w / 2, -h / 2, w, h);
+  g.strokeStyle = ink; g.globalAlpha *= .8; g.lineWidth = Math.max(1, w / 60); g.beginPath(); const n = 4; for (let i = 0; i < n; i++) { const y = -h / 2 + h * (.22 + i * .17); g.moveTo(-w * .38, y); g.lineTo(-w * .38 + w * (.4 + rnd(seed + i) * .38), y); } g.stroke();
+  if (rnd(seed + 9) > .6) { g.beginPath(); g.arc(w * .2, h * .2, w * .12, 0, 7); g.stroke(); } g.globalAlpha /= .8; }
+// big shield sheet with a word on it
+const SHIELDS = [
+  { w: 'WHAT IF?', at: WHATIFW, tear: STEP2, bx: 500 }, { w: 'NOT YET', at: NOTYETW, tear: STEP3, bx: 615 }, { w: 'WHAT WILL THEY SAY?', at: SAYW, tear: STEP8, bx: 730 },
+  { w: 'TOO RISKY', at: QST[0] - .3, tear: QST[0] }, { w: 'TOMORROW', at: QST[1] - .3, tear: QST[1] }, { w: 'NOT READY', at: QST[2] - .3, tear: QST[2] }, { w: 'WHAT IF I FAIL?', at: QST[3] - .28, tear: QST[3] }];
+function shieldX(sh, t, A) { if (sh.bx === undefined) return Astate(sh.at).x + 135; const tt = Math.min(t, sh.tear); const ax = Astate(tt).x; return Math.max(sh.bx, ax + 120); }
+function shieldDraw(sh, i, t, x) { const k = t - sh.at; if (k < 0) return; const q = t - sh.tear; if (q > 1.6) return; const app = backOut(cl(k / .3)), w = 220, h = 300, y = GY5 - 40 - h / 2 - 30 + Math.sin(t * 2 + i) * 6;
+  const jag = []; for (let s2 = 0; s2 <= 8; s2++) jag.push([(rnd(i * 17 + s2) - .5) * 40, -h / 2 + s2 * h / 8]);
+  const draw = () => { // sheet with doodles + the word
+    g.save(); g.shadowColor = 'rgba(170,90,255,.9)'; g.shadowBlur = 30; g.fillStyle = 'rgba(236,228,252,.96)'; g.fillRect(-w / 2, -h / 2, w, h); g.restore();
+    g.strokeStyle = 'rgba(90,50,170,.55)'; g.lineWidth = 2.5; g.beginPath(); for (let l = 0; l < 6; l++) { const yy = -h / 2 + 30 + l * 18; g.moveTo(-w / 2 + 22, yy); g.lineTo(-w / 2 + 22 + 80 + rnd(i * 9 + l) * 110, yy); } g.stroke();
+    g.setLineDash([8, 8]); g.beginPath(); g.moveTo(-w / 2 + 30, h / 2 - 40); g.bezierCurveTo(-20, h / 2 - 120, 20, h / 2 - 10, w / 2 - 40, h / 2 - 80); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 4; g.beginPath(); g.moveTo(w / 2 - 52, h / 2 - 92); g.lineTo(w / 2 - 28, h / 2 - 68); g.moveTo(w / 2 - 28, h / 2 - 92); g.lineTo(w / 2 - 52, h / 2 - 68); g.stroke();
+    g.font = '900 60px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; const words = sh.w.split(' '); const lines = []; let cur = ''; for (const wd of words) { const tr = cur ? cur + ' ' + wd : wd; if (g.measureText(tr).width > w - 30 && cur) { lines.push(cur); cur = wd; } else cur = tr; } lines.push(cur);
+    let fs = 60; for (const L of lines) fs = Math.min(fs, 60 * (w - 30) / Math.max(1, g.measureText(L).width)); g.font = `900 ${Math.floor(fs)}px Mont`; g.fillStyle = '#4a1f9a';
+    lines.forEach((L, li) => g.fillText(L, 0, 6 + (li - (lines.length - 1) / 2) * fs * 1.05)); };
+  g.save(); g.translate(x, y); g.scale(lerp(.2, 1, app), app);
+  if (q < 0) { draw(); g.restore(); return; }
+  // torn: two halves fly apart and fall
+  for (const sd of [-1, 1]) { g.save(); const u = q; g.globalAlpha = cl(1 - u / 1.4); g.translate(sd * (40 + 260 * eout(cl(u / .5))), 420 * u * u - 60 * u); g.rotate(sd * (.35 * eout(cl(u / .4)) + u * .8));
+    g.beginPath(); g.moveTo(sd * (w / 2 + 30), -h / 2 - 20); jag.forEach(p => g.lineTo(...p)); g.lineTo(sd * (w / 2 + 30), h / 2 + 20); g.closePath(); g.clip(); draw(); g.restore(); }
+  g.restore();
+  // scraps
+  for (let s2 = 0; s2 < 16; s2++) { const u = q, an = rnd(i * 31 + s2) * 6.28, sp = 200 + rnd(s2 + i) * 500; const px = x + Math.cos(an) * sp * eout(cl(u / .6)) * .8, py = y + Math.sin(an) * sp * .5 * eout(cl(u / .6)) + 300 * u * u; if (u > 1.3) continue;
+    g.save(); g.globalAlpha = cl(1 - u / 1.3); g.translate(px, py); g.rotate(u * (rnd(s2) - .5) * 14); g.scale(Math.cos(u * 9 + s2), 1); g.fillStyle = '#e6dcfa'; g.fillRect(-10, -13, 20, 26); g.restore(); } }
+
+// ---------- clones ----------
+const CLN = [[440, 1.9, SHATW], [600, 2.25, STEP2 + .08], [520, 2.6, STEP3 + .08], [330, 2.5, QST[0] + .08], [700, 2.15, QST[1] + .08], [210, 2.9, QST[2] + .08], [800, 2.7, QST[3] + .08],
+  [920, 2.25, STEP8 + .1], [130, 2.3, STEP8 + .18], [990, 2.95, STEP8 + .24], [460, 3.1, STEP8 + .14], [660, 3.2, STEP8 + .3], [1040, 2.0, STEP8 + .2], [80, 3.2, STEP8 + .28]].map(([x, z, sh], i) => ({ x, z, sh, ap: CLONEW + i * .07 + (i === 0 ? 0 : .1) }));
+function clonesDraw(t) { const L = CLN.filter(c => t > c.ap && t < c.sh + 1.4).sort((a, b) => b.z - a.z);
+  for (const c of L) { const sc = S * ZF / c.z, x = 540 + (c.x - 540) * ZF / c.z, y = HZ + BD / c.z - 40 * sc / S - Math.sin(t * 1.6 + c.x) * 8; const k = t - c.ap, q = t - c.sh;
+    if (q >= 0) { if (q < .05) { g.save(); g.globalCompositeOperation = 'lighter'; fig3(x, y, sc, LEV, { color: '#fff', glow: 'rgba(0,0,0,0)', alpha: .9, face: c.x > 500 ? -1 : 1, shadow: false, dim: true }); g.restore(); }
+      shards(x, y - 100 * sc / S * 1, c.sh, t, 22, '#c9a0ff'); shock(x, y - 100 * sc / S, q / .45, '200,160,255', 220 * sc / S); continue; }
+    const pre = c.sh - t; const gl = pre < .3 ? 1 : 0; const pop = backOut(cl(k / .3));
+    const face = c.x > Astate(t).x ? -1 : 1; const pose = mix(LEV, idle2(t + c.x), .25);
+    if (gl) { for (const [dx, col] of [[-6, 'rgba(255,60,120,.5)'], [6, 'rgba(60,200,255,.5)']]) fig3(x + dx * (rnd(Math.floor(t * 30) + c.x) - .2), y, sc, pose, { color: col, glow: 'rgba(0,0,0,0)', alpha: .5, face, shadow: false, dim: true }); }
+    g.save(); g.globalAlpha = cl(k / .25); fig3(x, y + (1 - pop) * 30, sc * lerp(.4, 1, pop), pose, { color: '#c9a6ff', glow: 'rgba(0,0,0,0)', alpha: gl ? .25 : .38, face, mood: 'smile', shadow: false, hair: 'long', look: [face * 1.5, 0] }); g.restore();
+    if (k < .5) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k / .5; const pg = g.createRadialGradient(x, y - 90 * sc / S, 4, x, y - 90 * sc / S, 160 * sc / S); pg.addColorStop(0, 'rgba(200,150,255,.8)'); pg.addColorStop(1, 'rgba(120,60,255,0)'); g.fillStyle = pg; g.fillRect(x - 200, y - 300, 400, 400); g.restore(); } } }
+// a sky full of tiny clones (the "thousand")
+function miniClones(t, a) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#a678ff'; g.fillStyle = '#a678ff'; g.lineWidth = 3; g.lineCap = 'round';
+  for (let i = 0; i < 110; i++) { const ap = CLONEW + .1 + rnd(i * 3) * 1.0; if (t < ap) continue; const an = rnd(i) * 6.28 + t * .1 * (i % 2 ? 1 : -1), r = 250 + rnd(i + 5) * 700; const x = 540 + Math.cos(an) * r * 1.1, y = GY5 - 950 + Math.sin(an) * r * .33 + (rnd(i + 7) - .5) * 300 + Math.sin(t * 2 + i) * 8; const s2 = .5 + rnd(i + 2) * .8;
+    g.globalAlpha = a * cl((t - ap) / .3) * (.35 + .3 * rnd(i + 1)); g.beginPath(); g.arc(x, y - 28 * s2, 6 * s2, 0, 7); g.fill(); g.beginPath(); g.moveTo(x, y - 22 * s2); g.lineTo(x, y); g.moveTo(x - 12 * s2, y - 16 * s2); g.lineTo(x, y - 18 * s2); g.lineTo(x + 12 * s2, y - 16 * s2); g.moveTo(x, y); g.lineTo(x - 5 * s2, y + 14 * s2); g.moveTo(x, y); g.lineTo(x + 5 * s2, y + 14 * s2); g.stroke(); } g.restore(); }
+
+// ---------- the fortress of plans (pre-rendered sprite) ----------
+const FWd = 1000, FHt = 1500, FS = 1.35;
+const FPATH = (() => { const p = new Path2D(); p.rect(40, FHt - 620, 920, 620); for (let x = 40; x < 950; x += 84) p.rect(x, FHt - 680, 48, 60);
+  p.rect(40, FHt - 980, 200, 980); p.rect(760, FHt - 980, 200, 980); for (const x0 of [40, 760]) for (let x = x0; x < x0 + 200; x += 52) p.rect(x, FHt - 1030, 30, 50);
+  p.moveTo(30, FHt - 1030); p.lineTo(140, FHt - 1240); p.lineTo(250, FHt - 1030); p.closePath(); p.moveTo(750, FHt - 1030); p.lineTo(860, FHt - 1240); p.lineTo(970, FHt - 1030); p.closePath();
+  p.rect(320, FHt - 1250, 360, 1250); for (let x = 320; x < 680; x += 72) p.rect(x, FHt - 1300, 42, 50); p.moveTo(420, FHt - 1300); p.lineTo(500, FHt - 1500); p.lineTo(580, FHt - 1300); p.closePath(); return p; })();
+const GATE = (() => { const p = new Path2D(); p.moveTo(410, FHt); p.lineTo(410, FHt - 220); p.arc(500, FHt - 220, 90, Math.PI, 0); p.lineTo(590, FHt); p.closePath(); return p; })();
+const FCELLS = [];
+const FORT = sprite(FWd, FHt, (x, w, h) => { const cw = 54, ch = 68;
+  for (let r = 0; r * ch < h + ch; r++) for (let cI = -1; cI * cw < w + cw; cI++) { const cx = cI * cw + (r % 2) * cw / 2 + cw / 2, cy = h - r * ch - ch / 2; if (!x.isPointInPath(FPATH, cx, cy) || x.isPointInPath(GATE, cx, cy)) continue; const id = r * 100 + cI;
+    FCELLS.push({ x: cx, y: cy, id }); x.save(); x.translate(cx + (rnd(id) - .5) * 6, cy + (rnd(id + 1) - .5) * 6); x.rotate((rnd(id + 2) - .5) * .16); const L = 52 + rnd(id + 3) * 22;
+    x.fillStyle = `hsl(262,${22 + rnd(id + 4) * 14}%,${L}%)`; x.fillRect(-cw / 2 - 3, -ch / 2 - 3, cw + 6, ch + 6); x.strokeStyle = 'rgba(30,10,70,.65)'; x.lineWidth = 1.6; x.strokeRect(-cw / 2 - 3, -ch / 2 - 3, cw + 6, ch + 6);
+    x.strokeStyle = 'rgba(50,20,110,.7)'; x.lineWidth = 2; x.beginPath(); for (let l = 0; l < 4; l++) { const yy = -ch / 2 + 12 + l * 12; x.moveTo(-cw / 2 + 6, yy); x.lineTo(-cw / 2 + 6 + 14 + rnd(id + l * 7) * 26, yy); } x.stroke();
+    const d = rnd(id + 11); if (d > .82) { x.beginPath(); x.arc(8, 12, 9, 0, 7); x.stroke(); } else if (d > .66) { x.beginPath(); x.moveTo(-14, 18); x.lineTo(14, 8); x.lineTo(8, 4); x.moveTo(14, 8); x.lineTo(9, 14); x.stroke(); } else if (d > .55) { x.font = '900 20px Mont'; x.fillStyle = 'rgba(60,20,120,.8)'; x.textAlign = 'center'; x.fillText('?', 10, 20); }
+    x.restore(); }
+  // big stencilled plans across the walls
+  x.save(); x.font = '900 64px Mont'; x.textAlign = 'center'; x.fillStyle = 'rgba(40,10,100,.75)';
+  [['PLAN A', 140, h - 760, -.08], ['PLAN B', 860, h - 820, .07], ['PLAN C', 500, h - 980, -.04], ['WHAT IF', 500, h - 700, .03], ['PLAN Z', 860, h - 400, -.05], ['LATER', 150, h - 380, .06], ['MAYBE', 500, h - 1160, .05]].forEach(([s2, px, py, r]) => { x.save(); x.translate(px, py); x.rotate(r); x.fillText(s2, 0, 0); x.restore(); }); x.restore();
+  // darken towards the top + violet rim light
+  x.save(); x.globalCompositeOperation = 'source-atop'; const dg = x.createLinearGradient(0, 0, 0, h); dg.addColorStop(0, 'rgba(14,6,34,.62)'); dg.addColorStop(.6, 'rgba(14,6,34,.42)'); dg.addColorStop(1, 'rgba(14,6,34,.3)'); x.fillStyle = dg; x.fillRect(0, 0, w, h); x.restore();
+  x.save(); x.strokeStyle = 'rgba(190,140,255,.9)'; x.lineWidth = 5; x.shadowColor = '#9a50ff'; x.shadowBlur = 24; x.stroke(FPATH); x.restore();
+  // gate + windows
+  x.save(); x.fillStyle = '#06030d'; x.fill(GATE); x.strokeStyle = 'rgba(200,150,255,.95)'; x.lineWidth = 6; x.shadowColor = '#a060ff'; x.shadowBlur = 20; x.stroke(GATE); x.shadowBlur = 0; x.strokeStyle = 'rgba(160,110,255,.55)'; x.lineWidth = 5; x.beginPath(); for (let q = 0; q < 6; q++) { x.moveTo(425 + q * 30, h - 300); x.lineTo(425 + q * 30, h); } for (let q = 0; q < 4; q++) { x.moveTo(410, h - 250 + q * 60); x.lineTo(590, h - 250 + q * 60); } x.stroke();
+  for (const [wx, wy] of [[140, h - 860], [860, h - 860], [500, h - 1100], [140, h - 560], [860, h - 560]]) { x.fillStyle = '#05020b'; x.fillRect(wx - 16, wy - 34, 32, 68); x.fillStyle = 'rgba(200,140,255,.8)'; x.fillRect(wx - 6, wy - 8, 12, 16); } x.restore(); });
+const FREL = FCELLS.map(cI => { const dx = cI.x - 500, dy = cI.y - (FHt - 180), d = Math.hypot(dx, dy); return { ...cI, d, ux: dx / (d || 1), uy: dy / (d || 1), land: GY5 - 110 + rnd(cI.id + 5) * 330 }; });
+const COL0 = GATEW + .22, CRATE = 1350; // collapse front speed (px/s)
+function fortRise(t) { return t < FORTW ? 0 : eout(cl((t - FORTW) / (RISE1 - FORTW))); }
+function fortress(t) { const rise = fortRise(t); if (rise <= 0) return; const sink = t > COL0 + .3 ? 260 * Math.pow(t - COL0 - .3, 2) : 0; const R = t > COL0 ? (t - COL0) * CRATE : -1; if (R > 2400) return;
+  const shk = t > FORTW && t < RISE1 ? (rnd(Math.floor(t * 40)) - .5) * 10 : 0; const dy = (1 - rise) * FHt + sink;
+  g.save(); g.beginPath(); g.rect(FX - FWd * FS / 2 - 60, FB - FHt * FS - 300, FWd * FS + 120, FHt * FS + 300); g.clip(); g.beginPath(); g.rect(-3000, -4000, 7000, 7000); if (R > 0) { g.moveTo(FX + R * FS, FB - 180 * FS); g.arc(FX, FB - 180 * FS, R * FS, 0, 6.2832, true); } g.clip('evenodd');
+  g.drawImage(FORT, FX - FWd * FS / 2 + shk, FB - FHt * FS + dy * FS, FWd * FS, FHt * FS); g.restore();
+  // gate light when hit + cracks
+  if (t > GATEW - .05 && t < COL0 + 1.4) { const k = t - GATEW; g.save(); g.globalCompositeOperation = 'lighter'; const gx = FX, gy = FB - 150 * FS + sink; const rg = g.createRadialGradient(gx, gy, 10, gx, gy, 700); rg.addColorStop(0, `rgba(255,255,255,${.9 * cl(1 - k / 1.6)})`); rg.addColorStop(.3, `rgba(220,200,255,${.5 * cl(1 - k / 1.6)})`); rg.addColorStop(1, 'rgba(160,100,255,0)'); g.fillStyle = rg; g.fillRect(gx - 700, gy - 700, 1400, 1400);
+    g.strokeStyle = `rgba(255,255,255,${cl(1 - k / 1.2)})`; g.lineWidth = 6; g.shadowColor = '#fff'; g.shadowBlur = 20; for (let q = 0; q < 12; q++) { let px = gx, py = gy - 60; const an = -Math.PI * (q / 11) - .02; g.beginPath(); g.moveTo(px, py); const len = eout(cl(k / .3)) * 1300; for (let s2 = 1; s2 <= 7; s2++) { px = gx + Math.cos(an + (rnd(q * 7 + s2) - .5) * .5) * len * s2 / 7; py = gy - 60 + Math.sin(an + (rnd(q * 7 + s2) - .5) * .5) * len * s2 / 7; g.lineTo(px, py + sink); } g.stroke(); } g.restore(); } }
+// sheets released by the collapse front; they flutter down and land on the board (rubble)
+function paperFall(t) { if (t < COL0) return; g.save();
+  for (const p of FREL) { const tr = COL0 + p.d / CRATE; if (t < tr) continue; const u = t - tr, sx = FX + (p.x - FWd / 2) * FS, sy = FB - (FHt - p.y) * FS;
+    const x = sx + p.ux * (220 + rnd(p.id) * 260) * (1 - Math.exp(-2 * u)) + Math.sin(u * 2.6 + p.id) * 40 * cl(u);
+    let y = sy + p.uy * 120 * (1 - Math.exp(-2 * u)) + 160 * u + 150 * u * u; let landed = 0; if (y >= p.land) { y = p.land; landed = 1; }
+    const rot = (rnd(p.id + 3) - .5) * 1.5 + (landed ? 0 : u * (rnd(p.id + 4) - .5) * 6); const fl = landed ? .35 : Math.cos(u * (3 + rnd(p.id + 6) * 4) + p.id);
+    const sc = .85 + rnd(p.id + 8) * .3; g.save(); g.translate(x, y); if (landed) g.scale(1, .32); g.rotate(rot); g.scale(fl * sc * FS, sc * FS); sheetShape(54, 68, p.id, '#4a2a8a', null, landed ? .62 : .8 + .2 * Math.abs(fl)); g.restore(); }
+  g.restore(); }
+
+// ---------- character extras ----------
+function eyeCrown(hx, hy, sc, t, a, lookX) { if (a <= 0) return; const n = 7; for (let i = 0; i < n; i++) { const an = Math.PI * (1.12 + .76 * i / (n - 1)), r = 74 * sc; const ex = hx + Math.cos(an) * r * 1.15, ey = hy + Math.sin(an) * r * .95 - 6 * sc; const op = cl(a * n - i * .9);
+    if (op <= 0) continue; const bl = ((t * .7 + rnd(i) * 3) % 3.2) < .12 ? .15 : 1; const w2 = 15 * sc, h2 = 8 * sc * op * bl;
+    g.save(); g.translate(ex, ey + Math.sin(t * 2 + i) * 3 * sc); g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(0, 0, 1, 0, 0, 30 * sc); gg.addColorStop(0, 'rgba(180,110,255,.55)'); gg.addColorStop(1, 'rgba(140,60,255,0)'); g.fillStyle = gg; g.fillRect(-30 * sc, -30 * sc, 60 * sc, 60 * sc); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#f3eaff'; g.beginPath(); g.moveTo(-w2, 0); g.quadraticCurveTo(0, -h2 * 2, w2, 0); g.quadraticCurveTo(0, h2 * 2, -w2, 0); g.fill(); if (h2 > 3) { g.fillStyle = '#1a0a33'; g.beginPath(); g.arc(lookX * w2 * .45, 0, Math.min(h2 * .8, 5.5 * sc), 0, 7); g.fill(); } g.restore(); } }
+const THO = ['WHAT IF?', 'NOT YET', 'BUT…', 'MAYBE', 'WHAT IF?', 'LATER'];
+function orbitWords(hx, hy, sc, t, a, front) { if (a <= 0) return; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(24 * sc)}px Mont`;
+  THO.forEach((w2, i) => { const an = t * .9 + i * 6.2832 / THO.length, dz = Math.sin(an); if ((dz > 0) !== front) return; g.globalAlpha = a * (dz > 0 ? .95 : .35); g.fillStyle = dz > 0 ? '#eadcff' : '#9a70e0'; g.shadowColor = '#9a50ff'; g.shadowBlur = dz > 0 ? 14 : 0; g.fillText(w2, hx + Math.cos(an) * 150 * sc, hy - 40 * sc + dz * 34 * sc); }); g.restore(); }
+function staff(x, y, t, sc, a = 1) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = '#d8c0ff'; g.lineWidth = 5 * sc; g.lineCap = 'round'; g.shadowColor = '#9a50ff'; g.shadowBlur = 16; g.beginPath(); g.moveTo(x, y + 110 * sc); g.lineTo(x, y - 60 * sc); g.stroke();
+  g.font = `900 ${Math.round(56 * sc)}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowBlur = 30; g.fillText('?', x, y - 92 * sc); g.globalCompositeOperation = 'lighter'; const gg = g.createRadialGradient(x, y - 92 * sc, 2, x, y - 92 * sc, 70 * sc); gg.addColorStop(0, 'rgba(200,140,255,.7)'); gg.addColorStop(1, 'rgba(140,60,255,0)'); g.fillStyle = gg; g.fillRect(x - 70 * sc, y - 162 * sc, 140 * sc, 140 * sc); g.restore(); }
+function readyBar(x, y, t, a, broken) { if (a <= 0) return; g.save(); g.globalAlpha = a; const w = 210, h = 26; g.font = '900 30px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e6d4ff'; g.shadowColor = '#9a50ff'; g.shadowBlur = 16; g.fillText('READY… 99%', x, y - 36);
+  g.shadowBlur = 0; g.strokeStyle = '#c9a0ff'; g.lineWidth = 3; rrect(x - w / 2, y - h / 2, w, h, 8); g.stroke(); g.fillStyle = (Math.floor(t * 3) % 2) ? '#a070ff' : '#7a48d8'; rrect(x - w / 2 + 4, y - h / 2 + 4, (w - 8) * .99, h - 8, 5); g.fill(); g.restore(); }
+let LABS = [];
+function labW(x, y, txt, col) { const m = g.getTransform(); LABS.push({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, txt, col }); }
+function drawLabels(a = 1) { g.save(); g.font = '900 40px Mont'; LABS.forEach(L => L.w = g.measureText(L.txt).width); g.restore();
+  if (LABS.length === 2 && Math.abs(LABS[0].y - LABS[1].y) < 70) { const [A, B] = LABS[0].x < LABS[1].x ? LABS : [LABS[1], LABS[0]]; const need = (A.w + B.w) / 2 + 40 - (B.x - A.x); if (need > 0) { A.x -= need / 2; B.x += need / 2; } }
+  LABS.forEach(L => { if (L.y < 600 || L.x < -100 || L.x > W + 100) return; L.x = Math.max(L.w / 2 + 24, Math.min(W - L.w / 2 - 24, L.x)); label(L.x, L.y, L.txt, L.col, a, 40); }); LABS = []; }
+function label(x, y, txt, col, a = 1, size = 44) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${size}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(txt, x + 2, y + 3); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.fillText(txt, x, y);
+  g.shadowBlur = 0; g.beginPath(); g.moveTo(x - 10, y + size * .62); g.lineTo(x + 10, y + size * .62); g.lineTo(x, y + size * .62 + 11); g.fill(); g.restore(); }
+
+// ---------- text helpers ----------
+const EMO = /\p{Extended_Pictographic}/u;
+function slamL(words, red, t, at, { x = W / 2, y = 1590, size = 130, dur = 1.2, rot = -.04, out = .25, col = '#fff', rc = '#ff3b2f', accent = '#ff3b2f', maxW = 960, cols = null } = {}) {
+  const k = t - at; if (k < 0 || k > dur + out) return; const e = backOut(k / .32), o = k > dur ? 1 - (k - dur) / out : 1;
+  g.save(); g.translate(x, y); g.rotate(rot * (1 - cl(k / .3)) + rot * .4); g.font = `900 ${size}px Mont`; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const sp = g.measureText(' ').width * .9, ws = words.map(w => g.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1); const fit = Math.min(1, maxW / tot);
+  g.scale(lerp(2.6, 1, e) * (1 + Math.max(0, k - .4) * .03) * fit, lerp(2.6, 1, e) * (1 + Math.max(0, k - .4) * .03) * fit);
+  const each = fn => { let xx = -tot / 2; words.forEach((w, i) => { fn(w, xx, i); xx += ws[i] + sp; }); };
+  for (let q = 3; q >= 1; q--) { g.save(); g.globalAlpha = o * cl(1 - k / .35) * .18 * q; g.scale(1 + q * .08, 1 + q * .08); g.fillStyle = accent; each((w, xx) => { if (!EMO.test(w)) g.fillText(w, xx, 0); }); g.restore(); }
+  g.globalAlpha = o * cl(k / .08); const d = 5 * (1 - cl(k / .5)) + 2;
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,40,60,.7)'; each((w, xx) => { if (!EMO.test(w)) g.fillText(w, xx - d, 0); }); g.fillStyle = 'rgba(40,200,255,.7)'; each((w, xx) => { if (!EMO.test(w)) g.fillText(w, xx + d, 0); }); g.globalCompositeOperation = 'source-over';
+  each((w, xx, i) => { const r = i === red; const cc = r ? rc : (cols && cols[i]) || col; g.fillStyle = cc; g.shadowColor = r ? rc : (cols && cols[i]) ? cc : 'rgba(0,0,0,.7)'; g.shadowBlur = r ? 34 : 28; g.fillText(w, xx, 0); });
+  g.shadowBlur = 0; g.fillStyle = accent; g.fillRect(-tot / 2, size * .52, tot * eout(cl((k - .15) / .35)), size * .07); g.restore(); }
+function hud(txt, x, y, col, size = 70, a = 1, pop = 1) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(pop, pop); g.font = `900 ${size}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(txt, 3, 4); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 26; g.fillText(txt, 0, 0); g.restore(); }
+function plansAt(t) { if (t < CLONEW) return 0; if (t < CLONEW + 1.1) return Math.max(1, Math.round(1000 * Math.pow(cl((t - CLONEW) / 1.1), 2.2))); if (t < TENKW) return 1000 + Math.floor((t - CLONEW - 1.1) * 3) * 37; return Math.round(lerp(1000 + Math.floor((TENKW - CLONEW - 1.1) * 3) * 37, 10000, eout(cl((t - TENKW) / 1.1)))); }
+function plansChange(t) { if (t < CLONEW + 1.1) return t; if (t < TENKW) return CLONEW + 1.1 + Math.floor((t - CLONEW - 1.1) * 3) / 3; return t < TENKW + 1.1 ? t : TENKW + 1.1; }
+
+// ---------- camera ----------
+function camFor(t, A, O) {
+  const i = sceneIdx(t), k = t - ST[i]; const mid = (A.x + O.x) / 2;
+  let z = 1.25, x = mid, y = 1040, roll = 0;
+  if (i === 0) { const e = sm(cl(k / 4.6)); z = lerp(1.34, 1.2, e); x = 535; y = lerp(1010, 1040, e); roll = lerp(-.025, 0, e); }
+  else if (i === 1) { const a = sm(cl((t - ST[1]) / .6)), b = sm(cl((t - ACTW + .2) / .4)); z = lerp(1.25, 1.65, a); x = lerp(lerp(540, O.x - 30, a), A.x + 40, b); y = lerp(lerp(1040, 1000, a), 1060, b); roll = lerp(.03, -.02, b); }
+  else if (i === 2) { const e = sm(cl((t - CLONEW + .2) / 1.0)); z = lerp(1.3, .98, e); x = lerp(O.x - 80, 560, e); y = lerp(1020, 930, e); roll = lerp(-.02, 0, e); if (t > WHATIFW - .3) { const f = sm(cl((t - WHATIFW + .3) / .6)); z = lerp(.98, 1.18, f); x = lerp(560, 560, f); y = lerp(930, 1050, f); } }
+  else if (i === 3) { z = lerp(1.3, 1.42, sm(k / 4)); x = A.x + 120; y = 1060; if (t > SHATW - .2) x = lerp(A.x + 120, 470, sm(cl((t - SHATW + .2) / .4))); }
+  else if (i === 4) { const ls = lastStepT(t); z = 1.25 + .08 * Math.exp(-(t - ls) * 6); x = A.x + 170; y = 1060; roll = ((stepsAt(t) % 2) ? .025 : -.025) * Math.exp(-(t - ls) * 3); }
+  else if (i === 5) { const e = sm(cl((t - FORTW) / (RISE1 - FORTW + .2))); z = lerp(1.15, .44, e); x = lerp(700, 700, e); y = lerp(1060, -230, e); if (t > MOUNTW - .3) { const f = sm(cl((t - MOUNTW + .3) / 1.3)); y = lerp(-230, FB - 1335 * FS - 130, f); z = lerp(.44, .95, f); x = lerp(700, FX, f); } }
+  else if (i === 6) { const e = sm(cl(k / .5)); z = lerp(.95, 1.55, e); x = lerp(FX, A.x + 120, e); y = lerp(FB - 1335 * FS - 130, 1040, e); }
+  else if (i === 7) { if (t < JUMPW - .1) { z = lerp(1.3, 1.0, sm(cl(k / 1))); x = A.x + 140; y = 1050; } else { const e = sm(cl((t - JUMPW + .1) / .7)); z = lerp(1.0, .72, e); x = lerp(A.x + 140, 700, e); y = lerp(1050, 820, e); } if (t > GATEW) { z = lerp(.72, .66, sm(cl((t - GATEW) / 1))); } }
+  else if (i === 8) { const e = sm(cl(k / 3)); z = lerp(.68, .95, e); x = lerp(700, 650, e); y = lerp(820, 1000, e); }
+  else if (i === 9) { const e = sm(cl((t - SCAREDW + .5) / 1.4)); z = lerp(.95, 1.6, e); x = lerp(650, OTX - 90, e); y = lerp(1000, 1190, e); }
+  else if (i === 10) { const e = sm(cl(k / 1.2)); z = lerp(1.6, 1.3, e); x = lerp(OTX - 90, 740, e); y = lerp(1190, 1070, e); if (t > MOVEW - .4) { z = lerp(1.3, 1.38, sm(cl((t - MOVEW + .4) / 1))); } }
+  else { z = 1.36; x = 745; y = 1080; }
+  return { z, x, y, roll }; }
+
+// ---------- main ----------
+function drawA(t, A, alpha = 1) { if (A.hide) return;
+  const draw = (x, y, pose, o) => { if (A.rot) { g.save(); g.translate(x, y - 90 * S); g.rotate(A.rot); fig3(0, 90 * S, S, pose, o); g.restore(); } else fig3(x, y, S, pose, o); };
+  if (A.dash) afterimages((tt, a) => { const s2 = Astate(tt); if (s2.hide) return; const o = { color: '#ffffff', glow: 'rgba(255,255,255,.4)', face: 1, alpha: a * .75, dim: true, shadow: false }; if (s2.rot) { g.save(); g.translate(s2.x, s2.y - 90 * S); g.rotate(s2.rot); fig3(0, 90 * S, S, s2.pose, o); g.restore(); } else fig3(s2.x, s2.y, S, s2.pose, o); }, t, 5, .03, '255,255,255');
+  draw(A.x, A.y, A.pose, { mood: A.mood, face: A.face, look: A.look, hair: 'tuft', accent: '#ff3b2f', wind: A.wind, t, shadow: A.y >= GY5 - 2, reflect: A.y >= GY5 - 2, blink: (t % 3.4) < .1, alpha });
+  if (!A.rot) labW(A.x + A.pose.h[0] * S, A.y + A.pose.h[1] * S - 92, 'ACTION', '#ffffff'); }
+function drawO(t, O) { if (O.alpha <= 0) return; const sc = O.s / S, fl = O.face < -.3 ? -1 : 1;
+  const hx = O.x + O.pose.h[0] * fl * O.s, hy = O.y + O.pose.h[1] * O.s;
+  if (O.lev) { runeCircle(O.x, GY5 + (O.y < GY5 - 400 ? -9999 : 0), t, .8 * O.alpha * (O.y > GY5 - 300 ? 1 : 0)); g.save(); g.globalCompositeOperation = 'lighter'; const sg = g.createRadialGradient(O.x, O.y + 20, 5, O.x, O.y + 20, 120 * sc); sg.addColorStop(0, `rgba(170,100,255,${.5 * O.alpha})`); sg.addColorStop(1, 'rgba(120,60,255,0)'); g.fillStyle = sg; g.fillRect(O.x - 130 * sc, O.y - 100 * sc, 260 * sc, 240 * sc); g.restore(); }
+  g.save(); g.globalAlpha = O.alpha; orbitWords(hx, hy, sc, t, O.orbit, false);
+  staff(O.x + O.pose.rh[0] * fl * O.s, O.y + O.pose.rh[1] * O.s, t, sc, O.staff);
+  fig3(O.x, O.y, O.s, O.pose, { color: OCOL, glow: OGLOW, mood: O.mood, face: O.face, look: O.look, hair: 'long', t, shadow: !O.lev, reflect: !O.lev, blink: ((t + 1.3) % 3.1) < .1, tear: O.mood === 'sad' ? t * .7 : 0 });
+  eyeCrown(hx, hy, sc, t, O.eyes, (A_X - O.x) > 0 ? 1 : -1); orbitWords(hx, hy, sc, t, O.orbit, true); g.restore();
+  if (O.alpha > .3) labW(hx, hy - (O.s < S ? 50 : (O.eyes > .3 ? 150 : 92) * sc), 'OVERTHINKING', VIO); }
+let A_X = 0;
+function render(t) {
+  SHAKE = 0; const i = sceneIdx(t), k = t - ST[i];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const A = Astate(t), O = Ostate(t); A_X = A.x;
+  const dawn = i >= 9 ? sm(cl((t - ST[9] - .5) / 6)) : 0, stormA = 1 - dawn * .85;
+  let warm = 0, leak = 0, vig = .62, speed = 0;
+  if (i >= 9) { warm = .1 * dawn; leak = .35 * dawn; }
+  // camera shake events
+  for (const m of MV) if (m.c) impact(t, m.t, m.push ? 16 : 10, .35);
+  RUNSTEPS.forEach(r => impact(t, r, 7, .2));
+  impact(t, .12, 22, .5); impact(t, STEP0W, 14, .4); impact(t, CLONEW, 14, .6); impact(t, FORTW + .2, 30, 1.0); impact(t, TENKW, 12, .6); impact(t, GATEW, 60, 1.0); impact(t, COL0 + .4, 26, 1.6); impact(t, MOVEW, 12, .5); impact(t, SHATW, 18, .4);
+  if (t > FORTW && t < RISE1) SHAKE = Math.max(SHAKE, 8); if (t > COL0 && t < COL0 + 2.2) SHAKE = Math.max(SHAKE, 6);
+  if (t > RUNW && t < GATEW) speed = .35 + .3 * cl((t - JUMPW) / .8);
+  const C = camFor(t, A, O);
+  cam5(t, { z: C.z, x: C.x, y: C.y - 85 / C.z, roll: C.roll, drift: 1 });
+  // sky
+  grad(SKIES.void, GY5 - 2600, GY5 + 400); if (dawn > 0) { g.save(); g.globalAlpha = dawn; grad(SKIES.dawnv, GY5 - 2600, GY5); g.restore(); }
+  stars5(t, .7 * (1 - dawn), 150);
+  if (dawn > 0) sun5(540, HZ + 40 - dawn * 120, 130, dawn, t);
+  swirl(t, stormA); qStorm(t, stormA);
+  miniClones(t, t < FORTW ? 1 : cl(1 - (t - FORTW) / .8));
+  cloudBand(t, HZ - 40, 7, 620, .75 * (1 - dawn * .3), 10, dawn);
+  piece('king', 70, HZ - 10, .95, t, .9); piece('rook', 1010, HZ - 60, .8, t, .9); piece('pawn', 300, HZ - 260, .45, t, .6); piece('king', 860, HZ - 380, .35, t, .5);
+  board(t, dawn);
+  cloudBand(t, GY5 + 420, 6, 800, .8, -14, dawn);
+  fortress(t);
+  if (t > FORTW && t < RISE1 + .6) { const q = t - FORTW; for (let s2 = 0; s2 < 2; s2++) dustPuff(FX + (s2 ? 1 : -1) * 380, FB, (q % .7) / .7, 4); shock(FX, FB - 20, q / .9, '200,160,255', 900); }
+  clonesDraw(t);
+  // rubble on the board after the collapse
+  paperFall(t);
+  drawO(t, O);
+  // shields
+  SHIELDS.map((sh, j) => [sh, j, shieldX(sh, t, A)]).filter(([sh]) => t >= sh.at).sort((a, b) => b[2] - a[2]).forEach(([sh, j, x]) => shieldDraw(sh, j, t, x));
+  // step rings on the board
+  for (const m of MV) { if (!m.c) continue; const q = t - m.t; if (q >= 0 && q < .7) { g.save(); g.translate(m.x1 + 20, GY5 + 4); g.scale(1, .22); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q / .7; g.strokeStyle = '#fff'; g.lineWidth = 10; g.shadowColor = '#fff'; g.shadowBlur = 20; g.beginPath(); g.arc(0, 0, 30 + eout(q / .7) * 300, 0, 7); g.stroke(); g.restore(); } }
+  if (t > STEP0W && t < STEP0W + .8) { const q = t - STEP0W; g.save(); g.translate(300, GY5 + 4); g.scale(1, .22); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q / .8; g.strokeStyle = '#fff'; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, 30 + eout(q / .8) * 700, 0, 7); g.stroke(); g.restore(); }
+  if (t > MOVEW && t < MOVEW + 1.4) { const q = t - MOVEW; g.save(); g.translate(XA3 + 20, GY5 + 4); g.scale(1, .22); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q / 1.4; g.strokeStyle = '#fff6e0'; g.lineWidth = 14; g.shadowColor = '#ffd27a'; g.shadowBlur = 30; g.beginPath(); g.arc(0, 0, 30 + eout(q / 1.4) * 1400, 0, 7); g.stroke(); g.restore(); }
+  // hook paper orbit around O that the first step blows away
+  if (t < STEP0W + 1.2) { for (let s2 = 0; s2 < 26; s2++) { const an = s2 / 26 * 6.28 + t * 1.4, r = 170 + rnd(s2) * 150; const blow = cl((t - STEP0W - .15) / 1.0); let x = O.x + Math.cos(an) * r * 1.2, y = O.y - 200 + Math.sin(an) * r * .45 + (rnd(s2 + 3) - .5) * 160; const app = cl((t - .05 - s2 * .02) / .3);
+      x += blow * 900 * eout(blow) * (rnd(s2 + 7) * .6 + .7); y -= blow * 250 * rnd(s2 + 9); if (app <= 0 || blow >= 1) continue; g.save(); g.globalAlpha = app * (1 - blow); g.translate(x, y); g.rotate(an + blow * 6); g.scale(Math.cos(t * 3 + s2), 1); sheetShape(56, 72, s2); g.restore(); } }
+  // S2 strike beam
+  if (t > STRIKEW && t < STRIKEW + .8) { const q = (t - STRIKEW) / .8, fl = -1; const sx = O.x + THRUST.rh[0] * fl * S, sy = O.y + THRUST.rh[1] * S; const ex = A.x + 30, ey = GY5 - 200; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q); for (const [lw, col] of [[34, 'rgba(150,80,255,.35)'], [10, 'rgba(240,220,255,.95)']]) { g.strokeStyle = col; g.lineWidth = lw * (1 - q * .5); g.beginPath(); g.moveTo(sx, sy); for (let s2 = 1; s2 <= 10; s2++) { const u = s2 / 10 * eout(cl(q / .25)); g.lineTo(lerp(sx, ex, u) + (rnd(s2 + Math.floor(t * 20)) - .5) * 30, lerp(sy, ey, u) + (rnd(s2 * 3 + Math.floor(t * 20)) - .5) * 30); } g.stroke(); } g.restore(); shock(ex, ey, (t - STRIKEW - .18) / .5, '220,190,255', 260); }
+  // S6 plans thrown at Action fly past him
+  if (i === 6 || (i === 7 && t < RUNW + .4)) { for (let s2 = 0; s2 < 16; s2++) { const t0 = ST[6] + s2 * .16; const u = (t - t0) / 1.1; if (u < 0 || u > 1) continue; const sx = FX + (rnd(s2) - .5) * 200, sy = FB - 1450, ex = A.x - 500 - rnd(s2 + 1) * 300, ey = GY5 - 420 + rnd(s2 + 2) * 420; const mx = A.x + 60 + (rnd(s2 + 3) - .5) * 80, my = GY5 - 180 - (s2 % 2 ? 140 : -40);
+      const x = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * mx * 1.0 + u * u * ex, y = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * my + u * u * ey; g.save(); g.translate(x, y); g.rotate(u * 9 + s2); g.scale(Math.cos(u * 14 + s2), 1); sheetShape(64, 82, s2 + 40); g.restore(); } }
+  drawA(t, A);
+  // run dust + dive comet
+  if (t > RUNW && t < JUMPW) for (const r of RUNSTEPS) dustPuff(310 + 150 * (r - RUNW) + 275 * Math.pow(r - RUNW, 2) / RD, GY5, (t - r) / .5, 1.6);
+  if (t > JUMPW - .15 && t < JUMPW + .5) crater(XJ, GY5, (t - JUMPW + .1) / .8, .5);
+  if (t > THRUW && t < GATEW) { g.save(); g.globalCompositeOperation = 'lighter'; const q = (t - THRUW) / (GATEW - THRUW); g.globalAlpha = .8; const tg2 = g.createLinearGradient(XJ + 70, GY5 - 560, A.x, A.y - 100); tg2.addColorStop(0, 'rgba(255,255,255,0)'); tg2.addColorStop(1, 'rgba(255,255,255,.7)'); g.strokeStyle = tg2; g.lineWidth = 50 * cl(q * 2); g.lineCap = 'round'; g.beginPath(); g.moveTo(lerp(XJ + 70, A.x, .2), lerp(GY5 - 560, A.y, .2) - 100); g.lineTo(A.x, A.y - 120); g.stroke(); g.restore(); }
+  if (t > GATEW && t < GATEW + 1.6) { const q = t - GATEW; shock(FX, FB - 200, q / .6, '255,255,255', 1300); shock(FX, FB - 200, (q - .12) / .8, '200,160,255', 900); shards(FX, FB - 200, GATEW, t, 50, '#e6d4ff'); }
+  if (t > GATEW + .85 && t < GATEW + 1.8) crater(XA2, GY5, (t - GATEW - .9) / 1.0, .8);
+  if (t > GATEW + .9 && t < PAPERW + 1) aura(XA2, GY5, S, t, cl(1 - (t - GATEW - .9) / 2.5), '255,255,255');
+  // ready bar over tiny O
+  if (i >= 9) { const hx = O.x + O.pose.h[0] * -1 * O.s, hy = O.y + O.pose.h[1] * O.s; const br = t > COMM2 - .1; if (!br) readyBar(hx, hy - 150, t, cl((t - READYW + .2) / .4) * O.alpha); else { const q = t - COMM2 + .1; if (q < 1.2) shards(hx, hy - 150, COMM2 - .1, t, 18, '#c9a0ff'); } }
+  if (i >= 9) bokeh5(t, .35 * dawn, '255,210,150', 18, .6); else bokeh5(t, .16, '190,150,255', 14, .6);
+  if (speed > 0) speedLines(t, speed, 540, 900, '235,225,255');
+  g.restore();
+  drawLabels(i === 7 && t > JUMPW - .2 ? 0 : (i === 8 ? 0 : 1));
+  // bolts
+  BOLTS.forEach((b, q) => bolt(q * 7 + 3, (t - b) / .35, q === 0 ? 860 : null));
+  // transitions
+  zoomBlur(t, .12, .3, .1); zoomBlur(t, STEP0W, .3, .06); whip(t, ACTW - .1, .28, -1); whip(t, ST[2] - .1, .3, 1); zoomBlur(t, CLONEW, .4, .1); zoomBlur(t, SHATW, .3, .08); whip(t, ST[4] - .1, .26, 1);
+  zoomBlur(t, STEP8, .35, .1); zoomBlur(t, FORTW + .2, .5, .12); whip(t, ST[6] - .05, .3, -1); zoomBlur(t, JUMPW - .1, .3, .08); zoomBlur(t, GATEW, .55, .25); whip(t, ST[9] - .1, .3, 1); zoomBlur(t, MOVEW, .5, .1); whip(t, ST[11] - .1, .3, -1);
+  { const pg = g.createLinearGradient(0, 1420, 0, H); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = pg; g.fillRect(0, 1420, W, H - 1420); }
+  // HUD counters
+  const pl = plansAt(t), stp = stepsAt(t);
+  if (i >= 2 && i <= 8 && i !== 5 && pl > 0 && t < GATEW + .35) { const ch = plansChange(t); const pop = 1 + .18 * Math.max(0, 1 - (t - ch) / .2); const gl = t > GATEW ? (rnd(Math.floor(t * 30)) - .5) * 30 : 0;
+    hud('PLANS', 250 + gl, 1748, '#b98cff', 40, t > GATEW ? .6 : 1); hud(pl.toLocaleString('en'), 250 - gl, 1828, '#e6d4ff', pl >= 10000 ? 92 : 84, t > GATEW ? .6 : 1, pop); }
+  if (i >= 3 && i <= 8 && i !== 5 && stp > 0) { const ls = lastStepT(t); const pop = 1 + .3 * Math.max(0, 1 - (t - ls) / .25); hud('STEPS', 830, 1748, '#ff6a5a', 40); hud(String(stp), 830, 1828, '#ffffff', 92, 1, pop); }
+  // kinetic text
+  if (i === 0) { slamL(['1,000', 'PLANS'], -1, t, .12, { y: 1520, size: 150, dur: COMMW - .3 - .12, out: .15, cols: [VIO, VIO], accent: '#8a50ff' }); slamL(['VS', '1', 'STEP.'], 2, t, STEP0W - .05, { y: 1680, size: 130, dur: COMMW - STEP0W - .1, out: .15 });
+    slamL(['O', 'OR', 'A', '👇'], 2, t, COMMW - .12, { y: 1610, size: 170, dur: ST[1] - COMMW - .05, out: .2, cols: [VIO, '#fff', '#fff', '#fff'], rc: RED });
+    strip5('WHICH ONE ARE YOU?', t, WHICHW - .1, { y: 1830, col: '#ff3b2f', size: 50, dur: ST[1] - WHICHW - .15 }); }
+  if (i === 1) { strip5('A SORCERER', t, SORCW - .3, { y: 1600, col: '#6a2fd8', size: 62, dur: ACTW - SORCW - .1 }); slamL(['JUST', 'A', 'MAN', 'WHO', 'WALKS.'], 4, t, WALKSW - .3, { y: 1600, size: 100, dur: ST[2] - WALKSW + .1 }); }
+  if (i === 2) { slamL(['STRIKES', 'FIRST.'], 1, t, STRIKEW, { y: 1590, size: 120, dur: CLONEW - STRIKEW - .2, out: .1, rc: VIO, accent: '#8a50ff' }); slamL(['1,000', 'CLONES.'], 0, t, CLONEW + .05, { y: 1590, size: 130, dur: WHATIFW - CLONEW - .3, rc: VIO, accent: '#8a50ff' }); }
+  if (i === 3) { slamL(['ONE', 'STEP.'], 1, t, STEP1 - .05, { y: 1590, size: 150, dur: SHATW - STEP1 - .2, out: .12 }); slamL(['HOLLOW.'], 0, t, HOLLW - .05, { y: 1590, size: 150, dur: ST[4] - HOLLW - .3, rc: VIO, accent: '#8a50ff' }); }
+  if (i === 4) slamL(['MADE', 'OF', 'PAPER.'], 2, t, MADEW - .1, { y: 1590, size: 130, dur: ST[5] - MADEW - .3 });
+  if (i === 5) { slamL(['A', 'FORTRESS.'], 1, t, FORTW + .6, { y: 1790, size: 130, dur: TENKW - FORTW - .7, out: .1, rc: VIO, accent: '#8a50ff' }); slamL(['10,000', 'PLANS.'], 0, t, TENKW, { y: 1790, size: 130, dur: MOUNTW - TENKW - .2, out: .1, rc: VIO, accent: '#8a50ff' }); strip5('TALL AS A MOUNTAIN', t, MOUNTW - .1, { y: 1800, col: '#3a2466', size: 56, dur: ST[6] - MOUNTW - .3 }); }
+  if (i === 6) slamL(['NOT', 'A', 'SINGLE', 'ONE.'], 2, t, SINGLEW - .2, { y: 1590, size: 120, dur: ST[7] - SINGLEW });
+  if (i === 7) { slamL(['RUNS.'], 0, t, RUNW, { y: 1590, size: 150, dur: JUMPW - RUNW - .1, out: .08 }); slamL(['JUMPS.'], 0, t, JUMPW, { y: 1590, size: 150, dur: THRUW - JUMPW - .1, out: .08 }); slamL(['STRAIGHT', 'THROUGH.'], 1, t, THRUW, { y: 1590, size: 120, dur: ST[8] - THRUW - .3 }); }
+  if (i === 8) slamL(['ONLY', 'PAPER.'], 1, t, PAPERW - .1, { y: 1590, size: 150, dur: ST[9] - PAPERW - .2 });
+  if (i === 9) { strip5('BEHIND THE MAGIC?', t, ST[9] + .2, { y: 1600, col: '#3a2466', size: 56, dur: SCAREDW - ST[9] - .4 }); slamL(['WAITING', 'TO', 'FEEL', 'READY.'], 3, t, READYW - .1, { y: 1590, size: 110, dur: ST[10] - READYW - .2, rc: VIO, accent: '#8a50ff' }); }
+  if (i === 10) { slamL(['1,000', 'PLANS.'], 0, t, PLANS2 + .3, { y: 1590, size: 130, dur: MOVEW - PLANS2 - .6, out: .12, rc: VIO, accent: '#8a50ff' }); slamL(['ONE', 'MOVE.'], 1, t, MOVEW, { y: 1590, size: 160, dur: ST[11] - MOVEW - .2 }); }
+  if (i === 11 && t < END + .3) { slamL(['O', 'OR', 'A', '👇'], 2, t, WHICH2 - .05, { y: 1610, size: 170, dur: END - WHICH2 + .1, out: .3, cols: [VIO, '#fff', '#fff', '#fff'], rc: RED }); strip5('WHICH ONE WON YOUR DAY?', t, WHICH2, { y: 1800, col: '#ff3b2f', size: 46, dur: COMM2 - WHICH2 - .15 }); strip5('COMMENT O OR A', t, COMM2 - .1, { y: 1800, col: '#ff3b2f', size: 50, dur: END - COMM2 + .3, from: 1 }); }
+  // impact frames + flashes
+  invertFrame(t, GATEW, .12); invertFrame(t, SHATW, .05); invertFrame(t, STEP8, .06); invertFrame(t, FORTW + .2, .07);
+  flash(t, GATEW + .12, .45, .75, '255,250,245'); flash(t, .1, .3, .5, '200,160,255'); flash(t, STEP0W, .25, .3); flash(t, CLONEW, .3, .35, '190,140,255'); flash(t, MOVEW, .5, .4, '255,235,200');
+  BOLTS.forEach(b => flash(t, b, .14, .25, '200,170,255'));
+  bloomCheap(i >= 9 ? .3 : .26);
+  film(t, { vig, grain: .05, leak, leakCol: '255,170,110', warm, bloom: 0 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .62; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  const f = Math.min(cl(t / .06), cl((TOTAL - .1 - t) / .5)); if (f < 1) { g.globalAlpha = 1 - f; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+window.KT = { STEP0W, WHICHW, COMMW, SORCW, ACTW, WALKSW, STRIKEW, CLONEW, WHATIFW, NOTYETW, SAYW, STEP1, SHATW, HOLLW, STEP2, STEP3, QST, MADEW, STEP8, FORTW, KB0, KB1, RISE1, TENKW, MOUNTW, STEP9, STEP10, SINGLEW, CROUCH, RUNW, JUMPW, THRUW, GATEW, COL0, FALLSW, PAPERW, MAGICW, SCAREDW, READYW, PLANS2, MOVEW, WHICH2, COMM2, END, BOLTS, RUNSTEPS,
+  STEPS: MV.filter(m => m.c).map(m => m.t), WALK: MV.filter(m => !m.c && !m.kb).map(m => m.t), CLONES: CLN.map(c => [c.ap, c.sh]), SHIELDS: SHIELDS.map(s => [s.at, s.tear]) };
+</script></body></html>
