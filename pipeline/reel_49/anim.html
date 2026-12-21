@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script><script src="kit.js"></script>
+<script>
+// reel_49 — "WHICH HEART IS YOURS?" (imaginative fantasy, INTERACTIVE: 1 GLASS, 2 STONE, 3 FIRE, 4 CAGED).
+// A dead gothic stained-glass hall. A hooded shadow throws one black dagger, LIES, at four floating hearts. Glass shatters and is
+// rebuilt with gold; stone snaps the blade but nothing gets in, not even a hug; fire melts it but burns the hand that helps;
+// the caged heart is never hurt — and never beats. The lock was on the inside: the caged one opens the door, one beat, and colour
+// floods the hall, blowing the shadow away. The dagger only ever meets the symbolic hearts, never a person.
+const XS = [540, 1240, 1940, 2640], GX = i => 540 + (i - 1.5) * 262;
+// ---------- key times (from measured pauses in the voice files) ----------
+const vt = (i, s) => ST[i] + VOFF + s;
+const NUMW = [vt(1, -.06), vt(1, .9), vt(1, 1.94), vt(1, 2.94)];
+const PICKW = vt(2, 0), COMMW = vt(2, .84);
+const SHADW = vt(3, .1), DAGW = vt(3, 1.16), LIESW = vt(3, 2.2), COMESW = vt(3, 2.9), FOURW = vt(3, 3.7);
+const HIT = vt(4, .84), FEELW = vt(4, 1.82);
+const GOLDW = vt(5, .8), SHINEW = vt(5, 1.5);
+const SNAPW = vt(6, 1.0), NOTHW = vt(6, 2.28), HUGW = vt(6, 3.75);
+const MELT0 = vt(7, .3), MELT1 = vt(7, 2.05), HELPIN = vt(7, 2.3), BURNW = vt(7, 3.95), SORRYW = vt(7, 4.6);
+const BNC = [vt(8, 1.85), vt(8, 2.12), vt(8, 2.34), vt(8, 2.52), vt(8, 2.66)], NEVW = vt(8, 2.74);
+const LISW = vt(9, .1), NBW = vt(10, 0), PRICEW = vt(11, 0);
+const LOCKW = vt(12, .3), INSW = vt(12, 1.45), OPENW = vt(13, 1.2);
+const BEATW = vt(14, .3), WAVE0 = BEATW + .6, COLW = vt(15, 1.1);
+const BRKW = vt(16, .8), NBEATW = vt(16, 2.35);
+const WHICHW = vt(17, 0), NUM2 = vt(17, 1.62), END = ST[17] + VO[17] + .3;
+const PER = .8, BT = t => thump(t, PER, BEATW);
+
+// ---------- poses (facing right) ----------
+const HOLD = { ...P.stand, h: [4, -172], le: [22, -122], re: [28, -116], lh: [54, -128], rh: [60, -106] };
+const CROSS = { ...P.stand, le: [-24, -118], re: [24, -118], lh: [15, -126], rh: [-15, -120], lf: [-20, 0], rf: [20, 0], lk: [-13, -41], rk: [13, -41] };
+const SMUG = { ...CROSS, h: [-4, -174] };
+const REACH = { ...P.stand, h: [8, -170], n: [5, -149], re: [38, -138], rh: [72, -136], le: [-14, -114], lh: [-16, -80] };
+const HUGO = { ...P.stand, h: [8, -172], n: [5, -150], le: [28, -160], re: [32, -128], lh: [60, -178], rh: [66, -114] };
+const RECOIL = { ...P.stand, h: [-16, -168], n: [-10, -147], hip: [-2, -80], le: [14, -122], re: [16, -126], lh: [24, -142], rh: [30, -148], lf: [-28, 0], rf: [14, 0], lk: [-18, -42], rk: [12, -40] };
+const KNEEL = { h: [20, -124], n: [12, -104], hip: [-8, -46], le: [-2, -76], re: [34, -82], lh: [6, -46], rh: [60, -92], lk: [24, -42], rk: [-14, -4], lf: [22, 0], rf: [-52, 0] };
+const COWER = { ...P.stand, h: [-10, -160], n: [-6, -140], hip: [0, -76], le: [16, -132], re: [22, -128], lh: [26, -166], rh: [34, -158], lk: [-12, -38], rk: [14, -38], lf: [-18, 0], rf: [18, 0] };
+const DROOP = { ...P.stand, h: [9, -163], n: [3, -143], le: [-13, -110], re: [15, -110], lh: [-11, -76], rh: [17, -76] };
+const PALMS = { ...P.stand, h: [2, -176], n: [0, -152], le: [-30, -128], re: [30, -128], lh: [-52, -158], rh: [52, -158] };
+const CHEST = { ...P.stand, h: [2, -174], le: [-22, -116], re: [26, -118], lh: [-26, -82], rh: [6, -124] };
+const LATCH = { ...P.stand, h: [8, -168], n: [6, -147], re: [34, -128], rh: [66, -122], le: [28, -120], lh: [58, -108], lf: [-20, 0], rf: [16, 0] };
+const IPOSE = [HOLD, CROSS, K.power, P.sad];
+const life = (p, t, a = 1) => { const id = idle2(t, a), o = {}; for (const k in p) o[k] = [p[k][0] + id[k][0] - P.stand[k][0], p[k][1] + id[k][1] - P.stand[k][1]]; return o; };
+const shake1 = (t, at, d = .4, a = 12) => { const k = (t - at) / d; return k < 0 || k > 1 ? 0 : Math.sin(k * 40) * a * (1 - k); };
+const appr = u => u < .72 ? lerp(620, 235, eout(u / .72)) : lerp(235, 62, Math.pow((u - .72) / .28, 2));
+const HEARTOFF = 215, HY = GY5 - 262;
+
+// ---------- four in a line ----------
+function groupLine(t, o) { const R = o.R ?? 58; for (let i = 0; i < 4; i++) { const x = GX(i), up = o.up ? o.up(i) : 0, y = GY5 - up, p = o.pose(i), hx = x + p.h[0] * S * (o.face(i) < -.3 ? -1 : 1) * .5, hy = y - 172 * S - 46 - R * 1.1 + Math.sin(t * 1.7 + i) * 7;
+    man(i, x, y, S, p, t, { face: o.face(i), mood: o.mood(i), look: o.look ? o.look(i) : [0, 0], ch: false, air: up > 3, wind: o.wind || 0 });
+    if (o.hearts !== false) { heart(i, hx, hy, i === 3 && !(o.h && o.h(i).cageA === 0) ? R * .8 : R, t, { flame: .8, ...(o.h ? o.h(i) : {}) }); }
+    if (o.num) o.num(i, hx, hy - R - 74); if (o.each) o.each(i, x, y, hx, hy); } }
+const gHeart = (t, i) => ({ beat: i < 3 ? thump(t, .8, i * .23) * (i === 1 ? .5 : 1) : 0 });
+
+// ---------- S0 hook: the giant heart ----------
+function s0(t) { const bump = thump(t, .62, .02); const z = 1.02 + .1 * cl(t / 1.5) + bump * .25;
+  cam5(t, { z, x: 540, y: 960, roll: lerp(-.05, .03, cl(t / 1.5)), drift: 1.2 });
+  const bg = g.createRadialGradient(540, 980, 60, 540, 980, 1200); bg.addColorStop(0, '#5c0a12'); bg.addColorStop(.45, '#1c0510'); bg.addColorStop(1, '#030106'); g.fillStyle = bg; g.fillRect(-400, -400, 1900, 2800);
+  add(() => { g.translate(540, 980); g.rotate(t * .12); for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(255,90,70,${.05 + bump * .5 * (i % 2 ? .6 : 1)})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 1500, i / 18 * 6.283, i / 18 * 6.283 + .13); g.fill(); } });
+  for (const b of [.02, .64, 1.26]) { shock(540, 980, (t - b) / .6, '255,120,95', 900); }
+  const FL = t > .92 ? Math.floor((t - .92) / .14) : -1; // the heart flickers through the four materials
+  if (FL >= 0 && FL < 4) { heart([0, 1, 2, 3][FL], 540, FL === 3 ? 1010 : 980, [300, 300, 270, 188][FL], t, { beat: bump, flame: .55 }); }
+  else { const r = 300 * (1 + bump); glowAt(540, 980, r * 2.6, '255,59,47', .9); const k = r / SR; g.drawImage(SPR, 540 - SC * k, 980 - SC * k, 720 * k, 720 * k); glowAt(540, 1000, r * (1 + bump * 2), '255,170,130', .35 + bump * 2); }
+  // dagger: slow-motion approach, then it lunges
+  const u = t < 1.3 ? .62 * eout(cl(t / 1.35)) : lerp(.62, .98, Math.pow(cl((t - 1.3) / .22), 2)); const tx = lerp(905, 660, u), ty = lerp(520, 830, u) + Math.sin(t * 3) * 6;
+  dagger(tx, ty, 2.02 + Math.sin(t * 2.2) * .03, lerp(860, 720, u), { t, trail: .5 });
+  add(() => { for (let i = 0; i < 40; i++) { const a2 = rnd(i) * 6.28, r = 320 + ((t * (120 + rnd(i + 2) * 200) + rnd(i + 5) * 700) % 700); g.globalAlpha = .6 * (1 - (r - 320) / 700); g.fillStyle = i % 3 ? '#ff6a50' : '#ffd27a'; g.beginPath(); g.arc(540 + Math.cos(a2) * r, 980 + Math.sin(a2) * r, 2 + rnd(i + 7) * 4, 0, 7); g.fill(); } });
+  g.restore(); }
+
+// ---------- S1: four fast portraits ----------
+function s1(t) { let i = 0; NUMW.forEach((n, q) => { if (t >= n - .12) i = q; }); const at = NUMW[i], k = t - at, X = XS[i], z = 1.72 + .12 * cl(k / 1), sd = i % 2 ? -1 : 1;
+  const C = { z, x: X + 82 - sd * 26 * (1 - eout(cl(k / .8))), y: GY5 - 300 }; cam5(t, { ...C, roll: sd * .035 * (1 - cl(k / 1)), drift: 1.2 });
+  const hx = X + 165, hy = GY5 - 250; arena(t, C, 0, { sig: [[X, i, 1]], tint: [hx, hy, 700, HERO[i].rgb], tintA: .55 });
+  g.save(); g.globalAlpha = .13; g.font = '900 620px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = HERO[i].acc; g.fillText(i + 1, X + 80, GY5 - 330); g.restore();
+  const pose = i === 0 ? HOLD : i === 1 ? SMUG : i === 2 ? track([[0, K.crouch], [.18, PALMS], [1, PALMS]], k) : HOLD;
+  man(i, X - 30, GY5, S, life(pose, t), t, { face: 1, mood: ['smile', 'determined', 'happy', 'sad'][i], look: [1, i === 3 ? 1 : 0], ch: false });
+  const pop = backOut(cl((k + .05) / .28)), R = (i === 3 ? 76 : 92) * lerp(.3, 1, pop);
+  heart(i, hx + (i === 2 ? 10 : 0), hy + (i === 1 ? 260 * (1 - eout(cl((k + .05) / .16))) * -1 : 0), R, t, { beat: i < 3 ? thump(t, .5, at) * (i === 1 ? .3 : 1) : 0, flame: 1.15 });
+  shock(hx, hy, (k - .04) / .5, HERO[i].rgb, 300); if (i === 0) shards(hx, hy, at + .04, t, 16, '#c8f4ff'); if (i === 1) { sparks(hx, hy + 70, at + .1, t, 24, '#d8cbb4', 380); dustPuff(hx, GY5, (k - .1) / .6, 3); } if (i === 2) sparks(hx, hy, at, t, 40, '#ffb040', 520);
+  if (i === 3) sparks(hx, hy, at + .06, t, 22, '#e6dcff', 420);
+  fgPillar(C, X + sd * 330 - k * 60 * sd, .95); g.restore(); }
+
+// ---------- S2: pick one (the grid) ----------
+const CELL = [[290, 775], [790, 775], [290, 1145], [790, 1145]];
+function grid(t, t0, tk) { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#05050d'); bg.addColorStop(.6, '#0c0f24'); bg.addColorStop(1, '#04040a'); g.fillStyle = bg; g.fillRect(-300, -300, W + 600, H + 600);
+  g.save(); g.globalAlpha = .4; g.drawImage(HALLD, -90 - t * 6, 380, 1260, 1500); g.restore(); const k = t - t0;
+  CELL.forEach(([x, y], i) => { const e = backOut(cl((k - i * .07) / .32)); if (e <= 0) return; const sel = Math.floor((t - tk) / .3) % 4 === i && t > tk, from = [[-300, 400], [1400, 400], [-300, 1700], [1400, 1700]][i]; const px = lerp(from[0], x, e), py = lerp(from[1], y, e), rgb = HERO[i].rgb;
+    glowAt(px, py, 330, rgb, sel ? .75 : .4); g.save(); g.fillStyle = 'rgba(6,7,18,.55)'; g.strokeStyle = `rgba(${rgb},${sel ? 1 : .45})`; g.lineWidth = sel ? 9 : 4; g.shadowColor = `rgba(${rgb},1)`; g.shadowBlur = sel ? 40 : 14; rrect(px - 225, py - 172, 450, 344, 36); g.fill(); g.stroke(); g.restore();
+    heart(i, px + 42, py - 22 + (i === 3 ? 12 : 8), (i === 3 ? 66 : 92) * (sel ? 1.08 : 1), t, { beat: i < 3 ? thump(t, .6, t0 + i * .1) * (i === 1 ? .4 : 1) : 0, flame: .85 });
+    hud(String(i + 1), px - 160, py - 98, HERO[i].acc, 118, 1, sel ? 1.15 : 1); hud(HERO[i].name, px, py + 134, '#ffffff', 44); }); }
+function s2(t) { const k = t - ST[2]; cam5(t, { z: 1.0 + .012 * k, x: 540, y: 960, roll: -.03 * (1 - eout(cl(k / .5))), drift: .5 }); grid(t, ST[2] - .32, COMMW - .1); g.restore(); }
+
+// ---------- S3: the shadow and the dagger ----------
+function s3(t) { const k = t - ST[3];
+  if (t < DAGW - .1 || t >= COMESW - .12) { const A = t < DAGW, q = A ? k : t - COMESW; const rise = A ? eout(cl(k / .8)) : 1; const C = A ? { z: lerp(1.35, .98, sm(cl(k / 1.0))), x: 540, y: lerp(1130, 1030, sm(cl(k / 1))) } : { z: lerp(.9, 1.0, sm(cl(q / 1.4))), x: 540, y: lerp(1000, 1035, cl(q / 1.4)) }; if (A && k < .5) SHAKE = Math.max(SHAKE, 9);
+    cam5(t, { ...C, roll: A ? lerp(.04, 0, cl(k)) : -.02 + q * .02 }); arena(t, C, 0, { sig: [0, 1, 2, 3].map(i => [GX(i), i, .8, 100]) });
+    shadowGod(540, GY5 + 10, lerp(260, 830, rise), t, { eyes: cl((k - .25) / .2), armR: A ? [540 + lerp(150, 262, rise), GY5 - lerp(100, 490, rise)] : [800, GY5 - 620 + 130 * eout(cl(q / .3))], armL: [540 - lerp(150, 258, rise), GY5 - lerp(100, 490, rise)] });
+    groupLine(t, { pose: i => life(A ? mix(IPOSE[i], [COWER, K.power, K.windup, DROOP][i], sm(cl((k - .35) / .4))) : [COWER, CROSS, K.power, DROOP][i], t + i), face: i => A && k < .5 ? 0 : (i < 2 ? .8 : -.8), mood: i => ['shock', 'determined', 'angry', 'sad'][i], look: i => [0, -1.6], h: i => gHeart(t, i) });
+    if (!A) for (let i = 0; i < 4; i++) { const u = q - .12 - i * .13; if (u < 0) continue; const app = eout(cl(u / .35)), dive = Math.pow(cl((t - ST[4] + .5) / .3), 3); const hx = GX(i), hy = GY5 - 172 * S - 110; const x0 = 870, y0 = GY5 - 420; const tx = lerp(x0, hx + 78, app) - 40 * dive, ty = lerp(y0, hy - 52, app) + 26 * dive + Math.sin(t * 8 + i) * 3; dagger(i === 3 ? tx - 40 * app : tx, i === 3 ? ty - 14 * app : ty, lerp(3.4, i === 3 ? 1.95 : 2.55, app), i === 3 ? 190 : 235, { t, trail: .5 * (1 - app) + .15 }); }
+    fgPillar(C, 100, .9); fgPillar(C, 1010, .9); g.restore(); return; }
+  // macro: the dagger is forged, letter by letter
+  const q = t - DAGW + .1; cam5(t, { z: 1.0 + q * .07, x: 540, y: 960, roll: .05 - q * .06, drift: 1.4 }); const bg = g.createRadialGradient(540, 1000, 50, 540, 1000, 1100); bg.addColorStop(0, '#3a0a1c'); bg.addColorStop(.5, '#12051a'); bg.addColorStop(1, '#030106'); g.fillStyle = bg; g.fillRect(-300, -300, 1700, 2600);
+  shadowGod(540, 2100, 1650, t, { eyes: .9, a: .9 });
+  add(() => { for (let i = 0; i < 60; i++) { const u = 1 - ((t * (.5 + rnd(i)) + rnd(i + 3)) % 1), a2 = rnd(i + 9) * 6.28; g.globalAlpha = (1 - u) * .8 * cl(1.4 - q); g.fillStyle = '#ff5a4a'; g.beginPath(); g.arc(520 + Math.cos(a2) * u * 700, 1080 + Math.sin(a2) * u * 700, 3 + rnd(i) * 5, 0, 7); g.fill(); } });
+  const app = eout(cl(q / .4)); glowAt(540, 1080, 620, '255,40,40', .35 + .25 * cl((t - LIESW) / .1)); g.save(); g.translate(540, 1080); g.scale(1, lerp(.1, 1, app)); g.rotate(-.42 + q * .07); dagger(500 - 60 * (1 - app), 0, 0, 1060, { t, a: app, letters: Math.floor((t - LIESW + .34) / .1) }); const gl = (q * .75) % 1.2; add(() => { g.globalAlpha = .55; glowAt(500 - gl * 760, -20, 90, '255,235,230', .9); }); g.restore();
+  if (t > LIESW) shock(540, 1080, (t - LIESW) / .6, '255,70,60', 800); g.restore(); }
+
+// ---------- S4 + S5: glass ----------
+function sGlass(t) { const X = XS[0], hx0 = X + HEARTOFF, k4 = t - HIT, gk = cl((t - GOLDW + .25) / .95); const hit = t >= HIT;
+  let e = 0; if (hit) e = 1 - Math.exp(-2.6 * Math.max(0, k4 - .04)); if (t > ST[5]) e *= 1 - Math.pow(sm(gk), 1.4); const whole = !hit || gk >= 1; const lift = sm(cl((t - SHINEW + .1) / .7)); const hx = hx0 - 20 * lift, hy = HY - 34 * lift;
+  const punch = hit ? Math.exp(-k4 * 2.2) : 0, g5 = sm(cl((t - ST[5]) / 1.2)); const C = { z: hit ? lerp(1.28 + punch * .5, 1.36, g5) + (t > SHINEW ? -.1 * sm((t - SHINEW) / 1.5) : 0) : lerp(1.2, 1.42, sm(cl((t - ST[4] + .15) / 1))), x: X + (hit ? 118 : 185) + punch * 70, y: 1040 + punch * 20 };
+  cam5(t, { ...C, roll: hit ? .05 * punch : -.03, drift: 1.2 }); arena(t, C, 0, { sig: [[X, 0, 1]], tint: [hx, hy, 800 + 500 * lift, gk > .5 ? '255,200,110' : HERO[0].rgb], tintA: .45 + .25 * lift });
+  if (lift > 0) { rays(hx, hy, .7 * lift, t * 2, '#ffe2a0', 150); add(() => { g.translate(hx, hy); g.rotate(t * .25); for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(255,220,140,${.09 * lift})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 900, i / 14 * 6.283, i / 14 * 6.283 + .17); g.fill(); } }); }
+  let pose, mood = 'smile', look = [1.6, 0]; if (!hit) { pose = HOLD; mood = t > HIT - .45 ? 'shock' : 'smile'; } else if (t < ST[5]) { pose = track([[0, HOLD], [.12, RECOIL], [.6, RECOIL], [1.3, KNEEL]], k4); mood = k4 < .8 ? 'shock' : 'sad'; look = [1, 1]; } else { pose = track([[0, KNEEL], [.5, KNEEL], [1.15, HOLD], [1.7, HOLD], [2.2, PALMS]], t - ST[5]); mood = gk < .35 ? 'sad' : gk < 1 ? 'shock' : 'happy'; look = [1.6, -.5]; }
+  man(0, X, GY5, S, life(pose, t, .6), t, { face: 1, mood, look, ch: false, tear: hit && gk < .3 && k4 > .5 ? t * .7 : 0, wind: punch });
+  if (!hit) { heart(0, hx, hy, 105, t, { beat: thump(t, .6, ST[4]) }); const u = cl((t - ST[4] + .1) / (HIT - ST[4] + .1)); dagger(hx + appr(u), hy - 10 - appr(u) * .22, 2.92, 330, { t, trail: .9 }); }
+  else if (!whole) { glowAt(hx, hy, 420, HERO[0].rgb, .5 * punch + .3 * gk); glassBurst(hx, hy, 105, t, e, 1, t < ST[5] ? .22 * k4 : .5 * (1 - sm(gk))); if (gk > .55) { g.save(); g.globalAlpha = (gk - .55) / .45; goldSeams(hx, hy, 105, (gk - .55) / .45); g.restore(); }
+    if (k4 < .5) dagger(hx - 40 - k4 * 1500, hy + k4 * 160, 2.98, 330, { t, a: 1 - k4 / .4, trail: 1.2 }); add(() => { if (gk > 0) for (let i = 0; i < 36; i++) { const a2 = rnd(i) * 6.28 + t * 3, r = 300 * (1 - gk) * (.4 + rnd(i + 3)) + 20; g.globalAlpha = gk * .9; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(hx + Math.cos(a2) * r, hy + Math.sin(a2) * r, 3 + rnd(i) * 3, 0, 7); g.fill(); } }); }
+  else heart(0, hx, hy, 105 * (1 + .12 * lift), t, { gold: 1, beat: thump(t, .6, GOLDW + .7), glow: 1 + lift * .3 });
+  shock(hx, hy, k4 / .55, '220,248,255', 760); shock(hx, hy, (k4 - .1) / .7, '95,212,255', 520); shock(hx, hy, (t - GOLDW - .7) / .7, '255,215,130', 800); sparks(hx, hy, GOLDW + .7, t, 50, GOLD, 620); fgPillar(C, X - 210, .9); g.restore(); }
+
+// ---------- friend ----------
+function friend(t, x, pose, o = {}) { man(4, x, GY5, 1.72, pose, t, { face: -1, ...o }); }
+
+// ---------- S6: stone ----------
+function sStone(t) { const X = XS[1], hx = X + HEARTOFF, hy = HY, k = t - SNAPW, hit = k >= 0; const wall = backOut(cl((t - NOTHW + .15) / .35)), g2 = sm(cl((t - NOTHW + .3) / .7)); const wx = X + 205;
+  const bumpT = HUGW - .1; const C = { z: lerp(1.42 + (hit ? .3 * Math.exp(-k * 3) : 0), 1.2, g2), x: lerp(X + 190, X + 205, g2), y: 1040 }; cam5(t, { ...C, roll: hit ? -.04 * Math.exp(-k * 3) : .03 });
+  arena(t, C, 0, { sig: [[X, 1, 1]], tint: [hx, hy, 700, HERO[1].rgb], tintA: .35 }); const back = sm(cl((t - NOTHW) / .4));
+  man(1, X, GY5, S, life(t > HUGW + .1 ? mix(CROSS, DROOP, .35 * cl((t - HUGW) / .5)) : SMUG, t, .5), t, { face: t > HUGW + .05 && t < HUGW + 1.4 ? .9 : 1, mood: t < NOTHW ? (hit ? 'determined' : 'angry') : t > HUGW + .15 ? 'sad' : 'determined', look: [t > HUGW ? 1.6 : 1.2, 0], ch: back > .6 ? { crack: 1 } : false });
+  if (back < 1) { const x2 = lerp(hx, X + 12, back), y2 = lerp(hy, GY5 - 128 * S, back); heart(1, x2 + shake1(t, SNAPW, .35, 8), y2, lerp(108, 32, back), t, { crack: cl((k - .05) / .5) }); }
+  if (!hit) { const u = cl((t - ST[6] + .1) / (SNAPW - ST[6] + .1)); dagger(hx + 38 + appr(u), hy - 14 - appr(u) * .16, 2.98, 340, { t, trail: .9 }); }
+  else if (k < 1.5) { const f = Math.min(1, k * 3); dagger(hx + 130 + 210 * k, hy - 20 - 300 * k + 1100 * k * k, 2.98 + k * 9, 340, { part: 'tip', t }); dagger(hx + 120 + 420 * k, hy - 30 - 330 * k + 1000 * k * k, 2.98 - k * 7, 340, { part: 'hilt', t }); }
+  sparks(hx + 95, hy - 14, SNAPW, t, 60, '#ffe2b0', 760); shock(hx + 95, hy, k / .45, '255,235,200', 520); if (hit && k < 1) shards(hx + 90, hy - 10, SNAPW, t, 14, '#8c867c');
+  // stone slabs rise between him and the friend
+  if (t > HUGW - 1.15) { const q = t - (HUGW - 1.15), run = cl(q / 1.05); const fx = lerp(X + 830, wx + 165, sm(run)); let p = run < 1 ? mix(gait(q * 13, .55), { ...gait(q * 13, .55), le: HUGO.le, re: HUGO.re, lh: HUGO.lh, rh: HUGO.rh }, sm(run)) : track([[0, HUGO], [.12, RECOIL], [.5, REACH], [1.1, DROOP]], q - 1.05); friend(t, fx + (run >= 1 ? 26 * Math.exp(-(q - 1.05) * 4) : 0), p, { mood: run < 1 ? 'happy' : q < 1.4 ? 'shock' : 'sad', look: [-1.5, 0], tear: q > 1.9 ? t * .6 : 0 }); }
+  if (t > NOTHW - .15) { g.save(); for (let j = 0; j < 3; j++) { const h = (430 - Math.abs(j - 1) * 46) * backOut(cl((t - NOTHW + .15 - j * .06) / .35)), w = 46, x = wx - 66 + j * 44 + shake1(t, HUGW - .1, .3, 5); const q = g.createLinearGradient(x, 0, x + w, 0); q.addColorStop(0, '#8d877d'); q.addColorStop(.4, '#5c5750'); q.addColorStop(1, '#2c2a28'); g.fillStyle = q; g.strokeStyle = 'rgba(255,245,225,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, GY5 + 22); g.lineTo(x + 4, GY5 - h + 16); g.lineTo(x + 18, GY5 - h - 8 * (j % 2)); g.lineTo(x + w, GY5 - h + 24); g.lineTo(x + w, GY5 + 22); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.45)'; for (let r = 1; r < 6; r++) { g.beginPath(); g.moveTo(x + 2, GY5 - h * r / 6 + rnd(j * 7 + r) * 14); g.lineTo(x + w, GY5 - h * r / 6 + rnd(j * 9 + r) * 20); g.stroke(); } } g.restore(); dustPuff(wx, GY5 + 10, (t - NOTHW + .1) / .7, 5); }
+  shock(wx + 50, GY5 - 260, (t - HUGW + .1) / .4, '255,220,200', 180); fgPillar(C, X - 220, .9); g.restore(); }
+
+// ---------- S7: fire ----------
+function sFire(t) { const X = XS[2], hx = X + HEARTOFF + 10, hy = HY, m = sm(cl((t - MELT0) / (MELT1 - MELT0))), g2 = sm(cl((t - HELPIN) / .7)), fl = t > BURNW ? Math.exp(-(t - BURNW) * 1.7) : 0; const flick = 1 + .02 * Math.sin(t * 31);
+  const C = { z: lerp(lerp(1.22, 1.5, sm(cl((t - ST[7]) / 1.8))), 1.22, g2) + fl * .12, x: lerp(X + 240, X + 205, g2), y: 1040 }; cam5(t, { ...C, roll: lerp(-.03, .02, g2) });
+  arena(t, C, 0, { sig: [[X, 2, 1]], tint: [hx, hy, 900 + fl * 500, HERO[2].rgb], tintA: (.6 + fl * .4) * flick }); 
+  const sorry = cl((t - SORRYW) / .5); man(2, X, GY5, S, life(t < HELPIN ? track([[0, K.windup], [.35, PALMS], [2, PALMS]], t - ST[7]) : t < BURNW ? mix(PALMS, IPOSE[2], cl((t - HELPIN) / .5)) : track([[0, IPOSE[2]], [.2, RECOIL], [.8, REACH], [1.6, DROOP]], t - BURNW), t, .6), t, { face: 1, mood: t < HELPIN ? 'happy' : t < BURNW ? 'smile' : sorry < .4 ? 'shock' : 'sad', look: [1.6, 0], ch: false });
+  heart(2, hx, hy, 108 * (1 + fl * .3), t, { beat: thump(t, .55, ST[7]) + .04 * Math.sin(t * 23), flame: 1.1 + .35 * m * (1 - g2) + fl * 1.3, glow: 1 + fl * .3 });
+  if (t < MELT1 + .25) { const u = cl((t - ST[7] + .1) / (MELT1 - ST[7])); const ed = lerp(760, 185, eout(cl(u * 2.2))) - 25 * m, cutL = m * .98 * .66 * 380, dx = hx + ed - cutL * .99, dy = hy - 34 + cutL * .14; dagger(dx, dy, 3.0, 380, { t, melt: m * .98, trail: m > .01 ? 0 : .4, a: cl((MELT1 + .25 - t) / .2) }); const cx2 = dx + m * .66 * 380 * Math.cos(.14), cy2 = dy - m * .66 * 380 * .14;
+    add(() => { for (let i = 0; i < 26; i++) { const t0 = MELT0 + i * .065; const q = t - t0; if (q < 0 || t0 > MELT1) continue; const mm = sm(cl((t0 - MELT0) / (MELT1 - MELT0))); const x0 = hx + 175 + (rnd(i) - .3) * 60, y = hy - 20 + 900 * q * q; if (y > GY5 + 14) { const s2 = q - Math.sqrt((GY5 + 24 - hy) / 900); g.globalAlpha = cl(1 - s2 / 1.6); g.fillStyle = '#ff8a2a'; g.beginPath(); g.ellipse(x0, GY5 + 12 + (i % 3) * 8, 26 + 20 * eout(cl(s2 * 2)), 7, 0, 0, 7); g.fill(); continue; } g.globalAlpha = 1; g.fillStyle = i % 2 ? '#ffd27a' : '#ff8a2a'; g.beginPath(); g.ellipse(x0, y, 7, 12 + q * 26, 0, 0, 7); g.fill(); } }); }
+  if (t > HELPIN) { const arr = HELPIN + .85, u = cl((t - HELPIN) / .85), fx = lerp(X + 860, hx + 238, sm(u)); let p, md; if (u < 1) { p = gait((t - HELPIN) * 9, .1); md = 'smile'; } else if (t < BURNW) { p = mix(idle2(t), REACH, sm(cl((t - arr) / .5))); md = 'smile'; } else { p = track([[0, REACH], [.1, RECOIL], [1.5, RECOIL]], t - BURNW); p = tremble(p, t, 3 * Math.exp(-(t - BURNW))); md = t < BURNW + .7 ? 'shock' : 'sad'; }
+    const bx1 = fx + 40 * eout(cl((t - BURNW) / .3)); friend(t, bx1, p, { mood: md, look: [-1.4, 0] }); if (t > BURNW) { const h = p.rh, hhx = bx1 - h[0] * 1.72, hhy = GY5 + h[1] * 1.72; glowAt(hhx, hhy, 70, '255,90,30', .9 * cl(1.6 - (t - BURNW))); g.save(); for (let i = 0; i < 7; i++) { const q = ((t - BURNW) * .7 + i / 7) % 1; g.globalAlpha = .35 * (1 - q); g.fillStyle = '#cfc6d8'; g.beginPath(); g.arc(hhx + Math.sin(i * 3 + t * 2) * 12, hhy - 10 - q * 110, 7 + q * 16, 0, 7); g.fill(); } g.restore(); } }
+  if (t > BURNW) { sparks(hx + 100, hy, BURNW, t, 60, '#ffb040', 700); shock(hx + 60, hy, (t - BURNW) / .5, '255,150,60', 480); } add(() => { for (let i = 0; i < 30; i++) { const u = (t * (.18 + rnd(i) * .3) + rnd(i + 5)) % 1; g.globalAlpha = (1 - u) * .8; g.fillStyle = '#ffa040'; g.beginPath(); g.arc(C.x + (rnd(i + 2) - .5) * 1000 + Math.sin(t * 2 + i) * 30, GY5 + 60 - u * 1100, 2 + rnd(i) * 4, 0, 7); g.fill(); } }); fgPillar(C, X - 220, .9); g.restore(); }
+
+// ---------- S8: caged, daggers bounce ----------
+function sCage(t) { const X = XS[3], hx = X + HEARTOFF - 5, hy = HY - 6; let sh = 0; BNC.forEach(b => sh += shake1(t, b, .3, 9)); const inn = sm(cl((t - ST[8] + .1) / 1.2)); const last = Math.max(...BNC.filter(b => b <= t), -9), pc = Math.exp(-(t - last) * 5);
+  const C = { z: lerp(2.1, 1.34, inn) + pc * .1, x: lerp(hx - 20, X + 125, inn), y: lerp(hy + 10, 1040, inn) }; cam5(t, { ...C, roll: lerp(.06, -.01, inn) + pc * .015 }); arena(t, C, 0, { sig: [[X, 3, .8]], tint: [hx, hy, 600, HERO[3].rgb], tintA: .35 });
+  man(3, X, GY5, S, life(mix(HOLD, DROOP, .3), t, .5), t, { face: 1, mood: t > NEVW ? 'neutral' : 'calm', look: [1, .5], ch: false });
+  heart(3, hx + sh, hy, 82, t, {});
+  BNC.forEach((b, i) => { const s0 = [1, 1, 1, 1, 1][i], a0 = [2.95, 2.5, 3.5, 2.7, 3.2][i], ux = Math.cos(a0), uy = Math.sin(a0), q = t - b, px = hx - ux * 112, py = hy - uy * 100; if (q < -.5) return; if (q < 0) dagger(px + ux * 1900 * q, py + uy * 1900 * q, a0, 300, { t, trail: .8 }); else if (q < 1.1) dagger(px - ux * 900 * q + 60 * q, py - uy * 700 * q - 420 * q + 1300 * q * q, a0 + q * (i % 2 ? 13 : -14), 300, { t, a: cl(2 - q * 2) }); sparks(px, py, b, t, 34, '#e6dcff', 640); shock(px, py, q / .35, '225,210,255', 260); });
+  fgPillar(C, X - 220, .9); g.restore(); }
+
+// ---------- S9 + S10: listen… it never beats ----------
+function sSilent(t) { const X = XS[3], hx = X + HEARTOFF - 5, hy = HY - 6, k = t - ST[9]; const C = { z: lerp(1.5, 2.0, sm(cl(k / 2.4))), x: hx - 25, y: lerp(hy + 40, hy - 4, sm(cl(k / 2.4))) }; cam5(t, { ...C, roll: -.02 + k * .008, drift: .5 }); arena(t, C, 0, { tint: [hx, hy, 420, '120,110,170'], tintA: .4 });
+  man(3, X, GY5, S, life(mix(HOLD, DROOP, .3), t, .4), t, { face: 1, mood: 'sad', look: [1.4, .8], ch: false, blink: t > ST[10] + .6 && t < ST[10] + .75 }); heart(3, hx, hy, 82, t, {}); g.save(); g.strokeStyle = 'rgba(220,220,240,.22)'; g.lineWidth = 1.2; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(hx - 40, hy - 100); g.quadraticCurveTo(hx - 58 + i * 9, hy - 80 + i * 6, hx - 100, hy - 60 + i * 10); g.stroke(); } g.restore();
+  g.save(); for (let i = 0; i < 26; i++) { const u = (t * .05 + rnd(i)) % 1; g.globalAlpha = .4 * Math.sin(u * Math.PI); g.fillStyle = '#cfd2ea'; g.beginPath(); g.arc(hx + (rnd(i + 3) - .5) * 440, hy - 300 + u * 600, 1 + rnd(i + 7) * 1.6, 0, 7); g.fill(); } g.restore(); g.fillStyle = `rgba(2,2,8,${.28 * cl(k / .8)})`; g.fillRect(C.x - 600, C.y - 700, 1200, 1400); g.restore();
+  // pulse traces: three beat, one is flat
+  const a = cl((k - .25) / .35); if (a > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const pg = g.createLinearGradient(0, 1300, 0, 1480); pg.addColorStop(0, 'rgba(3,3,10,0)'); pg.addColorStop(1, 'rgba(3,3,10,.85)'); g.globalAlpha = a; g.fillStyle = pg; g.fillRect(0, 1300, W, 620); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const y = 1400 + i * 86, on = i < 3; const hot = i === 3 && t > NBW; hud(String(i + 1), 110, y, i === 3 ? (hot ? '#ff3b2f' : '#8d86a6') : HERO[i].acc, 62, a); g.globalAlpha = a; const x1 = 170 + 840 * cl((k - .3) / .5); for (const [lw, al] of [[12, .22], [4.5, 1]]) { g.strokeStyle = i === 3 ? (hot ? `rgba(255,59,47,${al})` : `rgba(150,145,180,${al})`) : `rgba(${HERO[i].rgb},${al})`; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); for (let x = 170; x <= x1; x += 5) { const u = (((x / 270 - t * 1.25 + i * .31) % 1) + 1) % 1; const v = on ? (-Math.exp(-Math.pow((u - .5) / .022, 2)) * 40 + Math.exp(-Math.pow((u - .56) / .024, 2)) * 22 - Math.exp(-Math.pow((u - .72) / .05, 2)) * 9) : 0; x === 170 ? g.moveTo(x, y + v) : g.lineTo(x, y + v); } g.stroke(); } } g.restore(); } }
+
+// ---------- S11: every heart pays a price ----------
+const PRICE = ['PAIN', 'ALONE', 'BURNS', 'SILENCE'];
+function sPrice(t) { const k = t - ST[11]; const C = { z: lerp(1.12, .98, eout(cl(k / 1.2))), x: 540, y: 1030 }; if (k < .4) SHAKE = Math.max(SHAKE, 5); cam5(t, { ...C, roll: .025 * (1 - cl(k / 1.5)) }); arena(t, C, 0, { sig: [0, 1, 2, 3].map(i => [GX(i), i, .8, 100]) }); shadowGod(540, GY5 + 10, 840, t, { armR: [800, GY5 - 490], armL: [282, GY5 - 490] });
+  groupLine(t, { pose: i => life([DROOP, CROSS, RECOIL, DROOP][i], t + i), face: i => [.6, -.8, -.6, .4][i], mood: i => 'sad', look: i => [[1, 1], [-1, .5], [-1, 1], [0, 1.4]][i], h: i => ({ ...gHeart(t, i), crack: 1, gold: 1 }), each: (i, x) => { const q = t - PRICEW - i * .2; if (q > 0) hud(PRICE[i], x, GY5 + 74, HERO[i].acc, 44, cl(q / .12), lerp(1.7, 1, eout(cl(q / .25)))); } }); g.restore(); }
+
+// ---------- S12 + S13: inside the cage ----------
+function sInside(t) { const k = t - ST[12], kO = t - OPENW, op = kO > 0 ? eout(cl((kO - .12) / .7)) : 0; const pull = sm(cl((k - .55) / .9)), LX = 838, LY = GY5 - 250; const push = Math.pow(cl((kO - .1) / 1.2), 2.2);
+  const C = { z: lerp(lerp(2.5, 1.06, pull), 1.9, push), x: lerp(lerp(LX, 575, pull), 985, push), y: lerp(lerp(LY, 1035, pull), LY - 10, push) }; cam5(t, { ...C, roll: lerp(.05, 0, pull), drift: .8 }); arena(t, C, 0); g.fillStyle = 'rgba(6,4,18,.45)'; g.fillRect(C.x - 1200, C.y - 1400, 2400, 2800);
+  const DX0 = 838, DX1 = 1130; if (op > 0) { glowAt((DX0 + DX1) / 2, LY - 60, 620 * op, '255,214,140', 1); g.save(); g.globalAlpha = op * .85; const q = g.createLinearGradient(DX0, 0, DX1, 0); q.addColorStop(0, '#ffe9b8'); q.addColorStop(1, '#ffb45a'); g.fillStyle = q; g.fillRect(DX0, GY5 - 720, DX1 - DX0, 740); g.restore(); }
+  const vbar = (x, w, a = 1, c0 = '#8f86b8') => { g.save(); g.globalAlpha *= a; const q = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); q.addColorStop(0, '#17122a'); q.addColorStop(.35, c0); q.addColorStop(1, '#1a1430'); g.fillStyle = q; g.fillRect(x - w / 2, GY5 - 1500, w, 1530); g.restore(); };
+  for (let x = -260; x < 1500; x += 97) if (x < DX0 - 10 || x > DX1 + 10) vbar(x, 20, .8, '#6e6594'); for (const yy of [GY5 - 760, GY5 - 730]) { g.fillStyle = '#2a2342'; g.fillRect(-400, yy, 2200, 12); g.fillStyle = 'rgba(190,175,240,.5)'; g.fillRect(-400, yy, 2200, 3); }
+  // cage floor disc
+  g.save(); g.fillStyle = '#120e20'; g.beginPath(); g.ellipse(540, GY5 + 60, 980, 175, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(180,160,240,.55)'; g.lineWidth = 5; g.stroke(); g.lineWidth = 2; g.beginPath(); g.ellipse(540, GY5 + 60, 760, 128, 0, 0, 7); g.stroke(); g.restore();
+  // light wedge across the floor
+  if (op > 0) add(() => { const q = g.createLinearGradient(DX0, GY5, 100, GY5 + 200); q.addColorStop(0, `rgba(255,214,140,${.75 * op})`); q.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(DX0, GY5 + 14); g.lineTo(DX1, GY5 + 14); g.lineTo(lerp(DX1, 420, op), GY5 + 420); g.lineTo(lerp(DX0, -500, op), GY5 + 300); g.fill(); });
+  // the sleeping heart
+  const hy = GY5 - 390 + Math.sin(t * 1.2) * 8, hv = 1; { const R = 190, kk = R / SR; glowAt(335, hy, 380, '140,125,190', .35); g.drawImage(SPD, 335 - SC * kk, hy - SC * kk, 720 * kk, 720 * kk); if (op > 0) { g.save(); g.globalAlpha = op * .65; g.drawImage(SPR, 335 - SC * kk, hy - SC * kk, 720 * kk, 720 * kk); g.restore(); glowAt(335, hy, 480, '255,80,60', op * .5); } }
+  // hero 4 walks to the lock
+  const x0 = 530, x1 = LX - 66 * S + 12, u = cl((k - 1.0) / 1.35), x = lerp(x0, x1, sm(u)); let p = u < 1 ? gait(u * Math.PI * 4, .02) : idle2(t); if (u < .02) p = life(DROOP, t); const lk = sm(cl((t - OPENW + .75) / .4)); p = mix(p, LATCH, lk); if (kO > .1) p = mix(LATCH, { ...HUGO, h: [12, -174] }, sm(cl((kO - .1) / .4)));
+  man(3, x, GY5, S, p, t, { face: 1, mood: kO > .15 ? 'happy' : k < 1.4 ? 'neutral' : 'determined', look: [1.6, 0], ch: false, wind: op });
+  // door with the lock on this side
+  { const w = (DX1 - DX0) * lerp(1, -.28, op), sk = op * 46; g.save(); g.lineWidth = 1; for (let i = 0; i < 4; i++) { const xx = DX1 - w * (1 - i / 3); const s2 = sk * (1 - i / 3); g.strokeStyle = '#17122a'; g.lineWidth = i % 3 ? 22 : 34; g.beginPath(); g.moveTo(xx, GY5 - 720 - s2); g.lineTo(xx, GY5 + 18 + s2); g.stroke(); g.strokeStyle = hexL('#a79dd2', '#ffe2a8', op); g.lineWidth = i % 3 ? 10 : 16; g.stroke(); } for (const yy of [GY5 - 720, GY5 - 330, GY5 + 8]) { const s2 = yy < GY5 - 500 ? -sk : yy > GY5 ? sk : 0; g.strokeStyle = '#17122a'; g.lineWidth = 32; g.beginPath(); g.moveTo(DX1, yy); g.lineTo(DX1 - w, yy + s2); g.stroke(); g.strokeStyle = hexL('#a79dd2', '#ffe2a8', op); g.lineWidth = 14; g.stroke(); } g.restore();
+    const lx = DX1 - w, fall = kO > .25 ? Math.pow(kO - .25, 2) * 1500 : 0; if (LY + fall < GY5 + 40) { glowAt(lx + 2, LY + fall, 150, '255,80,60', .55 + .3 * Math.sin(t * 6)); padlock(lx, LY + fall, 52, cl(kO / .12), cl(kO / .15)); } }
+  if (kO > 0) { sparks(LX, LY, OPENW, t, 40, GOLD, 520); shock(LX, LY, kO / .5, '255,215,140', 360); }
+  // near bars, out of focus
+  g.save(); g.globalAlpha = .7 * (1 - push); for (const xx of [C.x - 560 / C.z, C.x + 570 / C.z]) g.drawImage(PILB, xx - 120, C.y - 1100 / C.z, 240, 2200 / C.z); g.restore(); g.restore(); if (push > .5) { g.save(); g.globalAlpha = cl((push - .5) * 2); g.fillStyle = '#ffeecb'; g.fillRect(0, 0, W, H); g.restore(); } }
+
+// ---------- S14: one beat ----------
+function sBeat(t) { const k = t - BEATW, on = k >= 0; const lv = on ? eout(cl(k / .22)) : 0; const z = lerp(1.0, 1.14, cl((t - ST[14] + .15) / .55)) + (on ? .28 * Math.exp(-k * 5) : 0); cam5(t, { z, x: 540, y: 980, roll: on ? .03 * Math.exp(-k * 4) : 0, drift: .8 }); const bg = g.createRadialGradient(540, 1075, 40, 540, 1075, 1200); bg.addColorStop(0, hexL('#1c1a30', '#c42a20', lv)); bg.addColorStop(.5, hexL('#0b0a18', '#4a0a14', lv)); bg.addColorStop(1, '#030208'); g.fillStyle = bg; g.fillRect(-400, -300, 1900, 2600);
+  if (on) add(() => { g.translate(540, 1075); for (let i = 0; i < 20; i++) { g.fillStyle = `rgba(255,190,140,${.22 * Math.exp(-k * 1.4)})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 1700, i / 20 * 6.283 + t * .2, i / 20 * 6.283 + t * .2 + .14); g.fill(); } });
+  const R = 192; heart(3, 540, 1075, R, t, { live: lv, cageA: on ? 0 : 1, open: 1, beat: on ? .3 * Math.exp(-k * 6) + .14 * Math.exp(-Math.pow((k - .3) / .07, 2)) : 0 });
+  if (on) { g.save(); g.lineCap = 'round'; for (let i = 0; i < 22; i++) { const an = i / 22 * 6.283 + rnd(i) * .3, d = 300 + eout(cl(k / .6)) * 900 * (.6 + rnd(i + 4)); const x = 540 + Math.cos(an) * d, y = 1075 + Math.sin(an) * d, rr = an + k * 9 * (rnd(i + 2) - .5) + 1.5; g.globalAlpha = cl(1.3 - k * 1.6); g.strokeStyle = '#1a1430'; g.lineWidth = 24; g.beginPath(); g.moveTo(x - Math.cos(rr) * 80, y - Math.sin(rr) * 80); g.lineTo(x + Math.cos(rr) * 80, y + Math.sin(rr) * 80); g.stroke(); g.strokeStyle = '#d8c8ff'; g.lineWidth = 10; g.stroke(); } g.restore(); shock(540, 1075, k / .5, '255,220,200', 1000); shock(540, 1075, (k - .12) / .6, '255,80,60', 900); shock(540, 1075, (k - .3) / .5, '255,200,160', 700); }
+  g.restore(); }
+
+// ---------- S15: colour floods the hall ----------
+function sFlood(t) { const k = t - WAVE0, wx = GX(3), wy = GY5 - 420, r = 3000 * Math.pow(cl(k / 1.7), 1.7); const e = sm(cl(k / 1.1)), up = 95 * sm(cl((k - .35) / 1.2)); const C = { z: lerp(1.75, .96, e) + .03 * BT(t), x: lerp(wx - 110, 540, e), y: lerp(1010, 985, e) - 12 * sm(cl(k / 4)) }; if (k < .9) SHAKE = Math.max(SHAKE, 10 * (1 - k / .9)); cam5(t, { ...C, roll: lerp(-.05, 0, e) + Math.sin(t * .8) * .008 });
+  const sig = [0, 1, 2, 3].map(i => [GX(i), i, 1, 105 + 40 * BT(t)]); arena(t, C, 0, { sig }); if (r > 0) { g.save(); if (k < 1.7) { g.beginPath(); g.arc(wx, wy, r, 0, 7); g.clip(); } arena(t, C, 1, { sig }); g.restore(); }
+  const reach = i => cl((r - Math.abs(GX(i) - wx)) / 120); const bl = cl((k - .42) / 1.0); shadowGod(540, GY5 + 10, 840, t, { blow: bl * bl, dir: -1, armR: bl > 0 ? null : [800, GY5 - 490], armL: bl > 0 ? null : [282, GY5 - 490] });
+  add(() => { for (let i = 0; i < 4; i++) { const a = reach(i) * sm(cl((k - .5) / .6)) * (.5 + 1.8 * BT(t)); if (a <= 0) continue; const x = GX(i), y0 = GY5 - up - 440; const q = g.createLinearGradient(0, y0, 0, y0 - 1100); const rgb = i === 3 ? '255,59,47' : HERO[i].rgb; q.addColorStop(0, `rgba(${rgb},${.55 * a})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - 26, y0); g.lineTo(x + 26, y0); g.lineTo(540 + (x - 540) * .35 + 60, y0 - 1100); g.lineTo(540 + (x - 540) * .35 - 60, y0 - 1100); g.fill(); } });
+  for (let i = 0; i < 4; i++) glowAt(GX(i), GY5 - up - 200, 260, i === 3 ? '255,90,70' : HERO[i].rgb, reach(i) * (.3 + BT(t)));
+  groupLine(t, { up: i => up * reach(i) + (up > 40 ? Math.sin(t * 2 + i) * 8 : 0), pose: i => { const rc = reach(i); return rc < 1 ? mix(life(DROOP, t), PALMS, rc) : mix(PALMS, i % 2 ? K.levitate : K.victory, sm(cl((k - .8) / .5))); }, face: i => i < 2 ? .5 : -.5, mood: i => reach(i) > .5 ? 'happy' : 'sad', wind: .8, look: i => [0, -1], h: i => ({ beat: BT(t) * 1.3, gold: 1, crack: 1, soft: i === 1 ? reach(1) : 0, live: 1, cageA: 0, glow: 1.1 }) });
+  if (r > 0 && k < 1.7) add(() => { for (const [lw, a] of [[90, .18], [34, .4], [10, 1]]) { g.strokeStyle = `rgba(255,232,190,${a * (1 - k / 1.7)})`; g.lineWidth = lw; g.beginPath(); g.arc(wx, wy, r, 0, 7); g.stroke(); } });
+  petals(t, C, cl((k - .5) / .6)); for (let b = 1; b < 6; b++) { const q = t - BEATW - b * PER; if (q > 0 && q < .6 && k > .9) for (let i = 0; i < 4; i++) shock(GX(i), GY5 - up - 470, q / .6, i === 3 ? '255,90,70' : HERO[i].rgb, 190); } g.restore(); }
+function petals(t, C, a) { if (a <= 0) return; add(() => { for (let i = 0; i < 70; i++) { const z = .4 + rnd(i) * .8, x = C.x + ((rnd(i + 3) * 1500 + t * 40 * z + Math.sin(t + i) * 30) % 1500) - 750, y = GY5 + 200 - ((rnd(i + 7) * 1500 + t * 120 * z) % 1500); g.globalAlpha = a * .75 * z; g.fillStyle = ['#6fdcff', '#ffd27a', '#ff9a3c', '#ff5a4a'][i % 4]; g.beginPath(); g.ellipse(x, y, 6 * z, 3.4 * z + Math.abs(Math.sin(t * 3 + i)) * 4, i + t, 0, 7); g.fill(); } }); }
+
+// ---------- S16: a safe heart never beats ----------
+function sSafe(t) { const X = XS[3], k = t - ST[16], b = sm(cl((t - NBEATW + .7) / .6)), cx1 = X + 235; const C = { z: lerp(1.5, 1.62, b) + .03 * BT(t) * b, x: lerp(X + 150, X + 40, b), y: lerp(1085, 1010, b) }; cam5(t, { ...C, roll: lerp(.03, -.02, b) }); arena(t, C, 1, { sig: [[X, 3, 1]] });
+  man(3, X, GY5, S, life(mix(mix(idle2(t), REACH, .25 * (1 - b)), CHEST, b), t, .4), t, { face: lerp(.9, .15, b), mood: b > .5 ? 'happy' : 'calm', look: b > .5 ? [0, 0] : [1.8, 1.2], ch: false, wind: .4 });
+  // the empty cage, rusted, with a grey ghost of the old heart
+  const cy = GY5 - 100; g.save(); g.globalAlpha = 1; cage(cx1, cy, 72, false, { col: '#9a8c94', dark: '#2b1a28' }); g.save(); g.globalAlpha = .75 * (1 - b * .8); const kk = 58 / SR; g.drawImage(SPD, cx1 - SC * kk, cy - SC * kk, 720 * kk, 720 * kk); g.restore(); cage(cx1, cy, 72, true, { col: '#c4b2b4', dark: '#2b1a28', open: b > .02 ? 1 : .03 }); g.restore();
+  heart(3, X + 6, GY5 - 128 * S, lerp(30, 50, b), t, { live: 1, cageA: 0, beat: BT(t) * lerp(.8, 1.9, b), glow: 1.1 }); for (let q0 = 0; q0 < 8; q0++) { const q = t - BEATW - (q0 + 6) * PER; if (q > 0 && q < .7 && b > .4) shock(X + 6, GY5 - 270, q / .7, '255,90,70', 260); } petals(t, C, .8); g.restore(); }
+
+// ---------- S17: which one? ----------
+function sWhich(t) { const k = t - ST[17]; const C = { z: lerp(1.08, .97, eout(cl(k / .8))) + .015 * BT(t), x: 540, y: 1010 }; cam5(t, { ...C, roll: -.02 * (1 - cl(k / 1)), drift: .8 }); const selT = t - NUM2, sel = selT > 0 ? (selT < 1.4 ? Math.min(3, Math.floor(selT / .35)) : Math.floor(selT / .35) % 4) : -1; arena(t, C, 1, { sig: [0, 1, 2, 3].map(i => [GX(i), i, 1, sel === i ? 130 : 100]) });
+  groupLine(t, { pose: i => { const p = life([PALMS, CROSS, K.victory, CHEST][i], t + i); return sel === i ? mix(p, K.victory, .6) : p; }, face: i => [.3, .1, -.1, -.3][i], mood: i => ['smile', 'smile', 'happy', 'happy'][i], wind: .5, h: i => ({ beat: BT(t) * (sel === i ? 1.8 : 1.1), gold: 1, crack: 1, soft: i === 1 ? 1 : 0, live: 1, cageA: 0 }), num: (i, x, y) => hud(String(i + 1), x, y, i === 3 ? '#ff5a4a' : HERO[i].acc, 100, cl((k - i * .08) / .15), sel === i ? 1.35 : 1), each: (i, x) => hud(['GLASS', 'STONE', 'FIRE', 'CAGED'][i], x, GY5 + 74, '#fff', 42, cl((k - .2 - i * .08) / .15)) }); petals(t, C, .7); g.restore(); }
+
+const SC_ = [s0, s1, s2, s3, sGlass, sGlass, sStone, sFire, sCage, sSilent, sSilent, sPrice, sInside, sInside, sBeat, sFlood, sSafe, sWhich];
+function render(t) {
+  SHAKE = 0; let i = sceneIdx(t); if (t >= WAVE0 && t < ST[16] - .15) i = 15; else if (i === 15) i = 14; if (i === 1 && t < NUMW[0] - .12) i = 0;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  impact(t, .02, 20, .4); impact(t, .64, 16, .35); impact(t, 1.28, 26, .3); NUMW.forEach((n, q) => impact(t, n, [16, 34, 20, 24][q], .35)); impact(t, SHADW, 20, .8); impact(t, LIESW, 22, .5); impact(t, HIT, 48, .8); impact(t, GOLDW + .7, 14, .4); impact(t, SNAPW, 46, .6); impact(t, NOTHW - .1, 22, .5); impact(t, HUGW - .1, 14, .3); impact(t, BURNW, 30, .6); BNC.forEach(b => impact(t, b, 22, .28)); impact(t, OPENW, 14, .4); impact(t, BEATW, 60, .7); impact(t, BEATW + .3, 22, .3);
+  SC_[i](t);
+  // transitions
+  zoomBlur(t, ST[1] - .1, .22, .22); NUMW.slice(1).forEach((n, q) => whip(t, n - .12, .16, q % 2 ? -1 : 1)); zoomBlur(t, ST[2] - .12, .25, .15); whip(t, ST[3] - .14, .24, 1); zoomBlur(t, DAGW - .1, .22, .16); zoomBlur(t, COMESW - .12, .22, .14); zoomBlur(t, ST[4] - .14, .26, .24); zoomBlur(t, HIT, .3, .16); whip(t, ST[6] - .14, .26, 1); zoomBlur(t, SNAPW, .22, .12); whip(t, ST[7] - .14, .26, 1); zoomBlur(t, BURNW, .22, .1); whip(t, ST[8] - .14, .26, 1); zoomBlur(t, ST[11] - .14, .24, .12); zoomBlur(t, ST[12] - .14, .26, .2); zoomBlur(t, BEATW, .35, .2); zoomBlur(t, WAVE0, .25, .16); whip(t, ST[16] - .14, .26, -1); whip(t, ST[17] - .14, .26, 1);
+  { const pg = g.createLinearGradient(0, 1380, 0, H); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = pg; g.fillRect(0, 1380, W, H - 1380); }
+  // kinetic text
+  const A = q => HERO[q].acc;
+  slamL(['WHICH', 'HEART'], 1, t, -.12, { y: 1455, size: 150, dur: 1.6, out: .08 }); slamL(['IS', 'YOURS?'], 1, t, .3, { y: 1625, size: 160, dur: 1.18, out: .08, rc: '#fff' });
+  NUMW.forEach((n, q) => slamL([String(q + 1), HERO[q].name], 0, t, n - .06, { y: 1575, size: 190, dur: (q < 3 ? NUMW[q + 1] : ST[2]) - n - .16, out: .06, rc: A(q), accent: A(q) }));
+  slamL(['WHICH', 'HEART'], 1, t, ST[2] + .05, { y: 1425, size: 132, dur: ST[3] - ST[2] - .3, out: .1, accent: 'rgba(0,0,0,0)' }); slamL(['IS', 'YOURS?'], 9, t, ST[2] + .2, { y: 1575, size: 140, dur: ST[3] - ST[2] - .45, out: .1 });
+  slamL(['ONE', 'SHADOW.'], 1, t, SHADW, { y: 1610, size: 140, dur: DAGW - SHADW - .25, out: .08 }); slamL(['ONE', 'DAGGER.'], 1, t, DAGW + .05, { y: 1610, size: 140, dur: LIESW - DAGW - .25, out: .08 }); slamL(['LIES.'], 0, t, LIESW - .03, { y: 1600, size: 240, dur: COMESW - LIESW - .1, out: .06 }); slamL(['FOR', 'ALL', 'FOUR.'], 2, t, FOURW - .15, { y: 1610, size: 140, dur: ST[4] - FOURW, out: .05 });
+  slamL(['IT', 'SHATTERS.'], 1, t, HIT + .12, { y: 1610, size: 140, dur: FEELW - HIT - .3, out: .1, rc: A(0), accent: A(0) }); slamL(['FEELS', 'EVERYTHING.'], 1, t, FEELW - .05, { y: 1610, size: 130, dur: ST[5] - FEELW - .2, out: .1 });
+  slamL(['HEALED', 'WITH', 'GOLD.'], 2, t, GOLDW, { y: 1610, size: 130, dur: SHINEW - GOLDW + .1, out: .08, rc: GOLD, accent: GOLD }); slamL(['SHINES', 'BRIGHTER.'], 1, t, SHINEW + .28, { y: 1610, size: 130, dur: ST[6] - SHINEW - .6, out: .1, rc: GOLD, accent: GOLD });
+  slamL(['SNAPS', 'THE', 'BLADE.'], 0, t, SNAPW + .06, { y: 1610, size: 130, dur: NOTHW - SNAPW - .35, out: .1, rc: A(1), accent: A(1) }); slamL(['NOTHING', 'GETS', 'IN.'], 0, t, NOTHW - .03, { y: 1610, size: 130, dur: HUGW - NOTHW - .65, out: .1 }); slamL(['NOT', 'EVEN', 'A', 'HUG.'], 3, t, HUGW - .25, { y: 1610, size: 130, dur: ST[7] - HUGW - .05, out: .1 });
+  slamL(['MELTS', 'IT.'], 0, t, MELT0 + .75, { y: 1610, size: 170, dur: MELT1 - MELT0 - .75, out: .1, rc: A(2), accent: A(2) }); slamL(['BUT', 'SOMETIMES…'], 1, t, vt(7, 2.72), { y: 1610, size: 120, dur: .85, out: .1, rc: A(2), accent: A(2) }); slamL(['IT', 'BURNS.'], 1, t, BURNW - .03, { y: 1610, size: 170, dur: ST[8] - BURNW - .2, out: .1 });
+  slamL(['4', 'CAGED'], 0, t, vt(8, .35), { y: 1610, size: 170, dur: .95, out: .1, rc: A(3), accent: A(3) }); slamL(['CLANG!'], 0, t, BNC[0] + .02, { y: 1610, size: 170, dur: NEVW - BNC[0] - .2, out: .06, rc: A(3), accent: A(3) }); slamL(['NEVER', 'HURT.'], 1, t, NEVW, { y: 1610, size: 150, dur: ST[9] - NEVW - .15, out: .1 });
+  slamL(['EVERY', 'HEART', 'PAYS', 'A', 'PRICE.'], 4, t, PRICEW + .05, { y: 1610, size: 110, dur: ST[12] - PRICEW - .3, out: .1 });
+  slamL(['ON', 'THE', 'INSIDE.'], 2, t, INSW - .12, { y: 1610, size: 140, dur: ST[13] - INSW + .15, out: .1 }); slamL(['OPEN', 'IT.'], 0, t, OPENW - .02, { y: 1610, size: 170, dur: .85, out: .1, rc: GOLD, accent: GOLD });
+  slamL(['ONE', 'BEAT.'], 1, t, BEATW + .02, { y: 1610, size: 180, dur: 1.5, out: .15 }); slamL(['COLOR.'], 0, t, COLW + .25, { y: 1610, size: 200, dur: ST[16] - COLW - .55, out: .1 });
+  slamL(['NEVER', 'BREAKS.'], 0, t, BRKW - .05, { y: 1610, size: 140, dur: NBEATW - BRKW - .5, out: .1, rc: '#e8e2f5', accent: '#b9b0cc' }); slamL(['NEVER', 'BEATS.'], 1, t, NBEATW - .1, { y: 1610, size: 160, dur: ST[17] - NBEATW - .1, out: .1 });
+  if (t < END + .25) { slamL(['WHICH', 'HEART', 'IS', 'YOURS?'], 1, t, WHICHW, { y: 1600, size: 130, dur: NUM2 - WHICHW - .15, out: .08 }); slamL(['1', '2', '3', '4', '👇'], 9, t, NUM2 - .05, { y: 1590, size: 170, dur: END - NUM2 + .1, out: .2, cols: [A(0), A(1), A(2), '#ff5a4a', '#fff'] }); strip5('COMMENT YOUR NUMBER', t, NUM2 + .35, { y: 1750, size: 50, dur: END - NUM2 - .2 }); }
+  // impact frames + flashes
+  invertFrame(t, HIT, .07); invertFrame(t, SNAPW, .05); invertFrame(t, BEATW, .07); flash(t, 1.47, .22, .8, '255,235,225'); NUMW.forEach((n, q) => flash(t, n - .02, .2, .3, HERO[q].rgb)); flash(t, HIT + .07, .35, .6, '225,248,255'); flash(t, GOLDW + .7, .4, .5, '255,225,150'); flash(t, SNAPW + .05, .25, .4); flash(t, BURNW, .3, .4, '255,160,70'); BNC.forEach(b => flash(t, b, .12, .22, '225,210,255')); flash(t, OPENW + .98, .4, .9, '255,238,203'); flash(t, BEATW + .07, .4, .6, '255,190,170'); flash(t, WAVE0, .4, .6, '255,230,200');
+  const alive = i >= 15; bloomCheap(alive ? .2 : .28);
+  film(t, { vig: alive ? .42 : .6, grain: .05, leak: alive ? .2 : 0, leakCol: '255,150,110', warm: 0, bloom: 0 });
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .35) * .82; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  const f = cl((TOTAL - .05 - t) / .4); if (f < 1) { g.globalAlpha = 1 - f; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+window.KT = { NUMW, PICKW, COMMW, SHADW, DAGW, LIESW, COMESW, FOURW, HIT, FEELW, GOLDW, SHINEW, SNAPW, NOTHW, HUGW, MELT0, MELT1, HELPIN, BURNW, SORRYW, BNC, NEVW, LISW, NBW, PRICEW, LOCKW, INSW, OPENW, BEATW, WAVE0, COLW, BRKW, NBEATW, WHICHW, NUM2, END, PER };
+</script></body></html>

@@ -1,0 +1,318 @@
+[
+ [
+  "Which heart is yours?",
+  0.95,
+  0.12,
+  [
+   [
+    "",
+    "أيُّ قلبٍ قلبُك؟",
+    [
+     "heart"
+    ]
+   ]
+  ]
+ ],
+ [
+  "One: glass. Two: stone. Three: fire. Four: caged.",
+  0.86,
+  0.2,
+  [
+   [
+    "1 glass. 2 stone. 3 fire. 4 caged.",
+    "1 زجاج. 2 حجر. 3 نار. 4 في قفص.",
+    []
+   ]
+  ]
+ ],
+ [
+  "Pick one. Comment the number.",
+  0.97,
+  0.75,
+  [
+   [
+    "Pick one. Comment the number.",
+    "اخترْ واحدًا… واكتبْ رقمَه.",
+    [
+     "number."
+    ]
+   ]
+  ]
+ ],
+ [
+  "One shadow. One dagger, called lies. And it comes for all four.",
+  0.92,
+  0.35,
+  [
+   [
+    "One shadow. One dagger, called LIES.",
+    "ظلٌّ واحد. وخنجرٌ واحدٌ اسمُه الكذب.",
+    [
+     "LIES."
+    ],
+    0,
+    2.75
+   ],
+   [
+    "And it comes for all four.",
+    "وهو قادمٌ إلى الأربعةِ جميعًا.",
+    [
+     "four."
+    ],
+    2.9,
+    4.31
+   ]
+  ]
+ ],
+ [
+  "The glass heart shatters. It feels everything.",
+  0.9,
+  0.35,
+  [
+   [
+    "The glass heart shatters.",
+    "قلبُ الزجاجِ يتحطّم…",
+    [
+     "shatters."
+    ],
+    0,
+    1.4
+   ],
+   [
+    "It feels everything.",
+    "فهو يشعرُ بكلِّ شيء.",
+    [
+     "everything."
+    ],
+    1.6,
+    2.75
+   ]
+  ]
+ ],
+ [
+  "But it heals with gold, and shines brighter than before.",
+  0.92,
+  0.4,
+  [
+   [
+    "But it heals with gold…",
+    "لكنّه يلتئمُ بالذهب…",
+    [
+     "gold…"
+    ],
+    0,
+    1.25
+   ],
+   [
+    "and shines brighter than before.",
+    "ويلمعُ أكثرَ من قبل.",
+    [
+     "brighter"
+    ],
+    1.42,
+    3.2
+   ]
+  ]
+ ],
+ [
+  "The stone heart snaps the blade. Nothing gets in. Not even a hug.",
+  0.92,
+  0.45,
+  [
+   [
+    "The stone heart snaps the blade.",
+    "قلبُ الحجرِ يكسرُ النصل.",
+    [
+     "snaps"
+    ],
+    0,
+    2.0
+   ],
+   [
+    "Nothing gets in. Not even a hug.",
+    "لا شيءَ يدخلُه… ولا حتّى عناق.",
+    [
+     "hug."
+    ],
+    2.2,
+    4.44
+   ]
+  ]
+ ],
+ [
+  "The fire heart melts the dagger in the air. But sometimes, it burns the hand that helps.",
+  0.95,
+  0.4,
+  [
+   [
+    "The fire heart melts the dagger in the air.",
+    "قلبُ النارِ يُذيبُ الخنجرَ في الهواء.",
+    [
+     "melts"
+    ],
+    0,
+    2.2
+   ],
+   [
+    "But sometimes, it burns the hand that helps.",
+    "لكنّه أحيانًا يحرقُ اليدَ التي تساعدُه.",
+    [
+     "burns"
+    ],
+    2.7,
+    5.48
+   ]
+  ]
+ ],
+ [
+  "And the caged heart? The blade bounces off. Never hurt.",
+  0.92,
+  0.3,
+  [
+   [
+    "And the caged heart?",
+    "والقلبُ الذي في القفص؟",
+    [
+     "caged"
+    ],
+    0,
+    1.1
+   ],
+   [
+    "The blade bounces off. Never hurt.",
+    "يرتدُّ عنه النصل… لم يُجرَحْ قطّ.",
+    [
+     "Never"
+    ],
+    1.2,
+    3.46
+   ]
+  ]
+ ],
+ [
+  "But listen.",
+  0.85,
+  0.7,
+  [
+   [
+    "But listen…",
+    "لكنْ أنصِتْ…",
+    [
+     "listen…"
+    ]
+   ]
+  ]
+ ],
+ [
+  "It never beats.",
+  0.85,
+  0.55,
+  [
+   [
+    "It never beats.",
+    "إنّه لا ينبضُ أبدًا.",
+    [
+     "never"
+    ]
+   ]
+  ]
+ ],
+ [
+  "Every heart pays a price.",
+  0.9,
+  0.35,
+  [
+   [
+    "Every heart pays a price.",
+    "لكلِّ قلبٍ ثمنٌ يدفعُه.",
+    [
+     "price."
+    ]
+   ]
+  ]
+ ],
+ [
+  "But that lock was always on the inside.",
+  0.92,
+  0.15,
+  [
+   [
+    "But that lock was always on the inside.",
+    "لكنّ ذلك القفلَ كان دائمًا من الداخل.",
+    [
+     "inside."
+    ]
+   ]
+  ]
+ ],
+ [
+  "So the caged one opens the door.",
+  0.92,
+  0.45,
+  [
+   [
+    "So the caged one opens the door.",
+    "ففتحَ صاحبُ القفصِ الباب.",
+    [
+     "opens"
+    ]
+   ]
+  ]
+ ],
+ [
+  "One beat.",
+  0.85,
+  1.15,
+  [
+   [
+    "One beat.",
+    "نبضةٌ واحدة.",
+    [
+     "beat."
+    ]
+   ]
+  ]
+ ],
+ [
+  "And the whole world gets its color back.",
+  0.9,
+  1.0,
+  [
+   [
+    "And the whole world gets its color back.",
+    "فاستعادَ العالمُ كلُّه ألوانَه.",
+    [
+     "color"
+    ]
+   ]
+  ]
+ ],
+ [
+  "A safe heart never breaks. It never beats, either.",
+  0.88,
+  0.45,
+  [
+   [
+    "A safe heart never breaks. It never beats, either.",
+    "القلبُ الآمنُ لا ينكسرُ أبدًا… ولا ينبضُ أبدًا.",
+    [
+     "beats,"
+    ]
+   ]
+  ]
+ ],
+ [
+  "So which heart is yours? One, two, three, or four?",
+  0.93,
+  0,
+  [
+   [
+    "So which heart is yours? 1, 2, 3 or 4?",
+    "فأيُّ قلبٍ قلبُك؟ 1 أم 2 أم 3 أم 4؟",
+    [
+     "heart"
+    ]
+   ]
+  ]
+ ]
+]

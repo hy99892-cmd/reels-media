@@ -1,0 +1,3 @@
+# sheet.sh out.jpg cols rows w  files...
+o=$1;c=$2;r=$3;w=$4;shift 4;rm -rf /tmp/claude-0/sh48;mkdir -p /tmp/claude-0/sh48;i=0;for f in "$@";do cp $f $(printf /tmp/claude-0/sh48/%03d.jpg $i);i=$((i+1));done
+ffmpeg -v error -y -framerate 1 -i /tmp/claude-0/sh48/%03d.jpg -vf "scale=$w:-1,tile=${c}x${r}" -frames:v 1 $o
