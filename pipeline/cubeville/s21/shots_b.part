@@ -1,0 +1,162 @@
+// ================= s21 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); }); }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  GIANT.g.visible = false; PODIUM.visible = false; BASKET.visible = false; BIRDS.forEach(b => b.g.visible = false); LCRK.visible = false; LANTS.forEach(l => l.visible = false); BUNTM.forEach(m => m.visible = true); lightsOff(); FX2 = []; }
+function handsUp(ch, t, a = 2.6, sp = 8) { ch.armL.rotation.set(0, 0, -a + Math.sin(t * sp) * .18); ch.armR.rotation.set(0, 0, a - Math.sin(t * sp + 1) * .18); }
+function talkM(ch, size, t, sd = 0, lo = 0, hi = 1, sp = 11) { mouth(ch, size, lerp(lo, hi, yap(t, sd, sp))); }
+function listenPose(ch, t) { ch.armR.rotation.set(-.35, 0, 2.35); ch.headG.rotation.z = -.15 + Math.sin(t * 1.5) * .03; }
+function tagAt(txt, p, t, at, col = '#ffd23a', fs = 96, dur = 9) { pop(txt, p, t, at, col, fs, dur, 0, -40, -.06); }
+const FIREP = (p, t, a, sp = 2.5, pool = EMB, sz = 1.2) => emit(pool, p, V3(0, 3.2, 0), t, a, { spread: sp, size: sz, rate: 1.6, col: 'fire' });
+const SMOKE = (p, t, a, pool = PF[0], sz = 2.4) => emit(pool, p, V3(0, 7, 0), t, a, { spread: 1.2, size: sz, rate: .55, col: 'smoke', smoke: true, cone: true });
+function giantGlow(gx, gz, heat, y = 7) { pl(0, gx, y, gz - 4, 0xff7a2a, 40 * heat, 34); pl(1, gx, 1.5, gz - 6, 0xff5a1a, 18 * heat, 22); }
+const GZ = 31; // where the giant stands in the plaza
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: everybody yapping with huge mouths from the very first frame
+    folk(t, 'chat'); only(BAKER, N1, CUST); const tb = W0('BIGGER') - .1, gk = backOut(cl((k - tb) / .35));
+    act(BAKER, -1.9, 8.2, .45, 'talk', t, 0, 'happy'); talkM(BAKER, lerp(1.7, 3.0, gk), t, 1, .25, .8);
+    act(N1, 1.9, 8.0, -.45, 'talk', t + .5, 0, 'happy'); talkM(N1, 2.1, t, 3, .3, .9, 12);
+    act(CUST, .1, 10.6, 0, 'talk', t + 1, 0, 'happy'); talkM(CUST, 1.3, t, 5, .2, .9, 13);
+    cm(k / Di, [.2, 3.6, 23.0], [.1, 3.2, 19.5], [0, 2.6, 8.5], [0, 2.4, 8.5], 46, 44);
+    FX2.push(tt => { bubble('BLAH BLAH!', headPos(BAKER, .9), tt, 0, 1.5, -140, -330, 52); bubble('YAP YAP YAP!', headPos(N1, .9), tt, .6, 1.6, 150, -260, 50); pop('POP!', headPos(BAKER, -.2, 1.5), tt, T0 + tb, '#ffd23a', 120, .8, -80, 40); }); }
+  else if (i === 1) { // the scale 1..10 (interactive)
+    folk(t, 'chat'); only(CUST, N1, BAKER, MAYOR); const xs = [-4.6, -1.6, 1.5, 4.8];
+    [[CUST, 1.4, '2'], [N1, 2.4, '5'], [BAKER, 3.0, '7'], [MAYOR, 3.9, '10']].forEach(([ch, s, n], j) => { act(ch, xs[j], 10, 0, 'talk', t + j, 0, 'happy'); talkM(ch, s, t, j * 2, .2, ch === MAYOR ? .62 : .8); FX2.push(tt => tagAt(n, headPos(ch, 1.6), tt, T0 + .25 + j * .45, j === 3 ? '#ff4a4a' : '#ffd23a', 110)); });
+    cm(k / Di, [.2, 5.0, 37.0], [.2, 4.6, 34.0], [.2, 3.4, 10], [.2, 3.2, 10], 40);
+    FX2.push(tt => tagCard(tt, T0 + VO[1] * .55, 'HOW BIG WOULD YOURS BE?', 'COMMENT 1 – 10', 300, 'rgba(232,48,62,.96)', T0 + Di - .2)); }
+  else if (i === 2) { // everybody loves to talk: aerial over the plaza
+    folk(t, 'chat'); cm(k / Di, [0, 21, 34], [0, 16, 28], [0, 0, 10], [0, 0, 11], 58, 56);
+    const bb = [['BLAH!', 5], ['YAP!', 14], ['LA LA LA!', 22], ['BLA BLA!', 31], ['YADDA!', 40], ['NO WAY!', 9], ['BLAH!', 27]];
+    FX2.push(tt => bb.forEach(([s, j], q) => { const p = FP[j]; bubble(s, V3(p.x, 3.2, p.z), tt, T0 + q * .28, 1.4, 0, -90, 40); })); }
+  else if (i === 3) { // the baker's mouth blocks his own shop door
+    folk(t, 'chat', { hide: (q, x, z) => x > 5 && z > 0 && z < 13 }); only(BAKER, CUST); const tb1 = W0('BLOCKS') - .2, tb2 = tb1 + 1.5;
+    act(BAKER, 12.75, 6, -Math.PI / 2, 'talk', t, 0, 'happy'); talkM(BAKER, 3.0, t, 1, .45, .82, 10);
+    let cx = 7.8, cz = 9.2, mood = 'neutral', a = 'walk'; const goal1 = [10.6, 7.6], goal2 = [10.6, 4.4];
+    if (k < tb1) { const u = cl(k / tb1); cx = lerp(7.8, goal1[0], u); cz = lerp(9.2, goal1[1], u); }
+    else if (k < tb1 + .5) { const u = (k - tb1) / .5; cx = goal1[0] - Math.sin(u * Math.PI) * .5; cz = goal1[1] + Math.sin(u * Math.PI) * .25; a = 'idle'; mood = 'scared'; shake = .08 * (1 - u); }
+    else if (k < tb2) { const u = cl((k - tb1 - .5) / (tb2 - tb1 - .5)); cx = goal1[0] - .3; cz = lerp(goal1[1], goal2[1], u); }
+    else if (k < tb2 + .5) { const u = (k - tb2) / .5; cx = goal2[0] - Math.sin(u * Math.PI) * .5; cz = goal2[1]; a = 'idle'; mood = 'scared'; shake = .08 * (1 - u); }
+    else { cx = goal2[0] - .4; cz = goal2[1] + .2; a = 'shrug'; mood = 'angry'; }
+    act(CUST, cx, cz, face(cx, cz, 13.4, 6), a, t, 0, mood); talkM(CUST, 1.2, t, 4, 0, a === 'shrug' ? .8 : .15); BASKET.visible = true; CUST.armL.add(BASKET); BASKET.position.set(0, -1.25, .25);
+    cm(k / Di, [2.6, 4.4, 13.5], [3.6, 4.0, 12.2], [12.0, 2.6, 6.0], [12.0, 2.4, 6.0], 48, 46);
+    FX2.push(tt => { bubble('…AND THEN THE DOUGH SAID…', headPos(BAKER, 1.1), tt, T0 + .2, 2.4, 60, -330, 44); pop('BONK!', headPos(CUST, .4), tt, T0 + tb1, '#ffffff', 96, .7, 40, -80); pop('BONK!', headPos(CUST, .4), tt, T0 + tb2, '#ffd23a', 96, .7, 40, -80); }); }
+  else if (i === 4) { // the mayor: birds nest in his mouth
+    folk(t, 'chat', { hide: (q, x, z) => x > 0 && z > -4 && z < 11 }); only(MAYOR); PODIUM.visible = true; PODIUM.position.set(5.5, 0, -6); PODIUM.rotation.y = 0;
+    act(MAYOR, 5.5, -6.5, 0, 'talk', t, 1.75, 'happy'); MAYOR.armL.rotation.set(-.3, 0, -1.9); talkM(MAYOR, 4.0, t, 2, .55, .78, 8);
+    MAYOR.g.updateMatrixWorld(true); const mp = MAYOR.mouth.localToWorld(V3(0, 0, 0)); const tbd = W0('BIRDS') - .3;
+    BIRDS.forEach((b, j) => { b.g.visible = true; b.flap(t + j); if (j === 0) { const u = cl((k - tbd) / 1.8); const p = mp.clone().add(V3(-u * 7, u * 4.5 + Math.sin(u * 3) * .5, u * 5)); b.g.position.copy(p); b.g.rotation.set(0, Math.atan2(-5, -7) + Math.PI / 2 + Math.PI, 0); if (u <= 0) b.g.visible = false; }
+      else { const a = t * 1.6 + j * 3.1; b.g.position.set(5.5 + Math.cos(a) * 3.4, 7.6 + Math.sin(t * 2 + j) * .5, -6.5 + Math.sin(a) * 3.4); b.g.rotation.set(0, -a, 0); } });
+    cm(k / Di, [6.6, 2.6, 9.5], [6.2, 2.2, 7.5], [5.5, 4.8, -6.3], [5.5, 5.1, -6.3], 48, 46);
+    FX2.push(tt => { pop('TWEET!', mp.clone().add(V3(0, .5, 1)), tt, T0 + tbd + .1, '#7ad8ff', 80, .9, -160, -120); bubble('MY FELLOW CITIZENS…', headPos(MAYOR, 1.3), tt, T0 + .1, 1.6, 120, -300, 44); }); }
+  else if (i === 5) { // neighbours: mouths stuck together
+    folk(t, 'chat', { hide: (q, x, z) => Math.abs(z - 16) < 3 && x > -5 && x < 3 }); only(N1, N2); const tsk = W0('STUCK') - .15, st = k > tsk;
+    const pull = st ? Math.sin((k - tsk) * 9) * .08 : 0;
+    act(N1, -2.0 - pull, 16, Math.PI / 2, st ? 'flail' : 'talk', t, 0, st ? 'scared' : 'angry'); act(N2, -.12 + pull, 16, -Math.PI / 2, st ? 'flail' : 'talk', t + .4, 0, st ? 'scared' : 'angry');
+    if (st) { N1.torsoG.rotation.x = -.12; N2.torsoG.rotation.x = -.12; }
+    talkM(N1, 2.5, t, 1, st ? .65 : .3, st ? .7 : .95, 12); talkM(N2, 2.5, t, 2.5, st ? .65 : .3, st ? .7 : .95, 12);
+    cm(k / Di, [3.2, 4.6, 25.5], [2.0, 4.0, 23.5], [-1.06, 2.2, 16], [-1.06, 2.2, 16], 40, 38);
+    FX2.push(tt => { bubble('YOU ARE WRONG!', headPos(N1, 1), tt, T0 + .1, 1.3, -150, -280, 46); bubble('NO, YOU ARE!', headPos(N2, 1), tt, T0 + 1.1, 1.3, 150, -280, 46); bubble('NO, YOU!', headPos(N1, 1), tt, T0 + 2.1, 1.0, -150, -300, 46); stamp('STUCK!', tt, T0 + tsk, 560, '#ff4a4a', -.06, 1.8, 110); }); }
+  else if (i === 6) { // so many mouths, not a single ear
+    folk(t, 'chat', { hide: (q, x, z) => Math.abs(x) < 4 }); only(BAKER, N1, N2, CUST, MAYOR); const row = [[BAKER, 2, 3.0], [N1, 5.6, 2.3], [CUST, 8.8, 1.4], [N2, 11.8, 2.3], [MAYOR, 15.6, 3.6]];
+    row.forEach(([ch, z, s], j) => { act(ch, 0, z, Math.PI / 2, 'talk', t + j, 0, 'happy'); talkM(ch, s, t, j * 1.7, .25, ch === MAYOR ? .6 : .8); });
+    cm(k / Di, [5.5, 4.0, 24.5], [4.2, 3.6, 22.5], [-.6, 2.7, 7], [-.6, 2.7, 8.5], 42, 40); const te = W0('EAR.') - .1;
+    FX2.push(tt => { row.forEach(([ch], j) => { const at = T0 + te - .9 + j * .14; const kk = tt - at; if (kk < 0) return; const [x, y, z] = scr(headPos(ch, .45, 0).add(V3(-.66 * ch.g.scale.x, 0, 0))); if (z > 1) return; g.save(); g.globalAlpha = cl(kk / .2); g.strokeStyle = '#ff3a4a'; g.lineWidth = 9; g.setLineDash([16, 12]); g.beginPath(); g.arc(x, y, 46 * backOut(cl(kk / .3)), 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#ff3a4a'; g.font = '900 64px Mont'; g.textAlign = 'center'; g.fillText('?', x, y + 22); g.restore(); });
+      bigNum('EARS: 0', tt, T0 + te, 620, '#ff4a4a', 140, 1.6); }); }
+  else if (i === 7) { // me: tiny mouth
+    folk(t, 'chat', { hide: (q, x, z) => Math.abs(x) < 5 && z > 7 && z < 17 }); only(ME); const tt0 = W0('THIS') - .25, close = k > tt0;
+    act(ME, 0, 12, 0, close ? 'idle' : 'shrug', t, 0, close ? 'neutral' : 'happy'); mouth(ME, .2, close ? .45 : .15);
+    if (!close) cm(k / tt0, [1.2, 2.6, 18.5], [.6, 2.5, 17.0], [0, 2.1, 12], [0, 2.1, 12], 40);
+    else { cm((k - tt0) / (Di - tt0), [0, 2.24, 14.1], [0, 2.22, 13.85], [0, 2.18, 12], [0, 2.18, 12], 28, 26);
+      FX2.push(tt => { const [x, y, z] = scr(headPos(ME, .44 - .1, HEAD_R + .05)); const kk = tt - T0 - tt0 - .3; if (kk < 0 || z > 1) return; g.save(); g.strokeStyle = '#ffd23a'; g.lineWidth = 8; g.beginPath(); g.arc(x, y, 70 * backOut(cl(kk / .3)), 0, 7); g.stroke(); g.beginPath(); g.moveTo(x + 66, y - 30); g.lineTo(x + 230, y - 150); g.stroke(); g.restore(); glowText('0.5 cm', x + 280, y - 190, 76, '#ffd23a'); }); } }
+  else if (i === 8) { // everyone laughed: BUTTON
+    folk(t, 'ring', { c: V3(0, 0, 12), r: 5.2, rows: 3, act: 'laugh', ms: () => 1.25 }); only(ME, BAKER, N1); const tbn = W0('BUTTON.') - .1;
+    act(ME, 0, 12, 0, 'idle', t, 0, k > tbn ? 'sad' : 'nervous'); ME.headG.rotation.x = .3; mouth(ME, .2, .05);
+    act(BAKER, -3.2, 15.4, face(-3.2, 15.4, 0, 12), 'idle', t, 0, 'grin'); laugh(BAKER, t, .8); mouth(BAKER, 3.0, .75 + .25 * Math.abs(Math.sin(t * 13)));
+    act(N1, 3.2, 15.2, face(3.2, 15.2, 0, 12), 'idle', t, 0, 'grin'); laugh(N1, t + .3, .8); mouth(N1, 2.5, .75 + .25 * Math.abs(Math.sin(t * 13 + 1)));
+    cm(k / Di, [0, 7.8, 23.5], [0, 5.2, 20.0], [0, 1.6, 12], [0, 2.0, 12], 44, 42);
+    FX2.push(tt => { pop('HA HA HA!', headPos(BAKER, 1), tt, T0 + .1, '#ffffff', 70, 1.6, -60, -200); pop('HAHA!', headPos(N1, 1), tt, T0 + .5, '#ffffff', 70, 1.4, 60, -220); stamp('“BUTTON”', tt, T0 + tbn, 600, '#ffd23a', -.05, 2.0, 100); }); }
+  else if (i === 9) { // the ground shakes
+    folk(t, 'chat', { act: k > .9 ? 'scared' : 'talk' }); only(ME); act(ME, 1.6, 10.5, 0, 'idle', t, 0, 'scared'); mouth(ME, .2, .6); shake = .14 + .1 * Math.max(0, Math.sin(k * 6)) ** 6;
+    cm(k / Di, [-.6, 2.6, 4.5], [-.4, 2.4, 6.5], [0, 4.6, 40], [0, 5.0, 40], 46); dustAt(V3(0, 0, 18), (k % 1.2) / 1.2, 10, 6);
+    FLARES.length && flareAt(0, V3(0, 7, 44), 18 * cl(k / 2), .8, 0xff7a2a); SMOKE(V3(0, 6, 46), t, cl(k / 1.5), PF[0], 4); warm = .3 * cl(k / 2);
+    FX2.push(tt => { pop('RUMBLE…', V3(0, 6, 40), tt, T0 + .3, '#ffb04a', 90, 2.2, 0, -120); }); }
+  else if (i === 10) { // the lava giant stomps in
+    folk(t, 'chat', { act: 'scared' }); const u = cl(k / Di), gz = lerp(43, 33, u), ph = (43 - gz) / 2.4 * Math.PI; giant(0, gz, Math.PI, t, { walk: ph + .01, heat: .8 }); giantGlow(0, gz, .8);
+    shake = .35 * Math.max(0, Math.cos(ph)) ** 10 + .04; const fl = giantPt(Math.cos(ph) > 0 ? GIANT.legL : GIANT.legR, V3(0, -4.6, .4)); dustAt(V3(fl.x, 0, fl.z), (ph / Math.PI) % 1, 10, 2.4);
+    SMOKE(giantPt(GIANT.head, V3(0, 3, 0)), t, .8, PF[0], 3); FIREP(giantPt(GIANT.torso, V3(0, 5, 0)), t, .8, 3, EMB, 1.1);
+    cm(k / Di, [5.5, 1.1, 13.5], [4.2, 1.4, 16.5], [0, 8.5, 36], [0, 8.8, 34], 50, 50); warm = .35; }
+  else if (i === 11 || i === 12) { // everyone shouts — the louder, the hotter
+    const heat = i === 11 ? .8 + .2 * cl(k / Di) : lerp(1.0, 1.4, cl(k / 2)), grow = i === 12 ? 1 + .16 * sm4(cl(k / 2.2)) : 1, roar = i === 12 ? cl((k - W0('HOTTER') + .2) / .3) * cl((W0('HOTTER') + 1.4 - k) / .3) : 0;
+    folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'shout', ms: () => 1.3 + (i === 12 ? .3 * cl(k / 2) : 0) });
+    giant(0, GZ, Math.PI, t, { heat, grow, roar, lean: .12, nod: .12 }); giantGlow(0, GZ, heat); SMOKE(giantPt(GIANT.head, V3(0, 3, 0)), t, heat, PF[0], 3.2); FIREP(giantPt(GIANT.torso, V3(0, 5.5, 0)), t, heat, 3, EMB, 1.2); FIREP(giantPt(GIANT.head, V3(0, 3, 0)), t, heat * .8, 1.5, EMB2, 1.0); warm = .3 + .3 * heat;
+    only(BAKER, N1); act(BAKER, -2.6, 22.2, 0, 'idle', t, 0, 'angry'); handsUp(BAKER, t, 2.5, 9); mouth(BAKER, 3.0, .9 + .1 * Math.sin(t * 11)); act(N1, 2.8, 22.0, 0, 'idle', t + .3, 0, 'angry'); handsUp(N1, t + .3, 2.5, 9); mouth(N1, 2.5, .9 + .1 * Math.sin(t * 12));
+    if (i === 11 && k < 1.6) cm(k / 1.6, [0, 9.5, 28.6], [0, 9.0, 28.0], [0, 2.4, 18], [0, 2.6, 18], 50, 48);
+    else if (i === 11) cm((k - 1.6) / (Di - 1.6), [10.5, 4.2, 13.5], [9.8, 4.6, 15.0], [-1, 6.0, 27], [-1, 6.4, 27], 50);
+    else { cm(k / Di, [4.5, 3.4, 11.5], [3.2, 3.8, 13.5], [0, 9.5, GZ], [0, 10.5, GZ], 50, 52); shake = .06 + roar * .25; }
+    if (i === 11) FX2.push(tt => { const bb = [['GO AWAY!', 4], ['SHOO!', 12], ['BOO!', 20], ['LEAVE!', 28], ['UGLY!', 36], ['GET OUT!', 9]]; bb.forEach(([s, j], q) => { const [x, z] = folkPos(j, tt, 'ring', FOLKA[2]); bubble(s, V3(x, 3, z), tt, T0 + .1 + q * .3, 1.5, 0, -120, 44); }); bubble('GO AWAY!!', headPos(BAKER, 1), tt, T0 + .3, 2.5, -80, -260, 50); });
+    else FX2.push(tt => { pop('ROAAAR!', giantPt(GIANT.head, V3(0, 1, 2)), tt, T0 + W0('HOTTER') - .2, '#ff7a2a', 120, 1.4, 0, -60); }); }
+  else if (i === 13) { // flags burn, ground cracks, nobody can hear
+    const heat = 1.4; giant(0, GZ, Math.PI, t, { heat, grow: 1.16, roar: .4 + .3 * Math.sin(t * 3), lean: .12, nod: .1 }); giantGlow(0, GZ, heat); warm = .6; SMOKE(giantPt(GIANT.head, V3(0, 3, 0)), t, 1, PF[0], 3.2); vig = .3;
+    const tc = W0('GROUND') - .2, tn = W0('NOBODY') - .3; LCRK.visible = true; LCRK.position.set(0, .05, GZ - 6); const ck = cl((k - tc) / .8); LCRK.scale.setScalar(.2 + ck * .9); LCRK.material.opacity = ck;
+    if (k < tc) { folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'shout', ms: () => 1.6 }); const fk = cl((k - .3) / .6);
+      FIREP(V3(-7, 8.6, 14), t, fk, 3.2, EMB, 1.5); FIREP(V3(6, 8.6, 14), t, fk, 3.2, EMB2, 1.5); emit(GLD, V3(0, 8.2, 14), V3(0, 3, 0), t, fk, { spread: 2.5, size: 1.4, rate: 1.6, col: 'fire' }); SMOKE(V3(0, 10, 14), t, fk, PF[1], 3); pl(2, 0, 9, 13, 0xff8a3a, 30 * fk, 24);
+      cm(k / tc, [-5, 5.2, 2.5], [-4, 5.6, 4.0], [0, 9.2, 14], [0, 9.0, 14], 48); FX2.push(tt => pop('FWOOSH!', V3(0, 10, 14), tt, T0 + .35, '#ff7a2a', 110, 1.1, 0, -150)); }
+    else if (k < tn) { folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'shout', ms: () => 1.6 }); cm((k - tc) / (tn - tc), [0, 17, 11], [0, 15.5, 13], [0, 0, 27], [0, 0, 27.5], 50); shake = .12 * (1 - ck) + .04;
+      FX2.push(tt => pop('CRACK!', V3(0, 1, 25), tt, T0 + tc + .1, '#ffd23a', 120, 1.0, 0, -60)); }
+    else { folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'shout', ms: () => 1.6, hide: (q, x, z) => z > 18 && Math.abs(x) < 6 }); only(BAKER, N1, N2, CUST);
+      [[BAKER, -2.9, 20.2, 3.0], [N1, -.9, 19.4, 2.5], [N2, 1.2, 19.6, 2.5], [CUST, 3.0, 20.4, 1.6]].forEach(([ch, x, z, s], j) => { act(ch, x, z, 0, 'idle', t + j, 0, j % 2 ? 'angry' : 'shout'); handsUp(ch, t + j, 2.4, 10); mouth(ch, s, .85 + .15 * Math.sin(t * 12 + j)); });
+      cm((k - tn) / (Di - tn), [0, 3.4, 29.0], [0, 3.2, 28.0], [0, 2.4, 19.8], [0, 2.4, 19.8], 46, 44);
+      FX2.push(tt => { bubble('WHAT?!', headPos(BAKER, 1), tt, T0 + tn + .1, 1.2, -60, -280, 48); bubble('I CAN’T HEAR YOU!', headPos(N2, 1), tt, T0 + tn + .6, 1.6, 60, -300, 46); bubble('SPEAK UP!', headPos(CUST, 1), tt, T0 + tn + 1.2, 1.2, 60, -260, 46); }); } }
+  else if (i === 14 || i === 15) { // I walk up to it… and listen
+    const heat = i === 14 ? 1.35 : 1.25; giant(0, GZ, Math.PI, t, { heat, grow: 1.16, lean: .32, nod: .32, roar: i === 14 ? .3 : 0 }); giantGlow(0, GZ, heat); warm = .55; SMOKE(giantPt(GIANT.head, V3(0, 3, 0)), t, .8, PF[0], 3);
+    folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: i === 14 ? 'shout' : 'scared', ms: () => 1.6, hide: (q, x, z) => Math.abs(x) < 1.6 }); only(ME);
+    if (i === 14) { const u = sm4(cl(k / (Di - .6))), hz = lerp(16.5, 24.2, u); act(ME, 0, hz, 0, u < 1 ? 'walk' : 'idle', t * .9, 0, 'determined'); mouth(ME, .2, .05);
+      if (k < 2.6) cm(k / 2.6, [2.6, 2.6, hz - 5.5], [2.2, 2.6, hz - 5], [0, 2.8, hz + 4], [0, 3, hz + 4], 46); else cm((k - 2.6) / (Di - 2.6), [1.4, .7, 18.0], [1.1, .6, 18.8], [0, 7, GZ - 2], [0, 11, GZ - 2], 58, 60); }
+    else { act(ME, 0, 24.2, 0, 'idle', t, 0, 'neutral'); ME.setMood(blinkMood('neutral', t)); listenPose(ME, t); ME.headG.rotation.x = -.35; mouth(ME, .2, .02); vig = .5; warm = .7;
+      cm(k / Di, [.45, 2.1, 27.6], [.3, 2.1, 27.0], [0, 2.45, 24.2], [0, 2.45, 24.2], 38, 34);
+      FX2.push(tt => { for (let j = 0; j < 3; j++) { const ph = ((tt - T0) * .7 + j / 3) % 1; const [x, y] = scr(headPos(ME, .45, 0).add(V3(.7, 0, 0))); g.save(); g.globalAlpha = .6 * (1 - ph); g.strokeStyle = '#fff2c0'; g.lineWidth = 6; g.beginPath(); g.arc(x - 40, y, 30 + ph * 120, -1, 1); g.stroke(); g.restore(); } }); } }
+  else if (i === 16) { // under the roar: a whisper
+    const tn = W0('“NOBODY') - .2, q = cl((k - tn + .6) / 1.2), heat = lerp(1.25, .85, q); giant(0, GZ, Math.PI, t, { heat, grow: lerp(1.16, 1.0, q), lean: .45, nod: .3, roar: k < 1.7 ? .8 * cl(k / .2) * cl((1.7 - k) / .3) : 0, eyes: k < tn - .3 ? 'angry' : 'sad', tear: cl((k - tn - .2) / 1.8) }); giantGlow(0, GZ, heat); warm = .5;
+    folk(t, 'ring', { c: V3(0, 0, GZ), r: 9.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'scared', ms: () => 1.3 }); only(ME); act(ME, 0, 24.2, 0, 'idle', t, 0, 'neutral'); listenPose(ME, t); ME.headG.rotation.x = -.35; mouth(ME, .2, .02);
+    if (k < tn - .3) { cm(k / (tn - .3), [1.2, 2.2, 17.5], [.9, 2.4, 18.5], [0, 9.5, GZ - 3], [0, 10.5, GZ - 3], 54); shake = .1 * (k < 1.7 ? 1 : 0); }
+    else cm((k - tn + .3) / (Di - tn + .3), [0, 7.5, 16.0], [0, 8.0, 17.5], [0, 11.0, GZ - 2], [0, 11.4, GZ - 2], 42, 38);
+    FX2.push(tt => { pop('ROOOAAAR!', giantPt(GIANT.head, V3(0, 1, 2)), tt, T0 + .1, '#ff7a2a', 120, 1.5, 0, -40); const kk = tt - T0 - tn; if (kk > 0) { const [x, y] = scr(giantPt(GIANT.head, V3(0, .9, 1.6))); g.save(); g.globalAlpha = cl(kk / .4) * cl((Di - (tt - T0)) / .3); g.font = 'italic 900 50px Mont'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = 'rgba(20,10,10,.85)'; const s = '“nobody ever listens to me…”'; const y2 = cl3(y + 170, 560, 1050); g.strokeText(s, W / 2, y2); g.fillStyle = '#ffe2b0'; g.fillText(s, W / 2, y2); g.restore(); } }); }
+  else if (i === 17) { // I sit down next to it
+    const sk = sm4(cl(k / 1.3)); giant(0, GZ, Math.PI, t, { heat: .85, sit: sk, eyes: 'sad', talk: k > 1.4, nod: .15 }); giantGlow(0, GZ, .8); warm = .4; if (k > 1.0 && k < 1.6) { shake = .22 * (1.6 - k); dustAt(V3(0, 0, GZ - 2), (k - 1.0) / .6, 10, 4); }
+    folk(t, 'ring', { c: V3(0, 0, GZ), r: 10.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'listen', face: 'scared', ms: () => 1.2 }); only(ME);
+    const mz = lerp(24.2, 26.0, sm4(cl(k / 1.2))), mx = lerp(0, 3.7, sm4(cl(k / 1.2))); act(ME, mx, mz, k < 1.2 ? 0 : Math.PI, k < 1.2 ? 'walk' : 'sit', t, 0, 'neutral'); if (k >= 1.2) { ME.headG.rotation.y = .5; ME.headG.rotation.x = -.25 + Math.max(0, Math.sin(t * 2.4)) * .15; } mouth(ME, .2, .02);
+    cm(k / Di, [7.5, 3.2, 16.5], [6.2, 3.6, 17.5], [1.5, 4.5, 28], [1.5, 4.6, 28], 46, 44); }
+  else if (i === 18) { // the lava cools into stone — flowers grow
+    lookTown('golden'); const cool = sm4(cl(k / 2.6)), bloom = cl((k - 1.9) / 2.6); giant(0, GZ, Math.PI, t, { heat: .8, cool, sit: 1, eyes: 'soft', bloom, nod: .12 }); giantGlow(0, GZ, .8 * (1 - cool)); warm = .45;
+    if (cool < 1) SMOKE(giantPt(GIANT.torso, V3(0, 5, 0)), t, (1 - cool) * .6 + .2 * Math.sin(cool * Math.PI), PF[0], 3.5);
+    folk(t, 'ring', { c: V3(0, 0, GZ), r: 10.5, rows: 3, arc: [Math.PI - 1.05, Math.PI + 1.05], act: 'listen', face: bloom > .2 ? 'calm' : 'scared', ms: () => lerp(1.2, .7, bloom) }); only(ME); act(ME, 3.7, 26.0, Math.PI, 'sit', t, 0, bloom > .3 ? 'happy' : 'wow'); ME.headG.rotation.set(-.3, .5, 0); mouth(ME, .2, .3);
+    cm(k / Di, [-12, 4.5, 15.5], [9.5, 6.5, 14.5], [0, 5.2, GZ - 1], [0, 5.8, GZ - 1], 48);
+    FX2.push(tt => { if (bloom > .1) twinkles(tt, giantPt(GIANT.torso, V3(0, 5.6, 0)), bloom, 260, 9); }); }
+  else if (i === 19) { // that night everyone listens; mouths shrink
+    lookTown('night'); LANTS.forEach(l => l.visible = true); LAMPM.emissiveIntensity = 2.2; winLit(.8); pl(0, 0, 9, GZ - 8, 0xffb060, 30, 40); pl(1, 0, 6, GZ + 4, 0xffd090, 14, 30);
+    giant(0, GZ, Math.PI, t, { heat: 0, cool: 1, sit: 1, eyes: 'soft', bloom: 1, talk: true, nod: .1 }); const sh = sm4(cl((k - .6) / 2.4));
+    folk(t, 'ring', { c: V3(0, 0, GZ - 2), r: 9, rows: 3, arc: [Math.PI - 1.35, Math.PI + 1.35], act: 'listen', sitting: true, ms: () => lerp(1.2, .35, sh) }); only(ME, BAKER, N1, N2, MAYOR, CUST);
+    act(ME, 3.7, 26.0, Math.PI, 'sit', t, 0, 'happy'); mouth(ME, .2, .2);
+    [[BAKER, -4.2, 22.3, 3.0], [N1, -1.6, 21.0, 2.5], [N2, 1.3, 21.0, 2.5], [MAYOR, 4.6, 22.6, 4.0], [CUST, -6.6, 24.2, 1.4]].forEach(([ch, x, z, s], j) => { act(ch, x, z, face(x, z, 0, GZ), 'sit', t + j, 0, sh > .5 ? 'happy' : 'neutral'); ch.headG.rotation.x = -.25; mouth(ch, lerp(s, .55, sh), .08); });
+    cm(k / Di, [0, 14, 9.5], [0, 8.5, 13.5], [0, 2.5, GZ - 3], [0, 4.0, GZ - 2], 48, 46); vig = .4;
+    FX2.push(tt => twinkles(tt, V3(0, 7, GZ), 1, 360, 12, '255,220,140')); }
+  else { // moral + CTA: me on the stone giant's shoulder under the stars
+    lookTown('night'); starPts.material.opacity = 1; LANTS.forEach(l => l.visible = true); LAMPM.emissiveIntensity = 2.2; winLit(.8); pl(0, -3, 11, GZ - 6, 0xffc070, 20, 30);
+    giant(0, GZ, Math.PI, t, { heat: 0, cool: 1, sit: 1, eyes: 'soft', bloom: 1, nod: -.05, look: -.25 }); only(ME); const sp = giantPt(GIANT.shoulderMark, V3(0, 0, 0));
+    act(ME, sp.x, sp.z, Math.PI, 'sit', t, sp.y, 'happy'); ME.headG.rotation.set(-.35, -.2, 0); mouth(ME, .2, .25);
+    folk(t, 'ring', { c: V3(0, 0, GZ - 2), r: 9, rows: 3, arc: [Math.PI - 1.35, Math.PI + 1.35], act: 'listen', sitting: true, ms: () => .35 }); vig = .45;
+    if (i === 20) cm(k / Di, [-6.5, 10.5, 20.5], [-5.2, 11.0, 22.5], [-2.6, 9.6, GZ], [-2.6, 9.9, GZ], 42, 40);
+    else { cm(k / 5, [-5.2, 11.0, 22.5], [-4.0, 13.5, 13.5], [-2.6, 9.9, GZ], [-1.5, 8.5, GZ], 40, 46); FX2.push(tt => tagCard(tt, T0 + .3, 'HOW BIG WOULD YOURS BE?', 'COMMENT 1 – 10', 300, 'rgba(232,48,62,.96)', T0 + VO[21] + .6)); }
+    FX2.push(tt => twinkles(tt, giantPt(GIANT.head, V3(0, 3.2, 0)), 1, 220, 9)); }
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, 0, tg.z); sun.position.set(tg.x + SUND[0], SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); folkApply(); confApply(); render3d(); blit3d();
+  warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}

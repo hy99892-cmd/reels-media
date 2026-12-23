@@ -1,0 +1,132 @@
+// ================= s21 "The town of big mouths": every word makes your mouth bigger =================
+const PF = [0, 1, 2, 3].map(() => mkPool(16, true)), SPR = mkPool(40, true), GLD = mkPool(36), EMB = mkPool(48), EMB2 = mkPool(40);
+const POOLS = [...PF, SPR, GLD, EMB, EMB2];
+// ---------- faces without a painted mouth (the 3D mouth replaces it) ----------
+const _drawFace1 = drawFace;
+drawFace = function (x, W2, H2, mood, o) { _drawFace1(x, W2, H2, mood, o); if (!o.noMouth) return; const cx = W2 / 2; x.clearRect(cx - 84, 160, 168, 96);
+  if (o.mustache) { x.fillStyle = o.mustache; x.beginPath(); x.ellipse(cx - 30, 168, 34, 14, .2, 0, 7); x.ellipse(cx + 30, 168, 34, 14, -.2, 0, 7); x.fill(); } };
+// ---------- the 3D mouth ----------
+const MIN = new THREE.MeshStandardMaterial({ color: 0x2c070a, roughness: .9, emissive: 0x200306, emissiveIntensity: 1, side: THREE.DoubleSide });
+const MLIP = new THREE.MeshStandardMaterial({ color: 0xd8344a, roughness: .35 }), MTOOTH = smat('#fffaf0', { roughness: .3 }), MTONG = smat('#ff6a80', { roughness: .6 });
+const MOUTHS = [];
+function mkMouth() { const G = new THREE.Group(); const inn = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), MIN); G.add(inn); const lip = new THREE.Mesh(new THREE.TorusGeometry(.5, .07, 10, 48), MLIP); lip.castShadow = true; G.add(lip);
+  const tt = rbox(.5, .11, .05, MTOOTH, .03), tb = rbox(.4, .08, .05, MTOOTH, .03), tg = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 10), MTONG); tg.scale.set(1, .5, .3); G.add(tt, tb, tg); G.userData = { inn, lip, tt, tb, tg }; return G; }
+function shapeMouth(M, open) { const sy = .1 + .9 * cl(open), u = M.userData; u.inn.scale.y = sy; u.lip.scale.y = sy; u.tt.position.set(0, .5 * sy - .065, .012); u.tt.visible = sy > .3; u.tb.position.set(0, -.5 * sy + .06, .012); u.tb.visible = sy > .5; u.tg.position.set(0, -.5 * sy * .5, .005); u.tg.visible = sy > .42; }
+function giveMouth(ch, size) { const M = mkMouth(); ch.headG.add(M); ch.mouth = M; ch.msize = size; ch.fopts.noMouth = true; refreshFace(ch); MOUTHS.push(ch); return M; }
+// size: diameter in head units (1 = normal big); open 0..1; the top lip stays under the nose and the mouth hangs down
+function mouth(ch, size, open) { const M = ch.mouth, s = size, sy = .1 + .9 * cl(open); M.visible = s > .01; M.scale.setScalar(s); M.position.set(0, .44 - .5 * s * sy, HEAD_R + .04 + .05 * s); shapeMouth(M, open); }
+const yap = (t, sd = 0, sp = 11) => .35 + .65 * Math.abs(Math.sin(t * sp + sd)) * (.75 + .25 * Math.sin(t * 3.1 + sd * 2));
+// ================= CHARACTERS =================
+const ME = avatar({ skin: '#7a4a2c', hairStyle: 'short', hair: '#14100c', brow: '#14100c', hat: 'flatcap', hatCol: '#d8303a', glasses: true, shirt: '#ff8a2a', shirtKind: 'hoodie', print: '#ffffff', hood: true, pants: '#1a9a8a', shoes: '#ffffff', scale: .7 });
+giveMouth(ME, .2);
+const BAKER = avatar({ skin: '#f0c49a', hairStyle: 'short', hair: '#5a3218', mustache: '#5a3218', brow: '#5a3218', shirt: '#ffffff', shirtKind: 'shirt', straps: '#3a7ad8', pants: '#3a4a6a', shoes: '#2a2a2a', scale: .96 }); BAKER.torsoG.scale.set(1.16, 1, 1.12); BAKER.headG.scale.set(1 / 1.16, 1, 1 / 1.12);
+{ const w = smat('#ffffff', { roughness: .8 }); const b = new THREE.Mesh(new THREE.CylinderGeometry(.62, .6, .4, 28), w); b.position.y = HEAD_H / 2 + .12; BAKER.hairG.add(b); for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.36, 16, 12), w); s.position.set(Math.cos(i * 1.047) * .36, HEAD_H / 2 + .5, Math.sin(i * 1.047) * .36); s.castShadow = true; BAKER.hairG.add(s); } const s = new THREE.Mesh(new THREE.SphereGeometry(.42, 16, 12), w); s.position.y = HEAD_H / 2 + .62; BAKER.hairG.add(s); }
+giveMouth(BAKER, 3.2);
+const MAYOR = avatar({ skin: '#f0b890', hairStyle: 'bald', hat: 'tophat', hatCol: '#1d2a5a', hatCol2: '#ffd23a', mustache: '#3a2416', brow: '#3a2416', shirt: '#7a1f3a', shirtKind: 'suit', tie: '#ffd23a', pants: '#1d2a5a', shoes: '#1a1a1a', scale: 1.0 }); MAYOR.torsoG.scale.set(1.24, 1, 1.2); MAYOR.headG.scale.set(1 / 1.24, 1, 1 / 1.2);
+{ const md = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .06, 20), M8.gold); md.rotation.x = Math.PI / 2; md.position.set(-.36, .78, .36); MAYOR.torsoG.add(md); }
+giveMouth(MAYOR, 5.2);
+// a nest with two eggs sits in the mayor's mouth
+const NEST = new THREE.Group(); { const nm = smat('#8a5a2a', { roughness: 1 }); const r = new THREE.Mesh(new THREE.TorusGeometry(.13, .06, 8, 20), nm); r.rotation.x = Math.PI / 2 - .5; NEST.add(r); for (let i = 0; i < 8; i++) { const st = rbox(.3, .025, .025, smat('#a87a3a'), .01); st.rotation.set(R(i) * 3, R(i + 2) * 3, R(i + 4) * 3); st.position.set((R(i + 5) - .5) * .15, 0, (R(i + 6) - .5) * .1); NEST.add(st); } for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), smat('#bfe8ff')); e.scale.y = 1.3; e.position.set(sx * .04, .04, 0); NEST.add(e); } }
+NEST.position.set(.12, -.32, .06); MAYOR.mouth.add(NEST);
+const BIRDS = [0, 1, 2].map(j => bird(['#3a3a48', '#5a6a8a', '#8a5a3a'][j])); BIRDS.forEach(b => { b.g.scale.setScalar(.55); b.g.visible = false; });
+const N1 = avatar({ skin: '#e8b48a', hairStyle: 'bob', hair: '#8a3ac8', brow: '#5a2080', shirt: '#3ac07a', shirtKind: 'cardigan', inner: '#ffffff', pants: '#2a2a4a', shoes: '#ff6fa8', scale: .9 }); giveMouth(N1, 2.6);
+{ const cm0 = smat('#ff6fa8'); for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .34, 12), cm0); c.rotation.z = Math.PI / 2; c.position.set(-.3 + i * .2, HEAD_H / 2 + .48, -.05 + (i % 2) * .15); N1.hairG.add(c); } }
+const N2 = avatar({ skin: '#c98d5e', hairStyle: 'bald', mustache: '#d8dce4', brow: '#d8dce4', glasses: true, wrinkles: true, shirt: '#3a7ad8', shirtKind: 'shirt', pants: '#5a4a3a', shoes: '#2a2a2a', scale: .92 }); giveMouth(N2, 2.6);
+const CUST = avatar({ skin: '#f3cfa5', hairStyle: 'ponytail', hair: '#e8a020', brow: '#a86010', shirt: '#ff5a9a', shirtKind: 'dress', pants: '#ffffff', shoes: '#5a2ae0', scale: .78 }); giveMouth(CUST, 1.6);
+const BASKET = new THREE.Group(); { const bm = smat('#c8904a', { roughness: .9 }); const b = rbox(.8, .45, .5, bm, .08); BASKET.add(b); const h = new THREE.Mesh(new THREE.TorusGeometry(.32, .04, 6, 20, Math.PI), bm); h.position.y = .2; BASKET.add(h); }
+const PEOPLE = [ME, BAKER, MAYOR, N1, N2, CUST];
+// podium for the mayor
+const PODIUM = new THREE.Group(); scene.add(PODIUM); { const b = rbox(3.2, 1.6, 2.4, smat('#6a1f9a', { roughness: .6 }), .1); b.position.y = .8; PODIUM.add(b); const tp = rbox(3.4, .2, 2.6, M8.gold, .05); tp.position.y = 1.65; PODIUM.add(tp);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshStandardMaterial({ map: signTex('SPEECH #4,812', '#ffd23a', '#6a1f9a', 1024, 110), roughness: .5 })); sg.position.set(0, .85, 1.22); PODIUM.add(sg);
+  for (const sx of [-1, 1]) { const mic = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.6, 6), M8.metal); mic.position.set(sx * .6, 2.4, 1.0); PODIUM.add(mic); const hd = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), M8.metal); hd.position.set(sx * .6, 3.2, 1.0); PODIUM.add(hd); } }
+// ================= THE LAVA GIANT =================
+const ROCKT = cvTex(256, 256, (x, w, h) => { x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${.06 + R(i) * .1})`; x.beginPath(); x.ellipse(R(i + 1) * w, R(i + 2) * h, 10 + R(i + 3) * 30, 8 + R(i + 4) * 22, R(i) * 3, 0, 7); x.fill(); } });
+const LAVAE = cvTex(256, 256, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.lineCap = 'round';
+  const go = (a, b, an, L, wd, dp) => { if (dp > 4 || L < 10) return; x.lineWidth = wd; x.strokeStyle = dp < 2 ? '#ffd27a' : '#ff7a1a'; x.beginPath(); x.moveTo(a, b); let q = a, r = b; for (let i = 0; i < 5; i++) { an += (R(a + i * 7 + dp) - .5) * 1.2; q += Math.cos(an) * L / 5; r += Math.sin(an) * L / 5; x.lineTo(q, r); } x.stroke(); go(q, r, an + .6, L * .7, wd * .62, dp + 1); go(q, r, an - .7, L * .6, wd * .55, dp + 1); };
+  for (let j = 0; j < 5; j++) go(R(j * 3) * w, R(j * 5 + 1) * h, R(j) * 6.28, 110, 9, 0); });
+ROCKT.wrapS = ROCKT.wrapT = LAVAE.wrapS = LAVAE.wrapT = THREE.RepeatWrapping;
+const GROCK = new THREE.MeshStandardMaterial({ color: 0x5a3a30, map: ROCKT, emissive: 0xff5a10, emissiveMap: LAVAE, emissiveIntensity: 1.5, roughness: .95, flatShading: true });
+const GEYE = new THREE.MeshBasicMaterial({ color: 0xffe27a, toneMapped: false }), GBROW = smat('#2a1c18', { roughness: 1, flatShading: true });
+const GIANT = { g: new THREE.Group() }; scene.add(GIANT.g);
+{ const G = GIANT, gb = (w, h, d, r = .3) => { const m = rbox(w, h, d, GROCK, r); return m; };
+  G.hip = new THREE.Group(); G.hip.position.y = 5; G.g.add(G.hip);
+  const leg = sx => { const p = new THREE.Group(); p.position.set(sx * 1.35, 0, 0); G.hip.add(p); const l = gb(2.1, 4.6, 2.3); l.position.y = -2.3; p.add(l); const knee = new THREE.Group(); knee.position.y = -4.4; p.add(knee); const f = gb(2.5, 1.0, 3.2); f.position.set(0, -.15, .45); knee.add(f); p.userData.knee = knee; return p; };
+  G.legL = leg(-1); G.legR = leg(1);
+  G.torso = new THREE.Group(); G.hip.add(G.torso); const tb = gb(5.4, 5.2, 3.3, .5); tb.position.y = 2.7; G.torso.add(tb); const bel = gb(4.4, 1.4, 3.0, .4); bel.position.y = .3; G.torso.add(bel);
+  for (let i = 0; i < 7; i++) { const lp = new THREE.Mesh(new THREE.IcosahedronGeometry(.7 + R(i) * .6, 0), GROCK); lp.position.set((R(i + 3) - .5) * 5, 3 + R(i + 5) * 2.6, (R(i + 7) - .5) * 1.4 + (i % 2 ? 1.5 : -1.5)); lp.castShadow = true; G.torso.add(lp); }
+  const arm = sx => { const p = new THREE.Group(); p.position.set(sx * 3.35, 4.7, 0); G.torso.add(p); const sh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 0), GROCK); sh.castShadow = true; p.add(sh); const a = gb(1.8, 4.4, 2.0); a.position.y = -2.3; p.add(a); const f = gb(2.3, 1.9, 2.3, .4); f.position.y = -4.9; p.add(f); return p; };
+  G.armL = arm(-1); G.armR = arm(1);
+  G.head = new THREE.Group(); G.head.position.y = 5.3; G.torso.add(G.head); const hd = gb(3.2, 2.9, 2.9, .5); hd.position.y = 1.45; G.head.add(hd); const jaw = gb(2.6, .8, 2.4, .25); jaw.position.set(0, .35, .35); G.head.add(jaw);
+  G.eyes = []; G.brows = []; for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.62, .42, .1), GEYE); e.position.set(sx * .7, 1.75, 1.47); G.head.add(e); G.eyes.push(e); const b = rbox(1.1, .32, .4, GBROW, .1); b.position.set(sx * .72, 2.25, 1.42); G.head.add(b); G.brows.push(b); }
+  G.mouthM = new THREE.MeshBasicMaterial({ color: 0xff8a2a, toneMapped: false }); const gm = new THREE.Mesh(new THREE.BoxGeometry(1.4, .22, .1), G.mouthM); gm.position.set(0, .95, 1.47); G.head.add(gm); G.gmouth = gm;
+  G.tear = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), GEYE); G.tear.scale.y = 1.5; G.head.add(G.tear);
+  G.shoulderMark = new THREE.Object3D(); G.shoulderMark.position.set(3.1, 6.25, 0); G.torso.add(G.shoulderMark);
+  // flowers + moss (grow when it cools)
+  G.flw = []; const pal = ['#ff4f7a', '#ffd23a', '#ffffff', '#c86aff', '#ff8a3a', '#7ad8ff'];
+  const addF = (par, x, y, z, s0 = 1) => { const f = new THREE.Group(); const pm = smat(pal[G.flw.length % 6], { roughness: .6 }); for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(.17, 8, 6), pm); p.scale.set(1, .45, 1); p.position.set(Math.cos(k * 1.257) * .17, 0, Math.sin(k * 1.257) * .17); f.add(p); } const c = new THREE.Mesh(new THREE.SphereGeometry(.11, 8, 6), smat('#ffcc2a')); c.position.y = .05; f.add(c); const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .4, 5), smat('#3a9a3a')); st.position.y = -.2; f.add(st); f.position.set(x, y, z); f.userData.s = s0 * (.9 + R(G.flw.length) * .5); f.userData.d = R(G.flw.length + 9); f.scale.setScalar(.001); par.add(f); G.flw.push(f); };
+  const MOSS = smat('#5aa83a', { roughness: 1, flatShading: true }); G.moss = [];
+  const addM = (par, x, y, z, w, d) => { const m = rbox(w, .18, d, MOSS, .08); m.position.set(x, y, z); m.scale.setScalar(.001); par.add(m); G.moss.push(m); };
+  addM(G.head, 0, 2.92, 0, 3.0, 2.7); for (let i = 0; i < 7; i++) addF(G.head, (R(i) - .5) * 2.6, 3.1, (R(i + 4) - .5) * 2.2, 1.3);
+  addM(G.torso, -2.0, 5.42, 0, 2.2, 2.6); addM(G.torso, 2.0, 5.42, 0, 2.2, 2.6); for (let i = 0; i < 12; i++) { const sx = i % 2 ? 1 : -1; addF(G.torso, sx * (1.1 + R(i) * 1.8), 5.6, (R(i + 2) - .5) * 2.6, 1.2); }
+  for (const A of [G.armL, G.armR]) { addM(A, 0, 1.3, 0, 1.6, 1.6); for (let i = 0; i < 3; i++) addF(A, (R(i + 30) - .5) * 1.2, 1.45, (R(i + 33) - .5) * 1.2, 1.1); }
+  for (const L of [G.legL, G.legR]) { for (let i = 0; i < 4; i++) addF(L, (R(i + 40) - .5) * 1.6, -1.0 - i * .9, 1.22, 1.0); }
+  G.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); }
+const GCOL_HOT = new THREE.Color('#4a2c24'), GCOL_COLD = new THREE.Color('#a8a296'), GEM_LO = new THREE.Color('#ff3a08'), GEM_HI = new THREE.Color('#ffc040');
+// o: walk (phase, 0 = none), heat 0..1.4, cool 0..1, bloom 0..1, sit 0..1, eyes 'angry'|'sad'|'soft', grow, roar 0..1, look (head yaw), lean, tear 0..1
+function giant(x, z, ry, t, o = {}) { const G = GIANT, heat = o.heat ?? .6, cool = o.cool || 0, sz = (o.grow || 1); G.g.visible = true; G.g.position.set(x, 0, z); G.g.rotation.y = ry; G.g.scale.setScalar(sz);
+  const ph = o.walk || 0, sw = Math.sin(ph), sit = sm4(o.sit || 0);
+  G.legL.rotation.x = sw * .45 * (1 - sit) - 1.5 * sit; G.legR.rotation.x = -sw * .45 * (1 - sit) - 1.5 * sit; G.legL.userData.knee.rotation.x = G.legR.userData.knee.rotation.x = 1.5 * sit;
+  G.armL.rotation.set(-sw * .35 * (1 - sit) + (o.armsUp || 0) * -2.4, 0, -.12 - .25 * sit); G.armR.rotation.set(sw * .35 * (1 - sit) + (o.armsUp || 0) * -2.4, 0, .12 + .25 * sit);
+  if (sit > 0) { G.armL.rotation.x += -.55 * sit; G.armR.rotation.x += -.55 * sit; }
+  G.hip.position.y = 5 + Math.abs(Math.cos(ph)) * .35 * (o.walk ? 1 : 0) - 3.75 * sit; G.torso.rotation.x = (o.lean || 0) + (o.roar || 0) * -.18; G.torso.rotation.z = Math.sin(ph) * .05;
+  G.head.rotation.set((o.roar || 0) * -.3 + (o.nod || 0), o.look || 0, 0);
+  GROCK.color.copy(GCOL_HOT).lerp(GCOL_COLD, cool); GROCK.emissive.copy(GEM_LO).lerp(GEM_HI, cl(heat - .5)); GROCK.emissiveIntensity = (.5 + heat * 2.1) * (1 - cool) * (1 + Math.sin(t * 7) * .08 * heat);
+  const em = o.eyes || 'angry'; G.eyes.forEach((e, j) => { const sx = j ? 1 : -1; e.scale.set(em === 'soft' ? .8 : 1, em === 'angry' ? .7 : em === 'sad' ? 1.2 : 1.35, 1); GEYE.color.set(cool > .6 ? '#ffd890' : '#ffe27a'); });
+  G.brows.forEach((b, j) => { const sx = j ? 1 : -1; b.rotation.z = em === 'angry' ? sx * .38 : em === 'sad' ? -sx * .3 : -sx * .1; b.position.y = em === 'angry' ? 2.15 : 2.35; });
+  G.gmouth.scale.set(1, 1 + (o.roar || 0) * 4 + (o.talk ? Math.abs(Math.sin(t * 9)) * 1.4 : 0), 1); G.mouthM.color.set(cool > .5 ? '#5a4a44' : '#ff8a2a');
+  const tr = o.tear || 0; G.tear.visible = tr > 0 && tr < 1; G.tear.position.set(.95, 1.5 - tr * 1.6, 1.5);
+  const bl = o.bloom || 0; G.flw.forEach(f => { const k = backOut(cl((bl - f.userData.d * .6) / .4)); f.scale.setScalar(Math.max(.001, k * f.userData.s)); f.rotation.y = t * .3; }); G.moss.forEach((m, i) => m.scale.setScalar(Math.max(.001, cl(bl * 1.6 - i * .1)))); }
+function giantPt(obj, v) { GIANT.g.updateMatrixWorld(true); return obj.localToWorld(v.clone()); }
+// glowing ground cracks under the giant
+const LCRT = cvTex(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.lineCap = 'round'; const go = (a, b, an, L, wd, dp) => { if (dp > 5 || L < 12) return; x.lineWidth = wd; x.strokeStyle = dp < 2 ? '#ffe0a0' : '#ff7a1a'; x.beginPath(); x.moveTo(a, b); let q = a, r = b; for (let i = 0; i < 5; i++) { an += (R(a + i * 7 + dp) - .5) * 1.1; q += Math.cos(an) * L / 5; r += Math.sin(an) * L / 5; x.lineTo(q, r); } x.stroke(); go(q, r, an + .5, L * .72, wd * .6, dp + 1); go(q, r, an - .6, L * .6, wd * .55, dp + 1); }; for (let j = 0; j < 9; j++) go(256, 256, j * .7 + .2, 130, 16, 0); });
+const LCRK = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ map: LCRT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); LCRK.rotation.x = -Math.PI / 2; LCRK.position.y = .05; scene.add(LCRK);
+// lanterns / string lights for the night scene
+const LANTS = []; { const lm = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffb050, emissiveIntensity: 2.2 }); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; const l = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8), lm); l.position.set(Math.cos(a) * 14, 7.5 + Math.sin(i * 1.7) * .5, 30 + Math.sin(a) * 12); scene.add(l); LANTS.push(l); } }
+// ================= TOWNSFOLK (instanced) with instanced big mouths =================
+const FP = []; for (let r = 0; r < 8; r++) for (let q = 0; q < 6; q++) { const x = [-10.2, -7.0, -3.8, 3.8, 7.0, 10.2][q] + (R(r * 6 + q) - .5) * 1.0, z = -4 + r * 4.2 + (q % 2) * 1.6 + (R(r + q * 9) - .5) * .8; FP.push({ x, z, s: .74 + R(r * 7 + q) * .22, seed: R(r * 5 + q * 3) * 10, ms: 1.2 + R(r * 3 + q * 7) * 1.3 }); }
+const FN = FP.length, skM = new THREE.MeshStandardMaterial({ roughness: .6 });
+const mkFace = (fn) => cvTex(128, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); fn(x); });
+const eyes2 = (x, ry) => { x.fillStyle = '#1d1712'; x.beginPath(); x.ellipse(40, 46, 9, ry, 0, 0, 7); x.ellipse(88, 46, 9, ry, 0, 0, 7); x.fill(); };
+const FFC = { chat: mkFace(x => { eyes2(x, 12); x.strokeStyle = '#1d1712'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(28, 24); x.lineTo(50, 20); x.moveTo(100, 24); x.lineTo(78, 20); x.stroke(); }),
+  laugh: mkFace(x => { x.strokeStyle = '#1d1712'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(40, 52, 12, Math.PI * 1.1, Math.PI * 1.9); x.moveTo(100, 48); x.arc(88, 52, 12, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }),
+  angry: mkFace(x => { eyes2(x, 10); x.strokeStyle = '#1d1712'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.moveTo(24, 22); x.lineTo(54, 34); x.moveTo(104, 22); x.lineTo(74, 34); x.stroke(); }),
+  scared: mkFace(x => { x.fillStyle = '#fff'; x.strokeStyle = '#1d1712'; x.lineWidth = 4; for (const ex of [40, 88]) { x.beginPath(); x.ellipse(ex, 46, 13, 17, 0, 0, 7); x.fill(); x.stroke(); } eyes2(x, 6); x.lineWidth = 6; x.beginPath(); x.moveTo(26, 18); x.lineTo(52, 12); x.moveTo(102, 18); x.lineTo(76, 12); x.stroke(); }),
+  calm: mkFace(x => { x.strokeStyle = '#1d1712'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(40, 40, 11, Math.PI * .15, Math.PI * .85); x.moveTo(97, 42); x.arc(88, 40, 11, Math.PI * .15, Math.PI * .85); x.stroke(); x.fillStyle = 'rgba(255,110,120,.4)'; x.beginPath(); x.ellipse(22, 70, 10, 6, 0, 0, 7); x.ellipse(106, 70, 10, 6, 0, 0, 7); x.fill(); }) };
+const fcM = new THREE.MeshStandardMaterial({ map: FFC.chat, roughness: .6 });
+const F_HEAD = new THREE.InstancedMesh(rboxGeo(.95, .95, .9, .22), [skM, skM, skM, skM, fcM, skM], FN), F_HAIR = new THREE.InstancedMesh(rboxGeo(1.02, .36, .98, .14), new THREE.MeshStandardMaterial({ roughness: .6 }), FN), F_BODY = new THREE.InstancedMesh(rboxGeo(1.1, 1.35, .7, .2), new THREE.MeshStandardMaterial({ roughness: .7 }), FN), F_LEG = new THREE.InstancedMesh(rboxGeo(.44, 1.25, .5, .12), new THREE.MeshStandardMaterial({ roughness: .7 }), FN * 2), F_ARM = new THREE.InstancedMesh(rboxGeo(.32, 1.1, .36, .12), new THREE.MeshStandardMaterial({ roughness: .7 }), FN * 2);
+const F_MIN = new THREE.InstancedMesh(new THREE.CircleGeometry(.5, 28), MIN, FN), F_MLIP = new THREE.InstancedMesh(new THREE.TorusGeometry(.5, .075, 8, 32), MLIP, FN);
+const FOLK = new THREE.Group(); scene.add(FOLK); [F_HEAD, F_HAIR, F_BODY, F_LEG, F_ARM, F_MIN, F_MLIP].forEach(m => { m.frustumCulled = false; m.castShadow = true; FOLK.add(m); });
+{ const sk = ['#f3cfa5', '#eab48c', '#c98d5e', '#a8714c', '#8a5a3a', '#f0c8a0'], sh = ['#3a7ad8', '#ffd23a', '#3ac07a', '#c86aff', '#2a9a8a', '#ff6fa8', '#f4f4f0', '#5a7ad8', '#ff9a3a', '#4ad0e8'], hr = ['#1a1410', '#5a3218', '#8a4a1e', '#e8c85a', '#3a2a5a', '#2a1a10', '#d8dce4'], lg = ['#2a2a3a', '#3a3a5a', '#2a3a6a', '#5a3a2a'];
+  FP.forEach((p, i) => { const k = R(i * 13 + 1); F_HEAD.setColorAt(i, new THREE.Color(sk[i % 6])); F_HAIR.setColorAt(i, new THREE.Color(hr[(i * 5 + (k * 7 | 0)) % 7])); const c = new THREE.Color(sh[(i * 3 + (k * 10 | 0)) % 10]); F_BODY.setColorAt(i, c); for (const j of [0, 1]) { F_ARM.setColorAt(i * 2 + j, c); F_LEG.setColorAt(i * 2 + j, new THREE.Color(lg[i % 4])); } }); }
+// modes: chat (pairs talking) | ring (o.c, o.r, o.arc=[a0,a1] facing the centre) ; o.act: talk|laugh|shout|scared|sit|listen ; o.ms(i) mouth size mult ; o.face
+let FOLKA = null; function folk(t, mode = 'chat', o = {}) { FOLK.visible = true; FOLKA = [t, mode, o]; }
+function folkPos(i, t, mode, o) { const p = FP[i]; if (mode === 'ring') { const rows = o.rows || 3, per = Math.ceil(FN / rows), row = Math.floor(i / per), q = i % per, a0 = (o.arc || [0, 6.283])[0], a1 = (o.arc || [0, 6.283])[1], full = a1 - a0 > 6.2;
+    const a = a0 + (a1 - a0) * (q + (row % 2) * .5 + (full ? 0 : .5)) / (full ? per : per), r = (o.r || 6) + row * 1.9 + (R(i) - .5) * .5; const x = o.c.x + Math.sin(a) * r, z = o.c.z + Math.cos(a) * r; return [x, z, Math.atan2(o.c.x - x, o.c.z - z)]; }
+  const j = i ^ 1, pj = FP[j]; return [p.x, p.z, Math.atan2(pj.x - p.x, pj.z - p.z) + (R(i) - .5) * .4]; }
+function folkApply() { if (!FOLK.visible || !FOLKA) return; const [t, mode, o] = FOLKA, ac = o.act || 'talk'; fcM.map = FFC[o.face || ({ talk: 'chat', laugh: 'laugh', shout: 'angry', scared: 'scared', sit: 'calm', listen: 'calm' })[ac]];
+  const vis = PEOPLE.filter(ch => ch.g.visible).map(ch => [ch.g.position.x, ch.g.position.z]); if (PODIUM.visible) vis.push([PODIUM.position.x, PODIUM.position.z]); if (GIANT.g.visible) { const gp = GIANT.g.position; for (let dz = -6; dz <= 6; dz += 2) vis.push([gp.x, gp.z + dz], [gp.x - 3, gp.z + dz], [gp.x + 3, gp.z + dz]); }
+  const cp = camera.position, tg = camera.userData.tgt || V3(0, 0, 0), dx = tg.x - cp.x, dz = tg.z - cp.z, L2 = dx * dx + dz * dz || 1;
+  FP.forEach((p, i) => { let [x, z, ry] = folkPos(i, t, mode, o); let hid = false; for (const [a, b] of vis) if (Math.hypot(x - a, z - b) < (o.clear || 1.8)) hid = true; const u = cl(((x - cp.x) * dx + (z - cp.z) * dz) / L2), qx = cp.x + dx * u - x, qz = cp.z + dz * u - z; if (u < .9 && Math.hypot(qx, qz) < 1.6 && cp.y < 8) hid = true; if (Math.hypot(x - cp.x, z - cp.z) < 4.2 && cp.y < 8) hid = true; if (o.hide && o.hide(i, x, z)) hid = true;
+    const sd = p.seed; let bob = 0, lean = 0, sit = ac === 'sit' || ac === 'listen' && o.sitting; if (ac === 'laugh') { bob = Math.abs(Math.sin(t * 13 + sd)) * .12; lean = -.18; } if (ac === 'shout') { lean = .2; bob = Math.abs(Math.sin(t * 9 + sd)) * .06; } if (ac === 'talk') bob = Math.abs(Math.sin(t * 3 + sd)) * .03;
+    _o3.position.set(x, bob - (sit ? .62 : 0), z); _o3.rotation.set(0, ry, 0); _o3.scale.setScalar(hid ? .0001 : p.s); _o3.updateMatrix(); const base = _o3.matrix.clone();
+    for (const j of [0, 1]) { _pa.position.set(j ? .27 : -.27, 1.25, 0); _pa.rotation.set(sit ? -1.5 : 0, 0, 0); _pa.scale.setScalar(1); _pa.updateMatrix(); _m4.multiplyMatrices(base, _pa.matrix).multiply(_tD); F_LEG.setMatrixAt(i * 2 + j, _m4); }
+    _pa.position.set(0, 1.2, 0); _pa.rotation.set(lean, 0, 0); _pa.updateMatrix(); const tor = new THREE.Matrix4().multiplyMatrices(base, _pa.matrix); _m4.copy(tor).multiply(_tB); F_BODY.setMatrixAt(i, _m4);
+    _pa.position.set(0, 1.82, .02); _pa.rotation.set(-lean * .7 + (ac === 'shout' ? -.15 : 0), Math.sin(t * 2 + sd) * .12, 0); _pa.updateMatrix(); const hm = new THREE.Matrix4().multiplyMatrices(tor, _pa.matrix); F_HEAD.setMatrixAt(i, hm); _m4.copy(hm).multiply(_tH); F_HAIR.setMatrixAt(i, _m4);
+    // mouth
+    const msz = p.ms * (o.ms ? o.ms(i) : 1), op = ac === 'listen' || ac === 'sit' ? .02 : ac === 'scared' ? .9 : ac === 'laugh' ? .7 + .3 * Math.abs(Math.sin(t * 13 + sd)) : ac === 'shout' ? .75 + .25 * Math.abs(Math.sin(t * 10 + sd)) : yap(t, sd, 9 + sd * .3);
+    const sc = msz * .5, sy = .1 + .9 * op; _pa.position.set(0, -.06 - .5 * sc * sy, .47 + .03 * msz); _pa.rotation.set(0, 0, 0); _pa.scale.set(sc, sc * sy, sc); _pa.updateMatrix(); _m4.multiplyMatrices(hm, _pa.matrix); F_MIN.setMatrixAt(i, _m4); _pa.position.z += .01; _pa.updateMatrix(); _m4.multiplyMatrices(hm, _pa.matrix); F_MLIP.setMatrixAt(i, _m4);
+    for (const j of [0, 1]) { const sx = j ? 1 : -1; let rz = sx * .15, rx = 0; if (ac === 'shout') { rz = sx * (2.5 + Math.sin(t * 9 + sd + j) * .35); } else if (ac === 'laugh') { rx = -.9; rz = sx * .5; if (j && sd > 5) { rx = -1.5; rz = 0; } } else if (ac === 'talk') { rx = j ? -.8 + Math.sin(t * 6 + sd) * .4 : -.3; } else if (ac === 'scared') { rx = -1.4; rz = sx * .4; } else if (sit) { rx = -.4; }
+      _pa.position.set(sx * .72, 1.25, 0); _pa.rotation.set(rx, 0, rz); _pa.updateMatrix(); _m4.multiplyMatrices(tor, _pa.matrix).multiply(_tA); F_ARM.setMatrixAt(i * 2 + j, _m4); } });
+  [F_HEAD, F_HAIR, F_BODY, F_LEG, F_ARM, F_MIN, F_MLIP].forEach(m => m.instanceMatrix.needsUpdate = true); }
+const _tD = new THREE.Matrix4().makeTranslation(0, -.6, 0), _tB = new THREE.Matrix4().makeTranslation(0, .66, 0), _tH = new THREE.Matrix4().makeTranslation(0, .4, -.03), _tA = new THREE.Matrix4().makeTranslation(0, -.5, 0);
+window.ready = window.ready.then(() => { LATE.forEach(([t, draw, w, h]) => { draw(t.userData.x, w, h); t.needsUpdate = true; }); });
