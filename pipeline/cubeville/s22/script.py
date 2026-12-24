@@ -1,0 +1,25 @@
+import json
+S=[
+("In this town, a white line cuts everything in two. Blue on this side. Gold on that side.",1.1,"In this town, a WHITE LINE cuts everything in TWO. BLUE on this side… GOLD on that side.","في هذه المدينة، خطٌّ أبيضُ يقسمُ كلَّ شيءٍ نصفين: أزرقُ هنا… وذهبيٌّ هناك.",["WHITE","LINE","TWO.","BLUE","GOLD"]),
+("Which side would you be born on? Comment blue, or gold!",1.08,"Which SIDE would YOU be born on? COMMENT BLUE or GOLD!","في أيِّ جهةٍ كنتَ ستولد؟ اكتبْ في التعليقات: أزرق أم ذهبي!",["SIDE","YOU","COMMENT","BLUE","GOLD!"]),
+("I'm Teo, and I'm blue. Blue house. Blue shoes. Even blue toast.",1.05,"I'm TEO, and I'm BLUE. Blue HOUSE. Blue SHOES. Even blue TOAST.","أنا تيو، وأنا أزرق: بيتٌ أزرق، حذاءٌ أزرق، وحتّى خبزٌ محمّصٌ أزرق.",["TEO,","BLUE.","HOUSE.","SHOES.","TOAST."]),
+("Over there, everything shines. Gold doors. Gold lamps. Even gold ice cream.",1.05,"Over there, everything SHINES. Gold DOORS. Gold LAMPS. Even gold ICE CREAM.","وهناك، كلُّ شيءٍ يلمع: أبوابٌ ذهبيّة، مصابيحُ ذهبيّة، وحتّى بوظةٌ ذهبيّة.",["SHINES.","DOORS.","LAMPS.","ICE","CREAM."]),
+("Nobody crosses the line. Not even the pigeons.",1.05,"NOBODY CROSSES the line. Not even the PIGEONS.","لا أحدَ يعبرُ الخطّ… ولا حتّى الحمام.",["NOBODY","CROSSES","PIGEONS."]),
+("Two guards march on it all day, shouting one word. Back!",1.08,"Two GUARDS march on it ALL DAY, shouting ONE word: BACK!","حارسانِ يمشيانِ عليه طوالَ النهار، ويصرخانِ بكلمةٍ واحدة: ارجع!",["GUARDS","ALL","DAY,","ONE","BACK!"]),
+("Then one windy afternoon, a kite fell out of the sky,",1.0,"Then one WINDY afternoon, a KITE FELL out of the SKY…","ثمّ في عصرٍ عاصف، سقطَت طائرةٌ ورقيّةٌ من السماء…",["WINDY","KITE","FELL","SKY…"]),
+("and landed right on the line.",0.95,"…and LANDED RIGHT on the LINE.","…وهبطَت فوقَ الخطِّ تمامًا.",["LANDED","RIGHT","LINE."]),
+("I grabbed it. And so did a gold girl named Suni.",1.02,"I GRABBED it. And so did a GOLD GIRL named SUNI.","أمسكتُها… وأمسكَتها معي فتاةٌ ذهبيّةٌ اسمُها سوني.",["GRABBED","GOLD","GIRL","SUNI."]),
+("Our hands touched, and the line started to glow.",0.98,"Our HANDS TOUCHED… and the line started to GLOW.","تلامسَت أيدينا… فبدأ الخطُّ يتوهّج.",["HANDS","TOUCHED…","GLOW."]),
+("Green. A colour nobody here had ever seen.",0.95,"GREEN. A colour NOBODY here had EVER SEEN.","أخضر. لونٌ لم يرَه أحدٌ هنا من قبل.",["GREEN.","NOBODY","EVER","SEEN."]),
+("The guards came running. Back! Back!",1.08,"The GUARDS came RUNNING. BACK! BACK!","ركضَ الحارسانِ نحونا: ارجعا! ارجعا!",["GUARDS","RUNNING.","BACK!","BACK!"]),
+("But the green was faster. It ran down the line, under their boots, across the whole street.",1.1,"But the GREEN was FASTER. It RAN down the line, UNDER their BOOTS, across the WHOLE STREET.","لكنّ الأخضرَ كانَ أسرع: ركضَ على طولِ الخطّ، تحتَ أحذيتِهما، وعبرَ الشارعِ كلِّه.",["GREEN","FASTER.","RAN","BOOTS,","WHOLE","STREET."]),
+("And where it went, grass grew. For the very first time.",1.0,"And where it went… GRASS GREW. For the very FIRST TIME.","وحيثما مرّ… نبتَ العشب، لأوّلِ مرّةٍ في التاريخ.",["GRASS","GREW.","FIRST","TIME."]),
+("The guards stopped, and took off their helmets.",1.0,"The guards STOPPED… and took off their HELMETS.","توقّفَ الحارسان… وخلعا خوذتَيهما.",["STOPPED…","HELMETS."]),
+("Same face. They were twin brothers, who hadn't spoken in forty years.",1.0,"SAME FACE. They were TWIN BROTHERS… who hadn't SPOKEN in FORTY YEARS.","الوجهُ نفسُه! كانا أخوينِ توأمين… لم يتكلّما منذُ أربعينَ عامًا.",["SAME","FACE.","TWIN","BROTHERS…","FORTY","YEARS."]),
+("One step onto the grass, and they hugged.",0.98,"One STEP onto the GRASS… and they HUGGED.","خطوةٌ واحدةٌ على العشب… وتعانقا.",["STEP","GRASS…","HUGGED."]),
+("By sunset, blue kids and gold kids were rolling in the same grass.",1.02,"By SUNSET, BLUE kids and GOLD kids were ROLLING in the SAME GRASS.","وعندَ الغروب، كانَ الأطفالُ الزُّرقُ والذهبيّون يتدحرجونَ على العشبِ نفسِه.",["SUNSET,","BLUE","GOLD","ROLLING","SAME","GRASS."]),
+("Now Suni and I fly that kite every day, right where the line used to be.",1.0,"Now SUNI and I fly that KITE EVERY DAY… right where the LINE used to be.","والآن أطيّرُ أنا وسوني تلك الطائرةَ كلَّ يوم… حيثُ كانَ الخطُّ يومًا.",["SUNI","KITE","EVERY","DAY…","LINE"]),
+("They were guarding a line. They were missing a colour.",0.92,"They were GUARDING a LINE… they were MISSING a COLOUR.","كانوا يحرسونَ خطًّا… وكانَ ينقصُهم لون.",["GUARDING","LINE…","MISSING","COLOUR."]),
+("So what are you? Blue, gold, or green? Comment one word!",1.05,"So what are YOU? BLUE, GOLD… or GREEN? COMMENT ONE WORD!","فما أنت؟ أزرق، ذهبي… أم أخضر؟ اكتبْ كلمةً واحدة!",["YOU?","BLUE,","GOLD…","GREEN?","COMMENT","ONE","WORD!"]),
+]
+json.dump([list(s) for s in S],open('script.json','w'),ensure_ascii=False,indent=0); json.dump([[s[0],s[1]] for s in S],open('lines.json','w'))

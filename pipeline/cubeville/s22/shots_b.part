@@ -1,0 +1,169 @@
+// ================= s22 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); }); }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  scene.add(KITE); KITE.scale.setScalar(1); scene.add(TOAST); scene.add(CONE); TOAST.visible = false; CONE.visible = false; PIG.g.visible = false; kiteOff(); GSTATE = null; lightsOff(); FX2 = []; LINEM.emissive.set(0xffffff); LINEM.emissiveIntensity = .25; LINEM.color.set(0xffffff);
+  for (const G of [GB, GG]) { G.helmet.position.set(0, .22, 0); G.helmet.rotation.set(0, 0, 0); G.helmet.visible = true; } }
+function handsUp(ch, t, a = 2.6, sp = 8) { ch.armL.rotation.set(0, 0, -a + Math.sin(t * sp) * .18); ch.armR.rotation.set(0, 0, a - Math.sin(t * sp + 1) * .18); }
+function tagAt(txt, p, t, at, col = '#ffd23a', fs = 96, dur = 9) { pop(txt, p, t, at, col, fs, dur, 0, -40, -.06); }
+const BLUE9 = '#6aa8ff', GREEN9 = '#6ae86a';
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+// kite falling (global time): starts tumbling high on the blue side, lands flat on the line at KZ
+let KT0 = 0, KT1 = 0;
+function kiteFall(t) { const u = cl((t - KT0) / (KT1 - KT0)), e = sm4(u), w = 1 - u; const p = V3(lerp(-10, 0, e) + Math.sin(u * 9) * 2.4 * w, lerp(18, .14, Math.pow(u, 1.25)), lerp(0, KZ, e) + Math.cos(u * 7) * 1.6 * w);
+  const fl = cl((u - .82) / .18); const rot = [lerp(Math.sin(t * 5) * .7 + u * 6, -Math.PI / 2, fl), lerp(u * 4, 0, fl), lerp(Math.sin(t * 7) * .9, .3, fl)]; kiteAt(p, rot, t, null, u >= 1); return u; }
+// guards: walking in step along the line
+function guardWalk(ch, z, t, ry = 0, mood = 'angry', a = 'walk') { act(ch, 0, z, ry, a, t * 1.15, 0, mood); }
+// helmet off: k 0..1 lifts it above the head, k 1..2 brings it down beside the hip
+function helmetOff(ch, k, side = 1) { const H = ch.helmet; if (k < 1) { const e = sm4(k); H.position.set(0, .22 + e * 1.1, e * .1); H.rotation.x = -e * .3; ch.armL.rotation.set(-2.6 * Math.min(1, k * 2), 0, .25); ch.armR.rotation.set(-2.6 * Math.min(1, k * 2), 0, -.25); }
+  else { const e = sm4(k - 1); H.position.set(side * e * 1.25, .22 + 1.1 - e * 3.3, .1 + e * .4); H.rotation.set(-.3 + e * .3, 0, side * e * 1.4); const s = side > 0 ? ch.armR : ch.armL, o = side > 0 ? ch.armL : ch.armR; s.rotation.set(-2.6 * (1 - e) - .2 * e, 0, side * (-.25 * (1 - e) + .35 * e)); o.rotation.set(-2.6 * (1 - e), 0, -side * .25 * (1 - e)); } }
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  KT0 = ST[6] + .3; KT1 = ST[7] + .9;
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: the split town from above, the white line in the middle, two guards marching on it
+    folk(t, 'line', { act: 'stern' }); only(GB, GG); LINEM.emissiveIntensity = .5 + .3 * Math.sin(t * 4);
+    const gz = 2 + t * 1.5; guardWalk(GB, gz, t); guardWalk(GG, gz - 3, t + .45);
+    cm(k / Di, [0, 30, 50], [0, 10, 34], [0, 0, 4], [0, 3.2, 8], 50, 48);
+    FX2.push(tt => { tagAt('BLUE', V3(-8, 5, 16), tt, T0 + W0('BLUE') - .1, BLUE9, 120); tagAt('GOLD', V3(8, 5, 16), tt, T0 + W0('GOLD') - .1, '#ffd23a', 120); }); }
+  else if (i === 1) { // which side would YOU be born on?
+    folk(t, 'line', { act: 'stern' }); only(KIDB, KIDG); LINEM.emissiveIntensity = .45;
+    act(KIDB, -1.15, 13, .35, 'idle', t, 0, 'angry'); act(KIDG, 1.15, 13, -.35, 'idle', t + .6, 0, 'angry'); KIDB.headG.rotation.y = .6; KIDG.headG.rotation.y = -.6;
+    cm(k / Di, [0, 2.6, 25.5], [0, 2.4, 23.5], [0, 1.6, 13], [0, 1.6, 13], 40, 38);
+    FX2.push(tt => { tagAt('BLUE', headPos(KIDB, 1.4), tt, T0 + .2, BLUE9, 100); tagAt('GOLD', headPos(KIDG, 1.4), tt, T0 + .5, '#ffd23a', 100); tagCard(tt, T0 + VO[1] * .5, 'WHICH SIDE ARE YOU?', 'COMMENT BLUE OR GOLD', 300, 'rgba(232,48,62,.96)', T0 + Di - .2); }); }
+  else if (i === 2) { // I'm Teo, and I'm blue
+    folk(t, 'chat', { hide: (q, x, z) => x < -3 && z > 0 && z < 13 }); only(ME); const tT = W0('TEO,'), tH = W0('HOUSE.'), tS = W0('SHOES.'), tX = W0('TOAST.');
+    const mx = -10.2, mz = 7.0, ry = face(mx, mz, -3.6, 11.5); let a = 'idle', mood = 'happy';
+    act(ME, mx, mz, ry, a, t, 0, mood);
+    if (k < tH) { ME.armR.rotation.set(0, 0, 2.5 + Math.sin(t * 10) * .3); }
+    else if (k < tS) { ME.armL.rotation.set(-1.3, 0, -.9); }
+    else if (k < tX - .2) { ME.headG.rotation.x = .55; ME.setMood('wow'); }
+    else { hold(ME, TOAST, 'R', V3(0, .05, .1)); const b = cl((k - tX) / .5); ME.armR.rotation.set(-2.0 - b * .5, 0, .3); ME.setMood(k > tX + .4 ? 'grin' : 'wow'); }
+    cm(k / Di, [-3.4, 2.5, 12.2], [-4.8, 2.3, 10.8], [-10.2, 1.9, 7.0], [-10.2, 1.9, 7.0], 40, 38);
+    FX2.push(tt => { pop('BLUE HOUSE', headPos(ME, 2.0), tt, T0 + tH - .1, BLUE9, 70, 1.3, -60, -60); pop('BLUE SHOES', headPos(ME, 1.6), tt, T0 + tS - .1, BLUE9, 70, 1.2, 60, -40); pop('BLUE TOAST?!', headPos(ME, 1.6), tt, T0 + tX - .1, BLUE9, 74, 1.8, 0, -60); }); }
+  else if (i === 3) { // the gold side: doors, lamps, ice cream
+    folk(t, 'chat', { hide: (q, x, z) => x > 3 && z > 15 && z < 26 }); only(KIDG); const tD = W0('DOORS.'), tL = W0('LAMPS.'), tI = W0('ICE');
+    act(KIDG, 6.6, 22.2, face(6.6, 22.2, 1.5, 30), 'idle', t, 0, k > tI ? 'grin' : 'happy'); hold(KIDG, CONE, 'R', V3(0, .1, .1)); KIDG.armR.rotation.set(-2.1 + Math.abs(Math.sin(t * 3)) * .2, 0, .4);
+    LAMPM.emissiveIntensity = k > tL - .1 ? 1.4 + .3 * Math.sin(t * 6) : .3;
+    if (k < tI - .4) cm(k / (tI - .4), [-2, 3.6, 0], [1.5, 3.2, 12], [11, 3.4, 12], [11, 2.6, 22], 50, 48);
+    else cm((k - tI + .4) / (Di - tI + .4), [2.4, 2.4, 28.5], [2.8, 2.2, 27.4], [7.2, 2.0, 21.8], [7.2, 2.0, 21.8], 40, 36);
+    FX2.push(tt => { pop('GOLD DOORS', V3(13, 4.5, 6), tt, T0 + tD - .1, '#ffd23a', 70, 1.2, 0, -100); pop('GOLD LAMPS', V3(12.2, 6.5, 11), tt, T0 + tL - .1, '#ffd23a', 70, 1.2, 0, -80); pop('GOLD ICE CREAM!', headPos(KIDG, 1.6), tt, T0 + tI, '#ffd23a', 70, 2.0, 0, -60); glints(tt, V3(8.5, 2.9, 21.3), cl((tt - T0 - tI) / .3), 1.2); }); }
+  else if (i === 4) { // not even the pigeons
+    folk(t, 'line', { act: 'stern', hide: (q, x, z) => z > 9 }); only(GB); const tP = W0('PIGEONS.') - .3, tB = tP + .35;
+    let px; if (k < tB) px = lerp(-2.6, -.75, cl(k / tB)); else px = lerp(-.75, -3.2, cl((k - tB - .35) / 1.1));
+    const hop = Math.abs(Math.sin(k * (k < tB ? 9 : 14))) * .25; PIG.g.visible = true; PIG.g.position.set(px, .3 + hop + (k > tB && k < tB + 1.4 ? Math.sin(cl((k - tB) / 1.4) * Math.PI) * .9 : 0), 14.6); PIG.g.rotation.set(0, k < tB ? 0 : Math.PI, 0); PIG.flap(k > tB ? t * 3 : 0);
+    const gz = k < tB ? lerp(9, 13.2, sm4(cl(k / tB))) : 13.2; act(GB, .15, gz, 0, k < tB ? 'walk' : 'point', t * 1.2, 0, k > tB ? 'shout' : 'angry');
+    cm(k / Di, [2.6, .7, 19.6], [2.3, .8, 19.0], [-.6, .7, 14.4], [-.9, .8, 14.4], 44, 42);
+    FX2.push(tt => { bubble('BACK!', headPos(GB, .6), tt, T0 + tB, 1.4, -120, -50, 64); pop('…coo?', PIG.g.position.clone().add(V3(0, .9, 0)), tt, T0 + .4, '#ffffff', 50, 1.0, 0, -40); }); }
+  else if (i === 5) { // two guards march all day: BACK!
+    only(GB, GG, KIDB); const tB = W0('BACK!') - .15, gz = 2 + k * 1.55, sh = k > tB; folk(t, 'line', { act: 'stern', hide: (q, x, z) => Math.abs(x) < 6 && z > gz + 2 && z < gz + 9 });
+    guardWalk(GB, gz, t, 0, sh ? 'shout' : 'angry', sh ? 'idle' : 'walk'); guardWalk(GG, gz - 2.6, t + .45, 0, sh ? 'shout' : 'angry', sh ? 'idle' : 'walk');
+    if (sh) { GB.armL.rotation.set(-1.6, 0, -.5); GG.armR.rotation.set(-1.6, 0, .5); }
+    const kx = sh ? lerp(-1.0, -2.6, cl((k - tB) / .4)) : -1.0; act(KIDB, kx, gz + 3.2, Math.PI / 2 - .4, 'idle', t, 0, sh ? 'scared' : 'happy'); if (!sh) KIDB.legR.rotation.x = -.6;
+    cm(k / Di, [2.2, 3.4, gz + 13.5], [1.8, 3.2, gz + 12.5], [0, 2.6, gz - 1], [0, 2.8, gz - 1], 44, 42); shake = sh ? .06 * cl(1 - (k - tB) / .5) : 0;
+    FX2.push(tt => { stamp('BACK!', tt, T0 + tB, 600, '#ff4a4a', -.06, 1.6, 140); }); }
+  else if (i === 6) { // windy afternoon, a kite falls out of the sky
+    folk(t, 'chat', { act: 'wow', face: 'wow' }); only(ME); windAt(V3(0, 3, 10), t, 1, 1); kiteFall(t);
+    act(ME, -2.6, 16.5, Math.PI - .4, 'idle', t, 0, 'wow'); ME.headG.rotation.x = -.6;
+    cm(k / Di, [-.6, 1.4, 23], [-1.2, 1.6, 21.5], [-3, 8, 6], [-1.6, 6, 8], 54, 52);
+    FX2.push(tt => { pop('WHOOOSH', V3(-6, 11, 4), tt, T0 + .2, '#ffffff', 70, 1.4, 0, 0); }); }
+  else if (i === 7) { // …right on the line
+    folk(t, 'line', { act: 'wow', hide: (q, x, z) => z > 11 }); const u = kiteFall(t); windAt(V3(0, 2, 10), t, .5, 1); const land = KT1 - T0;
+    if (k > land) { dustAt(V3(0, 0, KZ), (k - land) / .8, 8, 1.4); shake = .03 * cl(1 - (k - land) / .3); }
+    cm(k / Di, [1.8, .55, 16.2], [1.4, .45, 15.2], [0, .5 + 3 * (1 - u), KZ], [0, .3, KZ], 44, 40);
+    FX2.push(tt => { pop('PLOP!', V3(0, .8, KZ), tt, KT1, '#ffffff', 90, 1.0, 0, -80); }); }
+  else if (i === 8) { // I grabbed it… so did Suni
+    folk(t, 'line', { act: 'wow', hide: (q, x, z) => Math.abs(z - KZ) < 5 }); only(ME, SUNI); const tg = W0('GRABBED') - .2, tsn = W0('SUNI.') - .8;
+    const mx = lerp(-5, -1.05, sm4(cl(k / tg))), sx = lerp(5.5, 1.05, sm4(cl((k - .4) / (tsn + .2)))); const mR = k < tg, sR = k < tsn + .6;
+    act(ME, mx, KZ + .15, Math.PI / 2 - .25, mR ? 'run' : 'reach', t, 0, k > tsn + .5 ? 'wow' : 'determined'); act(SUNI, sx, KZ + .15, -Math.PI / 2 + .25, sR ? 'run' : 'reach', t + .3, 0, k > tsn + .5 ? 'wow' : 'determined');
+    if (!mR) { ME.torsoG.rotation.x = .35; ME.armR.rotation.set(-1.25, 0, 0); ME.armL.rotation.set(-1.2, 0, 0); }
+    if (!sR) { SUNI.torsoG.rotation.x = .35; SUNI.armR.rotation.set(-1.2, 0, 0); SUNI.armL.rotation.set(-1.25, 0, 0); }
+    if (k > tsn + .5) { ME.headG.rotation.y = .3; SUNI.headG.rotation.y = -.3; }
+    const lift = sm4(cl((k - tg - .1) / .5)); if (lift > 0) kiteAt(V3(0, lerp(.14, 1.05, lift), KZ + .4), [lerp(-Math.PI / 2, 0, lift), 0, 0], t, null, lift < .3); else kiteAt(V3(0, .14, KZ), [-Math.PI / 2, 0, .3], t, null, true);
+    cm(k / Di, [0, 1.9, KZ + 8.2], [0, 1.7, KZ + 7.0], [0, 1.3, KZ], [0, 1.4, KZ], 42, 40);
+    FX2.push(tt => { pop('GRAB!', headPos(ME, 1.2), tt, T0 + tg + .1, BLUE9, 70, .9, -60, -40); pop('GRAB!', headPos(SUNI, 1.2), tt, T0 + tsn + .5, '#ffd23a', 70, .9, 60, -40); }); }
+  else if (i === 9) { // hands touch… the line starts to glow
+    folk(t, 'line', { act: 'wow', face: 'wow', hide: (q, x, z) => Math.abs(z - KZ) < 6 }); only(ME, SUNI); const tt0 = W0('TOUCHED…') - .3, tg = W0('GLOW.') - .4, gk = cl((k - tg) / 1.2);
+    act(ME, -1.05, KZ + .15, Math.PI / 2 - .25, 'reach', t, 0, 'wow'); act(SUNI, 1.05, KZ + .15, -Math.PI / 2 + .25, 'reach', t + .3, 0, 'wow');
+    for (const [ch, s] of [[ME, 1], [SUNI, -1]]) { ch.torsoG.rotation.x = .35; ch.armR.rotation.set(-1.2, 0, 0); ch.armL.rotation.set(-1.2, 0, 0); ch.headG.rotation.y = .3 * s; }
+    kiteAt(V3(0, 1.05, KZ + .4), [0, 0, 0], t, null, false);
+    const tp = V3(0, .9, KZ + .5), touch = cl((k - tt0) / .3); pl(0, 0, 1.2, KZ + 1.2, 0x6aff6a, 4 * touch, 6);
+    emit(GRN, tp, V3(0, 1.6, 0), t, touch, { spread: .5, size: .35, rate: 1.4, col: 'green' });
+    LINEM.emissive.set(0x6aff6a); LINEM.emissiveIntensity = .25 + gk * 2.5; if (gk > 0) green(0, gk * 2.2, 0);
+    if (k < tg) cm(k / tg, [2.4, 2.9, KZ + 8.0], [1.8, 2.5, KZ + 7.0], [0, 1.0, KZ], [0, 1.0, KZ], 40, 38);
+    else cm((k - tg) / (Di - tg), [1.8, 2.5, KZ + 7.0], [.4, 4.2, KZ + 7.5], [0, 1.0, KZ], [0, .2, KZ - 1], 38, 46);
+    FX2.push(tt => twinkles(tt, tp, touch, 120, 6, '200,255,190')); }
+  else if (i === 10) { // GREEN
+    folk(t, 'line', { act: 'wow', face: 'wow', hide: (q, x, z) => Math.abs(z - KZ) < 5 && Math.abs(x) < 6 }); only(ME, SUNI); const u = cl(k / Di);
+    act(ME, -1.05, KZ + .15, Math.PI / 2 - .5, 'idle', t, 0, 'wow'); act(SUNI, 1.05, KZ + .15, -Math.PI / 2 + .5, 'idle', t + .3, 0, 'wow'); ME.headG.rotation.x = SUNI.headG.rotation.x = .35;
+    hold(ME, KITE, 'R', V3(0, .3, .3)); KITE.rotation.set(0, 0, 0); KITE.scale.setScalar(.6); KTAIL.forEach(b => b.visible = false);
+    LINEM.emissive.set(0x6aff6a); LINEM.emissiveIntensity = 2.5; green(lerp(.3, 1.8, u), lerp(2.2, 5, u), lerp(0, .4, u)); ringAt(0, V3(0, .15, KZ), cl(k / 1.2), 9, 0x8aff8a, true);
+    emit(GRN, V3(0, .1, KZ), V3(0, 2.4, 0), t, 1, { spread: 2.2, size: .4, rate: 1.2, col: 'green' }); pl(0, 0, 1.5, KZ + 1, 0x6aff6a, 10, 10);
+    cm(k / Di, [0, 3.4, KZ + 7.2], [0, 3.0, KZ + 6.2], [0, 1.2, KZ], [0, 1.3, KZ], 42, 40);
+    FX2.push(tt => { stamp('GREEN', tt, T0 + .1, 560, GREEN9, -.05, 2.2, 150); twinkles(tt, V3(0, .6, KZ), 1, 260, 9, '190,255,170'); flash2(.6 * cl(1 - (tt - T0) / .3)); }); }
+  else if (i === 11) { // the guards came running
+    folk(t, 'line', { act: 'wow', face: 'wow' }); only(ME, SUNI, GB, GG); const u = cl(k / Di);
+    act(ME, -1.3, KZ + .3, .5, 'idle', t, 0, 'scared'); act(SUNI, 1.3, KZ + .3, -.5, 'idle', t + .3, 0, 'scared'); hold(ME, KITE, 'R', V3(0, .3, .3)); KITE.scale.setScalar(.6); KTAIL.forEach(b => b.visible = false);
+    const gd = lerp(14, 5.5, u); act(GB, -.75, KZ - gd, 0, 'run', t * 1.3, 0, 'shout'); act(GG, .75, KZ - gd - .4, 0, 'run', t * 1.3 + .5, 0, 'shout'); GB.armR.rotation.x = GG.armR.rotation.x = -1.7;
+    LINEM.emissive.set(0x6aff6a); LINEM.emissiveIntensity = 2.5; green(lerp(1.8, 2.6, u), lerp(5, 8, u), lerp(.4, .7, u));
+    cm(k / Di, [0, 5.2, KZ + 12], [0, 4.6, KZ + 10.5], [0, 1.8, KZ - 4], [0, 1.9, KZ - 4], 50, 48);
+    FX2.push(tt => { bubble('BACK!', headPos(GB, 1), tt, T0 + W0('BACK!') - .1, 1.1, -80, -200, 60); bubble('BACK!', headPos(GG, 1), tt, T0 + W0('BACK!', 1) - .1, 1.1, 80, -200, 60); }); }
+  else if (i === 12) { // the green was faster
+    const tb = W0('BOOTS,') - .3, tw = W0('WHOLE') - .3;
+    LINEM.emissive.set(0x6aff6a); LINEM.emissiveIntensity = 2.0;
+    if (k < tw) { only(GB, GG, ME, SUNI); folk(t, 'line', { act: 'wow', face: 'wow' }); const u = cl(k / tw), gl = lerp(8, 34, sm4(u));
+      const st = k > tb; act(GB, -.75, KZ - 5.5, 0, st ? 'idle' : 'run', t * 1.3, 0, st ? 'wow' : 'shout'); act(GG, .75, KZ - 5.9, 0, st ? 'idle' : 'run', t * 1.3 + .5, 0, st ? 'wow' : 'shout'); if (st) { GB.headG.rotation.x = GG.headG.rotation.x = .5; }
+      act(ME, -1.3, KZ + .3, .5, 'idle', t, 0, 'wow'); act(SUNI, 1.3, KZ + .3, -.5, 'idle', t + .3, 0, 'wow');
+      green(2.6, gl, .7); emit(GRN, V3(0, .2, KZ - gl), V3(0, 1.5, 0), t, 1, { spread: 1.5, size: .45, rate: 1.6, col: 'green' }); emit(GRN2, V3(0, .2, KZ + gl), V3(0, 1.5, 0), t, 1, { spread: 1.5, size: .45, rate: 1.6, col: 'green' });
+      cm(u, [4.5, 3.4, KZ + 3], [4.0, 3.0, KZ + 1.5], [-.5, .4, KZ - 14], [-.5, .4, KZ - 26], 50, 52); speedLines(t, .5, W / 2, 900);
+      FX2.push(tt => pop('ZOOM!', V3(0, 1, KZ - gl), tt, T0 + .2, GREEN9, 90, 1.2, 0, -60)); }
+    else { folk(t, 'line', { act: 'wow', face: 'wow' }); only(GB, GG, ME, SUNI); const u = cl((k - tw) / (Di - tw)); act(GB, -.75, KZ - 5.5, 0, 'idle', t, 0, 'wow'); act(GG, .75, KZ - 5.9, 0, 'idle', t, 0, 'wow'); act(ME, -1.3, KZ + .3, .5, 'idle', t, 0, 'wow'); act(SUNI, 1.3, KZ + .3, -.5, 'idle', t + .3, 0, 'wow');
+      green(lerp(2.6, 15, sm4(u)), lerp(34, 80, u), .8); cm(u, [0, 9, KZ + 22], [0, 30, KZ + 40], [0, 0, KZ], [0, 0, KZ - 6], 50, 50); } }
+  else if (i === 13) { // grass grew — for the very first time
+    folk(t, 'line', { act: 'wow', face: 'wow' }); only(KIDB, KIDG); const u = cl(k / Di), tf = W0('FIRST') - .2;
+    green(15, 80, lerp(.8, 1, u), cl((k - .4) / 2.4)); act(KIDB, -1.8, KZ - 1.5, .8, 'idle', t, 0, 'wow'); act(KIDG, 2.0, KZ - 6.5, -.9, 'idle', t + .4, 0, 'happy'); KIDB.headG.rotation.x = KIDG.headG.rotation.x = .45; KIDB.armR.rotation.set(-1.0, 0, .2);
+    cm(u, [-.4, .5, KZ + 5.5], [.6, .9, KZ + 3.5], [0, .3, KZ - 2], [0, .9, KZ - 3], 46, 44);
+    FX2.push(tt => { pop('FIRST TIME EVER!', V3(0, 2.4, KZ - 3), tt, T0 + tf, GREEN9, 66, 2.0, 0, -60); twinkles(tt, V3(0, .5, KZ - 2), cl((tt - T0) / .6), 300, 10, '190,255,170'); }); }
+  else if (i === 14) { // the guards stop… and take off their helmets
+    folk(t, 'line', { act: 'wow', face: 'wow' }); only(GB, GG); green(15, 80, 1, 1); const th = W0('HELMETS.') - .8, hk = cl((k - th) / .9) + cl((k - th - .9) / .7);
+    act(GB, -1.0, KZ + 1, .35, 'idle', t, 0, 'neutral'); act(GG, 1.0, KZ + 1, -.35, 'idle', t + .4, 0, 'neutral'); helmetOff(GB, hk, -1); helmetOff(GG, hk, 1);
+    cm(k / Di, [0, 3.0, KZ + 10.5], [0, 3.1, KZ + 9.0], [0, 2.6, KZ + 1], [0, 2.8, KZ + 1], 40, 38); }
+  else if (i === 15) { // SAME FACE — twin brothers, forty years
+    folk(t, 'line', { act: 'wow', face: 'wow' }); only(GB, GG); green(15, 80, 1, 1); const ts = W0('SAME') - .1, tf = W0('FORTY') - .1, tsp = W0('SPOKEN');
+    act(GB, -1.0, KZ + 1, .35, 'idle', t, 0, k > tsp ? 'sad' : 'wow'); act(GG, 1.0, KZ + 1, -.35, 'idle', t + .4, 0, k > tsp ? 'sad' : 'wow'); helmetOff(GB, 2, -1); helmetOff(GG, 2, 1);
+    const lk = sm4(cl((k - .2) / .6)); GB.headG.rotation.y = .5 * lk; GG.headG.rotation.y = -.5 * lk;
+    cm(k / Di, [0, 3.3, KZ + 7.6], [0, 3.25, KZ + 6.4], [0, 3.05, KZ + 1], [0, 3.05, KZ + 1], 34, 32);
+    FX2.push(tt => { stamp('SAME FACE?!', tt, T0 + ts, 520, '#ffd23a', -.05, 1.9, 110); bigNum('40 YEARS', tt, T0 + tf, 560, '#ff6a5a', 140, 1.8); }); }
+  else if (i === 16) { // one step onto the grass… and they hugged
+    folk(t, 'line', { act: k > 1.4 ? 'cheer' : 'wow' }); only(GB, GG, ME, SUNI); green(15, 80, 1, 1); const th = W0('HUGGED.') - .5, hk = sm4(cl((k - th + .6) / .6));
+    const gx = lerp(1.0, .78, hk); act(GB, -gx, KZ + 1, lerp(.35, Math.PI / 2, hk), hk < 1 && k > .3 ? 'walk' : 'idle', t, 0, hk > .5 ? 'happy' : 'sad'); act(GG, gx, KZ + 1, lerp(-.35, -Math.PI / 2, hk), hk < 1 && k > .3 ? 'walk' : 'idle', t + .4, 0, hk > .5 ? 'happy' : 'sad'); helmetOff(GB, 2, -1); helmetOff(GG, 2, 1);
+    if (hk > .3) { for (const ch of [GB, GG]) { ch.armL.rotation.set(-1.45 * hk, 0, .55 * hk); ch.armR.rotation.set(-1.45 * hk, 0, -.55 * hk); } GB.headG.rotation.y = -.9 * hk; GG.headG.rotation.y = .9 * hk; }
+    act(ME, -3.4, KZ + 3, .6, 'cheer', t, 0, 'grin'); act(SUNI, 3.4, KZ + 3, -.6, 'cheer', t + .2, 0, 'grin');
+    cm(k / Di, [4.5, 3.0, KZ + 9], [2.5, 2.9, KZ + 8], [0, 2.6, KZ + 1], [0, 2.6, KZ + 1], 42, 40);
+    FX2.push(tt => { if (tt > T0 + th) { pop('♥', headPos(GB, 1.4, 0).lerp(headPos(GG, 1.4, 0), .5), tt, T0 + th + .1, '#ff5a7a', 120, 1.6, 0, -60); twinkles(tt, headPos(GB, .5).lerp(headPos(GG, .5), .5), 1, 160, 7); } }); }
+  else if (i === 17) { // sunset: blue kids and gold kids roll in the same grass
+    lookMorn(); paintSky('#5a6ad0', '#ff9a6a', '#ffd89a'); SUND = [-24, 18, 10]; warm = .25; folk(t, 'chat', { act: 'cheer', mix: 1, face: 'laugh' }); green(30, 100, 1, 1); only(ME, SUNI, KIDB, KIDG);
+    for (const [ch, x, z, s] of [[ME, -1.1, KZ + 2, 0], [SUNI, 1.1, KZ + 2, 1], [KIDB, -3.2, KZ + .5, 2], [KIDG, 3.0, KZ + .2, 3]]) { act(ch, x, z, 0, 'lie', t, .25, 'grin'); ch.g.rotation.z = Math.sin(t * 3 + s) * .35; ch.g.position.x += Math.sin(t * 3 + s) * .3; ch.armL.rotation.z = -2.4; ch.armR.rotation.z = 2.4; }
+    confetti(V3(0, 0, KZ + 2), t, 18, .4);
+    cm(k / Di, [0, 7.5, KZ + 8.5], [0, 6.0, KZ + 7.0], [0, 0, KZ + .5], [0, .2, KZ + .5], 46, 44); }
+  else if (i === 18 || i === 19 || i === 20) { // the kite over the old line; moral; question + CTA
+    lookMorn(); paintSky('#5a6ad0', '#ff9a6a', '#ffd89a'); SUND = [-24, 18, 10]; warm = .3; green(30, 100, 1, 1); only(ME, SUNI); folk(t, 'chat', { act: 'talk', mix: 1, face: 'laugh' });
+    const kp = V3(Math.sin(t * .8) * 1.2, 15 + Math.sin(t * 1.3) * .6, KZ - 10);
+    if (i === 18) { act(ME, -.55, KZ + 2, Math.PI, 'idle', t, 0, 'happy'); act(SUNI, .55, KZ + 2, Math.PI, 'idle', t + .3, 0, 'happy'); ME.armR.rotation.set(-2.2, 0, -.3); SUNI.armL.rotation.set(-2.2, 0, .3); ME.headG.rotation.x = SUNI.headG.rotation.x = -.4;
+      kiteAt(kp, [-.3, 0, Math.sin(t * 1.1) * .25], t, handPos(ME, 'R').lerp(handPos(SUNI, 'L'), .5));
+      cm(k / Di, [1.2, 1.6, KZ + 6], [.6, 5.5, KZ + 9], [0, 2.5, KZ + 1], [0, 12, KZ - 8], 46, 52); }
+    else if (i === 19) { act(ME, -.6, KZ + 2, Math.PI, 'sit', t, 0, 'happy'); act(SUNI, .6, KZ + 2, Math.PI, 'sit', t + .3, 0, 'happy'); ME.armR.rotation.set(-2.0, 0, -.3); kiteAt(kp, [-.3, 0, Math.sin(t * 1.1) * .25], t, handPos(ME, 'R'));
+      cm(k / Di, [0, 5, KZ + 13], [0, 9, KZ + 17], [0, 6, KZ - 2], [0, 9, KZ - 8], 50, 50); FX2.push(tt => twinkles(tt, kp, 1, 160, 7)); }
+    else { act(ME, -.7, KZ + 2, .2, 'sit', t, 0, 'happy'); act(SUNI, .7, KZ + 2, -.2, 'sit', t + .3, 0, 'grin'); ME.armR.rotation.set(-2.6, 0, -.2); kiteAt(V3(kp.x, 8.5 + Math.sin(t * 1.3) * .4, KZ - 6), [-.2, 0, Math.sin(t * 1.1) * .25], t, handPos(ME, 'R'));
+      cm(k / 6, [0, 2.6, KZ + 9.5], [0, 3.4, KZ + 11.5], [0, 2.0, KZ + 1], [0, 3.2, KZ], 44, 46);
+      FX2.push(tt => tagCard(tt, T0 + .3, 'BLUE, GOLD… OR GREEN?', 'COMMENT ONE WORD', 300, 'rgba(40,150,60,.96)', T0 + VO[20] + .8)); } }
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, 0, tg.z); sun.position.set(tg.x + SUND[0], SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); greenApply(t); folkApply(); confApply(); render3d(); blit3d();
+  warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
