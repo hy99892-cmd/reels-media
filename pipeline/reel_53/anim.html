@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_53 — "THE BUS YOU MISSED" [SHORT LOOP] #3, 16 s, no narrator, ONE fixed wide shot, INTERACTIVE YES / NO.
+// Two lanes on one screen. Top = HOW IT FELT: he sprints in the rain, the bus leaves, he drops to his knees, sits in the shelter.
+// Bottom = WHAT HE DIDN'T SEE (wide view): the same bus drives toward the bridge, the middle span breaks and falls into the dark
+// with its road sign; the empty bus brakes and stops safely at the edge (hazard lights). Sky clears, another bus opens its door for him.
+const T_ = 16, CROSS = 15.3;
+const L1 = [400, 1000], L2 = [1040, 1640], GT = 940, GB = 1450;
+// ---------- key times ----------
+const DOOR_SHUT = .4, BUS1_GO = .5, RUN_END = 2.0, DEC_END = 2.8, KNEEL0 = 2.8, KNEEL1 = 3.3, RISE0 = 6.7, WALK0 = 7.0, WALK1 = 8.7, SIT1 = 9.2,
+  CRACK = 5.9, FALL = 6.35, BRAKE = 6.6, STOPB = 7.6, CLEAR0 = 9.0, B2_IN0 = 10.2, B2_IN1 = 11.8, B2_DOOR = 12.0, STAND0 = 12.4, GO0 = 12.8, GO1 = 14.4, ENTER1 = 14.8, B2_SHUT = 14.85;
+const clear = t => sm(cl((t - CLEAR0) / 2.6));
+// ---------- poses ----------
+const KNEEL = { h: [26, -120], n: [16, -100], hip: [-2, -48], le: [14, -72], re: [24, -70], lh: [26, -46], rh: [34, -44], lk: [-6, -6], rk: [30, -40], lf: [-44, -2], rf: [34, 0] };
+const SITC = { h: [8, -128], n: [2, -106], hip: [-10, -50], le: [10, -80], re: [24, -78], lh: [22, -56], rh: [34, -54], lk: [30, -50], rk: [36, -46], lf: [30, 0], rf: [40, 0] };
+const REACHA = { le: [34, -138], lh: [66, -150] };
+const brz = (p, t, a = 1) => { const id = idle2(t, a), o = {}; for (const k in p) o[k] = [p[k][0] + id[k][0] - P.stand[k][0], p[k][1] + id[k][1] - P.stand[k][1]]; return o; };
+// ---------- hero (top lane coordinates) ----------
+const S = 1.6;
+function hero(t) {
+  let x, p, face = .5, mood = 'determined', look = [2, 0], tear = 0, alpha = 1;
+  if (t < RUN_END) { x = 60 + 300 * t; p = gait((x - 60) / (S * 118) * 2 * Math.PI, 1); const r = cl((t - 1.1) / .6); p = { ...p, le: lerp2(p.le, REACHA.le, r), lh: lerp2(p.lh, REACHA.lh, r) }; mood = t > 1.2 ? 'shock' : 'determined'; }
+  else if (t < DEC_END) { const u = (t - RUN_END) / (DEC_END - RUN_END); x = 660 + 240 * (u - u * u / 2); const k = 1 - u * .85; p = gait((x - 60) / (S * lerp(80, 118, k)) * 2 * Math.PI, k); p = { ...p, le: lerp2(p.le, REACHA.le, 1 - u * .6), lh: lerp2(p.lh, REACHA.lh, 1 - u * .6) }; mood = 'shock'; }
+  else if (t < RISE0) { x = 780; const u = sm(cl((t - KNEEL0) / (KNEEL1 - KNEEL0))); p = mix(P.stand, KNEEL, u); if (t > KNEEL1) p = tremble(brz(KNEEL, t, .4), t, .8); mood = 'sad'; look = [1, 2]; tear = t > 3.6 ? (t * .9) : 0; }
+  else if (t < WALK0) { x = 780; p = mix(KNEEL, P.stand, sm((t - RISE0) / (WALK0 - RISE0))); mood = 'sad'; look = [-1, 1]; face = -1; }
+  else if (t < WALK1) { const u = sm((t - WALK0) / (WALK1 - WALK0)); x = lerp(780, 280, u); p = gait((780 - x) / (S * 66) * 2 * Math.PI, .15); mood = 'sad'; face = -1; look = [0, 1]; }
+  else if (t < STAND0) { x = 280; const u = sm(cl((t - WALK1) / (SIT1 - WALK1))); p = mix(P.stand, SITC, u); if (t > SIT1) p = brz(SITC, t, .3);
+    const c = clear(t); mood = t > B2_DOOR ? 'happy' : c > .4 ? 'calm' : 'sad'; look = t > B2_IN0 ? [2.5, -.5] : [lerp(1, 0, c), lerp(1, -3, c)]; }
+  else if (t < GO0) { x = 280; p = mix(SITC, P.stand, sm((t - STAND0) / (GO0 - STAND0))); mood = 'happy'; look = [2.5, -.5]; }
+  else { const u = sm(cl((t - GO0) / (GO1 - GO0))); x = lerp(280, 840, u) + 25 * sm(cl((t - GO1) / (ENTER1 - GO1))); p = t < GO1 ? gait((x - 280) / (S * 66) * 2 * Math.PI, .1) : brz(P.stand, t, .5); mood = 'happy'; alpha = 1 - cl((t - GO1 - .05) / (ENTER1 - GO1 - .05)); }
+  return { x, p, face, mood, look, tear, alpha };
+}
+function lerp2(a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+// ---------- buses ----------
+function bus1Top(t) { const d = t < BUS1_GO ? 0 : .5 * 330 * (t - BUS1_GO) ** 2; return 520 + d; }
+function bus2Top(t) { if (t < B2_IN0) return -9999; const u = cl((t - B2_IN0) / (B2_IN1 - B2_IN0)); return lerp(-520, 520, eout(u)); }
+function busB(t) { const u = cl((t - BUS1_GO) / (STOPB - BUS1_GO)); return 40 + 400 * (u < .8 ? u * 1.06 : .848 + (1 - .848) * eout((u - .8) / .2)); }
+function bus(x, gy, s, { door = 0, lit = 0, hazard = 0, t = 0, alpha = 1, tilt = 0 } = {}) {
+  if (alpha <= 0) return; const Wb = 440, Hb = 190; g.save(); g.globalAlpha *= alpha; g.translate(x, gy); g.scale(s, s); g.rotate(tilt);
+  const top = -22 - Hb, bot = -22;
+  // body
+  g.fillStyle = '#0d0f18'; g.strokeStyle = 'rgba(240,242,255,.92)'; g.lineWidth = 5; g.shadowColor = 'rgba(200,210,255,.7)'; g.shadowBlur = 14;
+  rrect(0, top, Wb, Hb, 22); g.fill(); g.stroke();
+  // windows
+  g.shadowBlur = 0;
+  for (let i = 0; i < 5; i++) { const wx = 22 + i * 56, wy = top + 26; g.fillStyle = lit > 0 ? `rgba(255,${Math.round(lerp(60, 210, lit))},${Math.round(lerp(70, 130, lit))},${.1 + .75 * lit})` : 'rgba(150,170,220,.12)'; rrect(wx, wy, 46, 62, 6); g.fill(); g.strokeStyle = 'rgba(230,235,255,.6)'; g.lineWidth = 3; g.stroke(); }
+  // windshield
+  g.fillStyle = lit > 0 ? `rgba(255,220,150,${.2 + .5 * lit})` : 'rgba(150,170,220,.14)'; rrect(Wb - 62, top + 26, 44, 92, 8); g.fill(); g.strokeStyle = 'rgba(230,235,255,.6)'; g.lineWidth = 3; g.stroke();
+  // door (slides open)
+  const dx0 = 300, dw = 48, dy0 = top + 24, dh = Hb - 30;
+  g.fillStyle = lit > 0 ? `rgba(255,214,140,${.25 + .7 * lit})` : 'rgba(255,240,210,.18)'; g.fillRect(dx0, dy0, dw, dh);
+  if (door > 0 && lit > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(dx0 + dw / 2, bot + 10, 5, dx0 + dw / 2, bot + 10, 240); lg.addColorStop(0, `rgba(255,214,140,${.5 * door})`); lg.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = lg; g.fillRect(dx0 - 240, bot - 240, dw + 480, 300); g.restore(); }
+  g.fillStyle = '#151824'; g.fillRect(dx0, dy0, dw * (1 - door), dh); g.strokeStyle = 'rgba(240,242,255,.85)'; g.lineWidth = 3.5; g.strokeRect(dx0, dy0, dw, dh); if (door < 1) { g.beginPath(); g.moveTo(dx0 + dw * (1 - door), dy0); g.lineTo(dx0 + dw * (1 - door), dy0 + dh); g.stroke(); }
+  // stripe
+  g.strokeStyle = 'rgba(240,242,255,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, top + 112); g.lineTo(dx0 - 6, top + 112); g.moveTo(dx0 + dw + 6, top + 112); g.lineTo(Wb - 10, top + 112); g.stroke();
+  // wheels
+  for (const wx of [90, 352]) { g.fillStyle = '#000'; g.beginPath(); g.arc(wx, bot, 28, 0, 7); g.fill(); g.strokeStyle = 'rgba(240,242,255,.9)'; g.lineWidth = 5; g.shadowColor = 'rgba(200,210,255,.7)'; g.shadowBlur = 10; g.stroke(); g.beginPath(); g.arc(wx, bot, 8, 0, 7); g.stroke(); g.shadowBlur = 0; }
+  // headlight + beam, tail light
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,245,215,.95)'; g.shadowColor = '#fff'; g.shadowBlur = 20; g.beginPath(); g.arc(Wb - 6, bot - 32, 9, 0, 7); g.fill();
+  const bg2 = g.createLinearGradient(Wb, 0, Wb + 340, 0); bg2.addColorStop(0, 'rgba(255,240,200,.28)'); bg2.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = bg2; g.shadowBlur = 0; g.beginPath(); g.moveTo(Wb, bot - 40); g.lineTo(Wb + 340, bot - 80); g.lineTo(Wb + 340, bot + 30); g.lineTo(Wb, bot - 24); g.fill();
+  g.fillStyle = 'rgba(255,70,60,.9)'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 16; g.fillRect(2, bot - 46, 8, 22); g.restore();
+  // hazards
+  if (hazard > 0 && Math.sin(t * 2 * Math.PI * 1.6) > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,170,40,${hazard})`; g.shadowColor = 'rgb(255,170,40)'; g.shadowBlur = 34; for (const hx of [8, Wb - 8]) { g.beginPath(); g.arc(hx, top + 14, 11, 0, 7); g.fill(); g.beginPath(); g.arc(hx, bot - 62, 11, 0, 7); g.fill(); } g.restore(); }
+  g.restore();
+}
+// ---------- environment ----------
+function skyLane(y0, y1, t, hor) { const c = clear(t);
+  const sg = g.createLinearGradient(0, y0, 0, hor);
+  const mixc = (a, b) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], c))).join(',')})`;
+  sg.addColorStop(0, mixc([8, 10, 22], [24, 20, 48])); sg.addColorStop(.7, mixc([10, 14, 30], [120, 70, 70])); sg.addColorStop(1, mixc([14, 18, 34], [230, 150, 80]));
+  g.fillStyle = sg; g.fillRect(0, y0, W, hor - y0); g.fillStyle = '#04050a'; g.fillRect(0, hor, W, y1 - hor);
+  if (c > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const sx = 150, sy = hor - 30 * c; const rg = g.createRadialGradient(sx, sy, 5, sx, sy, 420); rg.addColorStop(0, `rgba(255,210,140,${.55 * c})`); rg.addColorStop(.3, `rgba(255,170,90,${.2 * c})`); rg.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = rg; g.fillRect(0, y0, W, hor - y0 + 40);
+    g.fillStyle = `rgba(255,230,180,${c})`; g.shadowColor = 'rgba(255,200,120,1)'; g.shadowBlur = 40; g.beginPath(); g.arc(sx, sy + 12, 34, Math.PI, 0); g.fill(); g.restore(); }
+}
+function rainLane(t, y0, y1, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(200,212,255,.45)'; g.lineWidth = 2; const hh = y1 - y0;
+  for (let i = 0; i < 110; i++) { const x = ((rnd(i) * W * 1.2 - t * 140) % W + W) % W, y = y0 + (rnd(i + 5) * hh + t * 1500 * (.8 + rnd(i + 9) * .4)) % hh; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 7, y + 36); g.stroke(); } g.restore(); }
+function splashes(t, gy, a) { if (a <= 0) return; g.save(); g.globalAlpha = a * .6; g.strokeStyle = 'rgba(210,220,255,.7)'; g.lineWidth = 2; for (let i = 0; i < 18; i++) { const ph = (t * 2.3 + rnd(i)) % 1, x = rnd(i + 3) * W; g.beginPath(); g.ellipse(x, gy + 6, 4 + ph * 16, 1 + ph * 3, 0, 0, 7); g.globalAlpha = a * .6 * (1 - ph); g.stroke(); } g.restore(); }
+function WL(pts, a = 1, w = 5, col = 'rgba(235,238,255,.85)') { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = 'rgba(200,210,255,.6)'; g.shadowBlur = 12; g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); g.stroke(); g.restore(); }
+function shelterTop() { WL([[160, GT], [160, GT - 300]]); WL([[400, GT], [400, GT - 300]]); WL([[130, GT - 296], [430, GT - 320]], 1, 7);
+  g.save(); g.fillStyle = 'rgba(160,180,255,.06)'; g.fillRect(162, GT - 296, 236, 296); g.restore();
+  WL([[190, GT - 66], [370, GT - 66]], 1, 6); WL([[205, GT - 66], [205, GT]], .8, 4); WL([[355, GT - 66], [355, GT]], .8, 4);
+  // bus stop sign
+  WL([[470, GT], [470, GT - 250]], .9, 4); g.save(); g.fillStyle = '#e8ecff'; g.shadowColor = 'rgba(220,230,255,.9)'; g.shadowBlur = 16; g.beginPath(); g.arc(470, GT - 270, 30, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#0b0b10'; g.font = '900 20px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BUS', 470, GT - 269); g.restore(); }
+function laneTop(t) { const [y0, y1] = L1; g.save(); g.beginPath(); g.rect(0, y0, W, y1 - y0); g.clip();
+  skyLane(y0, y1, t, GT); skyline(.9, GT - 30, 4, '#2a2d3a');
+  g.fillStyle = '#05060b'; g.fillRect(0, GT - 30, W, y1 - GT + 30); WL([[0, GT], [W, GT]], 1, 4); WL([[0, GT - 30], [W, GT - 30]], .35, 2);
+  // wet reflections on the street
+  g.save(); g.globalAlpha = .18 * (1 - clear(t) * .5); g.fillStyle = 'rgba(200,210,255,1)'; for (let i = 0; i < 12; i++) g.fillRect(rnd(i) * W, GT + 14 + rnd(i + 2) * 30, 40 + rnd(i + 4) * 80, 2); g.restore();
+  shelterTop();
+  const b1 = bus1Top(t); if (b1 < W + 20) bus(b1, GT + 34, 1, { door: .6 * (1 - sm(cl(t / DOOR_SHUT))), t });
+  const b2 = bus2Top(t); if (b2 > -470) bus(b2, GT + 34, 1, { door: sm(cl((t - B2_DOOR) / .4)) * (1 - sm(cl((t - B2_SHUT) / .3))), lit: 1, t });
+  const h = hero(t); fig3(h.x, GT, S, h.p, { mood: h.mood, look: h.look, face: h.face, tear: h.tear, hair: 'tuft', accent: RED, t, alpha: h.alpha, wind: t < DEC_END ? 1 : 0, reflect: true });
+  rainLane(t, y0, y1, 1 - clear(t)); splashes(t, GT, 1 - clear(t));
+  g.restore(); WL([[0, y0], [W, y0]], .5, 3); WL([[0, y1], [W, y1]], .5, 3);
+  laneLabel('HOW IT FELT', y0 + 34); }
+// bottom lane: wide view of the road and the bridge
+const SPAN0 = 720, SPAN1 = 1000, EDGE = 650;
+function bridge(t) { const k = t - FALL;
+  // cliff + chasm
+  g.save(); g.fillStyle = '#020204'; g.fillRect(EDGE, GB + 4, W - EDGE, L2[1] - GB); const mg = g.createLinearGradient(0, GB + 60, 0, L2[1]); mg.addColorStop(0, 'rgba(120,130,170,0)'); mg.addColorStop(1, 'rgba(120,130,170,.16)'); g.fillStyle = mg; g.fillRect(EDGE, GB + 60, W - EDGE, L2[1] - GB); g.restore();
+  WL([[0, GB], [EDGE, GB], [EDGE + 18, GB + 60], [EDGE + 4, GB + 190]], 1, 5);
+  // fixed pieces
+  WL([[EDGE, GB], [SPAN0, GB]], 1, 6); WL([[SPAN1, GB], [W, GB]], 1, 6);
+  WL([[SPAN1 + 30, GB], [SPAN1 + 30, L2[1]]], .7, 6);
+  // the span that falls
+  const drop = k > 0 ? 900 * k * k : 0, rot = k > 0 ? .5 * k * k + .08 * k : 0, fa = k > 0 ? 1 - cl(k / 1.1) : 1;
+  const crk = t > CRACK ? cl((t - CRACK) / .3) : 0; const sh = t > CRACK && t < FALL ? (rnd(Math.floor(t * 40)) - .5) * 4 : 0;
+  g.save(); g.translate(SPAN0 + sh, GB + drop); g.rotate(rot); g.globalAlpha = fa;
+  WL([[0, 0], [SPAN1 - SPAN0, 0]], 1, 6);
+  for (let i = 0; i <= 6; i++) { const xx = i * (SPAN1 - SPAN0) / 6; WL([[xx, 0], [xx, 42]], .7, 3); if (i < 6) WL([[xx, 42], [xx + (SPAN1 - SPAN0) / 6, 0]], .5, 3); }
+  WL([[0, 42], [SPAN1 - SPAN0, 42]], .7, 3);
+  // road sign on the span
+  WL([[70, 0], [70, -110]], .9, 4); g.save(); g.fillStyle = '#e8ecff'; g.shadowColor = 'rgba(220,230,255,.9)'; g.shadowBlur = 14; rrect(26, -150, 120, 44, 6); g.fill(); g.shadowBlur = 0; g.fillStyle = '#0b0b10'; g.font = '900 24px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CITY →', 86, -127); g.restore();
+  g.restore();
+  // cracks
+  if (crk > 0 && k < .5) { g.save(); g.globalAlpha = 1 - cl(k / .5); for (const cx of [SPAN0, SPAN1]) { g.strokeStyle = 'rgba(255,245,225,.95)'; g.lineWidth = 3; g.shadowColor = '#fff'; g.shadowBlur = 14; g.beginPath(); g.moveTo(cx, GB - 4); let yy = GB - 4; for (let j = 0; j < 4 * crk; j++) { yy += 12; g.lineTo(cx + (j % 2 ? 7 : -7), yy); } g.stroke(); } g.restore(); }
+  if (k > 0) { for (const cx of [SPAN0, SPAN1]) dustPuff(cx, GB + 10, k / 1.2, 1.4); shards(SPAN0 + 140, GB + 10, FALL, t, 18, '#cfd3e6'); }
+}
+function laneBottom(t) { const [y0, y1] = L2; g.save(); g.beginPath(); g.rect(0, y0, W, y1 - y0); g.clip();
+  const hor = GB - 70; skyLane(y0, y1, t, hor);
+  // far hills
+  g.save(); g.fillStyle = '#07080f'; g.beginPath(); g.moveTo(0, hor + 4); for (let x = 0; x <= W; x += 40) g.lineTo(x, hor - 40 - 30 * Math.sin(x * .007 + 1) - 18 * Math.sin(x * .021)); g.lineTo(W, hor + 4); g.fill(); g.restore(); WL([[0, hor], [W, hor]], .25, 2);
+  g.fillStyle = '#05060b'; g.fillRect(0, hor, EDGE, y1 - hor);
+  // tiny stop + tiny hero
+  WL([[30, GB], [30, GB - 92]], .8, 3); WL([[120, GB], [120, GB - 92]], .8, 3); WL([[20, GB - 92], [130, GB - 100]], .8, 4); WL([[170, GB], [170, GB - 80]], .7, 2);
+  const h = hero(t), sx = 20 + h.x * .2; fig3(sx, GB, .5, h.p, { mood: h.mood, face: h.face, t, alpha: h.alpha, accent: RED, dim: true });
+  bridge(t);
+  const bb = busB(t); bus(bb, GB + 14, .42, { hazard: t > STOPB - .2 ? 1 : 0, t, tilt: t > BRAKE && t < STOPB + .3 ? .025 * Math.sin(cl((t - BRAKE) / (STOPB + .3 - BRAKE)) * Math.PI) : 0 });
+  if (t > BRAKE && t < STOPB) { g.save(); g.globalAlpha = .6 * (1 - cl((t - BRAKE) / (STOPB - BRAKE))); for (let i = 0; i < 6; i++) dustPuff(bb + 40 + i * 4, GB, ((t - BRAKE) * 1.4 + i * .1) % 1, .6); g.restore(); }
+  const b2 = bus2Top(t); if (b2 > -470) bus(lerp(-200, 40, cl((b2 + 520) / 1040)), GB + 14, .42, { lit: 1, door: sm(cl((t - B2_DOOR) / .4)) * (1 - sm(cl((t - B2_SHUT) / .3))), t });
+  rainLane(t, y0, y1, (1 - clear(t)) * .8);
+  g.restore(); WL([[0, y0], [W, y0]], .5, 3); WL([[0, y1], [W, y1]], .5, 3);
+  laneLabel("WHAT HE DIDN'T SEE", y0 + 34); }
+function laneLabel(s, y) { g.save(); g.font = '900 26px Mont'; g.textBaseline = 'middle'; const w = g.measureText(s).width + 28; g.fillStyle = 'rgba(0,0,0,.6)'; rrect(28, y - 20, w, 40, 8); g.fill(); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#e8e8f0'; g.fillText(s, 42, y + 1); g.restore(); }
+// ---------- text ----------
+const SMB = document.createElement('canvas'); SMB.width = W / 8; SMB.height = H / 8; const smx = SMB.getContext('2d');
+function bloomCheap(a) { smx.clearRect(0, 0, W / 8, H / 8); smx.drawImage(c, 0, 0, W / 8, H / 8); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(SMB, 0, 0, W, H); g.restore(); }
+function head(t, at, end, lines, ar, { pop = true } = {}) { if (t < at - .01 || t > end + .3) return; const o = t > end ? 1 - (t - end) / .3 : 1;
+  g.save(); g.globalAlpha = o; g.textBaseline = 'middle'; let wi = 0; const Y0 = lines.length === 1 ? 200 : 130;
+  lines.forEach((ln, li) => { let size = ln.size || 92; g.font = `900 ${size}px Mont`; const ws = ln.w; { const t0 = ws.reduce((a, w) => a + g.measureText(w).width, 0) + g.measureText(' ').width * (ws.length - 1); if (t0 > 960) { size = Math.floor(size * 960 / t0); g.font = `900 ${size}px Mont`; } } const sp = g.measureText(' ').width * (ln.gap || 1); const tot = ws.reduce((a, w) => a + g.measureText(w).width, 0) + sp * (ws.length - 1); let x = W / 2 - tot / 2; const y = Y0 + li * 104;
+    ws.forEach((w, j) => { const k = pop ? cl((t - at - wi * .09) / .2) : 1; const ww = g.measureText(w).width; const red = j === ln.red; if (k > 0) { g.save(); g.globalAlpha = o * k; g.translate(x + ww / 2, y); const sc = lerp(1.5, 1, backOut(k)); g.scale(sc, sc); g.textAlign = 'center'; g.fillStyle = red ? '#ff3b2f' : '#fff'; g.shadowColor = red ? '#ff3b2f' : 'rgba(255,255,255,.5)'; g.shadowBlur = red ? 34 : 14; g.fillText(w, 0, 0); g.restore(); } x += ww + sp; wi++; }); });
+  const ak = pop ? cl((t - at - .25) / .35) : 1; g.globalAlpha = o * ak * .95; g.font = '800 54px CairoAR'; g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#eee'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 10; g.fillText(ar, W / 2, Y0 + lines.length * 104 - 4 - (lines.length === 1 ? 30 : 0) + (1 - ak) * 12); g.restore(); }
+function text(t) {
+  head(t, 0, 3.3, [{ w: ['EVER', 'MISSED', 'ONE?'], red: 1 }, { w: ['YES', '/', 'NO'], size: 100, gap: 1.6 }], 'هل فاتَك يومًا؟ نعم أم لا؟', { pop: false });
+  head(t, 3.55, 6.45, [{ w: ['IT', 'FELT', 'LIKE', 'THE', 'END.'], red: 4 }], 'شعرَ أنها النهاية.');
+  head(t, 6.7, 9.5, [{ w: ['HE', "DIDN'T", 'SEE', 'THE', 'BRIDGE.'], red: 4 }], 'لم يكن يرى الجسرَ المكسور.');
+  head(t, 9.75, 12.6, [{ w: ['NOT', 'EVERY', 'CLOSED', 'DOOR'], red: 2 }, { w: ['IS', 'AGAINST', 'YOU.'] }], 'ليس كلُّ بابٍ يُغلَق ضدَّك.');
+  head(t, 12.85, CROSS, [{ w: ['EVER', 'MISSED', 'ONE?'], red: 1 }, { w: ['YES', '/', 'NO'], size: 100, gap: 1.6 }], 'هل فاتَك شيءٌ أنقذَك؟ اكتب: نعم أو لا');
+}
+// ---------- render ----------
+let BUF0 = null;
+function render(t) {
+  SHAKE = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  impact(t, FALL + .05, 6, .6);
+  cam5(t, { z: 1, x: 540, y: 960, drift: 0 });
+  laneTop(t); laneBottom(t);
+  g.restore();
+  text(t);
+  bloomCheap(.2);
+  film(t, { vig: .45, grain: .045, leak: 0, warm: 0, bloom: 0 });
+  g.save(); g.globalAlpha = .55; g.font = '900 30px Mont'; g.fillStyle = '#9a9aa6'; g.textAlign = 'center'; g.fillText('@stronger_u_ar', W / 2, 1710); g.restore();
+}
+window.KT = { DOOR_SHUT, BUS1_GO, RUN_END, DEC_END, KNEEL0, KNEEL1, RISE0, WALK0, WALK1, SIT1, CRACK, FALL, BRAKE, STOPB, CLEAR0, B2_IN0, B2_IN1, B2_DOOR, STAND0, GO0, GO1, ENTER1, B2_SHUT, CROSS, T: T_ };
+const F0 = document.createElement('canvas'); F0.width = W; F0.height = H;
+window.frame = (t) => { if (t > CROSS - .01) { if (!BUF0) { render(0); F0.getContext('2d').drawImage(c, 0, 0); BUF0 = 1; } render(t); const k = sm((t - CROSS) / (T_ - .05 - CROSS)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.drawImage(F0, 0, 0); g.restore(); } else render(t); return c.toDataURL('image/jpeg', .9); };
+</script></body></html>
