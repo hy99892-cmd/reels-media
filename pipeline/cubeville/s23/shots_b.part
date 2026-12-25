@@ -1,0 +1,176 @@
+// ================= s23 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); }); }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); SEEDGLOW.visible = FIREBALL.visible = false; ROOTA = null; HATFL.visible = false; HATFL.scale.setScalar(1);
+  lightsOff(); FX2 = []; RUNEM.emissiveIntensity = .8; BRG.visible = true; bridgeBreak(0); river(-1.2, 0); }
+const GREEN9 = '#6ae86a', SKY9 = '#9ad8ff', PURP9 = '#d8a8ff';
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+function tagAt(txt, p, t, at, col = '#ffd23a', fs = 96, dur = 9) { pop(txt, p, t, at, col, fs, dur, 0, -40, -.06); }
+function kneel(ch, t) { ch.g.position.y -= .62 * ch.g.scale.y / .7 * .7; ch.legL.rotation.x = -1.45; ch.legR.rotation.x = -.15; ch.torsoG.rotation.x = .35; ch.armL.rotation.set(-.95, 0, .15); ch.armR.rotation.set(-.95, 0, -.15); }
+function hug(ch) { ch.armL.rotation.set(-1.35, 0, -.55); ch.armR.rotation.set(-1.35, 0, .55); }
+function lookNight() { lookTown('night'); paintSky('#030616', '#0c1638', '#1c2c60'); starPts.material.opacity = 1; scene.fog = new THREE.Fog(0x101a38, 40, 220); sun.intensity = .7; sun.color.set(0xa8b8ff); hemi.intensity = .5; renderer.toneMappingExposure = 1.0; LAMPM.emissiveIntensity = 1.6; winLit(.8); SUND = [16, 30, 24]; }
+const TOMT = () => ST[8] + wt(8, 'TOMATOES') - ST[8] - .1;
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, rainA = 0;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i]; ROOFG.visible = t > TOMT(); BANS.visible = i <= 8;
+  const ON = V3(0, .75, 0); // top of the dais
+  if (i === 0) { // HOOK: a kid on the Shadow Stone, his shadow peels off the ground and stands up behind him
+    lookMorn(); warm = .2; folk(t, 'ring', { act: 'wow' }); only(BRAM, SH_B); RUNEM.emissiveIntensity = 1.6 + Math.sin(t * 6) * .6;
+    act(BRAM, 0, 0, 0, 'idle', t, .75, k > 2.4 ? 'wow' : 'determined'); const kr = cl((t - .2) / 2.4); shadowUp(SH_B, BRAM, kr, t, 'idle', .9);
+    if (kr >= 1) { SH_B.armL.rotation.z = -.3 - Math.sin(t * 2) * .05; SH_B.headG.rotation.y = Math.sin(t * 1.5) * .25; }
+    emit(SPR, V3(0, .6, 0), V3(0, 4, 0), t, 1, { col: 'purple', spread: 2.6, size: .5, rate: .7 }); pl(0, 0, 2, -1.5, 0x9a6aff, 30 * (.5 + kr), 14);
+    cm(k / Di, [.4, 1.5, 8.0], [3.0, 2.2, 12.8], [0, 3.0, 0], [0, 3.8, -.8], 46, 46);
+    FX2.push(tt => { pop('?', headPos(SH_B, 1.5), tt, T0 + W0('PICKS') - .1, PURP9, 140, 3, 0, -40, 0); }); }
+  else if (i === 1) { // QUESTION: three kids, three shadows, three classes
+    lookMorn(); warm = .2; folk(t, 'ring', { act: 'wow' }); only(BRAM, LILA, KID1, SH_B, SH_L, SH_M); RUNEM.emissiveIntensity = 1.4;
+    act(BRAM, -2.1, -.2, .15, 'idle', t, .75, 'happy'); act(LILA, 0, .3, 0, 'idle', t + .5, .75, 'grin'); act(KID1, 2.1, -.2, -.15, 'idle', t + 1, .75, 'wow');
+    shadowUp(SH_B, BRAM, 1, t, 'idle', .9); shadowUp(SH_L, LILA, 1, t + .4, 'idle', .9); shadowUp(SH_M, KID1, 1, t + .8, 'idle', .9);
+    cm(k / Di, [0, 2.4, 15.5], [0, 2.7, 14], [0, 3.4, 0], [0, 3.5, 0], 46, 46);
+    FX2.push(tt => { pop('KNIGHT?', headPos(SH_B, 1.6), tt, T0 + .05, SKY9, 60, 1.0, 0, -40, -.06); pop('MAGE?', headPos(SH_L, 1.6), tt, T0 + .3, PURP9, 60, 1.0, 0, -40, -.06); pop('ARCHER?', headPos(SH_M, 1.6), tt, T0 + .55, GREEN9, 60, 1.0, 0, -40, -.06);
+      tagCard(tt, T0 + 1.5, 'WHICH CLASS WOULD YOURS PICK?', 'COMMENT IT', 300, 'rgba(232,48,62,.96)', T0 + Di - .2); }); }
+  else if (i === 2) { // KNIGHT: the shadow draws a glowing sword
+    lookMorn(); warm = .2; const tS = W0('SWORD.'), tK = W0('KNIGHT!'); folk(t, 'ring', { act: k > tK ? 'cheer' : 'wow' }); only(BRAM, SH_B); RUNEM.emissiveIntensity = 1.4;
+    act(BRAM, 0, 0, 0, 'idle', t, .75, k > tK ? 'grin' : 'wow'); BRAM.headG.rotation.x = -.35; shadowUp(SH_B, BRAM, 1, t, 'idle', .9);
+    const ar = sm4(cl((k - tS + .7) / .6)); SH_B.armR.rotation.set(-3.0 * ar, 0, -.15 * ar); hold(SH_B, SWORD_S, 'R', V3(0, .05, 0)); SWORD_S.rotation.set(Math.PI, 0, 0); SWORD_S.scale.setScalar(.25 + .75 * ar);
+    if (k > tK) { const kk = k - tK; ringAt(0, SWORD_S.localToWorld(V3(0, 2, 0)), kk / .8, 5, 0x9ad8ff); flareAt(0, handPos(SH_B, 'R'), 5 * (1 - cl(kk / 1)), 1, '#9ad8ff'); BRAM.armR.rotation.set(0, 0, 2.6); shake = kk < .4 ? .15 : 0; }
+    pl(0, 0, 5, -1, 0x9ad8ff, 14 * ar, 10);
+    cm(k / Di, [4.4, 1.2, 10.2], [-2.0, 1.3, 10.8], [0, 3.6, -.6], [0, 4.2, -.6], 46, 48);
+    FX2.push(tt => stamp('KNIGHT!', tt, T0 + tK - .05, 560, SKY9, -.06, 1.8, 96)); }
+  else if (i === 3) { // MAGE: the shadow throws a fireball into the sky
+    lookMorn(); warm = .25; const tF = W0('FIREBALL.'), tM = W0('MAGE!'); folk(t, 'ring', { act: k > tM ? 'cheer' : 'wow' }); only(LILA, SH_L); RUNEM.emissiveIntensity = 1.4;
+    act(LILA, 0, 0, 0, 'idle', t, .75, k > tM ? 'grin' : 'wow'); LILA.headG.rotation.x = -.4; shadowUp(SH_L, LILA, 1, t, 'idle', .9);
+    const wind = sm4(cl((k - tF + .9) / .5)), thr = cl((k - tF + .4) / .25); SH_L.armR.rotation.set(-1.2 * wind - 1.8 * thr, 0, .3 * wind); SH_L.torsoG.rotation.x = -.2 * wind + .25 * thr;
+    const hp = handPos(SH_L, 'R'); if (thr <= 0) { FIREBALL.visible = wind > 0; FIREBALL.position.copy(hp); FIREBALL.scale.setScalar(1.2 * wind + Math.sin(t * 30) * .1); emit(FIR, hp, V3(0, .8, 0), t, wind, { col: 'fire', spread: .25, size: .5, rate: 2 }); }
+    else { const fu = cl((k - tF + .4) / 1.6), fp = V3(hp.x + fu * 2, hp.y + fu * 16, hp.z - fu * 3); FIREBALL.visible = fu < 1; FIREBALL.position.copy(fp); FIREBALL.scale.setScalar(2); emit(FIR, fp, V3(-fu * 2, -4, 3 * fu), t, 1 - fu, { col: 'fire', spread: .4, size: .9, rate: 2.5 }); pl(1, fp.x, fp.y, fp.z, 0xff9a30, 60 * (1 - fu), 20);
+      if (fu >= 1) { const kk = (k - tF + .4 - 1.6); flareAt(0, fp, 14 * (1 - cl(kk / 1.2)), 1, '#ffb050'); } }
+    cm(k / Di, [-4.2, 1.2, 10.2], [1.4, 1.1, 10.8], [0, 3.4, -.6], [0, 5.2, -1.2], 46, 52);
+    FX2.push(tt => stamp('MAGE!', tt, T0 + tM - .05, 560, PURP9, .05, 1.8, 96)); }
+  else if (i === 4) { // MY TURN: Ollie walks up, his shadow stands up… and pulls out a TINY watering can
+    lookMorn(); warm = .2; const tT = W0('TURN.'), tO = W0('OLLIE.'), tU = W0('STOOD'), tC = W0('TINY'); folk(t, 'ring', { act: 'wow' }); only(ME, SH_M); RUNEM.emissiveIntensity = 1.4 + Math.sin(t * 6) * .4;
+    const wk = cl(k / 1.8); if (wk < 1) act(ME, 0, lerp(5.2, 0, sm4(wk)), Math.PI * 0, 'walk', t, wk > .55 ? .75 : 0, 'nervous'); else act(ME, 0, 0, 0, 'idle', t, .75, k > tC ? 'wow' : k > tO + .3 ? 'nervous' : 'happy');
+    if (k > tO - .1 && k < tU) ME.armR.rotation.set(0, 0, 2.5 + Math.sin(t * 9) * .3);
+    const kr = cl((k - tU + .2) / 1.0); if (kr > 0) { shadowUp(SH_M, ME, kr, t, 'idle', .9);
+      const cu = sm4(cl((k - tC + .3) / .6)); if (cu > 0) { SH_M.armR.rotation.set(-1.25 * cu, 0, .25 * cu); SH_M.headG.rotation.x = .35 * cu; hold(SH_M, CAN_S, 'R', V3(.05, .1, .15)); CAN_S.rotation.set(0, -Math.PI / 2, 0); CAN_S.scale.setScalar(.6 + .4 * cu); } }
+    if (k < tU) cm(k / tU, [3, 2.2, 12.5], [1.8, 2.1, 9.5], [0, 1.8, 2.6], [0, 2.4, 0], 42, 42);
+    else { const u = cl((k - tU) / (Di - tU)); const hp = kr > 0 && k > tC - .3 ? handPos(SH_M, 'R') : V3(0, 3.0, -.5); cm(u, [1.8, 2.1, 9.5], [1.8, 3.2, 6.8], [0, 2.6, -.2], [hp.x * .5, hp.y * .6 + 1.4, hp.z * .5], 42, 40); }
+    FX2.push(tt => { pop('OLLIE', headPos(ME, 1.7), tt, T0 + tO - .05, '#ffd23a', 80, 1.6, 0, -40); if (tt > T0 + tC + .2) glints(tt, CAN_S.getWorldPosition(V3(0, 0, 0)), .8, .6); }); }
+  else if (i === 5) { // GARDENER. (close-up, crickets)
+    lookMorn(); warm = .15; folk(t, 'ring', { act: 'stern' }); only(ME, SH_M); RUNEM.emissiveIntensity = 1.0;
+    act(ME, 0, 0, 0, 'idle', t, .75, 'nervous'); ME.headG.rotation.x = -.2; ME.headG.rotation.y = .3; shadowUp(SH_M, ME, 1, t, 'idle', .9); SH_M.armR.rotation.set(-1.25, 0, .25); SH_M.headG.rotation.x = .35; SH_M.headG.rotation.z = Math.sin(t * 2) * .12;
+    hold(SH_M, CAN_S, 'R', V3(.05, .1, .15)); CAN_S.rotation.set(0, -Math.PI / 2, -.5 - Math.sin(t * 3) * .15); const sp = CAN_S.localToWorld(V3(.34, .12, 0)); emit(SPR, sp, V3(0, -.8, 0), t, .8, { col: 'ice', spread: .03, size: .15, rate: 3, grav: .2 });
+    cm(k / Di, [1.8, 2.2, 9.4], [1.4, 2.4, 8.2], [0, 3.3, -.3], [0, 3.4, -.3], 42, 40);
+    FX2.push(tt => stamp('GARDENER.', tt, T0 + .05, 440, GREEN9, -.05, Di + .1, 104)); }
+  else if (i === 6) { // the whole town laughs — even the mayor
+    lookMorn(); warm = .15; const tM = W0('MAYOR.'); folk(t, 'ring', { act: 'laugh' }); only(ME, SH_M, MAYOR, BRAM);
+    act(ME, 0, 0, 0, 'idle', t, .75, 'sad'); ME.headG.rotation.x = .3; shadowUp(SH_M, ME, 1, t, 'idle', .9, .85); SH_M.headG.rotation.x = .5; SH_M.armL.rotation.z = -.1;
+    const mry = face(-3.6, -4.6, 0, 0); act(MAYOR, -3.6, -4.6, mry, 'idle', t, 0, 'grin'); laugh(MAYOR, t, 1); MAYOR.torsoG.rotation.x = -.25 + Math.sin(t * 13) * .05; MAYOR.armL.rotation.set(-.6, 0, .7); MAYOR.armR.rotation.set(-.6, 0, -.7);
+    act(BRAM, 3.6, -4.4, face(3.6, -4.4, 0, 0), 'idle', t, 0, 'grin'); laugh(BRAM, t + 1, 1); MAYOR.g.position.y += Math.abs(Math.sin(t * 13)) * .06;
+    if (k < tM - .1) cm(k / tM, [.6, 4.2, 7.5], [.4, 3.8, 6.6], [0, 2.2, -3], [0, 2.2, -3], 50, 48);
+    else cm((k - tM) / (Di - tM), [-1.2, 3.2, 1.8], [-1.4, 3.3, 1.2], [-3.6, 3.2, -4.6], [-3.6, 3.3, -4.6], 42, 40);
+    FX2.push(tt => { pop('HAHAHA', headPos(BRAM, 1.6), tt, T0 + .3, '#fff', 64, 1.6, -60, -30); if (tt > T0 + tM) pop('HO HO HO!', headPos(MAYOR, 1.7), tt, T0 + tM + .05, '#ffd23a', 72, 1.8, 0, -40); }); }
+  else if (i === 7) { // swords / spellbooks / a bag of seeds
+    lookSun(); folk(t, 'chat', { act: 'talk' }); only(BRAM, LILA, ME); const tS = W0('SWORDS.'), tB = W0('SPELLBOOKS.'), tG = W0('BAG');
+    act(BRAM, -3.2, 3.6, .1, 'idle', t, 0, 'grin'); BRAM.armR.rotation.set(-2.9, 0, -.1); hold(BRAM, SWORD, 'R', V3(0, .05, 0)); SWORD.rotation.set(Math.PI, 0, 0); SWORD.scale.setScalar(.6);
+    act(LILA, 0, 3.6, 0, 'idle', t, 0, 'happy'); LILA.armR.rotation.set(-1.4, 0, .25); hold(LILA, BOOK, 'R', V3(0, .1, .25)); BOOK.rotation.set(-1.2, 0, 0); BOOK.scale.setScalar(.8);
+    act(ME, 3.2, 3.6, -.1, 'idle', t, 0, k > tG ? 'nervous' : 'neutral'); ME.armR.rotation.set(-1.3, 0, .2); hold(ME, BAG, 'R', V3(0, .05, .2)); BAG.scale.setScalar(.45);
+    const xT = k < tB - .2 ? -3.2 : k < tG - .2 ? 0 : 3.2, u = k < tB - .2 ? cl(k / .5) : k < tG - .2 ? cl((k - tB + .2) / .45) : cl((k - tG + .2) / .45);
+    const xP = k < tB - .2 ? -6 : k < tG - .2 ? -3.2 : 0; const xc = lerp(xP, xT, sm4(u)); camAt(V3(xc + .4, 2.3, 11.8), V3(xc, 2.1, 3.6), 40);
+    emit(SPR, BOOK.getWorldPosition(V3(0, 0, 0)), V3(0, 1.5, 0), t, k > tB - .3 ? 1 : 0, { col: 'purple', spread: .3, size: .3, rate: 2 });
+    FX2.push(tt => { pop('SWORDS', headPos(BRAM, 1.9), tt, T0 + tS - .05, SKY9, 70, 1.6, 0, -30); pop('SPELLBOOKS', headPos(LILA, 1.9), tt, T0 + tB - .05, PURP9, 66, 1.6, 0, -30); pop('SEEDS…?', headPos(ME, 1.9), tt, T0 + tG - .05, GREEN9, 70, 2.4, 0, -30); if (tt > T0 + tS) glints(tt, SWORD.localToWorld(V3(0, 2, 0)), 1, .7); }); }
+  else if (i === 8) { // gardening montage: tomatoes on the school roof / flowers on the mayor's hat
+    lookSun(); const tT = W0('TOMATOES'), tF = W0('FLOWERS'); const sx = 6.4, sy = 10.5, sz = RZ1 - 20 + 3.2;
+    if (k < tF - .15) { only(ME); act(ME, sx, sz, face(sx, sz, 12, sz + 6), 'idle', t, sy, 'happy'); ME.armR.rotation.set(-1.2, 0, .1); hold(ME, CAN, 'R', V3(0, .05, .2)); CAN.rotation.set(0, -Math.PI / 2, -.6 + Math.sin(t * 4) * .1); CAN.scale.setScalar(1.6);
+      emit(SPR, CAN.localToWorld(V3(.34, .12, 0)), V3(-.2, -1.2, 0), t, 1, { col: 'ice', spread: .06, size: .18, rate: 3, grav: .3 });
+      cm(k / (tF - .15), [15, 15.5, RZ1 - 4], [13, 14.2, RZ1 - 7], [4.8, 11.4, sz - 1.5], [4.8, 11.6, sz - 1.5], 42, 40);
+      FX2.push(tt => { pop('TOMATOES!', headPos(ME, 1.8), tt, T0 + tT - .05, '#ff4a3a', 76, 2, -40, -30); twinkles(tt, V3(4, 11.6, sz - 2), 1, 220, 8); }); }
+    else { folk(t, 'chat', { act: 'talk' }); only(MAYOR, ME); const kk = k - tF + .15; const mz = 6 - kk * .9; act(MAYOR, 0, mz, 0, 'walk', t, 0, kk > .9 ? 'wow' : 'neutral'); HATFL.visible = true; HATFL.scale.setScalar(Math.max(.001, backOut(cl(kk / .7))));
+      act(ME, -1.8, mz - 2.2, .5, 'idle', t, 0, 'grin'); ME.armR.rotation.set(-1.4, 0, .1); hold(ME, CAN, 'R', V3(0, .05, .2)); CAN.rotation.set(0, -Math.PI / 2, -.7); CAN.scale.setScalar(1.4);
+      cm(kk / (Di - tF + .15), [1.8, 4.4, mz + 9.6], [1.0, 4.4, mz + 8.2], [-.6, 3.4, mz - .8], [-.6, 3.7, mz - .8], 42, 40);
+      FX2.push(tt => { pop('FLOWERS!', headPos(MAYOR, 2.6), tt, T0 + tF + .1, '#ff7ab0', 76, 2, 0, -30); twinkles(tt, headPos(MAYOR, 1.8), 1, 120, 6); }); } }
+  else if (i === 9) { // the big storm
+    lookStorm(); rainA = 1; river(-.7, .8); shake = .05; LAMPM.emissiveIntensity = 1.8;
+    cm(k / Di, [10, 10, -3], [8.5, 8.5, -5], [0, -.5, -20], [0, -.5, -21], 48, 46); }
+  else if (i === 10) { // the river rises… the old bridge snaps
+    lookStorm(); rainA = 1; const tS = W0('SNAPPED.'), kb = cl((k - tS + .15) / 1.1); river(lerp(-.7, -.25, cl(k / Di)), 1); bridgeBreak(kb);
+    if (kb > 0 && kb < 1) { emit(SPL, V3(0, -.3, RC), V3(0, 4, 0), t, 1, { col: 'water', spread: 2.2, size: .9, rate: 1.4, grav: 3, t0: ST[i] + tS, dur: 1.2 }); shake = .45 * (1 - kb); }
+    cm(k / Di, [9.5, 4.2, -11.5], [8.4, 3.6, -12.5], [0, -.4, -20], [0, -.6, -20], 44, 42);
+    FX2.push(tt => { pop('CRACK!', V3(0, 2, RC), tt, T0 + tS - .05, '#ffffff', 96, 1.4, 0, -40); }); }
+  else if (i === 11) { // my little sister is on the other side
+    lookStorm(); rainA = 1; river(-.25, 1); BRG.visible = true; bridgeBreak(1); only(ME, SIS, KID1, KID2);
+    act(SIS, .9, RZ1 - 2.2, .1, 'idle', t, 0, 'scared'); SIS.armR.rotation.set(0, 0, 2.6 + Math.sin(t * 8) * .3); act(KID1, -1.0, RZ1 - 3.0, .2, 'idle', t + .5, 0, 'scared'); act(KID2, 2.5, RZ1 - 3.2, -.2, 'idle', t + 1, 0, 'scared'); KID1.armL.rotation.set(-1, 0, .5);
+    act(ME, -1.9, RZ0 + 3.0, Math.PI * .95, 'idle', t, 0, 'scared'); ME.armL.rotation.set(-1.6, 0, .2);
+    emit(SPL, V3(.5, -.2, RZ1 + 1), V3(0, 1.2, 1), t, 1, { col: 'water', spread: 3, size: .4, rate: 1.2, grav: 1 });
+    cm(k / Di, [-.6, 2.4, RZ0 + 7.4], [-.2, 2.1, RZ0 + 6.0], [.7, 1.2, RZ1 - 2.6], [.8, 1.0, RZ1 - 2.6], 32, 28);
+    FX2.push(tt => { bubble('OLLIE!', headPos(SIS, 1.2), tt, T0 + .6, 1.8, 0, -120, 46); }); }
+  else if (i === 12) { // the knights hit the water: SPLASH. nothing.
+    lookStorm(); rainA = .9; river(-.25, 1); BRG.visible = false; only(BRAM); const tS = W0('SPLASH.'), tN = W0('NOTHING.');
+    act(BRAM, .8, RZ0 + 1.4, Math.PI, 'idle', t, 0, k > tN ? 'sad' : 'angry'); hold(BRAM, SWORD, 'R', V3(0, .05, 0)); SWORD.scale.setScalar(.7);
+    const sw = (k % 1.3) / 1.3, arm = k > tN ? -.3 : sw < .5 ? -3.0 * sm4(sw / .5) : -3.0 + 2.6 * sm4((sw - .5) / .2); BRAM.armR.rotation.set(arm, 0, 0); SWORD.rotation.set(-Math.PI / 2 * 0 + Math.PI, 0, 0); BRAM.torsoG.rotation.x = k > tN ? .05 : (sw > .5 && sw < .75 ? .35 : 0);
+    const hit = ST[i] + Math.floor(k / 1.3) * 1.3 + .7; emit(SPL, V3(.8, -.3, RZ0 - 1.6), V3(0, 3.5, 0), t, k > tN + .3 ? 0 : 1, { col: 'water', spread: 1.2, size: .7, grav: 2.5, t0: hit, dur: .9 });
+    cm(k / Di, [6.0, 3.4, RZ0 + 7.5], [5.4, 3.2, RZ0 + 6.9], [1.4, 1.5, RZ0 - .4], [1.4, 1.4, RZ0 - .4], 44, 42);
+    FX2.push(tt => { pop('SPLASH!', V3(.8, 1.5, RZ0 - 1.6), tt, T0 + tS - .05, SKY9, 84, 1.2, 0, -30); pop('…NOTHING.', headPos(BRAM, 1.8), tt, T0 + tN, '#ffffff', 66, 1.6, 0, -30); }); }
+  else if (i === 13) { // the mages throw fire: HISS. just steam.
+    lookStorm(); rainA = .9; river(-.25, 1); BRG.visible = false; only(LILA); const tF = W0('FIRE.'), tH = W0('HISS.');
+    act(LILA, -.8, RZ0 + 1.4, Math.PI, 'idle', t, 0, k > tH + .5 ? 'sad' : 'determined'); const th = cl((k - tF + .3) / .3); LILA.armR.rotation.set(-1.6 * (k > tF - .3 ? 1 : sm4(k / (tF - .3))), 0, -.1); LILA.armL.rotation.set(-1.5, 0, .3);
+    const hp = handPos(LILA, 'R'); emit(FIR, hp, V3(0, -1.2, -2.6), t, k > tF - .4 && k < tH + .3 ? 1 : .3, { col: 'fire', spread: .3, size: .8, rate: 2.5, cone: true }); pl(0, hp.x, hp.y, hp.z - 1, 0xff8a30, 50, 14);
+    emit(PF[0], V3(-.8, -.2, RZ0 - 2.2), V3(0, 5, 0), t, k > tH - .2 ? 1 : 0, { col: 'smoke', spread: 1.4, size: 3.2, rate: .8, smoke: true });
+    cm(k / Di, [-7.6, 3.0, RZ0 + 6.2], [-6.8, 2.8, RZ0 + 5.6], [-.8, 1.3, RZ0 - 1.0], [-.8, 1.5, RZ0 - 1.0], 42, 40);
+    FX2.push(tt => { pop('HISSSS…', V3(-.8, 2.2, RZ0 - 2.2), tt, T0 + tH - .05, '#ffffff', 80, 1.6, 0, -30); }); }
+  else if (i === 14) { // one seed… everything I had (his shadow rises GIANT behind him)
+    lookStorm(); rainA = .6; river(-.25, .9); BRG.visible = false; only(ME, SH_M); const tS = W0('ONE'), tE = W0('EVERYTHING');
+    act(ME, SEEDP.x, SEEDP.z, Math.PI, 'idle', t, 0, k > tE ? 'determined' : 'sad'); kneel(ME, t); ME.headG.rotation.x = .35;
+    const sp = V3(SEEDP.x, .08, SEEDP.z - .9); if (k > tS - .2) { SEED.visible = true; SEED.position.copy(sp); SEED.position.y = lerp(.6, .06, cl((k - tS + .2) / .6)); }
+    const ge = cl((k - tE + .2) / 1.2); SEEDGLOW.visible = k > tS; SEEDGLOW.position.copy(sp).setY(.3); SEEDGLOW.scale.setScalar(.6 + ge * 1.8 + Math.sin(t * 12) * .15); pl(0, sp.x, .3, sp.z - .6, 0x6aff7a, 3 + ge * 9, 10);
+    if (ge > 0) { shadowUp(SH_M, ME, cl(ge * 1.4), t, 'idle', 1.0 + .8 * sm4(ge), 1 + 1.5 * sm4(ge)); SH_M.armR.rotation.set(-1.0, 0, .2); SH_M.headG.rotation.x = .45; hold(SH_M, CAN_S, 'R', V3(.05, .1, .15)); CAN_S.rotation.set(0, -Math.PI / 2, -.7);
+      emit(GRN, CAN_S.localToWorld(V3(.34, .12, 0)), V3(0, -3, -1), t, ge, { col: 'green', spread: .1, size: .35, rate: 2.5, grav: .5 }); emit(GRN2, sp, V3(0, 4, 0), t, ge, { col: 'green', spread: 2.5, size: .5, rate: .9, swirl: 2 }); }
+    if (k < tE - .3) cm(k / (tE - .3), [2.2, 1.6, SEEDP.z - 6.4], [1.8, 1.4, SEEDP.z - 5.6], [0, .8, SEEDP.z - .4], [0, .9, SEEDP.z - .3], 40, 38);
+    else cm((k - tE + .3) / (Di - tE + .3), [1.8, 1.4, SEEDP.z - 5.6], [2.6, 1.6, SEEDP.z - 11.0], [0, .6, SEEDP.z - .4], [0, 4.6, SEEDP.z + 1], 36, 48);
+    vig = .32; }
+  else if (i === 15) { // the roots ROAR out of the earth
+    lookStorm(); rainA = .4; river(-.3, .8); BRG.visible = false; only(ME); const g0 = cl(k / Di) * .42; roots(g0, .55, 0);
+    act(ME, SEEDP.x + 1.6, SEEDP.z + 2.4, Math.PI * .85, 'idle', t, 0, 'wow'); ME.armL.rotation.set(0, 0, -2.5); ME.armR.rotation.set(0, 0, 2.5);
+    shake = .35 * (1 - cl(k / Di) * .5); dustAt(V3(SEEDP.x, 0, SEEDP.z), (k * 1.3) % 1, 10, 2.5); flash2(k < .2 ? 1 - k / .2 : 0); pl(0, SEEDP.x, 2, SEEDP.z, 0x6aff7a, 30, 20);
+    emit(GRN2, V3(SEEDP.x, .5, SEEDP.z), V3(0, 6, 0), t, 1, { col: 'green', spread: 4, size: .7, rate: 1.2 });
+    cm(k / Di, [-9.0, 1.4, SEEDP.z + 7.0], [-7.6, 1.8, SEEDP.z + 5.6], [0, 1.8, SEEDP.z - 3], [0, 2.2, SEEDP.z - 4], 50, 48);
+    FX2.push(tt => { pop('RUMBLE!', V3(SEEDP.x, 4.5, SEEDP.z), tt, T0 + .2, GREEN9, 90, 1.6, 0, -30); }); }
+  else if (i === 16) { // all night long: time-lapse across the river
+    lookNight(); river(lerp(-.4, -.9, cl(k / Di)), lerp(.6, .2, cl(k / Di))); BRG.visible = false; only(ME); const u = cl(k / Di); roots(lerp(.42, 1.0, sm4(u)), lerp(.6, .25, u), 0);
+    starPts.rotation.y = t * .6; act(ME, SEEDP.x + 2.4, SEEDP.z + 2.0, Math.PI, 'sit', t, 0, 'determined');
+    pl(0, 0, 3, lerp(ZA, ZB, u), 0x6aff7a, 22, 18); renderer.toneMappingExposure = .5; hemi.intensity = .3; sun.intensity = .4;
+    cm(u, [10, 4.5, -7], [9, 6, -10], [0, 1.2, -19], [0, 1.2, -20], 48, 48); }
+  else if (i === 17) { // sunrise: a LIVING bridge
+    lookMorn(); warm = .35; river(-1.0, 0); BRG.visible = false; roots(1, 0, cl(k / 1.8)); only(ME, SH_M);
+    act(ME, .4, ZA + 1.4, Math.PI, 'idle', t, 0, 'happy'); shadowUp(SH_M, ME, 1, t, 'idle', .9);
+    cm(k / Di, [4.0, 3.5, ZA + 10.5], [8.0, 8.5, ZA + 11.0], [0, 2.0, ZA - 6], [0, 1.5, RC], 44, 46);
+    FX2.push(tt => { twinkles(tt, V3(0, 3, RC), 1, 260, 9); stamp('A LIVING BRIDGE', tt, T0 + W0('LIVING') - .05, 520, GREEN9, -.04, 1.8, 76); }); }
+  else if (i === 18) { // my sister runs across first… then Bram: "nice class"
+    lookMorn(); warm = .3; river(-1.0, 0); BRG.visible = false; roots(1, 0, 1); const tB = W0('BRAM.'), tN = W0('NICE');
+    if (k < tB - .15) { only(ME, SIS); const u = cl(k / (tB - .6)), z = lerp(ZB + .5, ZA + 1.6, u); if (u < 1) act(SIS, 0, z, 0, 'run', t, deckY(z), 'grin'); else { act(SIS, 0, ZA + 1.6, 0, 'idle', t, 0, 'grin'); hug(SIS); }
+      act(ME, 0, ZA + 2.4, Math.PI, 'idle', t, 0, u > .8 ? 'grin' : 'happy'); kneel(ME, t); if (u > .85) hug(ME);
+      cm(k / (tB - .15), [1.6, 4.4, ZB - 5], [1.2, 4.0, ZB - 3.5], [0, 2.0, ZA + 1], [0, 1.6, ZA + 1.5], 40, 34);
+      FX2.push(tt => { if (tt > T0 + tB - .8) pop('♥', headPos(SIS, 1.2).lerp(headPos(ME, 1.2), .5), tt, T0 + tB - .75, '#ff5a7a', 110, 1.2, 0, -60); }); }
+    else { only(ME, BRAM, SIS); const kk = k - tB + .15; const bz = lerp(ZA + 5.5, ZA + 2.2, sm4(cl(kk / 1.4))); act(BRAM, 1.3, bz, kk < 1.4 ? Math.PI * 1.1 : face(1.3, bz, -.2, ZA + 1.8), kk < 1.4 ? 'walk' : 'idle', t, 0, kk > 1.5 ? 'smirk' : 'neutral'); if (kk > tN - tB) { BRAM.armR.rotation.set(-1.2, 0, -.2); }
+      act(ME, -.2, ZA + 1.8, face(-.2, ZA + 1.8, 1.3, ZA + 2.4), 'idle', t, 0, kk > tN - tB + .3 ? 'grin' : 'wow'); act(SIS, -1.0, ZA + 1.2, Math.PI * .9, 'idle', t + .3, 0, 'happy');
+      cm(kk / (Di - tB + .15), [5.0, 3.4, ZA - 4.5], [4.6, 3.3, ZA - 3.8], [.4, 2.0, ZA + 2.0], [.5, 2.1, ZA + 2.0], 42, 40);
+      FX2.push(tt => { bubble('Nice class.', headPos(BRAM, 1.1), tt, T0 + tN - .05, 2.2, 40, -140, 50); }); } }
+  else if (i === 19) { // they laughed at my class… then they walked across it
+    lookMorn(); warm = .3; river(-1.0, 0); BRG.visible = false; roots(1, 0, 1); folk(t, 'cross', { act: 'talk', t0: ST[i] - 1.5, clear: 1.2 }); only(ME, SH_M);
+    act(ME, 3.2, ZA + 3.2, Math.PI * 1.2, 'idle', t, 0, 'happy'); shadowUp(SH_M, ME, 1, t, 'idle', .9);
+    cm(k / Di, [12, 6, RC - 7], [11, 6.5, RC - 9], [0, 1.4, RC + 1], [0, 1.4, RC], 48, 48); }
+  else if (i === 20) { // which class would YOUR shadow pick?
+    lookMorn(); warm = .3; river(-1.0, 0); BRG.visible = false; roots(1, 0, 1); only(ME, SH_M); const zt = RC;
+    act(ME, 0, zt, 0, 'idle', t, deckY(zt), 'grin'); ME.armR.rotation.set(0, 0, 2.5 + Math.sin(t * 8) * .3); shadowUp(SH_M, ME, 1, t, 'idle', .9); SH_M.armL.rotation.set(0, 0, -2.5 - Math.sin(t * 8 + 1) * .3); SH_M.armR.rotation.set(-1.2, 0, .2); hold(SH_M, CAN_S, 'R', V3(.05, .1, .15)); CAN_S.rotation.set(0, -Math.PI / 2, -.4);
+    cm(k / 6, [1.5, 4.6, zt + 10.5], [1.0, 5.0, zt + 12.5], [0, 4.8, zt], [0, 5.0, zt], 44, 46);
+    FX2.push(tt => tagCard(tt, T0 + .3, 'WHICH CLASS WOULD YOURS PICK?', 'COMMENT IT', 300, 'rgba(40,150,60,.96)', T0 + VO[20] + .8)); }
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, 0, tg.z); sun.position.set(tg.x + SUND[0], SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); rootsApply(t); folkApply(); confApply(); render3d(); blit3d();
+  warmFX(warm); vignette(vig); rain2d(t, rainA);
+  if (i >= 9 && i <= 13) { for (const lt of [ST[9] + .4, ST[9] + 1.9, ST[10] + 2.6, ST[12] + 1.2]) flash(t, lt, .3, .7, '210,225,255'); }
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}

@@ -1,0 +1,82 @@
+// ================= s23 "The Gardener class" =================
+const PF = [0, 1].map(() => mkPool(18, true)), SPR = mkPool(40), GRN = mkPool(48), GRN2 = mkPool(36), SPL = mkPool(40), FIR = mkPool(30);
+const POOLS = [...PF, SPR, GRN, GRN2, SPL, FIR];
+PC.green = ['#f4fff0', '#b8ff9a', '#5ae05a', '#1e9a3a'].map(c => new THREE.Color(c));
+PC.water = ['#ffffff', '#e0f4ff', '#a8d8f8', '#6aa8d8'].map(c => new THREE.Color(c));
+PC.mud = ['#e8e0d0', '#c8b898', '#9a8a6a', '#6a5a40'].map(c => new THREE.Color(c));
+PC.purple = ['#ffffff', '#e0c8ff', '#a87aff', '#6a3ad8'].map(c => new THREE.Color(c));
+// ================= CHARACTERS =================
+const ME = avatar({ skin: '#8a5a3a', hairStyle: 'spikyShort', hair: '#1a120c', brow: '#1a120c', hat: 'flatcap', hatCol: '#6a8a2a', shirt: '#f2c040', shirtKind: 'shirt', straps: '#3a6aa8', pants: '#3a6aa8', shoes: '#e84a3a', scale: .7 });
+const BRAM = avatar({ skin: '#f3cfa5', hairStyle: 'spiky', hair: '#f0d060', brow: '#b8902a', shirt: '#c8202e', shirtKind: 'tee', print: '#ffd23a', pants: '#3a3a4a', shoes: '#5a3a22', scale: .84 });
+const LILA = avatar({ skin: '#c98d5e', hairStyle: 'bob', hair: '#6a2aa8', brow: '#3a1a5a', glasses: true, shirt: '#7a4ad8', shirtKind: 'dress', pants: '#5a2aa8', shoes: '#ffd23a', scale: .72 });
+const SIS = avatar({ skin: '#8a5a3a', hairStyle: 'ponytail', hair: '#1a120c', brow: '#1a120c', shirt: '#ffd23a', shirtKind: 'coat', inner: '#ff8a3a', pants: '#3a6aa8', shoes: '#e84a3a', scale: .55 });
+const MAYOR = avatar({ skin: '#f0c8a0', hairStyle: 'bald', mustache: '#eeeeee', brow: '#dddddd', hat: 'tophat', hatCol: '#2a1a2a', shirt: '#6a2a9a', shirtKind: 'suit', tie: '#ffd23a', pants: '#2a2a3a', shoes: '#141414', scale: 1.0 });
+MAYOR.torsoG.scale.set(1.22, 1, 1.3); MAYOR.headG.scale.set(1 / 1.22, 1, 1 / 1.3);
+const KID1 = avatar({ skin: '#f3cfa5', hairStyle: 'swoop', hair: '#c8601a', shirt: '#3aa85a', shirtKind: 'hoodie', pants: '#2a3a5a', shoes: '#fff', scale: .58 });
+const KID2 = avatar({ skin: '#c98d5e', hairStyle: 'afro', hair: '#2a1a10', shirt: '#2ab8c8', shirtKind: 'tee', pants: '#5a3a2a', shoes: '#ffd23a', scale: .58 });
+// flowers on the mayor's top hat (toggled)
+const HATFL = new THREE.Group(); MAYOR.headG.add(HATFL); HATFL.position.set(0, HEAD_H / 2 + .95, 0);
+for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, f = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), smat(['#ff4f7a', '#ffd23a', '#ffffff', '#ff7a3a', '#c86aff'][i % 5])); f.position.set(Math.cos(a) * .42, .12 + R(i) * .25, Math.sin(a) * .42); HATFL.add(f);
+  const l = new THREE.Mesh(new THREE.IcosahedronGeometry(.18, 0), M8.leaf); l.position.set(Math.cos(a + .3) * .5, .02, Math.sin(a + .3) * .5); HATFL.add(l); }
+{ const big = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 10), smat('#ff3a6a')); big.position.y = .45; HATFL.add(big); }
+// ================= SHADOWS (black silhouettes with glowing eyes; stand up from the ground) =================
+const SHM = new THREE.MeshStandardMaterial({ color: 0x07060e, roughness: .9, metalness: 0, emissive: 0x1a0a3a, emissiveIntensity: .5, transparent: true, opacity: .94 });
+const EYEM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+function mkShadow(o, eye = 0xffffff) { const ch = avatar({ ...o, glasses: false, freckles: false, print: undefined }); ch.g.traverse(m => { if (m.isMesh) { m.material = SHM; m.castShadow = false; } }); ch.setMood = () => {};
+  const em = EYEM.clone(); em.color.set(eye); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), em); e.scale.set(1, 1.35, .5); e.position.set(sx * .27, .12, HEAD_R * 1.02); ch.headG.add(e); }
+  ch.g.rotation.order = 'YXZ'; return ch; }
+const SH_B = mkShadow({ hairStyle: 'spiky', shirtKind: 'tee', scale: .84 * 1.7 }, 0x9ad8ff), SH_L = mkShadow({ hairStyle: 'bob', shirtKind: 'dress', scale: .72 * 1.7 }, 0xe0b0ff), SH_M = mkShadow({ hairStyle: 'spikyShort', hat: 'flatcap', shirtKind: 'shirt', scale: .7 * 1.7 }, 0xb8ffb0);
+const PEOPLE = [ME, BRAM, LILA, SIS, MAYOR, KID1, KID2, SH_B, SH_L, SH_M];
+// stand a shadow up behind its owner: k 0 = flat on the ground behind him, 1 = standing; back = distance behind; big = extra scale
+function shadowUp(sh, ch, k, t, a = 'idle', back = 1.0, big = 1) { const e = backOut(cl(k)), ry = ch.g.rotation.y; const x = ch.g.position.x - Math.sin(ry) * back + Math.cos(ry) * .45, z = ch.g.position.z - Math.cos(ry) * back - Math.sin(ry) * .45;
+  place(sh, x, z, ry, ch.g.position.y + .02); pose2(sh, a, t, 1); sh.g.rotation.order = 'YXZ'; sh.g.rotation.x = -(1 - Math.min(1, e)) * Math.PI / 2 + (k > 1 ? 0 : 0); sh.g.visible = true; const s0 = sh.g.userData.s0 || (sh.g.userData.s0 = sh.g.scale.x); sh.g.scale.setScalar(s0 * big); return sh; }
+// ================= PROPS =================
+function mkSword(glow) { const G = new THREE.Group(); const bm = glow ? new THREE.MeshStandardMaterial({ color: 0xbfe8ff, emissive: 0x6ac8ff, emissiveIntensity: 1.3, toneMapped: false }) : new THREE.MeshStandardMaterial({ color: 0xd8dce4, metalness: .9, roughness: .2 });
+  const bl = rbox(.16, 1.9, .05, bm, .02); bl.position.y = 1.15; G.add(bl); const tip = new THREE.Mesh(new THREE.ConeGeometry(.11, .3, 4), bm); tip.position.y = 2.25; tip.rotation.y = Math.PI / 4; tip.scale.z = .4; G.add(tip);
+  const gd = rbox(.7, .12, .14, glow ? bm : M8.gold, .03); gd.position.y = .2; G.add(gd); const hd = rbox(.1, .4, .1, glow ? bm : M8.dark, .02); G.add(hd); scene.add(G); G.visible = false; return G; }
+const SWORD_S = mkSword(true), SWORD = mkSword(false);
+const BOOK = new THREE.Group(); { const c = rbox(.75, .95, .2, smat('#5a2aa8'), .05); BOOK.add(c); const e = new THREE.Mesh(new THREE.CircleGeometry(.18, 16), new THREE.MeshBasicMaterial({ color: 0xffd23a, toneMapped: false })); e.position.z = .11; BOOK.add(e); const pg = rbox(.68, .88, .16, M8.white, .03); pg.position.x = .04; BOOK.add(pg); } scene.add(BOOK); BOOK.visible = false;
+const BAG = new THREE.Group(); { const b = new THREE.Mesh(new THREE.SphereGeometry(.32, 14, 10), smat('#b8905a', { roughness: 1 })); b.scale.y = 1.15; BAG.add(b); const tie = new THREE.Mesh(new THREE.TorusGeometry(.12, .04, 6, 12), smat('#5a3a22')); tie.rotation.x = Math.PI / 2; tie.position.y = .34; BAG.add(tie); const lf = new THREE.Mesh(new THREE.CircleGeometry(.13, 12), smat('#4aa04a')); lf.position.set(0, 0, .33); BAG.add(lf); } scene.add(BAG); BAG.visible = false;
+function mkCan(glow) { const G = new THREE.Group(); const m = glow ? new THREE.MeshStandardMaterial({ color: 0xb8ffb0, emissive: 0x5aff6a, emissiveIntensity: 1.8, toneMapped: false }) : smat('#2ab8a8', { roughness: .4 });
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .24, 14), m); G.add(b); const sp = new THREE.Mesh(new THREE.CylinderGeometry(.025, .035, .3, 8), m); sp.position.set(.2, .04, 0); sp.rotation.z = -1.0; G.add(sp); const rose = new THREE.Mesh(new THREE.CylinderGeometry(.06, .03, .05, 10), m); rose.position.set(.33, .12, 0); rose.rotation.z = -1.0; G.add(rose);
+  const h = new THREE.Mesh(new THREE.TorusGeometry(.09, .022, 6, 14, Math.PI), m); h.position.set(-.13, .04, 0); h.rotation.z = Math.PI / 2; G.add(h); scene.add(G); G.visible = false; return G; }
+const CAN_S = mkCan(true), CAN = mkCan(false);
+const SEED = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc8ff9a, toneMapped: false })); SEED.scale.y = 1.4; scene.add(SEED); SEED.visible = false;
+const SEEDGLOW = glowSprite('#8aff8a'); scene.add(SEEDGLOW); SEEDGLOW.visible = false;
+const FIREBALL = glowSprite('#ff9a30'); scene.add(FIREBALL); FIREBALL.visible = false;
+const PROPS = [SWORD_S, SWORD, BOOK, BAG, CAN_S, CAN, SEED];
+// ================= THE LIVING ROOT BRIDGE =================
+const ZA = RZ0 + 3, ZB = RZ1 - 3; // deck runs from the near bank (ZA) to the far bank (ZB)
+function deckY(z) { if (z > ZA || z < ZB) return 0; const u = (ZA - z) / (ZA - ZB); return .35 + 2.1 * Math.sin(Math.PI * u); }
+const ROOTM = new THREE.MeshStandardMaterial({ color: 0xffffff, map: noiseTex('#7a5232', ['#5a3a20', '#8a6038', '#6a4428', '#9a7048'], 2200, 256, 1), roughness: .92, emissive: 0x3aff6a, emissiveIntensity: 0 });
+ROOTM.map.wrapS = ROOTM.map.wrapT = THREE.RepeatWrapping; ROOTM.map.repeat.set(12, 1);
+const ROOTS = []; // {mesh, n (index count), d0, d1 (grow window), tipGlow, curve}
+function addRoot(pts, r, d0, d1, glowCol = '#9aff9a') { const curve = new THREE.CatmullRomCurve3(pts); const geo = new THREE.TubeGeometry(curve, Math.max(40, pts.length * 10), r, 9, false);
+  // taper the ends
+  const P = geo.attributes.position, segs = geo.parameters.tubularSegments, rad = geo.parameters.radialSegments; for (let j = 0; j <= segs; j++) { const u = j / segs, c = curve.getPointAt(u), tp = Math.min(1, u * 8, (1 - u) * 5) * .6 + .4; for (let q = 0; q <= rad; q++) { const ix = j * (rad + 1) + q; const v = V3(P.getX(ix), P.getY(ix), P.getZ(ix)).sub(c).multiplyScalar(tp).add(c); P.setXYZ(ix, v.x, v.y, v.z); } } geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, ROOTM); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); const tg = glowSprite(glowCol); tg.visible = false; scene.add(tg); ROOTS.push({ mesh: m, n: geo.index.count, d0, d1, tip: tg, curve }); return m; }
+// wild roots that erupt around the seed (near bank, in front of the bridge)
+const SEEDP = V3(0, 0, ZA + 2.2);
+for (let k = 0; k < 6; k++) { const a = (k % 2 ? 1 : -1) * (1.25 + (k >> 1) * .32), sx = Math.sin(a), sz = Math.cos(a), hgt = 2.0 + R(k) * 1.6; const pts = [];
+  for (let s = 0; s <= 8; s++) { const u = s / 8; pts.push(V3(SEEDP.x + sx * (2.6 + u * 6.5) + Math.sin(u * 7 + k) * .3, -1 + Math.sin(u * Math.PI) * hgt, SEEDP.z + sz * (1 + u * 4) * .6 + Math.cos(u * 6 + k) * .3)); } addRoot(pts, .28 + R(k + 3) * .12, .0 + k * .03, .4 + k * .05); }
+// bridge roots: 6 deck roots, 2 rails, 2 side beams, posts, spiral vines
+for (let k = 0; k < 6; k++) { const x0 = -1.3 + k * .52, pts = []; pts.push(V3(x0 * 1.6, -1, ZA + 3.5)); for (let s = 0; s <= 16; s++) { const u = s / 16, z = lerp(ZA + 1, ZB - 1, u); pts.push(V3(x0 + Math.sin(u * 13 + k * 1.7) * .14, deckY(z) - .18 + Math.cos(u * 11 + k) * .08, z)); } pts.push(V3(x0 * 1.6, -1, ZB - 3.5)); addRoot(pts, .26, .12 + k * .02, .92 + k * .01); }
+for (const sx of [-1, 1]) { const pts = [V3(sx * 2.4, -1, ZA + 3)]; for (let s = 0; s <= 16; s++) { const u = s / 16, z = lerp(ZA + .5, ZB - .5, u); pts.push(V3(sx * (1.75 + Math.sin(u * 9) * .08), deckY(z) + 1.15 + Math.sin(u * 17 + sx) * .1, z)); } pts.push(V3(sx * 2.4, -1, ZB - 3)); addRoot(pts, .16, .3, 1.0);
+  const pb = [V3(sx * 3.2, -1.2, ZA + 2)]; for (let s = 0; s <= 12; s++) { const u = s / 12, z = lerp(ZA, ZB, u); pb.push(V3(sx * (2.1 + Math.sin(u * 7) * .2), deckY(z) - .55, z)); } pb.push(V3(sx * 3.2, -1.2, ZB - 2)); addRoot(pb, .42, .15, .95);
+  for (let q = 0; q < 6; q++) { const z = lerp(ZA - .5, ZB + .5, q / 5), y = deckY(z); addRoot([V3(sx * 2.0, y - .5, z + .1), V3(sx * 1.85, y + .4, z - .1), V3(sx * 1.75, y + 1.2, z)], .1, .35 + q * .1, .55 + q * .1); }
+  const vp = []; for (let s = 0; s <= 60; s++) { const u = s / 60, z = lerp(ZA, ZB, u); vp.push(V3(sx * 1.75 + Math.cos(u * 40) * .2, deckY(z) + 1.15 + Math.sin(u * 40) * .2, z)); } addRoot(vp, .05, .5, 1.0); }
+let ROOTA = null; function roots(g, glow = 0, bloom = 0) { ROOTA = [g, glow, bloom]; }
+// leaves + flowers along the rails and deck (instanced)
+const LVN = 520, LVS = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.22, 0), new THREE.MeshStandardMaterial({ color: 0x4aa84a, roughness: .8, flatShading: true }), LVN); LVS.frustumCulled = false; scene.add(LVS);
+const FLN2 = 260, FLS = new THREE.InstancedMesh(new THREE.SphereGeometry(.15, 8, 6), new THREE.MeshStandardMaterial({ roughness: .5 }), FLN2); FLS.frustumCulled = false; scene.add(FLS);
+const LVP = [], FLP2 = []; { const cs = ['#ff4f7a', '#ffffff', '#ff9ad0', '#c86aff', '#ffd23a', '#ff7a3a'].map(c => new THREE.Color(c)); const bridgeRoots = ROOTS.slice(6);
+  for (let i = 0; i < LVN; i++) { const rt = bridgeRoots[i % bridgeRoots.length], u = R(i * 3 + 1), p = rt.curve.getPointAt(u); LVP.push({ p: p.add(V3((R(i + 4) - .5) * .5, (R(i + 5) - .2) * .4, (R(i + 6) - .5) * .5)), d: u, ry: R(i) * 6 }); }
+  for (let i = 0; i < FLN2; i++) { const rt = bridgeRoots[[6, 15, 0, 3, 14, 23][i % 6]], u = R(i * 7 + 2), p = rt.curve.getPointAt(u); FLP2.push({ p: p.add(V3((R(i + 8) - .5) * .4, .15 + R(i + 9) * .2, (R(i + 10) - .5) * .4)), d: R(i + 11) }); FLS.setColorAt(i, cs[i % 6]); } }
+function rootsApply(t) { const on = !!ROOTA; ROOTS.forEach(r => { r.mesh.visible = false; r.tip.visible = false; }); LVS.visible = FLS.visible = false; if (!on) return; const [g, glow, bloom] = ROOTA; ROOTM.emissiveIntensity = glow;
+  ROOTS.forEach((r, i) => { const u = cl((g - r.d0) / (r.d1 - r.d0)); if (u <= 0) return; r.mesh.visible = true; r.mesh.geometry.setDrawRange(0, Math.floor(r.n * u / 3) * 3);
+    if (u < 1 && glow > .05) { r.tip.visible = true; r.tip.position.copy(r.curve.getPointAt(Math.min(1, u))); r.tip.scale.setScalar(1.4 + Math.sin(t * 20 + i) * .3); r.tip.material.opacity = Math.min(1, glow); } });
+  if (bloom > 0) { LVS.visible = FLS.visible = true; LVP.forEach((p, i) => { const s = backOut(cl((bloom * 1.4 - p.d * .4 - .0) / .5)); _o3.position.copy(p.p); _o3.rotation.set(p.ry, p.ry * 2, 0); _o3.scale.setScalar(Math.max(.0001, s)); _o3.updateMatrix(); LVS.setMatrixAt(i, _o3.matrix); });
+    FLP2.forEach((p, i) => { const s = backOut(cl((bloom * 1.6 - p.d * .6 - .3) / .4)); _o3.position.copy(p.p); _o3.rotation.set(0, 0, 0); _o3.scale.set(Math.max(.0001, s), Math.max(.0001, s * .6), Math.max(.0001, s)); _o3.updateMatrix(); FLS.setMatrixAt(i, _o3.matrix); });
+    LVS.instanceMatrix.needsUpdate = true; FLS.instanceMatrix.needsUpdate = true; } }
+// ================= 2D rain =================
+function rain2d(t, a = 1) { if (a <= 0) return; g.save(); g.globalAlpha = a * .55; g.strokeStyle = '#cfe0ff'; g.lineWidth = 3; g.beginPath(); for (let j = 0; j < 220; j++) { const sp = 2.2 + R(j) * 1.4, y = ((R(j + 3) * H + t * sp * 900) % (H + 200)) - 100, x = (R(j + 7) * (W + 300) - t * 120 * sp) % (W + 300); const xx = x < -150 ? x + W + 300 : x; g.moveTo(xx, y); g.lineTo(xx - 22, y + 70 + R(j) * 30); } g.stroke(); g.restore(); }

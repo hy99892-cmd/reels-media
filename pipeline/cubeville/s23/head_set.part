@@ -1,0 +1,67 @@
+// ================= RIVER TOWN (centre 0,0): plaza with the SHADOW STONE at (0,0); the river runs along x between z = RZ1 and RZ0; old bridge at x = 0; school on the far bank =================
+const PLZ = newSet('PLAZA', 0, 0);
+const RZ0 = -15, RZ1 = -25, RC = (RZ0 + RZ1) / 2; // river banks (near / far) and centre
+const GRS = smat('#fff', { map: noiseTex('#5fae4a', ['#4c9a3c', '#73c25a', '#3f8a32', '#86d26a'], 2600, 256, 40), roughness: .95 });
+{ const g1 = new THREE.Mesh(new THREE.PlaneGeometry(420, 200), GRS); g1.rotation.x = -Math.PI / 2; g1.position.set(0, 0, RZ0 + 100); g1.receiveShadow = true; PLZ.add(g1);
+  const g2 = new THREE.Mesh(new THREE.PlaneGeometry(420, 200), GRS); g2.rotation.x = -Math.PI / 2; g2.position.set(0, 0, RZ1 - 100); g2.receiveShadow = true; PLZ.add(g2);
+  const bed = new THREE.Mesh(new THREE.PlaneGeometry(420, 12), smat('#5a4a36', { roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.set(0, -3.2, RC); PLZ.add(bed);
+  for (const z of [RZ0, RZ1]) { const w = rbox(420, 3.4, 1.0, M8.stone2, .1); w.position.set(0, -1.65, z + (z === RZ0 ? .5 : -.5)); PLZ.add(w); const cap = rbox(420, .3, 1.4, M8.stone, .08); cap.position.set(0, .05, z + (z === RZ0 ? .5 : -.5)); PLZ.add(cap); }
+  // plaza cobbles + the street to the bridge
+  const pz = new THREE.Mesh(new THREE.CircleGeometry(15, 48), COBM); pz.rotation.x = -Math.PI / 2; pz.position.y = .03; pz.receiveShadow = true; PLZ.add(pz);
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(6, 12), COBM); st.rotation.x = -Math.PI / 2; st.position.set(0, .035, RZ0 + 5); PLZ.add(st);
+  const st2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 14), COBM); st2.rotation.x = -Math.PI / 2; st2.position.set(0, .035, RZ1 - 7); PLZ.add(st2); }
+// THE SHADOW STONE: round dais with a glowing rune ring
+const BANS = new THREE.Group(); BANS.userData.keep = true; PLZ.add(BANS);
+const RUNEM = new THREE.MeshStandardMaterial({ color: 0x9a7aff, emissive: 0x7a5aff, emissiveIntensity: .8, roughness: .4 });
+{ const d1 = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.7, .5, 40), M8.stone2); d1.position.y = .25; PLZ.add(d1); const d2 = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, .3, 40), M8.stone); d2.position.y = .6; PLZ.add(d2);
+  const rr = new THREE.Mesh(new THREE.TorusGeometry(3.05, .09, 8, 64), RUNEM); rr.rotation.x = Math.PI / 2; rr.position.y = .52; rr.userData.keep = true; PLZ.add(rr);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r = rbox(.34, .06, .5, RUNEM, .03); r.position.set(Math.sin(a) * 2.3, .77, Math.cos(a) * 2.3); r.rotation.y = a; r.userData.keep = true; PLZ.add(r); }
+  // four class banners around the dais (BANS toggled: only during the ceremony)
+  [['KNIGHT', '#b8202e'], ['MAGE', '#5a2aa8'], ['ARCHER', '#2a7a3a'], ['HEALER', '#1d6ab0']].forEach(([n, c], j) => { const a = (j - 1.5) * .55 + Math.PI, x = Math.sin(a) * 9.5, z = Math.cos(a) * 9.5;
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 7, 8), M8.wood); p.position.set(x, 3.5, z); BANS.add(p); const f = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: signTex(n, c, '#fff3c0', 512, 78), roughness: .7, side: THREE.DoubleSide })); f.position.set(x, 6.3, z); f.rotation.y = Math.atan2(-x, -z); BANS.add(f); }); }
+// houses ring around the plaza (open toward the river)
+const HC = [['#ff8a6a', '#a83a2a'], ['#ffd06a', '#b8801a'], ['#8ac8ff', '#2a4ab0'], ['#b8e88a', '#3a8a3a'], ['#ffb0d0', '#a83a7a'], ['#f2e2c0', '#8a5a3a'], ['#c8a8ff', '#5a3aa8']];
+const HOUSES = []; [-140, -112, -84, -56, -28, 0, 28, 56, 84, 112, 140].forEach((deg, j) => { const a = deg * DEG, r = 22 + (j % 2) * 1.5, x = Math.sin(a) * r, z = Math.cos(a) * r; const cc = HC[j % 7];
+  const o = { banner: j % 3 }; if (j === 3) Object.assign(o, { awning: '#ff5a3a', sign: 'BAKERY', signBg: '#8a3a1a' }); if (j === 7) Object.assign(o, { awning: '#3a8a3a', sign: 'SEEDS', signBg: '#2a5a1a' });
+  HOUSES.push(house(PLZ, x, z, Math.atan2(-x, -z), 10, 9, 7.5 + R(j * 5) * 4, cc[0], cc[1], o)); });
+// far bank: the SCHOOL with a roof garden + houses
+const ROOFG = new THREE.Group(); const SCH = new THREE.Group(); put(SCH, PLZ, 0, 0, RZ1 - 20);
+{ const b = rbox(24, 10, 10, smat('#f2c890', { roughness: .8 }), .12); b.position.y = 5; SCH.add(b); const rf = rbox(24.6, .6, 10.6, smat('#a84a3a'), .1); rf.position.y = 10.2; SCH.add(rf);
+  const tw = rbox(5, 15, 5, smat('#f2c890', { roughness: .8 }), .1); tw.position.set(0, 7.5, 1); SCH.add(tw); const cn = new THREE.Mesh(new THREE.ConeGeometry(4, 4, 4), smat('#a84a3a')); cn.rotation.y = Math.PI / 4; cn.position.set(0, 17, 1); SCH.add(cn);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(.5, .9, 1.1, 16, 1, true), M8.gold); bell.position.set(0, 13.4, 3.55); SCH.add(bell);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.5), new THREE.MeshStandardMaterial({ map: signTex('SCHOOL', '#2a5aa8', '#ffffff', 512, 80), roughness: .6 })); sg.position.set(0, 9.6, 3.56); SCH.add(sg);
+  for (const wx of [-9, -5.2, 5.2, 9]) for (const wy of [3.2, 7.2]) { const wf = rbox(2, 2.4, .3, M8.white, .06); wf.position.set(wx, wy, 5.05); SCH.add(wf); const wn = rbox(1.6, 2.0, .3, WINM, .05); wn.position.set(wx, wy, 5.12); SCH.add(wn); }
+  const dr = rbox(2.6, 3.6, .3, smat('#5a3422'), .08); dr.position.set(0, 1.8, 3.6); SCH.add(dr);
+  const aw = new THREE.Mesh(new THREE.BoxGeometry(8, .2, 2.6), smat('#fff', { map: cvTex(256, 64, (x, w2, h2) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#ff5a3a'; x.fillRect(i * 32, 0, 32, h2); } }) })); aw.position.set(0, 4.3, 6.2); aw.rotation.x = .28; SCH.add(aw);
+  // roof garden (tomato plants) — ROOFG is toggled: empty roof before the gardening montage
+  ROOFG.userData.keep = true; SCH.add(ROOFG);
+  for (let i = 0; i < 18; i++) { const x = -10 + (i % 9) * 2.5, z = -3 + Math.floor(i / 9) * 4.5; const bx = rbox(1.9, .6, 1.2, M8.wood, .06); bx.position.set(x, 10.8, z); ROOFG.add(bx); const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(.75, 0), M8.leaf); pl.position.set(x, 11.6, z); ROOFG.add(pl);
+    for (let k = 0; k < 3; k++) { const tm = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), smat('#e8302a', { roughness: .4 })); tm.position.set(x + (R(i * 3 + k) - .5) * 1.1, 11.4 + R(i + k * 5) * .6, z + .55); ROOFG.add(tm); } } }
+[-24, -40, 24, 40].forEach((x, j) => house(PLZ, x, RZ1 - 14 - (j % 2) * 4, 0, 10, 9, 8 + R(j + 30) * 3, HC[(j + 3) % 7][0], HC[(j + 3) % 7][1], { banner: j % 3 }));
+// THE OLD BRIDGE (kept separate: it breaks) — 7 deck segments along z, railings, two piers
+const BRG = new THREE.Group(); BRG.userData.keep = true; PLZ.add(BRG); const BSEG = [];
+{ const n = 7, z0 = RZ0 + 2, z1 = RZ1 - 2, L = (z0 - z1) / n; for (let i = 0; i < n; i++) { const s = new THREE.Group(); const zc = z0 - (i + .5) * L; s.position.set(0, .45, zc); BRG.add(s);
+    for (let p = 0; p < 4; p++) { const pk = rbox(3.6, .28, L / 4 - .06, p % 2 ? M8.wood : smat('#9a6a3a', { roughness: .85 }), .04); pk.position.set(0, 0, -L / 2 + (p + .5) * L / 4); pk.castShadow = pk.receiveShadow = true; s.add(pk); }
+    for (const sx of [-1, 1]) { const rl = rbox(.16, .16, L, M8.dark, .04); rl.position.set(sx * 1.75, 1.1, 0); s.add(rl); const ps = rbox(.2, 1.2, .2, M8.dark, .04); ps.position.set(sx * 1.75, .55, 0); s.add(ps); }
+    BSEG.push({ g: s, z: zc, ph: R(i + 40) }); }
+  for (const z of [RZ0 - 3.2, RZ1 + 3.2]) { const pr = rbox(2.4, 4, 1.6, M8.stone2, .1); pr.position.set(0, -1.6, z); BRG.add(pr); } }
+function bridgeBreak(k) { // k 0..1: the middle segments crack, tilt and drop into the river
+  BSEG.forEach((s, i) => { const mid = i >= 2 && i <= 4; const u = mid ? cl((k - (i === 3 ? 0 : .12)) / .7) : 0, e = u * u; s.g.position.set((i - 3) * e * .6, .45 - e * 4.5 + Math.sin(u * 3) * .3 * (1 - u), s.z + (i - 3) * e * .8); s.g.rotation.set((i - 3) * e * .5, (s.ph - .5) * e, (i % 2 ? 1 : -1) * e * .7); s.g.visible = !(mid && u >= 1);
+    if (!mid) { s.g.rotation.set(i < 2 ? -k * .06 * (i === 1 ? 1 : .3) : k * .06 * (i === 5 ? 1 : .3), 0, 0); } }); }
+function bridgeOff(on = false) { BRG.visible = on; }
+// THE RIVER: animated water surface (displaced grid) — level WL, flood f 0..1 (brown, choppy)
+const WATG = new THREE.PlaneGeometry(420, 10.4, 160, 10); WATG.rotateX(-Math.PI / 2); const WATP = WATG.attributes.position.array.slice();
+const WATM = new THREE.MeshStandardMaterial({ color: 0x3a8ad0, metalness: .25, roughness: .12, transparent: true, opacity: .92, map: noiseTex('#ffffff', ['#c8e8ff', '#e8f6ff', '#a8d0f0'], 1800, 256, 1) });
+WATM.map.wrapS = WATM.map.wrapT = THREE.RepeatWrapping; WATM.map.repeat.set(40, 1);
+const WATER = new THREE.Mesh(WATG, WATM); WATER.position.set(0, -1.2, RC); WATER.receiveShadow = true; scene.add(WATER);
+let WSTATE = [-1.2, 0]; function river(wl, f) { WSTATE = [wl, f]; }
+function riverApply(t) { const [wl, f] = WSTATE; WATER.position.y = wl; WATM.color.set(0x3a8ad0).lerp(new THREE.Color(0x6a5a3e), f); WATM.map.offset.x = -t * (.04 + f * .25); const a = .08 + f * .45, P = WATG.attributes.position.array;
+  for (let i = 0; i < P.length; i += 3) { const x = WATP[i], z = WATP[i + 2]; P[i + 1] = Math.sin(x * .7 + t * (2 + f * 4)) * a * .6 + Math.sin(x * .23 - z * 1.3 + t * 3) * a + Math.sin(x * 1.9 + z + t * 6) * a * .3 * f; }
+  WATG.attributes.position.needsUpdate = true; WATG.computeVertexNormals(); }
+// lamps, trees, hills
+for (const [x, z] of [[-9, -5.5], [9, -5.5], [-7, RZ1 - 3.5], [7, RZ1 - 3.5], [-13, 6], [13, 6], [-12, -6], [12, -6]]) lampP(PLZ, x, z);
+for (let i = 0; i < 70; i++) { const a = R(i + 7) * 6.28, r = 34 + R(i + 3) * 80; const tx = Math.sin(a) * r, tz = Math.cos(a) * r; if (tz < RZ0 + 2 && tz > RZ1 - 2) continue; if (Math.abs(tx) < 16 && tz < RZ1 && tz > RZ1 - 34) continue; tree(PLZ, tx, tz, .9 + R(i) * .7); }
+for (const x of [-30, -18, 18, 30]) tree(PLZ, x, RZ0 + 4, 1.1);
+for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; const h = new THREE.Mesh(new THREE.SphereGeometry(26 + R(i) * 16, 20, 12), smat(['#4a9a4a', '#5aaa52', '#3e8a40'][i % 3], { roughness: 1 })); h.position.set(s * (40 + R(i + 3) * 80), -4, -90 - R(i + 5) * 60); h.scale.y = .9 + R(i) * .5; PLZ.add(h); }
+for (const [bx, bz] of [[-10.6, 8.0], [-11.4, 9.6], [10.8, 12], [8, -9]]) barrel(PLZ, bx, bz, 0, R(bx + bz) * 3);
+mergeInto(PLZ);

@@ -1,0 +1,25 @@
+import json
+S=[
+("In this town, on your twelfth birthday, your shadow stands up, and picks your class.",1.08,"In this town, on your TWELFTH BIRTHDAY, your SHADOW STANDS UP… and PICKS your CLASS.","في هذه المدينة، في عيدِ ميلادِك الثاني عشر، ينهضُ ظلُّك… ويختارُ صنفَك.",["TWELFTH","BIRTHDAY,","SHADOW","STANDS","UP…","PICKS","CLASS."]),
+("Which class would your shadow pick? Comment it!",1.05,"Which CLASS would YOUR shadow PICK? COMMENT it!","أيَّ صنفٍ سيختارُ ظلُّك؟ اكتبْه في التعليقات!",["CLASS","YOUR","PICK?","COMMENT"]),
+("Bram's shadow pulled out a sword. Knight!",1.05,"BRAM'S shadow pulled out a SWORD. KNIGHT!","ظلُّ برام أخرجَ سيفًا. فارس!",["BRAM'S","SWORD.","KNIGHT!"]),
+("Lila's shadow threw a fireball. Mage!",1.05,"LILA'S shadow threw a FIREBALL. MAGE!","ظلُّ ليلى رمى كرةَ نار. ساحرة!",["LILA'S","FIREBALL.","MAGE!"]),
+("Then it was my turn. I'm Ollie. My shadow stood up, and pulled out a tiny watering can.",1.05,"Then it was MY TURN. I'm OLLIE. My shadow STOOD UP… and pulled out a TINY WATERING CAN.","ثمّ جاءَ دوري. أنا أولي. نهضَ ظلّي… وأخرجَ مِرَشّةَ ماءٍ صغيرة.",["MY","TURN.","OLLIE.","STOOD","UP…","TINY","WATERING","CAN."]),
+("Gardener.",0.85,"GARDENER.","بُستانيّ.",["GARDENER."]),
+("The whole town laughed. Even the mayor.",1.05,"The WHOLE TOWN LAUGHED. Even the MAYOR.","ضحكَت المدينةُ كلُّها… حتّى العُمدة.",["WHOLE","TOWN","LAUGHED.","MAYOR."]),
+("Knights got swords. Mages got spellbooks. I got a bag of seeds.",1.08,"Knights got SWORDS. Mages got SPELLBOOKS. I got a BAG of SEEDS.","الفرسانُ أخذوا سيوفًا، والسَّحَرةُ كتبَ تعاويذ… وأنا كيسَ بذور.",["SWORDS.","SPELLBOOKS.","BAG","SEEDS."]),
+("So I gardened, every single day. Tomatoes on the school roof. Flowers on the mayor's hat.",1.1,"So I GARDENED, EVERY single DAY. TOMATOES on the school ROOF. FLOWERS on the MAYOR'S HAT.","فصرتُ أزرعُ كلَّ يوم: طماطمُ على سطحِ المدرسة… وزهورٌ على قبّعةِ العُمدة.",["GARDENED,","EVERY","DAY.","TOMATOES","ROOF.","FLOWERS","MAYOR'S","HAT."]),
+("Then, one night, the big storm came.",1.0,"Then, ONE NIGHT, the BIG STORM came.","ثمّ في إحدى الليالي، جاءَت العاصفةُ الكبرى.",["ONE","NIGHT,","BIG","STORM"]),
+("The river rose, and the old bridge, snapped.",1.0,"The RIVER ROSE… and the OLD BRIDGE… SNAPPED.","ارتفعَ النهر… وانكسرَ الجسرُ القديم.",["RIVER","ROSE…","BRIDGE…","SNAPPED."]),
+("My little sister was on the other side, with all the kids from school.",1.05,"My LITTLE SISTER was on the OTHER SIDE… with ALL the KIDS from SCHOOL.","كانت أختي الصغيرةُ على الضفّةِ الأخرى، مع كلِّ أطفالِ المدرسة.",["LITTLE","SISTER","OTHER","SIDE…","ALL","KIDS","SCHOOL."]),
+("The knights hit the water with their swords. Splash. Nothing.",1.08,"The KNIGHTS hit the WATER with their SWORDS. SPLASH. NOTHING.","ضربَ الفرسانُ الماءَ بسيوفِهم… طَشّ. ولا شيء.",["KNIGHTS","WATER","SWORDS.","SPLASH.","NOTHING."]),
+("The mages threw fire. Hiss. Just steam.",1.05,"The MAGES threw FIRE. HISS. Just STEAM.","رمى السَّحَرةُ النار… فَشّ. مجرّدُ بخار.",["MAGES","FIRE.","HISS.","STEAM."]),
+("So I knelt in the mud, pushed one seed into the ground, and gave it everything I had.",1.02,"So I KNELT in the MUD, pushed ONE SEED into the ground… and gave it EVERYTHING I HAD.","فركعتُ في الطين، ودفنتُ بذرةً واحدة… وأعطيتُها كلَّ ما عندي.",["KNELT","MUD,","ONE","SEED","EVERYTHING","HAD."]),
+("The roots roared out of the earth,",1.0,"The ROOTS ROARED out of the EARTH…","فانفجرَت الجذورُ من الأرض…",["ROOTS","ROARED","EARTH…"]),
+("and twisted across the river, all night long.",1.0,"…and TWISTED ACROSS the RIVER, ALL NIGHT LONG.","…والتفَّت فوقَ النهرِ طوالَ الليل.",["TWISTED","ACROSS","RIVER,","ALL","NIGHT","LONG."]),
+("By sunrise, there was a bridge. A living one.",0.98,"By SUNRISE, there was a BRIDGE. A LIVING ONE.","وعندَ الشروق، كانَ هناكَ جسر… جسرٌ حيّ.",["SUNRISE,","BRIDGE.","LIVING","ONE."]),
+("My sister ran across first. Then Bram. He just said, nice class.",1.02,"My SISTER ran across FIRST. Then BRAM. He just said: NICE CLASS.","عبرَت أختي أوّلًا، ثمّ برام… وقالَ فقط: صنفٌ رائع.",["SISTER","FIRST.","BRAM.","NICE","CLASS."]),
+("They laughed at my class. Then they walked across it.",0.92,"They LAUGHED at my CLASS… then they WALKED ACROSS it.","ضحكوا من صنفي… ثمّ عبَروا فوقَه.",["LAUGHED","CLASS…","WALKED","ACROSS"]),
+("So which class would your shadow pick? Comment it!",1.05,"So which CLASS would YOUR SHADOW PICK? COMMENT it!","فأيَّ صنفٍ سيختارُ ظلُّك؟ اكتبْه في التعليقات!",["CLASS","YOUR","SHADOW","PICK?","COMMENT"]),
+]
+json.dump([list(s) for s in S],open('script.json','w'),ensure_ascii=False,indent=0); json.dump([[s[0],s[1]] for s in S],open('lines.json','w'))
