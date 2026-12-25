@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_55 — "WALK UP" [SHORT LOOP] #4, 16 s, no narrator, ONE fixed wide shot, INTERACTIVE S / W.
+// A huge escalator labelled NORMAL runs DOWN into a dark pit. Grey stickmen stand still on it, scrolling phones, sinking.
+// One white stickman (red scarf) looks up at the light, drops his phone, walks up against it — first he only stays in place,
+// then he gains, sprints and steps into the light at the top. He looks back and reaches down; one grey man looks up.
+const T_ = 16, CROSS = 15.3;
+// ---------- escalator geometry ----------
+const X0 = -80, Y0 = 1820, DX = 88, DY = 90, SL = DY / DX, V = 40, XTOP = 860;
+const BX = 34, BY2 = -40;               // back lane offset
+const yline = x => Y0 - (x - X0 - DX / 2) * SL;  // line through tread midpoints (static)
+const off = t => ((V * t) % DX + DX) % DX;
+const treadY = (x, t) => { const o = off(t); const k = Math.floor((x - X0 + o) / DX); return Y0 - k * DY + o * SL; };
+const YLAND = yline(XTOP) - DY / 2 + 2;
+// ---------- key times ----------
+const LOOKUP = 4.0, DROP = 4.8, WALK0 = 5.0, GAIN0 = 8.6, TOP = 11.8, LAND = 12.4, TURN = 12.9, REACH = 13.3, WAKE = 13.5;
+const HX0 = X0 + (6 + .5) * DX;   // hero starts on tread 6 (front lane)
+function heroX(t) {
+  if (t < WALK0) return HX0 - V * t;
+  const xw = HX0 - V * WALK0;
+  if (t < GAIN0) return xw + 22 * sm((t - WALK0) / (GAIN0 - WALK0));
+  const xg = xw + 22;
+  if (t < TOP) { const u = (t - GAIN0) / (TOP - GAIN0); return xg + (XTOP + 16 - xg) * u * u; }
+  const vEnd = 2 * (XTOP + 16 - xg) / (TOP - GAIN0); const u = cl((t - TOP) / (LAND - TOP));
+  return XTOP + 16 + vEnd * (LAND - TOP) * (u - u * u / 2) * .1;
+}
+// ---------- poses ----------
+const PHONE = { h: [7, -164], n: [2, -148], hip: [0, -82], le: [-12, -112], re: [14, -112], lh: [-22, -80], rh: [20, -126], lk: [-10, -41], rk: [10, -41], lf: [-16, 0], rf: [16, 0] };
+const LOOKP = { h: [-2, -176], n: [0, -151], hip: [0, -82], le: [-16, -114], re: [16, -114], lh: [-22, -80], rh: [22, -96], lk: [-10, -41], rk: [10, -41], lf: [-16, 0], rf: [16, 0] };
+const REACHP = { h: [10, -168], n: [6, -146], hip: [0, -82], le: [-14, -112], re: [34, -132], lh: [-20, -80], rh: [64, -122], lk: [-11, -41], rk: [11, -41], lf: [-17, 0], rf: [17, 0] };
+const brz = (p, t, a = 1) => { const id = idle2(t, a), o = {}; for (const k in p) o[k] = [p[k][0] + id[k][0] - P.stand[k][0], p[k][1] + id[k][1] - P.stand[k][1]]; return o; };
+// walking on the moving steps: feet land on the treads (IK), body follows the slope
+function stairGait(ph, k, x, ay, s, t, onStairs) {
+  const p = gait(ph, k); const o = JSON.parse(JSON.stringify(p));
+  const lean = lerp(.1, .3, k); for (const key of ['h', 'n']) o[key][0] += 10 + 12 * k; o.h[0] += 4;
+  if (!onStairs) return o;
+  for (const [f, kn] of [['lf', 'lk'], ['rf', 'rk']]) { o[f][1] += -o[f][0] * SL; const r = ik2(o.hip[0], o.hip[1], o[f][0], o[f][1], LTH, LSH, 1); o[kn] = r.j; }
+  return o;
+}
+function hero(t) {
+  const s = 1.05; let x = heroX(t), ay, p, face = 1, mood = 'tired', look = [1, 3], phone = 0, onS = x < XTOP + 4;
+  ay = onS ? yline(x) : YLAND; if (x > XTOP - 30 && x < XTOP + 30) ay = lerp(yline(x), YLAND, sm((x - XTOP + 30) / 60));
+  if (t < LOOKUP) { p = brz(PHONE, t, .4); face = -1; phone = 1; look = [-1, 3]; }
+  else if (t < WALK0) { const u = sm((t - LOOKUP) / .5); p = mix(brz(PHONE, t, .4), LOOKP, u); face = u < .5 ? -1 : 1; mood = u < .5 ? 'tired' : t < DROP ? 'shock' : 'determined'; look = u < .5 ? [-1, 3] : [2, -3]; phone = t < DROP ? 1 : 0; }
+  else if (t < TOP + .1) {
+    const k = t < GAIN0 ? .3 : lerp(.3, .95, sm((t - GAIN0) / (TOP - GAIN0)));
+    const ph = 2 * Math.PI * (t < GAIN0 ? (t - WALK0) * 1.7 : (GAIN0 - WALK0) * 1.7 + (t - GAIN0) * 1.7 + 1.3 * (t - GAIN0) ** 2 / (TOP - GAIN0));
+    ay -= 12 * sm(cl((t - WALK0) / .4)) * (1 - sm(cl((t - TOP + .3) / .4))); p = stairGait(ph, k, x, ay, s, t, true); mood = t < GAIN0 - 1 ? 'determined' : t < GAIN0 ? 'angry' : 'determined'; look = [2, -2];
+    if (t < GAIN0) p = tremble(p, t, .6);
+    const bl = cl((t - WALK0) / .3); if (bl < 1) p = mix(LOOKP, p, sm(bl));
+  }
+  else if (t < TURN) { const u = sm(cl((t - TOP - .1) / (LAND - TOP - .1))); const ph = 2 * Math.PI * ((GAIN0 - WALK0) * 1.7 + (TOP - GAIN0) * 3.0 + (t - TOP) * 2.2 * (1 - u * .6)); p = mix(stairGait(ph, .6 * (1 - u), x, ay, s, t, false), brz(P.stand, t, .5), u); mood = 'happy'; look = [2, -2]; }
+  else { const u = sm(cl((t - TURN) / .35)); face = u < .5 ? 1 : -1; const r = sm(cl((t - REACH) / .5)); p = mix(brz(P.stand, t, .5), REACHP, r * .9); mood = u < .5 ? 'happy' : 'smile'; look = u < .5 ? [2, -1] : [-2, 2]; }
+  return { x, y: ay, p, face, mood, look, phone, s };
+}
+// ---------- crowd ----------
+const RSTEP = [0, 2, 3, 5, 7, 8, 10, 12, 13];
+const SPAN = 15 * DX;
+function riders(t) {
+  const out = [];
+  for (let i = 0; i < RSTEP.length; i++) {
+    const k = Math.round(RSTEP[i]); let x = X0 + (k + .5) * DX - V * t + 2 * DX; x = ((x - (X0 - DX)) % SPAN + SPAN) % SPAN + (X0 - DX);
+    out.push({ i, x });
+  }
+  return out;
+}
+let WAKER = 0; { let best = 1e9; riders(13.5).forEach(r => { const d = Math.abs(r.x - 430); if (d < best) { best = d; WAKER = r.i; } }); }
+function drawRider(r, t) {
+  const s = .9; if (r.x > XTOP - 10) return; let x = r.x + BX, ay = yline(r.x) + BY2;
+  const fadeTop = cl((XTOP - 10 - r.x) / 80), fadeBot = cl((r.x - (X0 + 40)) / 260);
+  const a = fadeTop * fadeBot; if (a <= 0) return;
+  const ph = r.i * 1.7; const wake = r.i === WAKER ? sm(cl((t - WAKE) / .6)) : 0;
+  let p = brz(PHONE, t + ph, .3); p = { ...p, h: [p.h[0] + Math.sin(t * .7 + ph) * 1.5, p.h[1] + 2] };
+  let gx = 0;
+  if (wake > 0) p = mix(p, LOOKP, wake);
+  const wk = r.i === WAKER ? cl((t - WAKE - .7) / .4) : 0;
+  if (wk > 0) { const tt = t - WAKE - .7; gx = 6 * tt * tt; const ph = 2 * Math.PI * tt * 1.6; const gp = stairGait(ph, .25, 0, 0, s, t, false); for (const [f, kn] of [['lf', 'lk'], ['rf', 'rk']]) { gp[f][1] += -gp[f][0] * SL; const r = ik2(gp.hip[0], gp.hip[1], gp[f][0], gp[f][1], LTH, LSH, 1); gp[kn] = r.j; } p = mix(p, gp, sm(wk)); }
+  const col = wake > 0 ? `rgb(${Math.round(lerp(138, 235, wake))},${Math.round(lerp(142, 236, wake))},${Math.round(lerp(160, 245, wake))})` : '#8a8ea0';
+  x += gx; ay -= gx * SL;
+  fig3(x, ay, s, p, { color: col, glow: 'rgba(140,150,190,.35)', lw: 6.5, mood: wake > .5 ? 'calm' : 'tired', look: wake > .5 ? [2, -3] : [-1, 3], face: wake > .5 ? 1 : -1, alpha: a, shadow: false, blink: 0 });
+  // phone glow
+  if (wake < 1) { const hx = x - p.rh[0] * s, hy = ay + p.rh[1] * s; phoneGlow(hx, hy, a * (1 - wake), t + ph); }
+}
+function phoneGlow(hx, hy, a, t) {
+  g.save(); g.globalAlpha *= a; g.globalCompositeOperation = 'lighter';
+  const rg = g.createRadialGradient(hx, hy - 14, 2, hx, hy - 14, 42); rg.addColorStop(0, 'rgba(110,170,255,.28)'); rg.addColorStop(1, 'rgba(110,170,255,0)'); g.fillStyle = rg; g.fillRect(hx - 80, hy - 100, 160, 160);
+  g.fillStyle = `rgba(170,210,255,${.85 + .15 * Math.sin(t * 7)})`; g.shadowColor = 'rgb(120,180,255)'; g.shadowBlur = 16; g.save(); g.translate(hx, hy - 4); g.rotate(-.3); g.fillRect(-7, -12, 14, 22); g.restore(); g.restore();
+}
+// ---------- escalator drawing ----------
+function WL(pts, a = 1, w = 5, col = 'rgba(235,238,255,.85)', blur = 12) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = 'rgba(200,210,255,.6)'; g.shadowBlur = blur; g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); g.stroke(); g.restore(); }
+function profile(t, ox, oy, a, w) {
+  const o = off(t); const pts = []; const kMin = -3, kMax = Math.ceil((XTOP - X0) / DX) + 1;
+  for (let k = kMin; k <= kMax; k++) { const xl = X0 + k * DX - o, xr = xl + DX, y = Y0 - k * DY + o * SL;
+    const L = Math.max(xl, X0 - 200), R = Math.min(xr, XTOP); if (R <= L) continue; pts.push([L + ox, y + oy], [R + ox, y + oy]); if (xr < XTOP) pts.push([xr + ox, y + oy - DY]); }
+  WL(pts, a, w);
+  return pts;
+}
+function escalator(t) {
+  const o = off(t);
+  // side body (dark band under the steps)
+  g.save(); g.beginPath(); g.moveTo(X0 - 200, yline(X0 - 200) + 40); g.lineTo(XTOP + 10, yline(XTOP) + 40); g.lineTo(XTOP + 10, yline(XTOP) + 210); g.lineTo(X0 - 200, yline(X0 - 200) + 210); g.closePath();
+  const bg2 = g.createLinearGradient(0, 900, 0, 1900); bg2.addColorStop(0, '#11131d'); bg2.addColorStop(1, '#07080d'); g.fillStyle = bg2; g.fill(); g.restore();
+  // panel lines
+  WL([[X0 - 200, yline(X0 - 200) + 60], [XTOP + 10, yline(XTOP) + 60]], .55, 3); WL([[X0 - 200, yline(X0 - 200) + 200], [XTOP + 10, yline(XTOP) + 200]], .4, 3);
+  // NORMAL label + moving down chevrons along the side panel
+  const ang = -Math.atan(SL);
+  g.save(); const cx = 420, cy = yline(420) + 132; g.translate(cx, cy); g.rotate(ang);
+  g.font = '900 78px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(230,232,245,.9)'; g.shadowColor = 'rgba(200,210,255,.6)'; g.shadowBlur = 16; g.fillText('NORMAL', 0, 0);
+  g.shadowBlur = 0; g.strokeStyle = 'rgba(255,59,47,.85)'; g.lineWidth = 6; g.lineCap = 'round'; g.shadowColor = '#ff3b2f'; g.shadowBlur = 14;
+  for (let i = -6; i <= 6; i++) { let u = (i * 80 - (t * 60) % 80); if (Math.abs(u) < 220) continue; if (Math.abs(u) > 560) continue; g.globalAlpha = .7 * (1 - cl((Math.abs(u) - 480) / 80)); g.beginPath(); g.moveTo(u + 14, -18); g.lineTo(u - 6, 0); g.lineTo(u + 14, 18); g.stroke(); }
+  g.restore();
+  // back lane rail (behind crowd)
+  WL([[X0 - 200 + BX, yline(X0 - 200) + BY2 - 118], [XTOP + BX - 10, yline(XTOP) + BY2 - 118], [XTOP + BX + 40, yline(XTOP) + BY2 - 150]], .45, 4);
+  // back + front step profiles and nose connectors
+  const back = profile(t, BX, BY2, .45, 3);
+  const front = profile(t, 0, 0, .95, 5);
+  for (let k = -3; k < 14; k++) { const xl = X0 + k * DX - o, y = Y0 - k * DY + o * SL; if (xl > XTOP || xl < X0 - 200) continue; WL([[xl, y], [xl + BX, y + BY2]], .3, 2, 'rgba(235,238,255,.8)', 0); }
+  // top landing + bottom pit edge
+  WL([[XTOP, YLAND], [W + 20, YLAND]], 1, 6); WL([[XTOP + BX, YLAND + BY2], [W + 20, YLAND + BY2]], .45, 3);
+  g.save(); g.fillStyle = '#0a0b12'; g.fillRect(XTOP, YLAND + 3, W - XTOP + 20, 200); g.restore();
+}
+function pit(t) { // dark fog swallowing the bottom-left
+  g.save(); const pg = g.createLinearGradient(0, 1380, 0, 1920); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(.45, 'rgba(0,0,0,.75)'); pg.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = pg; g.fillRect(0, 1380, W, 540);
+  const lg = g.createLinearGradient(0, 0, 360, 0); lg.addColorStop(0, 'rgba(0,0,0,.85)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 1100, 360, 820);
+  g.restore();
+}
+function topLight(t) { const won = sm(cl((t - TOP + .3) / 1.2));
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const lx = 1010, ly = YLAND - 230; const r = 520 + 260 * won;
+  const rg = g.createRadialGradient(lx, ly, 10, lx, ly, r); rg.addColorStop(0, `rgba(255,236,200,${.7 + .25 * won})`); rg.addColorStop(.25, `rgba(255,200,130,${.28 + .25 * won})`); rg.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = rg; g.fillRect(lx - r, ly - r, 2 * r, 2 * r);
+  // doorway of light
+  g.fillStyle = `rgba(255,244,220,${.85 + .15 * won})`; g.shadowColor = 'rgba(255,220,160,1)'; g.shadowBlur = 60; rrect(965, YLAND - 250, 130, 250, 8); g.fill();
+  // beams falling down the steps
+  g.shadowBlur = 0; for (let i = 0; i < 3; i++) { const a0 = 2.35 + i * .12 + Math.sin(t * .4 + i) * .02; g.save(); g.translate(950, YLAND - 200); g.rotate(a0); const bg3 = g.createLinearGradient(0, 0, 1100, 0); bg3.addColorStop(0, `rgba(255,220,160,${.10 + .08 * won})`); bg3.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = bg3; g.beginPath(); g.moveTo(0, -10); g.lineTo(1100, -90 - i * 30); g.lineTo(1100, 90 + i * 30); g.lineTo(0, 10); g.fill(); g.restore(); }
+  // floating motes
+  g.fillStyle = 'rgba(255,230,190,.7)'; for (let i = 0; i < 24; i++) { const ph = (t * .12 + rnd(i)) % 1; const x = 960 - ph * 520 + Math.sin(t + i) * 12, y = YLAND - 260 + ph * 520 + rnd(i + 4) * 60; g.globalAlpha = .5 * Math.sin(ph * Math.PI); g.beginPath(); g.arc(x, y, 2 + rnd(i + 2) * 2.5, 0, 7); g.fill(); }
+  g.restore(); }
+// phone dropped: tumbles down the steps into the pit
+function droppedPhone(t) { if (t < DROP) return; const k = t - DROP; const x0 = HX0 - V * DROP - 22, y0 = yline(HX0 - V * DROP) - 120;
+  const x = x0 - 260 * k - V * k, base = yline(x) - 6; const fall = Math.min(base, y0 + 900 * k * k * .5 + 0);
+  const bounce = k < .35 ? 0 : -Math.abs(Math.sin((k - .35) * 9)) * 26 * Math.exp(-(k - .35) * 1.2); const y = (y0 + 450 * k * k > base ? base + bounce : y0 + 450 * k * k);
+  const a = cl((x + 40) / 300); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(k * 9); g.fillStyle = 'rgba(170,210,255,.9)'; g.shadowColor = 'rgb(120,180,255)'; g.shadowBlur = 16; g.fillRect(-8, -13, 16, 26); g.restore(); }
+// ---------- text ----------
+const SMB = document.createElement('canvas'); SMB.width = W / 8; SMB.height = H / 8; const smx = SMB.getContext('2d');
+function bloomCheap(a) { smx.clearRect(0, 0, W / 8, H / 8); smx.drawImage(c, 0, 0, W / 8, H / 8); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(SMB, 0, 0, W, H); g.restore(); }
+function head(t, at, end, lines, ar, { pop = true } = {}) { if (t < at - .01 || t > end + .3) return; const o = t > end ? 1 - (t - end) / .3 : 1;
+  g.save(); g.globalAlpha = o; g.textBaseline = 'middle'; let wi = 0; const Y0t = lines.length === 1 ? 200 : 140;
+  lines.forEach((ln, li) => { let size = ln.size || 92; g.font = `900 ${size}px Mont`; const ws = ln.w; { const t0 = ws.reduce((a, w) => a + g.measureText(w).width, 0) + g.measureText(' ').width * (ws.length - 1); if (t0 > 960) { size = Math.floor(size * 960 / t0); g.font = `900 ${size}px Mont`; } } const sp = g.measureText(' ').width * (ln.gap || 1); const tot = ws.reduce((a, w) => a + g.measureText(w).width, 0) + sp * (ws.length - 1); let x = W / 2 - tot / 2; const y = Y0t + li * (ln.lh || 104);
+    ws.forEach((w, j) => { const k = pop ? cl((t - at - wi * .09) / .2) : 1; const ww = g.measureText(w).width; const red = j === ln.red; if (k > 0) { g.save(); g.globalAlpha = o * k; g.translate(x + ww / 2, y); const sc = lerp(1.5, 1, backOut(k)); g.scale(sc, sc); g.textAlign = 'center'; g.fillStyle = red ? '#ff3b2f' : '#fff'; g.shadowColor = red ? '#ff3b2f' : 'rgba(255,255,255,.5)'; g.shadowBlur = red ? 34 : 14; g.fillText(w, 0, 0); g.restore(); } x += ww + sp; wi++; }); });
+  const ak = pop ? cl((t - at - .25) / .35) : 1; g.globalAlpha = o * ak * .95; g.font = '800 54px CairoAR'; g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#eee'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 10;
+  const yA = Y0t + lines.reduce((a, l) => a + (l.lh || 104), 0) - 4 - (lines.length === 1 ? 30 : 0); g.fillText(ar, W / 2, yA + (1 - ak) * 12); g.restore(); }
+function text(t) {
+  head(t, 0, 3.3, [{ w: ['STANDING', 'OR', 'WALKING?'], red: 2 }, { w: ['S', '/', 'W'], size: 110, gap: 1.6, lh: 118 }], 'واقفٌ أم تمشي؟ اكتب S أو W', { pop: false });
+  head(t, 3.55, 6.45, [{ w: ['EVERYONE', 'IS'] }, { w: ['GOING', 'DOWN.'], red: 1 }], 'الجميعُ ينزلون.');
+  head(t, 6.7, 9.55, [{ w: ['STANDING', 'STILL'] }, { w: ['IS', 'SINKING.'], red: 1 }], 'الوقوفُ في مكانك… غرقٌ بطيء.');
+  head(t, 9.8, 12.6, [{ w: ['WALK', 'UP.'], red: 1, size: 150, gap: 1.2, lh: 150 }], 'اصعَدْ… ولو عكسَ الجميع.');
+  head(t, 12.85, CROSS, [{ w: ['STANDING', 'OR', 'WALKING?'], red: 2 }, { w: ['S', '/', 'W'], size: 110, gap: 1.6, lh: 118 }], 'واقفٌ أم تمشي؟ اكتب S أو W');
+}
+// ---------- render ----------
+let BUF0 = null;
+function render(t) {
+  SHAKE = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const bgG = g.createLinearGradient(0, 0, 0, H); bgG.addColorStop(0, '#07070c'); bgG.addColorStop(.5, '#0a0a12'); bgG.addColorStop(1, '#030305'); g.fillStyle = bgG; g.fillRect(0, 0, W, H);
+  cam5(t, { z: 1.12, x: 560, y: 1110, drift: 0 });
+  topLight(t);
+  escalator(t);
+  const rs = riders(t); for (const r of rs) drawRider(r, t);
+  if (t > GAIN0 && t < TOP) { const ka = sm(cl((t - GAIN0) / 1.5)); afterimages((tt, al) => { const hh = hero(tt); fig3(hh.x, hh.y, hh.s, hh.p, { color: '#ff8a6a', glow: 'rgba(255,70,50,.7)', face: 1, shadow: false, dim: true, alpha: al * ka * .8 }); }, t, 4, .045); }
+  const h = hero(t);
+  fig3(h.x, h.y, h.s, h.p, { mood: h.mood, look: h.look, face: h.face, hair: 'tuft', accent: RED, t, wind: t > GAIN0 && t < LAND ? 1 : 0, shadow: false });
+  if (h.phone) { const hx = h.x + h.p.rh[0] * h.s * (h.face < -.3 ? -1 : 1), hy = h.y + h.p.rh[1] * h.s; phoneGlow(hx, hy, 1, t); }
+  droppedPhone(t);
+  pit(t);
+  g.restore();
+  // warm flood when he reaches the light
+  const won = sm(cl((t - TOP) / 1.0)) * (1 - .4 * sm(cl((t - LAND - .5) / 1.5)));
+  if (won > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,190,110,${.12 * won})`; g.fillRect(0, 0, W, H); g.restore(); }
+  text(t);
+  bloomCheap(.22);
+  film(t, { vig: .45, grain: .045, leak: 0, warm: 0, bloom: 0 });
+  g.save(); g.globalAlpha = .55; g.font = '900 30px Mont'; g.fillStyle = '#9a9aa6'; g.textAlign = 'center'; g.fillText('@stronger_u_ar', W / 2, 1850); g.restore();
+}
+window.KT = { LOOKUP, DROP, WALK0, GAIN0, TOP, LAND, TURN, REACH, WAKE, CROSS, T: T_ };
+const F0 = document.createElement('canvas'); F0.width = W; F0.height = H;
+window.frame = (t) => { if (t > CROSS - .01) { if (!BUF0) { render(0); F0.getContext('2d').drawImage(c, 0, 0); BUF0 = 1; } render(t); const k = sm((t - CROSS) / (T_ - .05 - CROSS)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.drawImage(F0, 0, 0); g.restore(); } else render(t); return c.toDataURL('image/jpeg', .9); };
+</script></body></html>
