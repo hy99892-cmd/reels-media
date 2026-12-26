@@ -1,0 +1,45 @@
+// ================= s24 "Speed One" =================
+const PF = [0, 1].map(() => mkPool(18, true)), SPR = mkPool(40), GLD = mkPool(48), FOGP = mkPool(30, true), DSP = mkPool(30, true), FIR = mkPool(20);
+const POOLS = [...PF, SPR, GLD, FOGP, DSP, FIR];
+PC.dust = ['#fff4e0', '#e8d8b8', '#c8b088', '#a89068'].map(c => new THREE.Color(c));
+PC.water = ['#ffffff', '#e0f4ff', '#a8d8f8', '#6aa8d8'].map(c => new THREE.Color(c));
+PC.fog = ['#ffffff', '#f2f4f8', '#e4e8ee', '#d8dde6'].map(c => new THREE.Color(c));
+PC.conf = ['#ff4a5a', '#ffd23a', '#3a9aff', '#5ae05a'].map(c => new THREE.Color(c));
+// ================= CHARACTERS =================
+const ME = avatar({ skin: '#d9a07a', hairStyle: 'swoop', hair: '#6a3a1a', brow: '#4a2a12', glasses: true, freckles: true, hat: 'beanie', hatCol: '#ff8a2a', shirt: '#3aa85a', shirtKind: 'hoodie', print: '#ffd23a', backpack: '#2a6a3a', backpack2: '#8ad06a', pants: '#2a3a5a', shoes: '#ffd23a', scale: .7 });
+const DASH = avatar({ skin: '#f3cfa5', hairStyle: 'spiky', hair: '#e8402a', brow: '#a82a1a', shirt: '#1d6ab0', shirtKind: 'tee', print: '#ffd23a', headphones: '#2a2a2a', pants: '#2a2a3a', shoes: '#ff3a3a', scale: .76 });
+const ZOE = avatar({ skin: '#c98d5e', hairStyle: 'ponytail', hair: '#2a1a10', brow: '#2a1a10', shirt: '#c86aff', shirtKind: 'tee', print: '#ffffff', pants: '#3a2a5a', shoes: '#ffffff', scale: .7 });
+const KIP = avatar({ skin: '#8a5a3a', hairStyle: 'afro', hair: '#1a120c', brow: '#1a120c', shirt: '#ff8a2a', shirtKind: 'tee', print: '#ffffff', pants: '#2a3a2a', shoes: '#3a9aff', scale: .72 });
+const MAX = avatar({ skin: '#f3cfa5', hairStyle: 'bob', hair: '#f0d060', brow: '#b8902a', hat: 'cap', hatCol: '#e8302a', shirt: '#ffd23a', shirtKind: 'tee', print: '#e8302a', pants: '#2a3a5a', shoes: '#ffffff', scale: .7 });
+const MAIL = avatar({ skin: '#f0c8a0', hairStyle: 'spikyShort', hair: '#5a3a22', brow: '#5a3a22', mustache: '#5a3a22', hat: 'cap', hatCol: '#1d4a9a', shirt: '#3a7ad8', shirtKind: 'shirt', straps: '#8a5a32', pants: '#1d2a4a', shoes: '#141414', backpack: '#8a5a32', backpack2: '#6a4022', scale: 1.0 });
+const MAYOR = avatar({ skin: '#f0c8a0', hairStyle: 'bald', mustache: '#eeeeee', brow: '#dddddd', hat: 'tophat', hatCol: '#2a1a2a', shirt: '#6a2a9a', shirtKind: 'suit', tie: '#ffd23a', pants: '#2a2a3a', shoes: '#141414', scale: 1.0 });
+MAYOR.torsoG.scale.set(1.22, 1, 1.3); MAYOR.headG.scale.set(1 / 1.22, 1, 1 / 1.3);
+const PEOPLE = [ME, DASH, ZOE, KIP, MAX, MAIL, MAYOR];
+const NUM = new Map([[ME, '1'], [DASH, '99'], [ZOE, '88'], [KIP, '84'], [MAX, '91']]);
+let MYNUMGOLD = 0, NUMSHOW = 1;
+// ================= PROPS =================
+const LETTER = new THREE.Group(); { const e = rbox(.62, .42, .04, M8.white, .02); LETTER.add(e); const fl = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), smat('#e8dcc0', { side: THREE.DoubleSide })); fl.position.set(0, .06, .025); fl.rotation.z = Math.PI / 4; fl.scale.set(.6, .6, 1); LETTER.add(fl); const st = rbox(.12, .12, .02, M8.red, .01); st.position.set(.22, .12, .03); LETTER.add(st); } scene.add(LETTER); LETTER.visible = false;
+const PEN = new THREE.Group(); { const b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .6, 8), smat('#c8202e')); PEN.add(b); } scene.add(PEN); PEN.visible = false;
+const CANNON = new THREE.Group(); { const b = new THREE.Mesh(new THREE.CylinderGeometry(.14, .22, .9, 14), smat('#ffd23a', { metalness: .4, roughness: .3 })); b.rotation.x = Math.PI / 2; b.position.z = .3; CANNON.add(b); const r = new THREE.Mesh(new THREE.TorusGeometry(.16, .05, 8, 16), M8.red); r.position.z = .75; CANNON.add(r); } scene.add(CANNON); CANNON.visible = false;
+// the SNAIL (big cartoon snail with a swirl shell and waving eye stalks)
+const SNAIL = new THREE.Group(); const SNST = [];
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.32, 1.5, 6, 14), smat('#b8e070', { roughness: .5 })); body.rotation.z = Math.PI / 2; body.position.y = .3; body.scale.set(1, 1, .9); SNAIL.add(body);
+  const shM = smat('#ff9a3a', { roughness: .35 }), shM2 = smat('#c8601a', { roughness: .35 }); const SH = new THREE.Group(); SH.position.set(-.3, .95, 0); SNAIL.add(SH);
+  [[.55, .3, 0, 0, shM], [.3, .2, .12, .1, shM2], [.12, .12, .2, .18, shM]].forEach(([R0, r0, dx, dy, mm]) => { const tr = new THREE.Mesh(new THREE.TorusGeometry(R0, r0, 14, 32), mm); tr.position.set(dx, dy, 0); SH.add(tr); }); const cap = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 12), shM); cap.scale.z = .55; SH.add(cap);
+  for (const sz of [-1, 1]) { const st = new THREE.Group(); st.position.set(.85, .5, sz * .14); SNAIL.add(st); const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .7, 8), smat('#b8e070')); c.position.y = .35; st.add(c); const e = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 10), M8.white); e.position.y = .74; st.add(e); const pu = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), smat('#141414')); pu.position.set(.08, .76, 0); st.add(pu); SNST.push(st); }
+  const sm = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 6, 12, Math.PI), smat('#3a5a1a')); sm.position.set(1.12, .38, 0); sm.rotation.set(0, Math.PI / 2, Math.PI); SNAIL.add(sm); }
+SNAIL.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(SNAIL); SNAIL.visible = false;
+const PROPS = [LETTER, PEN, CANNON];
+// ================= 2D: speed numbers over heads =================
+function numTag(ch, txt, gold = 0, a = 1) { if (!ch.g.visible || a <= 0) return; const hp = headPos(ch, 1.75), [x, y, z] = scr(hp); if (z > 1) return; const d = camera.position.distanceTo(hp); const fs = Math.max(30, Math.min(130, 800 / d)); if (y < 140 || y > 1500 || x < -60 || x > W + 60) return;
+  const red = txt === '1' ? (gold > 0 ? null : '#d8dde6') : '#ff4a5a'; const col = gold > 0 ? '#ffd23a' : red; g.save(); g.globalAlpha = a; g.font = `900 ${fs}px Mont`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + fs * .7;
+  g.fillStyle = 'rgba(10,12,24,.55)'; g.beginPath(); g.roundRect(x - w / 2, y - fs * .62, w, fs * 1.2, fs * .4); g.fill(); g.lineWidth = Math.max(3, fs * .07); g.strokeStyle = col; g.stroke();
+  g.shadowColor = col; g.shadowBlur = 18 + gold * 30; g.fillStyle = col; g.fillText(txt, x, y + fs * .04); g.restore(); }
+function drawNums(t) { if (!NUMSHOW) return; for (const [ch, v] of NUM) numTag(ch, v, ch === ME ? MYNUMGOLD : 0, NUMSHOW); }
+// 2D fog overlay (soft drifting banks)
+function fog2d(t, a = 1) { if (a <= 0) return; g.save(); for (let j = 0; j < 9; j++) { const x = ((R(j) * W * 1.6 + t * (30 + R(j + 1) * 50)) % (W * 1.6)) - W * .3, y = 300 + R(j + 2) * 1300, r = 380 + R(j + 3) * 300; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(240,244,250,${.55 * a})`); gr.addColorStop(1, 'rgba(240,244,250,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.globalAlpha = a * .35; g.fillStyle = '#eef2f8'; g.fillRect(0, 0, W, H); g.restore(); }
+// gold shockwave 2D
+function shock(t, t0, x, y, col = '255,210,80') { const k = t - t0; if (k < 0 || k > 1.6) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 3; j++) { const kk = k - j * .18; if (kk < 0) continue; const r = 40 + kk * 1400, a = Math.max(0, 1 - kk / 1.2); g.strokeStyle = `rgba(${col},${a})`; g.lineWidth = 40 * a + 4; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.restore(); }
+function zzz(t, p, a = 1) { const [x0, y0, z] = scr(p); if (z > 1) return; g.save(); g.font = '900 64px Mont'; g.textAlign = 'center'; for (let j = 0; j < 3; j++) { const ph = (t * .6 + j / 3) % 1; g.globalAlpha = a * Math.sin(ph * Math.PI); g.fillStyle = '#ffffff'; g.strokeStyle = '#1a2a5a'; g.lineWidth = 8; const x = x0 + ph * 90 + Math.sin(ph * 8) * 12, y = y0 - ph * 220; g.font = `900 ${40 + ph * 50}px Mont`; g.strokeText('Z', x, y); g.fillText('Z', x, y); } g.restore(); }
+function streak(p, q, a = 1, col = '255,255,255') { const [x0, y0, z0] = scr(p), [x1, y1, z1] = scr(q); if (z0 > 1 || z1 > 1) return; g.save(); const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(1, `rgba(${col},${.7 * a})`); g.strokeStyle = gr; g.lineCap = 'round'; for (let j = -2; j <= 2; j++) { g.lineWidth = 10 - Math.abs(j) * 3; g.beginPath(); g.moveTo(x0, y0 + j * 26); g.lineTo(x1, y1 + j * 26); g.stroke(); } g.restore(); }

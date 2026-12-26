@@ -1,0 +1,66 @@
+// ================= THUNDER HILL (set HILL, centre HX,HZ): a big round hill with a spiral road carved into it, start arch at the bottom, bell tower on the summit =================
+const HX = -600, HZ = 0, HTOP = 38, HRS = 84, HRE = 8, HPHI = 3 * Math.PI, ROADW = 2.6, HRB = 3.6;
+const HILL = newSet('HILL', 0, 0); // world coords inside (set at origin)
+function hh(r) { const u = cl((r - HRE) / (HRS - 2 - HRE)); return HTOP * (1 - u * u * (3 - 2 * u)); }
+function rOf(f) { return HRS - (HRS - HRE) * f / HPHI; }
+function rdY(f) { return f <= 0 ? 0 : hh(rOf(Math.min(f, HPHI))); }
+// road point at parameter f (radians walked; f<0 = the flat start straight that runs along -x)
+function RP(f, off = 0) { if (f <= 0) return V3(HX + f * HRS, 0, HZ + HRS + off); const r = rOf(Math.min(f, HPHI)) + off; return V3(HX + Math.sin(f) * r, rdY(f), HZ + Math.cos(f) * r); }
+function RDIR(f) { const a = RP(f - .01), b = RP(f + .01); return Math.atan2(b.x - a.x, b.z - a.z); } // heading for place() rotY
+const F_GORGE = 4.95, F_NAP = 3.55;
+function gorge(x, z) { const p = RP(F_GORGE, ROADW + 7); const d = Math.hypot(x - p.x, z - p.z); return 14 * Math.exp(-d * d / 60); }
+function terrH(x, z) { const dx = x - HX, dz = z - HZ, r = Math.hypot(dx, dz); let th = Math.atan2(dx, dz); if (th < 0) th += 2 * Math.PI;
+  let best = 1e9, bf = 0; for (let n = 0; n < 3; n++) { const f = th + n * 2 * Math.PI; if (f > HPHI + .4) continue; const d = r - rOf(Math.min(f, HPHI)); if (Math.abs(d) < Math.abs(best)) { best = d; bf = f; } }
+  let h = hh(r); const gz = gorge(x, z); h -= gz;
+  if (dz > HRS - ROADW - HRB - 1 && dx < 0 && Math.abs(dz - HRS) < ROADW + HRB) { const d = Math.abs(dz - HRS); const e = cl((d - ROADW) / HRB); return lerp(0, h, e * e * (3 - 2 * e)); } // start straight
+  if (r < HRE + 2) return HTOP;
+  const ad = Math.abs(best); if (ad < ROADW) return rdY(bf); const rb = (best > 0 && Math.abs(bf - F_GORGE) < .1) ? .7 : HRB; if (ad < ROADW + rb) { const e = (ad - ROADW) / rb, s = e * e * (3 - 2 * e); return lerp(rdY(bf), h, s); } return h; }
+function onRoad(x, z) { const dx = x - HX, dz = z - HZ, r = Math.hypot(dx, dz); if (dz > HRS - ROADW && dz < HRS + ROADW && dx < 2) return true; let th = Math.atan2(dx, dz); if (th < 0) th += 2 * Math.PI;
+  for (let n = 0; n < 3; n++) { const f = th + n * 2 * Math.PI; if (f > HPHI) continue; if (Math.abs(r - rOf(f)) < ROADW * .92) return true; } return false; }
+{ const N = 300, S = 220, geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  const cG = [new THREE.Color('#5fae4a'), new THREE.Color('#4c9a3c'), new THREE.Color('#73c25a')], cR = new THREE.Color('#c9a06a'), cRk = new THREE.Color('#8a7a6a'), tmp = new THREE.Color();
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i) + HX, z = P.getZ(i) + HZ; P.setY(i, terrH(x, z)); }
+  geo.computeVertexNormals(); const Nn = geo.attributes.normal;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i) + HX, z = P.getZ(i) + HZ; const ny = Nn.getY(i); if (onRoad(x, z)) tmp.copy(cR).multiplyScalar(.92 + R(i) * .12); else if (ny < .72) tmp.copy(cRk).lerp(cG[1], cl((ny - .45) / .3)).multiplyScalar(.9 + R(i) * .15); else tmp.copy(cG[Math.floor(R(i * 3.1) * 2.99)]).multiplyScalar(.9 + R(i * 7) * .15); col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, map: noiseTex('#ffffff', ['#e8e8e8', '#f4f4f4', '#dcdcdc'], 2600, 256, 1) }));
+  m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set(60, 60); m.position.set(HX, 0, HZ); m.receiveShadow = true; m.castShadow = true; m.userData.keep = true; HILL.add(m);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), GRS); fl.rotation.x = -Math.PI / 2; fl.position.set(HX, -.05, HZ); fl.receiveShadow = true; HILL.add(fl); }
+// fence posts + rail on the outer edge of the road (gap at the gorge)
+{ const pm = M8.wood; for (let f = .2; f < HPHI - .3; f += 4.2 / rOf(f)) { if (Math.abs(f - F_GORGE) < .14) continue; const p = RP(f, ROADW + .2); const po = rbox(.22, 1.3, .22, pm, .05); po.position.set(p.x, p.y + .6, p.z); HILL.add(po);
+    const f2 = f + 4.2 / rOf(f); if (f2 < HPHI - .3 && Math.abs(f2 - F_GORGE) > .14) { const q = RP(f2, ROADW + .2); const rl = rbox(.12, .12, p.distanceTo(q), smat('#6a4428'), .03); rl.position.set((p.x + q.x) / 2, (p.y + q.y) / 2 + 1.05, (p.z + q.z) / 2); rl.lookAt(q.x, q.y + 1.05, q.z); HILL.add(rl); } } }
+// trees + rocks between the windings and around the foot
+function hTree(x, z, s) { const t0 = tree(HILL, x, z, s); t0.position.y = terrH(x, z) - .2; return t0; }
+for (let i = 0; i < 260; i++) { const a = R(i + 300) * 6.283, r = 21 + R(i + 301) * 90; const x = HX + Math.sin(a) * r, z = HZ + Math.cos(a) * r; let ok = true; for (let f = 0; f <= HPHI; f += .02) { const p = RP(f); if (Math.hypot(p.x - x, p.z - z) < ROADW + 3.2) { ok = false; break; } } if (z > HZ + HRS - 9 && x < HX + 6) ok = false; if (!ok) continue; hTree(x, z, .8 + R(i) * .7); }
+for (let i = 0; i < 60; i++) { const a = R(i + 500) * 6.283, r = 14 + R(i + 501) * 70; const x = HX + Math.sin(a) * r, z = HZ + Math.cos(a) * r; if (onRoad(x, z)) continue; let ok = true; for (let f = 0; f <= HPHI; f += .03) { const p = RP(f); if (Math.hypot(p.x - x, p.z - z) < ROADW + 1.5) { ok = false; break; } } if (!ok) continue; const rk = rockAt(HILL, x, z, .8 + R(i) * 1.6, M8.stone2); rk.position.y = terrH(x, z); }
+// the nap tree: a big shady tree on the inner edge of the road
+const NAPP = RP(F_NAP, -ROADW - 1.8); { const t0 = tree(HILL, NAPP.x, NAPP.z, 1.5); t0.position.y = terrH(NAPP.x, NAPP.z) - .2; }
+// START: a straight with a striped arch, banners and the white line at f = 0
+const STARTX = HX, STARTZ = HZ + HRS;
+{ const sm = new THREE.Mesh(new THREE.PlaneGeometry(.6, ROADW * 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 })); sm.rotation.x = -Math.PI / 2; sm.position.set(STARTX - 1, .04, STARTZ); HILL.add(sm);
+  const stripe = smat('#fff', { map: cvTex(64, 256, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#e83a3a'; x.fillRect(0, i * 32, w, 32); } }) });
+  for (const sz of [-1, 1]) { const p = rbox(.6, 7.5, .6, stripe, .1); p.position.set(STARTX - 1, 3.75, STARTZ + sz * (ROADW + .8)); HILL.add(p); }
+  const ban = new THREE.Mesh(new THREE.BoxGeometry(.3, 1.6, ROADW * 2 + 2.4), [M8.red, M8.red, M8.red, M8.red, smat('#fff', { map: signTex('THUNDER HILL RACE', '#c8202e', '#ffffff', 1024, 92), roughness: .7 }), smat('#fff', { map: signTex('THUNDER HILL RACE', '#c8202e', '#ffffff', 1024, 92), roughness: .7 })]);
+  ban.position.set(STARTX - 1, 7.0, STARTZ); ban.rotation.y = Math.PI / 2; HILL.add(ban);
+  for (let i = 0; i < 16; i++) { const fx = STARTX - 6 - i * 2.6; for (const sz of [-1, 1]) { const fl = new THREE.Mesh(new THREE.ConeGeometry(.35, .7, 3), smat(['#ff3a3a', '#ffd23a', '#3a8aff', '#3ac85a'][i % 4])); fl.rotation.z = Math.PI; fl.position.set(fx, 3.2 - Math.sin(i * .5) * .2, STARTZ + sz * (ROADW + 4.5)); HILL.add(fl); } }
+  for (const sz of [-1, 1]) { const rope = rbox(.05, .05, 44, smat('#eee'), .02); rope.rotation.y = Math.PI / 2; rope.position.set(STARTX - 26, 3.5, STARTZ + sz * (ROADW + 4.5)); HILL.add(rope); for (let i = 0; i < 9; i++) { const pp = rbox(.16, 3.5, .16, M8.wood, .04); pp.position.set(STARTX - 4 - i * 5.5, 1.75, STARTZ + sz * (ROADW + 4.5)); HILL.add(pp); } } }
+// SUMMIT: stone bell tower with the old bronze bell + inscription plaque
+const BELLG = new THREE.Group(); BELLG.userData.keep = true; HILL.add(BELLG); const HTOPV = V3(HX, HTOP, HZ);
+const BELLM = new THREE.MeshStandardMaterial({ color: 0xc08a3a, metalness: .85, roughness: .32, emissive: 0x000000 });
+const PLAQT = lateTex(1024, 256, (x, w, h) => { x.fillStyle = '#5a4a38'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c8a878'; x.lineWidth = 10; x.strokeRect(10, 10, w - 20, h - 20); x.fillStyle = '#f0e0b0'; x.font = '900 62px Mont'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('I RING FOR THE ONE', w / 2, 92); x.fillText('WHO BRINGS ONE', w / 2, 168); });
+const PLAQM = new THREE.MeshStandardMaterial({ map: PLAQT, roughness: .8, emissive: 0xffc860, emissiveMap: PLAQT, emissiveIntensity: 0 });
+const BELL = new THREE.Group();
+{ const T = new THREE.Group(); T.position.copy(HTOPV); BELLG.add(T); const st = M8.stone, st2 = M8.stone2;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.2, .6, 40), st2); base.position.y = .3; T.add(base); const base2 = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.6, .4, 32), st); base2.position.y = .8; T.add(base2);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = rbox(.9, 7.2, .9, st2, .12); p.position.set(sx * (sz > 0 ? 3.3 : 2.4), 4.6, sz * 2.4); T.add(p); }
+  const top = rbox(7.8, .7, 6.2, st, .15); top.position.y = 8.5; T.add(top); const roof = new THREE.Mesh(new THREE.ConeGeometry(4.9, 3.6, 4), smat('#a84a3a', { roughness: .7 })); roof.rotation.y = Math.PI / 4; roof.position.y = 10.6; T.add(roof);
+  const beam = rbox(7.2, .5, .5, M8.wood, .08); beam.position.y = 7.7; T.add(beam);
+  const pts = []; for (let i = 0; i <= 12; i++) { const v = i / 12; pts.push(new THREE.Vector2(.45 + 1.1 * Math.pow(v, 1.8) + (i === 12 ? .15 : 0), -v * 2.6)); } pts.push(new THREE.Vector2(1.5, -2.6)); pts.push(new THREE.Vector2(1.2, -2.5));
+  const bm = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), BELLM); bm.castShadow = true; BELL.add(bm); const crown2 = new THREE.Mesh(new THREE.TorusGeometry(.3, .1, 8, 16), BELLM); crown2.position.y = .2; BELL.add(crown2);
+  const cl2 = new THREE.Mesh(new THREE.SphereGeometry(.35, 12, 10), M8.metal); cl2.position.y = -2.3; BELL.add(cl2); BELL.position.set(0, 4.9, 0); T.add(BELL); const rope = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 2.6, 6), smat('#5a4a3a')); rope.position.set(0, 6.4, 0); T.add(rope);
+  const pl0 = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.35, .12), [M8.wood, M8.wood, M8.wood, M8.wood, PLAQM, M8.wood]); pl0.position.set(0, 8.5, 3.15); T.add(pl0);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3; const fp = rbox(.14, 4.2, .14, M8.wood, .03); fp.position.set(Math.sin(a) * 6, 2.1, Math.cos(a) * 6); T.add(fp); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .8), smat(['#ff3a3a', '#ffd23a', '#3a8aff'][i % 3], { side: THREE.DoubleSide })); fl.position.set(Math.sin(a) * 6 + .65, 3.8, Math.cos(a) * 6); HILL.add(fl); fl.position.add(HTOPV); fl.userData.keep = true; T.add(fl); fl.position.set(Math.sin(a) * 6 + .65, 3.8, Math.cos(a) * 6); } }
+function bellSwing(a, t) { BELL.rotation.x = a; }
+mergeInto(HILL);
+// ground-follow helpers for characters on the hill
+function hY(x, z) { return terrH(x, z); }
+function onHill(ch, f, off, a, t, mood = 'neutral', ry = null, amt = 1) { const p = RP(f, off); act(ch, p.x, p.z, ry === null ? RDIR(f) : ry, a, t, p.y, mood, amt); return p; }

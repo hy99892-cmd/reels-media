@@ -1,0 +1,187 @@
+// ================= s24 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function cmv(u, a, b, la, lb, f0 = 44, f1 = f0) { cm(u, [a.x, a.y, a.z], [b.x, b.y, b.z], [la.x, la.y, la.z], [lb.x, lb.y, lb.z], f0, f1); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); }); }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); SNAIL.visible = false; lightsOff(); FX2 = []; PLAQM.emissiveIntensity = 0; BELLM.emissive.set(0x000000); BELL.rotation.set(0, 0, 0); MYNUMGOLD = 0; NUMSHOW = 1; NUM.set(DASH, '99'); }
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+function hug(ch) { ch.armL.rotation.set(-1.35, 0, -.55); ch.armR.rotation.set(-1.35, 0, .55); }
+function lookFog(a = 1) { lookTown('day'); const c = new THREE.Color(0xdfe5ee); scene.background = c; scene.fog = new THREE.Fog(0xdfe5ee, lerp(60, 6, a), lerp(300, 42, a)); sun.intensity = lerp(2.6, 1.2, a); hemi.intensity = lerp(.9, 1.3, a); renderer.toneMappingExposure = .82; bloom3.strength = .1; SUND = [16, 34, 22]; }
+const CITYX = 0; // town plaza at origin
+function runX(ch, x, z, ry, t, y = 0, mood = 'determined') { act(ch, x, z, ry, 'run', t, y, mood); ch.torsoG.rotation.x = .35; }
+const LANE = { [DASH.g.uuid]: -1.7, [ZOE.g.uuid]: -.6, [KIP.g.uuid]: .5, [MAX.g.uuid]: 1.5, [ME.g.uuid]: 2.15 };
+function onRoadAt(ch, d, off, a, t, mood) { const f = d < 0 ? d / HRS : d / HRS; const p = RP(f, off); act(ch, p.x, p.z, RDIR(f), a, t, p.y, mood); return p; }
+const HELP_T = () => ST[12] + .3;
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, fogA = 0, sepia = 0;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i]; let hill = false;
+  if (i === 0) { // HOOK: Benji with a grey "1" over his head while 99s zip past behind him
+    lookMorn(); warm = .2; only(ME, DASH, ZOE, KIP, MAX); const tO = W0('ONE.');
+    act(ME, 0, 7.6, -.12, 'idle', t, 0, k > tO ? 'nervous' : 'happy'); if (k > tO + .2) { ME.armL.rotation.set(0, 0, -.7); ME.armR.rotation.set(0, 0, .7); ME.headG.rotation.z = .12; }
+    [[DASH, -.35, 20], [ZOE, 1.5, 15], [KIP, 2.7, 14], [MAX, 3.9, 16]].forEach(([ch, t0, sp], j) => { const x = -9 + (k - t0) * sp; ch.g.visible = x > -9 && x < 9; if (!ch.g.visible) return; runX(ch, x, 4.4 - j * .15, Math.PI / 2, t + j, 0, 'grin');
+      emit(PF[j % 2], V3(x - 1, .3, 4.6), V3(-3, 1.5, 0), t, 1, { col: 'dust', spread: .6, size: .8, rate: 1.5 }); FX2.push(tt => streak(V3(x - 7, 1.6, 4.6), V3(x - .6, 1.6, 4.6), 1)); });
+    cm(k / Di, [1.4, 2.3, 14.2], [.3, 2.0, 10.6], [0, 2.4, 6.6], [0, 2.6, 7.2], 44, 40);
+    FX2.push(tt => { if (tt > T0 + tO - .05) pop('SPEED: 1', headPos(ME, 3.9), tt, T0 + tO - .05, '#e8ecf4', 110, 1.6, 0, -20, 0); }); }
+  else if (i === 1) { // QUESTION: the lineup, numbers above everyone
+    lookMorn(); warm = .2; only(ZOE, MAX, DASH, KIP, ME);
+    [[ZOE, -3.4, 'happy'], [MAX, -1.7, 'grin'], [DASH, 0, 'smirk'], [KIP, 1.7, 'happy'], [ME, 3.4, 'nervous']].forEach(([ch, x, m], j) => { act(ch, x, -6 - Math.abs(x) * .15, Math.PI + x * .04, 'idle', t + j * .7, 0, m); });
+    DASH.armL.rotation.set(0, 0, -.5); DASH.armR.rotation.set(-.3, 0, .9); ME.armR.rotation.set(0, 0, 2.5 + Math.sin(t * 9) * .3);
+    cm(k / Di, [-1.0, 3.0, -24.5], [.6, 2.8, -22.5], [0, 2.6, -6], [.2, 2.6, -6], 44, 44);
+    FX2.push(tt => tagCard(tt, T0 + .5, "WHAT'S YOUR SPEED NUMBER?", 'COMMENT 1–100', 300, 'rgba(232,48,62,.96)', T0 + Di - .2)); }
+  else if (i === 2) { // DASH steals the mail before the mailman even sends it
+    lookSun(); only(DASH, MAIL); const tM = W0('MAIL'), tS = W0('SENT'), tD = W0('DASH,');
+    const mx = lerp(-3.4, -1.5, cl(k / tM)); if (k < tM) act(MAIL, mx, -6, Math.PI / 2, 'walk', t, 0, 'happy'); else act(MAIL, mx, -6, Math.PI / 2 + (k > tM + .6 ? .9 : 0), 'idle', t, 0, k > tM + .3 ? 'wow' : 'neutral');
+    MAIL.armR.rotation.set(-1.25, 0, -.1); if (k < tM + .05) hold(MAIL, LETTER, 'R', V3(0, .05, .2)); if (k > tS) { MAIL.armL.rotation.set(-2.6, 0, .4); MAIL.headG.rotation.z = .15; }
+    if (k < tM - .25) { act(DASH, 3.8, 9.5, -.35, 'idle', t, 0, 'smirk'); DASH.g.visible = false; }
+    else if (k < tM + .2) { const u = cl((k - tM + .25) / .45), x = lerp(-14, 1.7, u); runX(DASH, x, -4.4, Math.PI / 2, t, 0, 'grin'); FX2.push(tt => streak(V3(x - 8, 1.6, -4.4), V3(x - .5, 1.6, -4.4), 1)); emit(PF[0], V3(x - 1, .3, -4.4), V3(-4, 1.5, 0), t, 1, { col: 'dust', spread: .7, size: .9, rate: 2 }); }
+    else { act(DASH, 1.7, -5.6, Math.PI + .5, 'idle', t, 0, 'grin'); DASH.armR.rotation.set(-1.5, 0, .1); DASH.headG.rotation.x = .2; hold(DASH, LETTER, 'R', V3(0, .05, .2)); LETTER.rotation.set(0, -.4, 0); dustAt(V3(1.7, 0, -5.6), cl((k - tM - .2) / 1.2), 8, 1.6); }
+    cm(k / Di, [-.4, 3.0, -17.5], [.4, 2.8, -15.6], [0, 2.6, -5.6], [.2, 2.6, -5.6], 44, 42);
+    FX2.push(tt => { pop('DASH', headPos(DASH, 3.0), tt, T0 + tD, '#ff4a5a', 70, 1.2, 0, -30); if (tt > T0 + tM + .3) pop('?', headPos(MAIL, 1.6), tt, T0 + tM + .35, '#ffffff', 130, 2.6, 0, -40, 0); pop('WHOOSH!', V3(0, 3.0, -4.4), tt, T0 + tM - .15, '#9ad8ff', 76, .9, 0, -20); }); }
+  else if (i === 3) { // SNAILS PASSED ME. One of them waved.
+    lookSun(); only(ME); const tW = W0('WAVED.'); const bx = -2.2 + k * .42, sx = -4.6 + k * 1.35;
+    act(ME, bx, -6.2, Math.PI / 2, 'walk', t * .55, 0, k > tW ? 'wow' : 'determined', .6); sweatOn(t, ME);
+    SNAIL.visible = true; SNAIL.position.set(sx, 0, -7.6); SNAIL.rotation.set(0, 0, 0); SNAIL.scale.setScalar(.72); SNST.forEach((s, j) => { s.rotation.z = Math.sin(t * 3 + j) * .12; });
+    if (k > tW - .2) { const w = Math.sin((k - tW) * 14) * .5; SNST[0].rotation.set(-.3 + w, 0, .5); SNAIL.rotation.y = .6 * cl((k - tW + .2) / .3); }
+    emit(SPR, V3(sx - 1.2, .05, -7.6), V3(-.5, .2, 0), t, .3, { col: 'water', spread: .1, size: .2, rate: .6 });
+    const cx = (bx + sx) / 2; cm(k / Di, [cx - .5, 1.7, -15.0], [cx + .3, 1.7, -14.2], [cx - .2, 1.5, -6.4], [cx, 1.5, -6.4], 40, 40);
+    FX2.push(tt => { if (tt > T0 + tW - .1) bubble('hi!', V3(sx + .5, 1.5, -7.6), tt, T0 + tW - .1, 1.6, 110, -120, 50); }); }
+  else if (i === 4) { // THUNDER HILL aerial: the spiral road and the old bell on top
+    setVis('HILL'); hill = true; lookMorn(); warm = .25; vig = .3; const u = cl(k / Di), a = lerp(-.25, .45, u);
+    camAt(V3(HX + Math.sin(a) * lerp(118, 92, u), lerp(52, 44, u), HZ + Math.cos(a) * lerp(118, 92, u)), V3(HX, lerp(18, 24, u), HZ), 42);
+    BELL.rotation.x = Math.sin(t * 2) * .05; pl(0, HTOPV.x, HTOPV.y + 8, HTOPV.z, 0xffc860, 40, 30);
+    FX2.push(tt => { glints(tt, V3(HTOPV.x, HTOPV.y + 4, HTOPV.z), 1, 1.2); stamp('THUNDER HILL', tt, T0 + W0('THUNDER') - .05, 520, '#ffd23a', -.04, 2.4, 92); }); }
+  else if (i === 5) { // flashback: last year's fastest kid slaps the bell — CLUNK.
+    setVis('HILL'); hill = true; lookMorn(); sepia = .55; only(MAX); NUMSHOW = 1; const tC = W0('CLUNK.'), tF = W0('FASTEST');
+    const z0 = HTOPV.x + 9, z1 = HTOPV.x + 1.85; const u = cl((k - tF + 1.4) / 1.3); if (u <= 0) { act(MAX, z0 + 2, HTOPV.z, -Math.PI / 2, 'idle', t, HTOPV.y, 'determined'); }
+    else if (u < 1) runX(MAX, lerp(z0, z1, u), HTOPV.z, -Math.PI / 2, t, HTOPV.y + (lerp(z0, z1, u) - HTOPV.x < 6.6 ? (lerp(z0, z1, u) - HTOPV.x < 4.4 ? 1.0 : .6) : 0), 'grin');
+    else { act(MAX, z1, HTOPV.z, -Math.PI / 2, 'idle', t, HTOPV.y + 1.0, k > tC + .3 ? 'sad' : 'grin'); const sl = cl((k - tC + .25) / .2); MAX.armR.rotation.set(-1.7 * sl, 0, -.2); if (k > tC + .4) { MAX.headG.rotation.x = .35; MAX.armR.rotation.set(0, 0, .1); } }
+    if (k > tC) emit(DSP, V3(HTOPV.x, HTOPV.y + 4.8, HTOPV.z), V3(0, -2, 0), t, cl(1 - (k - tC) / 1.5), { col: 'dust', spread: 1, size: .5, rate: 1 });
+    cm(k / Di, [HTOPV.x + .8, HTOPV.y + 4.1, HTOPV.z + 14.0], [HTOPV.x + .4, HTOPV.y + 3.9, HTOPV.z + 12.4], [HTOPV.x + .8, HTOPV.y + 3.0, HTOPV.z], [HTOPV.x + .5, HTOPV.y + 3.1, HTOPV.z], 42, 40);
+    FX2.push(tt => { tagCard(tt, T0 + .2, '', 'LAST YEAR', 290, 'rgba(90,70,50,.95)', T0 + tF - .3); pop('200 YEARS', V3(HTOPV.x - 2.5, HTOPV.y + 9.5, HTOPV.z + 3), tt, T0 + W0('TWO') - .05, '#ffd23a', 66, 1.8, 0, -20); pop('clunk.', V3(HTOPV.x + .6, HTOPV.y + 4.4, HTOPV.z + 1.2), tt, T0 + tC - .05, '#c8c0b0', 80, 1.8, 0, -30, .08); }); }
+  else if (i === 6) { // sign-up board… the whole town laughed
+    lookMorn(); warm = .2; const tL = W0('WHOLE');
+    if (k < tL - .1) { only(ME); const bp = V3(6.5, 0, 9.5), ry = -.6, nx = Math.sin(ry), nz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry); act(ME, bp.x + nx * 1.0 + rx * 1.0, bp.z + nz * 1.0 + rz * 1.0, ry + Math.PI - .5, 'idle', t, 0, 'determined'); const wr = Math.sin(t * 16) * .12; ME.armR.rotation.set(-2.2 + wr, 0, .25); hold(ME, PEN, 'R', V3(0, .1, 0)); PEN.rotation.set(1.2, 0, 0);
+      cm(k / tL, [bp.x + nx * 9.5 - rx * 2.2, 3.0, bp.z + nz * 9.5 - rz * 2.2], [bp.x + nx * 8 - rx * 1.6, 3.0, bp.z + nz * 8 - rz * 1.6], [bp.x + rx * .4, 2.7, bp.z + rz * .4], [bp.x + rx * .4, 2.6, bp.z + rz * .4], 40, 38);
+      FX2.push(tt => { glints(tt, V3(6.2, 1.6, 9.0), .8, .5); }); }
+    else { only(ME, MAYOR, DASH); folk(t, 'ring', { act: 'laugh', clear: 2.2 }); act(ME, 0, 5.2, Math.PI * .05, 'idle', t, 0, 'nervous'); ME.headG.rotation.x = .25; act(MAYOR, -2.2, 7.0, face(-2.2, 7.0, 0, 5.2), 'idle', t, 0, 'grin'); laugh(MAYOR, t); act(DASH, 2.4, 6.6, face(2.4, 6.6, 0, 5.2), 'idle', t + 1, 0, 'grin'); laugh(DASH, t + .3);
+      const u = cl((k - tL + .1) / (Di - tL + .1)); cm(u, [0, 4.5, 13.5], [0, 12, 17], [0, 1.6, 5.2], [0, 1.2, 4.6], 44, 48);
+      FX2.push(tt => { pop('HA HA HA!', V3(-4, 5.5, 3), tt, T0 + tL + .1, '#ffffff', 70, 1.6, 0, -30); pop('SPEED 1?!', V3(3.5, 5.2, 3), tt, T0 + tL + .5, '#ff4a5a', 66, 1.6, 0, -30, .08); }); } }
+  else if (i === 7) { // BANG! Dash gone in one second. Me… about a minute.
+    setVis('HILL'); hill = true; lookSun(); only(DASH, ZOE, KIP, MAX, ME, MAYOR); const tB = .05, tM = W0('MINUTE.');
+    folk(t, 'fn', { act: k > tB ? 'cheer' : 'wow', clear: 1.2, pos: (j, tt) => { const side = j % 2 ? 1 : -1, row = Math.floor(j / 18), q = Math.floor(j / 2) % 9; return [STARTX - 6 - q * 3.6 - (row % 2) * 1.6, STARTZ + side * (ROADW + 5.8 + row * 1.5), side > 0 ? Math.PI : 0]; } });
+    act(MAYOR, STARTX + 1.2, STARTZ + ROADW + 2.2, Math.PI * .9, 'idle', t, 0, k > tB ? 'grin' : 'determined'); MAYOR.armR.rotation.set(-2.7, 0, -.2); hold(MAYOR, CANNON, 'R', V3(0, .1, .1)); CANNON.rotation.set(-Math.PI / 2, 0, 0);
+    if (k > tB && k < tB + 1.2) { emit(FIR, handPos(MAYOR, 'R').add(V3(0, .8, 0)), V3(0, 6, 0), t, 1 - (k - tB) / 1.2, { col: 'conf', spread: 2.4, size: .6, rate: 2 }); }
+    const go = k - tB; [[DASH, 90], [ZOE, 22], [KIP, 19], [MAX, 24]].forEach(([ch, sp]) => { const off = LANE[ch.g.uuid]; if (go <= 0) { const p = RP(-.03, off); act(ch, p.x, p.z, Math.PI / 2, 'idle', t, 0, 'determined'); ch.torsoG.rotation.x = .3; ch.legL.rotation.x = .5; ch.legR.rotation.x = -.6; return; }
+      const d = -2.5 + sp * go * go / (go + .25); if (d > 60) { ch.g.visible = false; return; } const p = onRoadAt(ch, d, off, 'run', t, 'grin'); ch.torsoG.rotation.x = .35; emit(ch === DASH ? PF[0] : PF[1], V3(p.x - 1, p.y + .3, p.z), V3(-3, 2, 0), t, 1, { col: 'dust', spread: .9, size: 1.1, rate: 2 });
+      if (ch === DASH) FX2.push(tt => streak(V3(p.x - 14, 1.5, p.z), V3(p.x - .4, 1.5, p.z), 1)); });
+    { const off = LANE[ME.g.uuid], st = cl((k - 1.4) / (Di - 1.4)), d = -2.5 + st * .7; const p = RP(d / HRS, off); act(ME, p.x, p.z, Math.PI / 2, 'idle', t, 0, k > tM ? 'determined' : k > .5 ? 'wow' : 'determined'); if (k > 1.4) { ME.legR.rotation.x = -.7 * Math.sin(Math.min(1, st * 2) * Math.PI); ME.legL.rotation.x = .2; } if (k > .5 && k < tM) { ME.headG.rotation.x = .0; } }
+    dustAt(V3(STARTX - .5, 0, STARTZ), cl((k - .3) / 2.2), 10, 3.4);
+    if (k < 2.0) cm(k / 2.0, [STARTX + 9, 1.7, STARTZ + 3.6], [STARTX + 8, 1.9, STARTZ + 3.0], [STARTX - 3, 1.9, STARTZ], [STARTX - 3, 1.9, STARTZ + .4], 46, 46);
+    else cm((k - 2.0) / (Di - 2.0), [STARTX + 6.5, 1.9, STARTZ + 2.4], [STARTX + 5.0, 1.9, STARTZ + 2.3], [STARTX - 2.2, 1.7, STARTZ + 2.15], [STARTX - 2.2, 1.7, STARTZ + 2.15], 40, 38);
+    flash2(k < .2 ? (1 - k / .2) * .8 : 0); shake = k < .5 ? .25 : 0;
+    FX2.push(tt => { stamp('BANG!', tt, T0 + .02, 560, '#ffd23a', -.06, 1.3, 120); }); }
+  else if (i === 8) { // halfway up: Dash naps under a tree; Benji tiny far below
+    setVis('HILL'); hill = true; lookSun(); only(DASH, ME); const tL = W0('LAY');
+    const pD = RP(F_NAP, -1.2); const pB = RP(1.15, .6); act(ME, pB.x, pB.z, RDIR(1.15), 'walk', t * .5, pB.y, 'determined', .5);
+    if (k < tL - .1) { ME.g.visible = false; const pp = onHill(DASH, F_NAP - .02, -.2, 'idle', t, 'smirk', RDIR(F_NAP) + Math.PI); DASH.armR.rotation.set(-2.4, 0, -.6); DASH.headG.rotation.x = .25; const dir = RDIR(F_NAP);
+      const c0 = pp.clone().add(V3(-Math.sin(dir) * 7.5, 2.6, -Math.cos(dir) * 7.5)); cmv(k / (tL - .1), c0, c0.clone().lerp(pp, .15), pp.clone().add(V3(0, 1.9, 0)), pp.clone().add(V3(0, 1.9, 0)), 42, 40); FX2.push(tt => pop('TOO EASY.', headPos(DASH, 1.6), tt, T0 + .4, '#ffffff', 64, 1.6, 0, -20)); }
+    else { act(DASH, pD.x, pD.z, RDIR(F_NAP) + Math.PI / 2, 'lie', t, pD.y + .25, 'sleep'); DASH.armL.rotation.set(0, 0, -2.6); DASH.armR.rotation.set(0, 0, 2.6); DASH.legL.rotation.x = .2;
+      ME.g.visible = false; const dir = RDIR(F_NAP), u = cl((k - tL + .1) / (Di - tL + .1)); const mid = pD.clone().lerp(headPos(DASH), .62); const c0 = V3(mid.x + Math.sin(dir) * 8.5, mid.y + 3.4, mid.z + Math.cos(dir) * 8.5);
+      cmv(u, c0, c0.clone().lerp(mid, .2), mid.clone().add(V3(0, .3, 0)), mid.clone().add(V3(0, .2, 0)), 42, 38); FX2.push(tt => zzz(tt, headPos(DASH, .8), 1)); } }
+  else if (i === 9) { // I just kept walking. One step. Then one more.
+    setVis('HILL'); hill = true; lookSun(); only(ME, ZOE, KIP); const f0 = 2.05 + k * .012; const p = onHill(ME, f0, .4, 'walk', t * .62, 'determined', null, .6); sweatOn(t, ME);
+    [[ZOE, .7, -.8], [KIP, 1.5, 1.7]].forEach(([ch, t0, off]) => { const d = (k - t0) * 26; const f = f0 - .25 + d / rOf(f0); if (f < f0 - .25 || f > f0 + .4) { ch.g.visible = false; return; } const q = onHill(ch, f, off, 'run', t, 'grin'); ch.torsoG.rotation.x = .35; const b = RP(f - .1, off); FX2.push(tt => streak(b.add(V3(0, 1.5, 0)), q.clone().add(V3(0, 1.5, 0)), .8)); emit(PF[0], q.clone().add(V3(0, .3, 0)), V3(0, 2, 0), t, 1, { col: 'dust', spread: .8, size: .9, rate: 1.6 }); });
+    const tS = W0('STEP.'), tM = W0('MORE.');
+    if (k < tS - .2) { const c = RP(f0 + .07, .9); cmv(k / (tS - .2), c.clone().add(V3(0, 1.4, 0)), c.clone().add(V3(0, 1.6, 0)), p.clone().add(V3(0, 1.8, 0)), p.clone().add(V3(0, 1.8, 0)), 42, 38); }
+    else { const c = RP(f0 + .07, -2.3); cmv((k - tS + .2) / (Di - tS + .2), c.clone().add(V3(0, .8, 0)), c.clone().add(V3(0, 1.0, 0)), p.clone().add(V3(0, .9, 0)), p.clone().add(V3(0, 1.0, 0)), 44, 40); }
+    const ph = (t * .62 * 8) % Math.PI; if (ph < .25) dustAt(p.clone(), ph / .25, 5, .6);
+    FX2.push(tt => { pop('1', headPos(ME, 3.0), tt, T0 + W0('ONE') - .05, '#ffd23a', 96, .9, 0, -20); pop('+1', headPos(ME, 3.0), tt, T0 + tM - .05, '#ffd23a', 96, .9, 0, -20); }); }
+  else if (i === 10) { // FOG rolls in — the fast kids run in circles
+    setVis('HILL'); hill = true; const fa = cl(k / 1.6); lookFog(fa); fogA = fa * .55; only(ZOE, KIP, MAX); const tC = W0('CIRCLES.');
+    const fc = F_GORGE - .5; [[ZOE, -.9, 0], [KIP, .2, 2.1], [MAX, 1.0, 4.2]].forEach(([ch, off, ph], j) => { const c = RP(fc + (j - 1) * .07, off * .6); const w = (k > tC - 1.2 ? 1 : .35) * (t * 3.2 + ph); const r = 1.2 + j * .2; const x = c.x + Math.sin(w) * r, z = c.z + Math.cos(w) * r; act(ch, x, z, w + Math.PI / 2, 'run', t + j, hY(x, z), 'wow'); ch.torsoG.rotation.x = .3; ch.g.rotation.z = -.15; });
+    emit(FOGP, RP(fc, 0).add(V3(0, 1.5, 0)), V3(1.2, .2, 0), t, fa, { col: 'fog', spread: 6, size: 4, rate: .5 });
+    const c0 = RP(fc + .03, 9), la = RP(fc, 0); cmv(k / Di, c0.clone().add(V3(0, 7, 0)), c0.clone().add(V3(0, 5, 0)), la.clone().add(V3(0, 1.4, 0)), la.clone().add(V3(0, 1.2, 0)), 46, 42);
+    FX2.push(tt => { [ZOE, KIP, MAX].forEach((ch, j) => { if (tt > T0 + tC - .3 + j * .2) pop('?', headPos(ch, 1.4), tt, T0 + tC - .3 + j * .2, '#ffffff', 90, 2.0, 0, -30, 0); }); }); }
+  else if (i === 11) { // Dash wakes, runs blind… over the edge
+    setVis('HILL'); hill = true; lookFog(1); fogA = .5; only(DASH); const tB = W0('BLIND…'), tE = W0('EDGE.'), e = RP(F_GORGE, ROADW + .2);
+    if (k < tB - .15) { const pD = RP(F_NAP, -1.2); act(DASH, pD.x, pD.z, RDIR(F_NAP) + Math.PI / 2, 'sit', t, pD.y, 'wow'); DASH.headG.rotation.y = Math.sin(t * 3) * .5;
+      cmv(k / (tB - .15), pD.clone().add(V3(Math.sin(RDIR(F_NAP)) * 7.5, 2.2, Math.cos(RDIR(F_NAP)) * 7.5)), pD.clone().add(V3(Math.sin(RDIR(F_NAP)) * 6.5, 2.0, Math.cos(RDIR(F_NAP)) * 6.5)), pD.clone().add(V3(0, 1.2, 0)), pD.clone().add(V3(0, 1.1, 0)), 42, 40);
+      FX2.push(tt => pop('!', headPos(DASH, 1.4), tt, T0 + .15, '#ffffff', 120, 1.2, 0, -30, 0)); }
+    else if (k < tE + .15) { const u = cl((k - tB + .15) / (tE + .3 - tB)), f = lerp(F_GORGE - .32, F_GORGE, u), off = lerp(0, ROADW + 1.2, Math.pow(u, 3)); const p = onHill(DASH, f, off, 'run', t, 'shout'); DASH.torsoG.rotation.x = .4;
+      if (u > .92) { DASH.g.position.y -= (u - .92) * 30; DASH.g.rotation.z = (u - .92) * 6; }
+      emit(PF[0], p.clone().add(V3(0, .3, 0)), V3(0, 2, 0), t, 1, { col: 'dust', spread: .8, size: 1, rate: 1.6 }); const c = RP(F_GORGE + .08, ROADW + 3.5); cmv(u, c.clone().add(V3(0, 1.6, 0)), c.clone().add(V3(0, 2.4, 0)), RP(F_GORGE - .15, 0).add(V3(0, 1.3, 0)), e.clone().add(V3(0, 1.0, 0)), 46, 44); }
+    else { hangDash(t, 0); const hp = RP(F_GORGE, ROADW + .6), out = RP(F_GORGE + .05, ROADW + 10); const u = cl((k - tE - .15) / .9); cmv(u, out.clone().add(V3(0, -.8, 0)), out.clone().add(V3(0, -1.8, 0)).lerp(hp, .2), hp.clone().add(V3(0, -1.4, 0)), hp.clone().add(V3(0, -1.5, 0)), 44, 40); shake = u < .3 ? .2 : 0;
+      FX2.push(tt => pop('WHOA!', RP(F_GORGE, ROADW + .6).add(V3(0, .6, 0)), tt, T0 + tE + .15, '#ffffff', 80, 1.2, 0, -30)); } }
+  else if (i === 12) { // only Benji is slow enough to hear him
+    setVis('HILL'); hill = true; lookFog(1); fogA = .45; only(ME); const tH = W0('HEAR'), f = F_GORGE - .045; const st = cl(k / 1.6);
+    const p = onHill(ME, f - .03 + st * .03, .2, st < 1 ? 'walk' : 'idle', t * .6, k > tH ? 'wow' : 'determined', null, .5); if (k > tH - .3) ME.headG.rotation.y = -.7 * cl((k - tH + .3) / .4);
+    const dir = RDIR(f), cp = p.clone().add(V3(Math.sin(dir) * 6.8 - Math.cos(dir) * 1.6, 2.3, Math.cos(dir) * 6.8 + Math.sin(dir) * 1.6)); cmv(k / Di, cp, cp.clone().lerp(p, .25).add(V3(0, .1, 0)), p.clone().add(V3(0, 2.0, 0)), p.clone().add(V3(0, 2.1, 0)), 44, 38);
+    FX2.push(tt => { bubble('help…!', RP(F_GORGE, ROADW + .9).add(V3(0, .5, 0)), tt, T0 + tH - .6, 2.4, -60, -40, 44); if (tt > T0 + tH) { const [x, y, z] = scr(headPos(ME, .7)); if (z < 1) { g.save(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 6; for (let j = 0; j < 3; j++) { const ph = ((tt - T0 - tH) * 1.5 + j / 3) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(x, y, 60 + ph * 120, Math.PI * .8, Math.PI * 1.2); g.stroke(); } g.restore(); } } }); }
+  else if (i === 13) { // the bell… or him. He pulls him up.
+    setVis('HILL'); hill = true; lookFog(.9); fogA = .4; const tP = W0('PULLED'), e = RP(F_GORGE, ROADW + .2), dirIn = Math.atan2(HX - e.x, HZ - e.z);
+    if (k < tP - .25) { only(ME); const p = onHill(ME, F_GORGE - .02, .6, 'idle', t, 'nervous'); ME.headG.rotation.y = k < 1.4 ? .6 : -.6; ME.headG.rotation.x = k < 1.4 ? -.3 : .2;
+      const dir = RDIR(F_GORGE); const cp = p.clone().add(V3(Math.sin(dir) * 7.0, 2.2, Math.cos(dir) * 7.0)); cmv(k / (tP - .25), cp, cp.clone().add(V3(0, .2, 0)), p.clone().add(V3(0, 2.0, 0)), p.clone().add(V3(0, 1.9, 0)), 42, 38);
+      FX2.push(tt => { if (tt < T0 + 1.4) { const [x, y, z] = scr(HTOPV.clone().add(V3(0, 6, 0))); glints(tt, HTOPV.clone().add(V3(0, 6, 0)), .9, .8); } }); }
+    else { only(ME, DASH); const u = cl((k - tP + .25) / 1.6); const lp = RP(F_GORGE, ROADW - 2.2); act(ME, lp.x, lp.z, dirIn + Math.PI, 'idle', t, lp.y + .25, 'shout'); ME.g.rotation.x = Math.PI / 2; ME.armR.rotation.set(-2.3, 0, -.1); ME.armL.rotation.set(-2.1, 0, .3); ME.legL.rotation.x = ME.legR.rotation.x = 0; ME.headG.rotation.x = -.5;
+      hangDash(t, sm4(u)); shake = u < 1 ? .06 : 0;
+      const out = RP(F_GORGE + .08, ROADW + 9.5); cmv(u, out.clone().add(V3(0, -.4, 0)), out.clone().add(V3(0, .6, 0)), e.clone().add(V3(0, -.6, 0)), e.clone().add(V3(0, .4, 0)), 44, 42);
+      FX2.push(tt => { pop('HNNGH!', headPos(ME, 1.6), tt, T0 + tP, '#ffd23a', 70, 1.0, 0, -20); if (tt > T0 + tP + 1.3) pop('!!', headPos(DASH, 1.4), tt, T0 + tP + 1.35, '#ffffff', 80, 1.0, 0, -20, 0); }); } }
+  else if (i === 14) { // together, at speed one
+    setVis('HILL'); hill = true; const u = cl(k / Di); lookFog(lerp(.7, 0, u)); if (u > .5) { lookMorn(); warm = .3 * (u - .5) * 2; } fogA = lerp(.35, 0, u); only(ME, DASH); const f = 7.4 + k * .02;
+    const p = onHill(ME, f, -.15, 'walk', t * .55, 'determined', null, .55); const q = onHill(DASH, f, .95, 'walk', t * .55 + 1.6, 'happy', null, .45); DASH.armL.rotation.set(0, 0, -1.9); ME.armR.rotation.set(0, 0, 1.6); DASH.g.position.y += Math.max(0, Math.sin(t * 4.4)) * .1; DASH.g.rotation.z = -.08;
+    const c = RP(f + .36, .6); cmv(u, c.clone().add(V3(0, 2.4, 0)), RP(f + .31, .3).add(V3(0, 2.2, 0)), p.clone().lerp(q, .5).add(V3(0, 1.9, 0)), p.clone().lerp(q, .5).add(V3(0, 2.0, 0)), 42, 38);
+    if (u > .4) pl(0, HTOPV.x, HTOPV.y + 12, HTOPV.z, 0xffc070, 60 * (u - .4), 80); }
+  else if (i === 15) { // at the top… we touched the bell together
+    setVis('HILL'); hill = true; lookMorn(); warm = .35; only(ME, DASH); const tT = W0('TOUCHED'); const zz = HTOPV.z + 1.75, y = HTOPV.y + 1.0;
+    const wu = cl(k / Math.max(.5, tT - .2)); const zs = lerp(HTOPV.z + 7.5, HTOPV.z, sm4(wu)); const yy = zs - HTOPV.z > 6.6 ? HTOPV.y : zs - HTOPV.z > 4.4 ? HTOPV.y + .6 : y; const tr = sm4(cl((wu - .85) / .15)) * Math.PI / 2;
+    act(ME, HTOPV.x - 1.85, zs, Math.PI + tr, wu < 1 ? 'walk' : 'idle', t * .6, yy, 'determined'); act(DASH, HTOPV.x + 1.85, zs + .05, Math.PI - tr, wu < 1 ? 'walk' : 'idle', t * .6 + 1.6, yy, 'determined');
+    const r = sm4(cl((k - tT + .3) / .6)); ME.armL.rotation.set(-1.75 * r, 0, -.1 * r); DASH.armR.rotation.set(-1.75 * r, 0, .1 * r);
+    BELLM.emissive.set(0xffa020); BELLM.emissiveIntensity = r * .12; pl(0, HTOPV.x, HTOPV.y + 3.5, HTOPV.z + 1.5, 0xffc860, 20 * r, 10);
+    cm(k / Di, [HTOPV.x + .8, HTOPV.y + 4.1, HTOPV.z + 14.0], [HTOPV.x + .4, HTOPV.y + 3.9, HTOPV.z + 12.4], [HTOPV.x, HTOPV.y + 2.9, HTOPV.z + 1.5], [HTOPV.x, HTOPV.y + 3.2, HTOPV.z], 44, 42);
+    vig = .3 + r * .15; }
+  else if (i === 16) { // DONG! first time in 200 years
+    setVis('HILL'); hill = true; lookMorn(); warm = .35; only(ME, DASH); const zz = HTOPV.z + 1.75, y = HTOPV.y + 1.0; const kd = k;
+    act(ME, HTOPV.x - 1.85, HTOPV.z, Math.PI * 1.5, 'idle', t, y, kd > .4 ? 'grin' : 'wow'); act(DASH, HTOPV.x + 1.85, HTOPV.z + .05, Math.PI / 2, 'idle', t, y, kd > .4 ? 'grin' : 'wow'); if (kd < 1.0) { ME.armL.rotation.set(-1.75, 0, -.1); DASH.armR.rotation.set(-1.75, 0, .1); } if (kd > 1.0) { ME.armL.rotation.set(0, 0, -2.6); ME.armR.rotation.set(0, 0, 2.6); DASH.armL.rotation.set(0, 0, -2.6); DASH.armR.rotation.set(0, 0, 2.6); }
+    BELL.rotation.x = Math.sin(kd * 7) * .5 * Math.exp(-kd * .5); BELLM.emissive.set(0xffa020); BELLM.emissiveIntensity = .35 * Math.exp(-kd * .6) + .08;
+    const bp = HTOPV.clone().add(V3(0, 3.6, 0)); ringAt(0, bp, (kd % 1.2) / 1.2, 26, 0xffe2a0); ringAt(1, bp, ((kd + .6) % 1.2) / 1.2, 40, 0xffd060); flareAt(0, bp, 6 * Math.exp(-kd * 1.5) + 1.5, .7, '#ffd878');
+    emit(GLD, bp, V3(0, 4, 0), t, 1, { col: 'gold', spread: 7, size: .7, rate: 1.4 }); if (kd > .5) confetti(HTOPV.clone().add(V3(0, 4, 0)), t, 22, 1);
+    flash2(kd < .2 ? (1 - kd / .2) * .6 : 0); shake = kd < .8 ? .35 * (1 - kd / .8) : 0;
+    const u = cl(kd / Di); cm(u, [HTOPV.x + 5.6, HTOPV.y + 3.6, HTOPV.z + 6.6], [HTOPV.x + 40, HTOPV.y + 26, HTOPV.z + 70], [HTOPV.x, HTOPV.y + 3.2, HTOPV.z], [HTOPV.x, HTOPV.y - 4, HTOPV.z], 44, 50);
+    FX2.push(tt => { const [x, yv, z] = scr(bp); if (z < 1) shock(tt, T0, x, yv); stamp('DONG!', tt, T0 + .02, 560, '#ffd23a', -.06, 1.6, 150); pop('200 YEARS', V3(HTOPV.x, HTOPV.y + 12, HTOPV.z), tt, T0 + W0('TWO') - .05, '#ffffff', 70, 1.6, 0, -20); }); }
+  else if (i === 17) { // the inscription: I RING FOR THE ONE WHO BRINGS ONE
+    setVis('HILL'); hill = true; lookMorn(); warm = .3; only(ME, DASH); const tS = W0('SOMEONE'), tB = W0('BROUGHT'); const zz = HTOPV.z + 2.15, y = HTOPV.y + 1.0;
+    act(ME, HTOPV.x - .65, HTOPV.z + 4.4, 0, 'idle', t, y, k > tS ? 'grin' : 'wow'); act(DASH, HTOPV.x + .75, HTOPV.z + 4.5, -.1, 'idle', t + .5, y, 'happy'); ME.headG.rotation.x = -.35; DASH.headG.rotation.x = -.35;
+    PLAQM.emissiveIntensity = .2 + 1.2 * cl((k - .3) / 1.2); BELL.rotation.x = Math.sin(t * 3) * .03; MYNUMGOLD = cl((k - tS + .2) / .6); if (k > tS + .6) { DASH.armL.rotation.set(0, 0, -1.6); DASH.g.position.x -= .1; }
+    if (k < tB - .3) cm(k / (tB - .3), [HTOPV.x + .4, HTOPV.y + 7.6, HTOPV.z + 17], [HTOPV.x + .2, HTOPV.y + 7.8, HTOPV.z + 15], [HTOPV.x, HTOPV.y + 8.4, HTOPV.z + 3.1], [HTOPV.x, HTOPV.y + 8.5, HTOPV.z + 3.1], 40, 36);
+    else cm((k - tB + .3) / (Di - tB + .3), [HTOPV.x + .6, HTOPV.y + 4.4, HTOPV.z + 13], [HTOPV.x + .4, HTOPV.y + 3.9, HTOPV.z + 11], [HTOPV.x + .1, HTOPV.y + 4.4, HTOPV.z + 2.4], [HTOPV.x + .1, HTOPV.y + 3.6, HTOPV.z + 2.4], 44, 42);
+    pl(0, HTOPV.x, HTOPV.y + 8.5, HTOPV.z + 4.5, 0xffc860, 25 * cl(k), 10);
+    FX2.push(tt => { if (tt > T0 + tS - .2) { const [x, yv, z] = scr(headPos(ME, 3.2)); if (z < 1) sparks(x, yv, T0 + tS - .1, tt, 26, '#ffd23a', 420); } }); }
+  else if (i === 18) { // FAST wins the start. STEADY wins the hill.
+    setVis('HILL'); hill = true; lookMorn(); warm = .45; vig = .34; only(ME, DASH); const tS = W0('STEADY'); MYNUMGOLD = 1; NUMSHOW = 0;
+    const a = .55, ex = HTOPV.x + Math.sin(a) * 6.2, ez = HTOPV.z + Math.cos(a) * 6.2; act(ME, ex - .6, ez, a, 'sit', t, HTOPV.y + .6, 'happy'); act(DASH, ex + .7, ez - .6, a, 'sit', t + 1, HTOPV.y + .6, 'grin'); DASH.armR.rotation.set(0, 0, 1.2);
+    cm(k / Di, [ex + Math.sin(a) * 5 - 1.5, HTOPV.y + 2.6, ez + Math.cos(a) * 5 + 1], [ex + Math.sin(a) * 6.5 - 2, HTOPV.y + 3.2, ez + Math.cos(a) * 6.5 + 1.5], [ex, HTOPV.y + 1.6, ez], [ex, HTOPV.y + 1.8, ez], 46, 48);
+    FX2.push(tt => { stamp('FAST WINS THE START.', tt, T0 + .05, 470, '#ffffff', -.04, tS - .1, 64); stamp('STEADY WINS THE HILL.', tt, T0 + tS - .05, 470, '#ffd23a', -.04, Di - tS + .2, 70); }); }
+  else if (i === 19) { // CTA
+    setVis('HILL'); hill = true; lookMorn(); warm = .35; only(ME, DASH); MYNUMGOLD = 1; const zz = HTOPV.z + 3.0, y = HTOPV.y + .6;
+    act(ME, HTOPV.x - .7, zz + 1.2, 0, 'wave', t, y, 'grin'); act(DASH, HTOPV.x + .9, zz + 1.0, -.15, 'thumb', t, y, 'grin');
+    cm(k / 6, [HTOPV.x + .4, HTOPV.y + 3.6, zz + 8.5], [HTOPV.x + .2, HTOPV.y + 3.8, zz + 9.6], [HTOPV.x, HTOPV.y + 4.4, zz], [HTOPV.x, HTOPV.y + 4.6, zz], 44, 46);
+    FX2.push(tt => tagCard(tt, T0 + .3, "WHAT'S YOUR SPEED NUMBER?", 'COMMENT 1–100', 300, 'rgba(232,48,62,.96)', T0 + VO[19] + .8)); }
+  WATER.visible = !hill;
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); folkApply(); confApply(); render3d(); blit3d();
+  if (sepia > 0) { g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = sepia * .8; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = sepia; g.fillStyle = '#c08a4a'; g.fillRect(0, 0, W, H); g.restore(); }
+  fog2d(t, fogA); warmFX(warm); vignette(vig);
+  drawNums(t);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+// Dash hanging from the gorge edge; up 0..1 = being pulled back over the edge
+function hangDash(t, up) { const e = RP(F_GORGE, ROADW + .2), dirIn = Math.atan2(HX - e.x, HZ - e.z); const h = RP(F_GORGE, ROADW + .75); const s = DASH.g.scale.y;
+  const y = lerp(e.y - 3.45 * s, e.y + .02, up), push = lerp(0, -1.4, sm4(cl((up - .55) / .45)));
+  act(DASH, h.x + Math.sin(dirIn) * push, h.z + Math.cos(dirIn) * push, dirIn, 'idle', t, y, up > .8 ? 'happy' : 'scared'); DASH.armL.rotation.set(-Math.PI + .15, 0, .12); DASH.armR.rotation.set(-Math.PI + .1, 0, -.12);
+  if (up < .7) { DASH.legL.rotation.x = Math.sin(t * 9) * .4; DASH.legR.rotation.x = -Math.sin(t * 9) * .4; } if (up > .75) { DASH.armL.rotation.set(-.3, 0, -.2); DASH.armR.rotation.set(-1.2, 0, .1); DASH.torsoG.rotation.x = .5 * (1 - up); } }
+function sweatOn(t, ch) { FX2.push(tt => sweat(tt, headPos(ch, 1.0), .9, 1)); }
