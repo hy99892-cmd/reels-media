@@ -1,0 +1,174 @@
+// ================= s25 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); }); MAYOR.hairG.visible = true; }
+function resetFX() { FOLK.visible = false; FOLKA = null; RATG.visible = false; RATA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); lightsOff(); FX2 = []; signFall(0); CAKE.scale.setScalar(1); CAKE.visible = true; BREAD.scale.setScalar(1); BREAD.visible = true; KETTLE.rotation.set(0, 0, 0); }
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+function lookNight(k = 1) { lookTown('night'); paintSky('#050818', '#101c40', '#24345e'); scene.fog = new THREE.Fog(0x18223e, 40, 190); hemi.intensity = .75; hemi.color.set(0x8a9ae0); hemi.groundColor.set(0x2a3048); sun.intensity = 1.0; sun.color.set(0xa8b8ff); rim.intensity = 1.6; rim.color.set(0x9ab8ff); renderer.toneMappingExposure = .95; scene.environmentIntensity = .25; bloom3.strength = .16; winLit(1); LAMPM.emissiveIntensity = 2.2; SUND = [-14, 30, 20]; starPts.material.opacity = .9; }
+function lookParty() { lookNight(); paintSky('#0a0a24', '#2a1a4a', '#5a2a5a'); hemi.intensity = 1.0; hemi.color.set(0xffc0e0); sun.intensity = 1.3; sun.color.set(0xffd0a0); rim.color.set(0xffb070); renderer.toneMappingExposure = 1.0; bloom3.strength = .2; }
+function medalOn(ch) { MEDAL.visible = true; ch.torsoG.add(MEDAL); MEDAL.position.set(0, .62, .42); MEDAL.rotation.set(0, 0, 0); MEDAL.scale.setScalar(.75); }
+function danceP(ch, t, a = 1, ph = 0) { const s = Math.sin(t * 7.8 + ph); ch.g.position.y += Math.abs(s) * .35 * a; ch.armL.rotation.set(-.3, 0, -(1.9 + s * .7) * a); ch.armR.rotation.set(-.3, 0, (1.9 - s * .7) * a); ch.torsoG.rotation.z = s * .15 * a; ch.legL.rotation.x = s * .5 * a; ch.legR.rotation.x = -s * .5 * a; ch.headG.rotation.z = -s * .12 * a; }
+function tapFoot(ch, t, a = 1) { ch.legR.rotation.x = -.45 * Math.max(0, Math.sin(t * 7.8)) * a; }
+const SGN = V3(6.5, 0, 9.5), SGNN = V3(Math.sin(-.6), 0, Math.cos(-.6)), SGNR = V3(Math.cos(-.6), 0, -Math.sin(-.6));
+const HERO_C = V3(2.8, 0, 6.6); // where Remy plays in the rat scenes
+const CTP = CTAB.position.clone(), CTD = V3(Math.sin(CTAB.rotation.y), 0, Math.cos(CTAB.rotation.y)), CTR = V3(CTD.z, 0, -CTD.x);
+const KTP = V3(-6.2, 0, 7.4);
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, cold = 0;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  const ratHide = (x, z) => PEOPLE.some(ch => ch.g.visible && Math.hypot(x - ch.g.position.x, z - ch.g.position.z) < 1.1) || Math.hypot(x, z) < 4.1;
+  if (i === 0) { // HOOK: Remy in front of the NO MUSIC sign, flute in hand
+    only(ME); folk(t, 'chat', { act: 'talk' }); const tB = W0('BANNED…'), tF = W0('FLUTE.');
+    const hp = SGN.clone().addScaledVector(SGNN, 2.6).addScaledVector(SGNR, -1.4); act(ME, hp.x, hp.z, -.6, 'idle', t, 0, k > tF ? 'grin' : k > tB ? 'nervous' : 'happy');
+    if (k > tF - .2) { const r = sm4(cl((k - tF + .2) / .4)); hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(0, 0, Math.PI / 2); ME.armR.rotation.set(0, 0, 2.7 * r); } else { hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0); }
+    const c0 = SGN.clone().addScaledVector(SGNN, 13).addScaledVector(SGNR, -2.6), c1 = SGN.clone().addScaledVector(SGNN, 9.5).addScaledVector(SGNR, -1.8);
+    cm(k / Di, [c0.x, 3.4, c0.z], [c1.x, 3.0, c1.z], [SGN.x + SGNR.x * -.8, 3.2, SGN.z + SGNR.z * -.8], [hp.x * .6 + SGN.x * .4, 2.6, hp.z * .6 + SGN.z * .4], 44, 42);
+    FX2.push(tt => { stamp('MUSIC: BANNED', tt, T0 + tB - .05, 430, '#ff4a5a', -.05, 1.7, 84); pop('FLUTE!', handPos(ME, 'R').add(V3(0, 1.2, 0)), tt, T0 + tF, '#ffd23a', 80, 1.4, 0, -40); }); }
+  else if (i === 1) { // QUESTION + instrument cards
+    only(ME); const hp = V3(2.8, 0, 6.2); act(ME, hp.x, hp.z, -.25, 'idle', t, 0, 'grin'); fluteOn(ME, 1, t);
+    cm(k / Di, [hp.x - 2.0, 2.6, hp.z + 8.0], [hp.x - 1.4, 2.4, hp.z + 6.6], [hp.x, 2.0, hp.z], [hp.x, 2.1, hp.z], 44, 42);
+    FX2.push(tt => { notes2d(tt, headPos(ME, .6, .6), .9, 5); tagCard(tt, T0 + .3, 'WHAT WOULD YOU PLAY?', 'COMMENT 1 WORD', 300, 'rgba(232,48,62,.96)', T0 + Di - .2); instCards(tt, T0 + .9, T0 + Di - .2, 1040); }); }
+  else if (i === 2) { // the mayor shushes the whistling kettle
+    only(MAYOR); folk(t, 'chat', { act: 'talk' }); const tS = W0('SHUSHED'), tK = W0('KETTLES.'); const mp = KTP.clone().add(V3(1.9, 0, 1.3)), ry = face(mp.x, mp.z, KTP.x, KTP.z);
+    const whistle = k < tS + .2 || k > tK - .1; if (whistle) { emit(STM, KTP.clone().add(V3(.55 * Math.cos(.3), 2.15, -.55 * Math.sin(.3))), V3(1.2, 2.2, 0), t, 1, { col: 'steam', spread: .25, size: .8, rate: 1.6, smoke: true }); KETTLE.rotation.z = Math.sin(t * 40) * .04; }
+    act(MAYOR, mp.x, mp.z, ry, 'idle', t, 0, 'angry'); MAYOR.torsoG.rotation.x = .25; MAYOR.armR.rotation.set(-2.2, 0, .35); MAYOR.headG.rotation.x = .2;
+    cm(k / Di, [-8.6, 3.0, 1.6], [-8.0, 3.0, 2.4], [(KTP.x + mp.x) / 2, 2.6, (KTP.z + mp.z) / 2], [(KTP.x + mp.x) / 2, 2.8, (KTP.z + mp.z) / 2], 42, 40);
+    FX2.push(tt => { pop('WHEEEE!', KTP.clone().add(V3(.4, 2.9, 0)), tt, T0 + .1, '#ffffff', 60, 1.4, 0, -20); pop('SHHHH!', headPos(MAYOR, 1.4), tt, T0 + tS - .05, '#ff4a5a', 84, 1.4, 0, -30); if (tt > T0 + tK) pop('wheee…', KTP.clone().add(V3(.4, 2.9, 0)), tt, T0 + tK, '#cfd8e8', 50, 1.6, 0, -20, .1); }); }
+  else if (i === 3) { // my flute only knew one note… SQUEAK.
+    only(ME); folk(t, 'chat', { act: 'talk' }); const tQ = W0('SQUEAK.'); const hp = V3(2.8, 0, 6.2); act(ME, hp.x, hp.z, -.25, 'idle', t, 0, k > tQ + .1 ? 'nervous' : 'determined'); fluteOn(ME, k > tQ ? 1 : 0, t); if (k > tQ) { ME.g.position.y += Math.max(0, Math.sin((k - tQ) * 18)) * .1 * Math.exp(-(k - tQ) * 3); }
+    cm(k / Di, [hp.x - 1.0, 2.3, hp.z + 5.4], [hp.x - .7, 2.2, hp.z + 4.4], [hp.x + .1, 2.15, hp.z], [hp.x + .2, 2.15, hp.z], 40, 38); if (k > tQ && k < tQ + .4) shake = .12;
+    FX2.push(tt => { if (tt > T0 + tQ) { stamp('SQUEAK!', tt, T0 + tQ - .02, 1060, '#ffffff', .08, 1.5, 110); const [x, y, z] = scr(FLUTE.localToWorld(V3(.7, 0, 0))); if (z < 1) sparks(x, y, T0 + tQ, tt, 18, '#ffffff', 380); } }); }
+  else if (i === 4) { // the whole town laughed… one more squeak and you're OUT!
+    const tL = W0('LAUGHED.'), tM = W0('MAYOR'), tO = W0('OUT!');
+    if (k < tM - .1) { only(ME); folk(t, 'ring', { act: 'laugh', clear: 2.2 }); act(ME, 0, 5.2, .05, 'idle', t, 0, 'nervous'); ME.headG.rotation.x = .25; hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+      cm(k / (tM - .1), [0, 4.5, 13.5], [0, 11, 16.5], [0, 1.6, 5.2], [0, 1.2, 4.6], 44, 48); FX2.push(tt => { pop('HA HA HA!', V3(-4, 5.5, 3), tt, T0 + .2, '#ffffff', 70, 1.6, 0, -30); pop('SQUEAK BOY!', V3(3.5, 5.2, 3), tt, T0 + .7, '#ffd23a', 62, 1.6, 0, -30, .08); }); }
+    else { only(ME, MAYOR); folk(t, 'ring', { act: 'stern', clear: 2.2 }); act(ME, 0, 7.6, face(0, 7.6, -1.4, 5.0), 'idle', t, 0, 'scared'); act(MAYOR, -1.4, 5.0, face(-1.4, 5.0, 0, 7.6), 'idle', t, 0, k > tO - .2 ? 'shout' : 'angry'); MAYOR.armR.rotation.set(-1.6, 0, -.1); MAYOR.torsoG.rotation.x = .15; hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+      const u = (k - tM + .1) / (Di - tM + .1); cm(u, [-5.0, 3.0, 13.6], [-4.4, 2.9, 12.6], [-.7, 2.6, 6.3], [-.7, 2.8, 6.3], 46, 44); if (k > tO && k < tO + .5) shake = .2;
+      FX2.push(tt => { bubble('ONE MORE SQUEAK…', headPos(MAYOR, 1.0), tt, T0 + tM + .3, tO - tM, 0, -170, 50); stamp("YOU'RE OUT!", tt, T0 + tO - .05, 560, '#ff4a5a', -.06, 1.6, 100); }); } }
+  else if (i === 5) { // NIGHT: the rats came… thousands of them
+    lookNight(); vig = .4; rats(t - T0, 'flood', { t0: .2, spread: 2.6, r: 13, hide: ratHide }); const u = cl(k / Di);
+    cm(u, [0, 17, 15], [0, 10, 12.5], [0, 0, 0], [0, .5, 2], 46, 42); pl(0, 0, 6, 6, 0xffc070, 30, 40); pl(1, -9, 6, -5, 0xffc070, 20, 30);
+    FX2.push(tt => { stamp('RATS.', tt, T0 + W0('RATS') - .05, 520, '#ff4a5a', -.05, 1.6, 110); stamp('THOUSANDS!', tt, T0 + W0('THOUSANDS') - .05, 520, '#ffd23a', .04, Di - W0('THOUSANDS') + .2, 100); }); }
+  else if (i === 6) { // cake… bread… the MAYOR'S HAT!
+    lookNight(); vig = .36; const tC = W0('CAKE.'), tB = W0('BREAD.'), tH = W0("MAYOR'S");
+    if (k < tH - .25) { rats(t, 'flood', { t0: -9, spread: 0, r: 13, hide: (x, z) => ratHide(x, z) || Math.hypot(x - CTP.x, z - CTP.z) < 2.6 });
+      const cakeK = cl((k - tC + .2) / 1.2), brK = cl((k - tB + .2) / 1.2); CAKE.scale.set(1, 1 - cakeK * .85, 1); if (cakeK >= 1) CAKE.visible = false; BREAD.scale.setScalar(1 - brK * .9);
+            FX2.push(tt => { pop('CHOMP!', CTP.clone().addScaledVector(CTR, .8).add(V3(0, 3.2, 0)), tt, T0 + tC, '#ffd23a', 70, 1.0, 0, -20); pop('MUNCH!', CTP.clone().addScaledVector(CTR, -1.0).add(V3(0, 3.2, 0)), tt, T0 + tB, '#ffffff', 70, 1.0, 0, -20, .1); });
+      const ca = CTP.clone().addScaledVector(CTR, .8).add(V3(0, 1.65, 0)), br = CTP.clone().addScaledVector(CTR, -1.0).add(V3(0, 1.65, 0));
+      ratPiles(t, [[ca, 26, .75, .9], [br, 22, .8, .5], [CTP.clone().addScaledVector(CTD, 1.6), 140, 3.2, .2]]);
+      const c0 = CTP.clone().addScaledVector(CTD, 7.5).addScaledVector(CTR, -1.5); cm(k / (tH - .25), [c0.x, 3.6, c0.z], [c0.x - CTD.x * 1.4, 3.3, c0.z - CTD.z * 1.4], [CTP.x, 1.9, CTP.z], [CTP.x, 1.9, CTP.z], 42, 40); pl(0, CTP.x + CTD.x * 3, 5, CTP.z + CTD.z * 3, 0xffc070, 30, 20); }
+    else { only(MAYOR); const mp = V3(-2.5, 0, 6.5); act(MAYOR, mp.x, mp.z, .3, 'idle', t, 0, k > tH + .5 ? 'wow' : 'nervous'); const e = cl((k - tH) / .9); MAYOR.hairG.visible = e < .75; MAYOR.armL.rotation.set(-2.7 * cl((k - tH - .7) / .3), 0, .5); MAYOR.armR.rotation.set(-2.7 * cl((k - tH - .7) / .3), 0, -.5);
+      const hp = headPos(MAYOR, 1.25); ratPiles(t, [[hp, e < .75 ? 7 : 0, .35, .5]]); rats(t, 'flood', { t0: -9, spread: 0, r: 13, hide: ratHide, n: 300 }); ratPiles(t, [[hp, e < .75 ? 7 : 0, .35, .5]]);
+      cm((k - tH + .25) / (Di - tH + .25), [mp.x + 1.6, 3.4, mp.z + 7.5], [mp.x + 1.0, 3.6, mp.z + 6.2], [mp.x, 3.6, mp.z], [mp.x, 3.9, mp.z], 42, 40); pl(0, mp.x + 2, 6, mp.z + 4, 0xffc070, 30, 20);
+      FX2.push(tt => { pop('MY HAT!!', headPos(MAYOR, 2.3), tt, T0 + tH + .55, '#ff4a5a', 84, 1.6, 0, -30); }); } }
+  else if (i === 7) { // the mayor shouts: GOLD MEDAL for whoever saves us!
+    lookNight(); vig = .36; only(MAYOR); MAYOR.hairG.visible = false; const mp = V3(0, 0, 3.65), tG = W0('GOLD'); act(MAYOR, mp.x, mp.z, 0, 'idle', t, .9, 'shout'); MAYOR.armL.rotation.set(0, 0, -.9); if (k > tG - .3) { hold(MAYOR, MEDAL, 'R', V3(0, -.3, .1)); MAYOR.armR.rotation.set(-2.3, 0, -.55); MEDAL.rotation.set(Math.PI, 0, 0); flareAt(0, MEDAL.localToWorld(V3(0, 0, .2)), 1.2 + Math.sin(t * 6) * .2, .6, '#ffd878'); }
+    rats(t, 'flood', { t0: -9, spread: 0, r: 13, hide: ratHide }); folk(t, 'ring', { act: 'wow', clear: 2.2 });
+    cm(k / Di, [2.2, 1.8, 12.5], [1.6, 2.0, 10.8], [0, 3.8, 3.6], [0, 3.9, 3.6], 42, 40); pl(0, 0, 7, 8, 0xffc070, 35, 30);
+    FX2.push(tt => { stamp('GOLD MEDAL!', tt, T0 + tG - .05, 470, '#ffd23a', -.05, Di - tG + .2, 96); }); }
+  else if (i === 8) { // nobody moved. deep breath… played my one squeaky note
+    lookNight(); vig = .4; const tN = W0('NOBODY'), tD = W0('DEEP'), tP = W0('PLAYED'); rats(t, 'flood', { t0: -9, spread: 0, r: 13, hide: ratHide });
+    if (k < tD - .3) { only(); folk(t, 'ring', { act: 'stern', clear: 2.2 }); cm(k / (tD - .3), [0, 8, 17], [0, 7, 15], [0, 1.6, 4], [0, 1.6, 4], 46, 46); pl(0, 0, 7, 8, 0xffc070, 35, 30); FX2.push(tt => pop('…', V3(0, 4, 6), tt, T0 + .4, '#ffffff', 90, 1.2)); }
+    else { only(ME); act(ME, HERO_C.x, HERO_C.z, -.25, 'idle', t, 0, k > tP ? 'determined' : 'sleep'); const br = sm4(cl((k - tD + .3) / 1.0)) * (1 - sm4(cl((k - tP + .2) / .3))); ME.torsoG.scale.set(1 + br * .08, 1 + br * .05, 1 + br * .08);
+      if (k > tP - .2) fluteOn(ME, 1, t); else { hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0); }
+      cm((k - tD + .3) / (Di - tD + .3), [HERO_C.x - 1.2, 2.1, HERO_C.z + 5.6], [HERO_C.x - .8, 2.15, HERO_C.z + 4.2], [HERO_C.x, 2.15, HERO_C.z], [HERO_C.x + .1, 2.15, HERO_C.z], 40, 38); pl(0, HERO_C.x - 1, 4, HERO_C.z + 4, 0xffd090, 18, 12);
+      FX2.push(tt => { if (tt > T0 + tP) { notes2d(tt, headPos(ME, .6, .6), 1, 5); pop('squeak…', headPos(ME, 1.6), tt, T0 + tP, '#ffffff', 64, 1.4, 120, -40); } }); }
+    if (ME.g.visible === false) ME.torsoG.scale.set(1, 1, 1); }
+  else if (i === 9) { // every rat froze… then DANCED
+    lookNight(); vig = .34; warm = .1; const tF = W0('FROZE.'), tD = W0('DANCE!'); only(ME); act(ME, HERO_C.x, HERO_C.z, -.25, 'idle', t, 0, k > tD ? 'grin' : 'wow'); fluteOn(ME, 1, t); ME.torsoG.scale.set(1, 1, 1);
+    if (k < tD - .1) rats(t, 'freeze', { r: 13, lx: HERO_C.x, lz: HERO_C.z, hide: ratHide }); else rats(t, 'dance', { r: 13, lx: HERO_C.x, lz: HERO_C.z, hide: ratHide, sync: 1 });
+    if (k < tD - .1) cm(k / (tD - .1), [HERO_C.x - 6, .8, HERO_C.z + 6], [HERO_C.x - 5, .9, HERO_C.z + 5.4], [HERO_C.x, 1.2, HERO_C.z], [HERO_C.x, 1.4, HERO_C.z], 44, 42);
+    else cm((k - tD + .1) / (Di - tD + .1), [HERO_C.x + 3, 3.0, HERO_C.z + 9.5], [HERO_C.x + 6, 6.5, HERO_C.z + 13], [HERO_C.x, 1.2, HERO_C.z], [HERO_C.x - 1, .8, HERO_C.z - 2], 42, 46);
+    pl(0, HERO_C.x, 5, HERO_C.z + 3, 0xffc070, 30, 30); if (k > tD) { pl(1, HERO_C.x - 6, 3, HERO_C.z, 0xff70c0, 20 * (1 + Math.sin(t * 7.8)) / 2, 20); pl(2, HERO_C.x + 6, 3, HERO_C.z - 4, 0x70c0ff, 20 * (1 - Math.sin(t * 7.8)) / 2, 20); }
+    FX2.push(tt => { notes2d(tt, headPos(ME, .6, .6), 1, 6); stamp('FROZE.', tt, T0 + tF - .05, 520, '#9ad8ff', -.05, tD - tF, 96); if (tt > T0 + tD) stamp('DANCE!', tt, T0 + tD - .05, 520, '#ff4af0', .05, Di - tD + .2, 120); }); }
+  else if (i === 10) { // the giant conga line, out of town and over the bridge
+    lookNight(); vig = .32; warm = .1; only(ME); const u = cl(k / Di), s = lerp(3, 34, u); const [p, dir] = cpt(s); act(ME, p.x, p.z, dir, 'walk', t * .9, deckY(p.z), 'grin', .7); fluteOn(ME, 1, t); ME.g.position.y += Math.abs(Math.sin(t * 7.8)) * .12;
+    rats(t, 'conga', { s, hideFar: 1 }); const tB = W0('BRIDGE.');
+    if (k < 2.8) { const fx = Math.sin(dir), fz = Math.cos(dir); camAt(V3(p.x + fx * 6.5 - fz * 3.2, 2.5, p.z + fz * 6.5 + fx * 3.2), V3(p.x - fx * 1.5, 1.4, p.z - fz * 1.5), 44); }
+    else cm((k - 2.8) / (Di - 2.8), [16, 13, -2], [14, 17, -6], [p.x, 1, p.z + 4], [0, 0, -16], 46, 48);
+    pl(0, p.x, 4, p.z, 0xffd090, 25, 16); pl(1, 0, 6, -10, 0xffc070, 25, 30);
+    FX2.push(tt => { notes2d(tt, headPos(ME, .6, .6), 1, 5); stamp('CONGA LINE!', tt, T0 + W0('CONGA') - .05, 500, '#ff4af0', -.05, 1.8, 96); }); }
+  else if (i === 11) { // morning: "Medal? Music is STILL BANNED!"
+    lookMorn(); warm = .15; only(ME, MAYOR); folk(t, 'ring', { act: 'talk', clear: 2.2 }); const tM = W0('MEDAL?'), tS = W0('STILL'); MAYOR.hairG.visible = false;
+    const mp = SGN.clone().addScaledVector(SGNN, 2.4).addScaledVector(SGNR, -1.6), hp = mp.clone().addScaledVector(SGNN, 3.0).addScaledVector(SGNR, -1.0);
+    act(MAYOR, mp.x, mp.z, face(mp.x, mp.z, hp.x, hp.z), 'idle', t, 0, k > tS ? 'angry' : k > tM ? 'squint' : 'neutral'); act(ME, hp.x, hp.z, face(hp.x, hp.z, mp.x, mp.z), 'idle', t, 0, k > tS ? 'sad' : 'happy'); ME.armR.rotation.set(k < tS ? -1.4 : -.2, 0, -.1);
+    if (k < tS) { hold(MAYOR, MEDAL, 'R', V3(0, -.3, .1)); MAYOR.armR.rotation.set(-1.2, 0, -.1); MEDAL.rotation.set(Math.PI, 0, 0); } else { MAYOR.armL.rotation.set(-1.6, 0, .9); MAYOR.armR.rotation.set(0, 0, .1); }
+    hold(ME, FLUTE, 'L', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+    const c0 = hp.clone().addScaledVector(SGNN, 8.5).addScaledVector(SGNR, 5.5); cm(k / Di, [c0.x, 3.2, c0.z], [c0.x - SGNN.x * 1.2, 3.0, c0.z - SGNN.z * 1.2], [mp.x * .5 + hp.x * .5, 2.6, mp.z * .5 + hp.z * .5], [mp.x * .6 + hp.x * .4, 2.9, mp.z * .6 + hp.z * .4], 44, 42);
+    FX2.push(tt => { bubble('MEDAL?', headPos(MAYOR, 1.2), tt, T0 + tM - .05, 1.4, 0, -160, 56); stamp('STILL BANNED!', tt, T0 + tS - .05, 470, '#ff4a5a', -.05, Di - tS + .2, 92); }); }
+  else if (i === 12) { // nobody stood up for me
+    lookMorn(); cold = .55; vig = .45; only(ME); folk(t, 'chat', { act: 'talk' }); const fp = V3(0, 0, 4.25);
+    act(ME, fp.x, fp.z, 0, 'sit', t, .9, 'sad'); ME.headG.rotation.x = .35; hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+    cm(k / Di, [0, 2.6, 10.5], [0, 12, 19], [0, 1.6, 4.2], [0, 1, 3], 42, 46); }
+  else if (i === 13) { // but the rats came back… not to eat. to LISTEN.
+    lookMorn(); warm = .2; cold = cl(.55 - k * .3); only(ME); const fp = V3(0, 0, 4.25), tL = W0('LISTEN.'); act(ME, fp.x, fp.z, 0, 'sit', t, .9, k > tL ? 'happy' : 'wow'); ME.headG.rotation.x = k > 1 ? -.05 : .35; hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+    rats(t - T0, 'ring', { c: fp.clone().add(V3(0, 0, 2.2)), t0: 0, n: 260, hide: (x, z) => Math.hypot(x, z) < 4.1 || Math.hypot(x - fp.x, z - fp.z) < 1.0 });
+    cm(k / Di, [3, 6, 14], [1.4, 2.6, 10.5], [0, 1, 5.5], [0, 1.7, 4.6], 46, 42);
+    FX2.push(tt => { stamp('NOT TO EAT.', tt, T0 + W0('EAT.') - .05, 480, '#ffffff', -.05, 1.2, 80); if (tt > T0 + tL) stamp('TO LISTEN.', tt, T0 + tL - .05, 480, '#ffd23a', .04, Di - tL + .2, 92); }); }
+  else if (i === 14) { // they had never heard music either
+    lookMorn(); warm = .3; only(ME); const fp = V3(0, 0, 4.25), tH = W0('HEARD'); act(ME, fp.x, fp.z, 0, 'sit', t, .9, 'happy'); hold(ME, FLUTE, 'R', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0); ME.headG.rotation.x = .25;
+    rats(t - T0 + 9, 'ring', { c: fp.clone().add(V3(0, 0, 2.2)), t0: 0, n: 260, hide: (x, z) => Math.hypot(x, z) < 4.1 || Math.hypot(x - fp.x, z - fp.z) < 1.0 });
+    const a = lerp(-.5, .4, cl(k / Di)); cm(k / Di, [fp.x + Math.sin(a) * 4.2, .9, fp.z + 2.2 + Math.cos(a) * 4.2], [fp.x + Math.sin(a) * 3.6, 1.0, fp.z + 2.2 + Math.cos(a) * 3.6], [0, 1.9, 4.3], [0, 2.0, 4.3], 44, 42);
+    FX2.push(tt => { if (tt > T0 + tH) stamp('NEVER HEARD MUSIC', tt, T0 + tH - .05, 470, '#ffd23a', -.04, Di - tH + .2, 70); }); }
+  else if (i === 15) { // played again: the baker's foot, the mailman's, the whole town's
+    lookMorn(); warm = .3; const tB = W0("BAKER'S"), tM = W0("MAILMAN'S."), tW = W0('WHOLE'); only(ME, BAKER, MAIL); act(ME, HERO_C.x, HERO_C.z, -.25, 'idle', t, 0, 'grin'); fluteOn(ME, 1, t);
+    act(BAKER, -3.5, 9.0, face(-3.5, 9, HERO_C.x, HERO_C.z), 'idle', t, 0, k > tB + .5 ? 'happy' : 'squint'); BAKER.armL.rotation.set(0, 0, -.5); BAKER.armR.rotation.set(0, 0, .5); if (k > tB - .1) tapFoot(BAKER, t);
+    act(MAIL, 7.5, 2.0, face(7.5, 2, HERO_C.x, HERO_C.z), 'idle', t, 0, k > tM + .4 ? 'happy' : 'neutral'); if (k > tM - .1) tapFoot(MAIL, t + .5);
+    rats(t, 'dance', { r: 12, lx: HERO_C.x, lz: HERO_C.z, n: 360, hide: ratHide });
+    if (k < tM - .15) { const f = BAKER.g.position; cm((k) / (tM - .15), [f.x + 2.2, .7, f.z + 3.6], [f.x + 1.8, .9, f.z + 3.2], [f.x, .6, f.z], [f.x, 1.2, f.z], 42, 44); FX2.push(tt => { pop('TAP TAP', V3(BAKER.g.position.x + .6, 1.2, BAKER.g.position.z), tt, T0 + tB + .2, '#ffd23a', 56, 1.2); }); }
+    else if (k < tW - .1) { const f = MAIL.g.position; cm((k - tM + .15) / (tW - tM + .05), [f.x - 2.4, .8, f.z + 3.6], [f.x - 2.0, 1.2, f.z + 3.4], [f.x, .7, f.z], [f.x, 1.4, f.z], 42, 44); FX2.push(tt => { pop('TAP TAP', V3(MAIL.g.position.x - .6, 1.2, MAIL.g.position.z), tt, T0 + tM + .2, '#ffd23a', 56, 1.2); }); }
+    else { folk(t, 'ring', { act: 'tap', clear: 2.0 }); cm((k - tW + .1) / (Di - tW + .1), [1, 5, 17], [0, 7, 19], [0, 1.2, 4], [0, 1.4, 3.5], 44, 46); }
+    FX2.push(tt => notes2d(tt, headPos(ME, .6, .6), .9, 5)); }
+  else if (i === 16) { // the mayor's own foot… fought it… lost… danced harder than anyone
+    lookMorn(); warm = .35; only(MAYOR); MAYOR.hairG.visible = false; const tF = W0('FOUGHT'), tL = W0('LOST.'), tD = W0('DANCED'); const mp = V3(-1.5, 0, 6.8);
+    act(MAYOR, mp.x, mp.z, .25, 'idle', t, 0, k < tF ? 'wow' : k < tL ? 'angry' : k < tD ? 'grin' : 'happy');
+    if (k < tD - .1) { tapFoot(MAYOR, t, 1.2); if (k > tF - .1 && k < tL) { MAYOR.torsoG.rotation.x = .55; MAYOR.armL.rotation.set(-1.0, 0, -.3); MAYOR.armR.rotation.set(-1.0, 0, .3); MAYOR.legR.rotation.x *= .4; } if (k > tL) { laugh(MAYOR, t); } }
+    else { danceP(MAYOR, t, 1.3); folk(t, 'ring', { act: 'dance', clear: 2.2 }); rats(t, 'dance', { r: 12, lx: mp.x, lz: mp.z, n: 360, hide: ratHide }); }
+    if (k < tF - .1) cm(k / (tF - .1), [mp.x + 1.5, .7, mp.z + 4.2], [mp.x + 1.2, .9, mp.z + 3.8], [mp.x + .3, .5, mp.z], [mp.x + .3, .8, mp.z], 42, 42);
+    else if (k < tD - .1) cm((k - tF + .1) / (tD - tF), [mp.x + 1.2, 3.0, mp.z + 8], [mp.x + .9, 3.1, mp.z + 7], [mp.x, 2.6, mp.z], [mp.x, 2.8, mp.z], 42, 40);
+    else cm((k - tD + .1) / (Di - tD + .1), [mp.x + 2, 3.2, mp.z + 10], [mp.x + 5, 5.5, mp.z + 13.5], [mp.x, 2.6, mp.z], [mp.x, 2.0, mp.z], 42, 46);
+    FX2.push(tt => { pop('TAP?!', V3(mp.x + .5, 1.0, mp.z + .3), tt, T0 + .3, '#ffd23a', 64, 1.2); bubble('NO! NO! NO!', headPos(MAYOR, 1.0), tt, T0 + tF, tL - tF, 0, -160, 50); pop('HA HA HA!', headPos(MAYOR, 2.0), tt, T0 + tL + .1, '#ffffff', 70, 1.2, 0, -30); if (tt > T0 + tD) stamp('DANCE!', tt, T0 + tD - .05, 500, '#ff4af0', .05, Di - tD + .2, 110); }); }
+  else if (i === 17) { // that night: the ban sign comes down, the first song, me in front with the gold medal
+    lookParty(); warm = .25; vig = .3; const tN = W0('DOWN,'), tS = W0('FIRST'), tG = W0('GOLD');
+    if (k < tS - .2) { only(MAYOR); MAYOR.hairG.visible = false; const sp = SGN.clone().addScaledVector(SGNN, 3.6).addScaledVector(SGNR, 2.6); act(MAYOR, sp.x, sp.z, face(sp.x, sp.z, SGN.x, SGN.z), 'idle', t, 0, 'grin'); MAYOR.armR.rotation.set(-1.4, 0, -.2);
+      signFall(cl((k - tN + .7) / .7)); if (k > tN) dustAt(SGN.clone().addScaledVector(SGNN, -3.5), cl((k - tN) / 1.2), 10, 2.4); if (k > tN && k < tN + .4) shake = .25;
+      const c0 = SGN.clone().addScaledVector(SGNN, 10).addScaledVector(SGNR, -3.5); cm(k / (tS - .2), [c0.x, 4.0, c0.z], [c0.x, 4.4, c0.z], [SGN.x + SGNR.x, 2.4, SGN.z + SGNR.z], [SGN.x + SGNR.x, 1.4, SGN.z + SGNR.z], 46, 48); pl(0, SGN.x + SGNN.x * 4, 5, SGN.z + SGNN.z * 4, 0xffc070, 30, 20);
+      FX2.push(tt => pop('CRASH!', SGN.clone().add(V3(0, 2, 0)), tt, T0 + tN, '#ffd23a', 84, 1.2)); }
+    else { only(ME, BAKER, MAIL, GIRL, MAYOR); MAYOR.hairG.visible = false; const hp = V3(0, 0, 7.0); act(ME, hp.x, hp.z, 0, 'idle', t, 0, 'grin'); fluteOn(ME, 1, t); ME.g.position.y += Math.abs(Math.sin(t * 7.8)) * .1; if (k > tG - .3) medalOn(ME);
+      act(BAKER, -2.6, 5.4, .25, 'idle', t, 0, 'happy'); hold(BAKER, POT, 'L', V3(0, -.1, .3)); hold(BAKER, SPOON, 'R', V3(0, .2, .1)); BAKER.armL.rotation.set(-1.2, 0, .3); BAKER.armR.rotation.set(-1.6 + Math.abs(Math.sin(t * 7.8)) * .6, 0, -.4);
+      act(MAIL, 2.6, 5.4, -.25, 'idle', t, 0, 'happy'); hold(MAIL, BUCKET, 'L', V3(0, -.1, .3)); MAIL.armL.rotation.set(-1.1, 0, .3); MAIL.armR.rotation.set(-1.4 + Math.abs(Math.sin(t * 7.8 + 1.5)) * .6, 0, -.6);
+      act(GIRL, -4.6, 7.8, .4, 'idle', t, 0, 'grin'); danceP(GIRL, t, 1); act(MAYOR, 4.6, 7.6, -.4, 'idle', t, 0, 'happy'); danceP(MAYOR, t, 1.2, 1.5);
+      folk(t, 'ring', { act: 'dance', clear: 2.0 }); rats(t, 'dance', { r: 11, lx: 0, lz: 7, n: 320, hide: ratHide }); confetti(V3(0, 0, 7), t, 24, .8);
+      cm((k - tS + .2) / (Di - tS + .2), [0, 2.6, 18], [0, 2.4, 14.2], [0, 2.4, 6.6], [0, 2.4, 6.8], 46, 42); pl(0, 0, 6, 11, 0xffc070, 40, 30); pl(1, -6, 3, 6, 0xff70c0, 25, 20); pl(2, 6, 3, 6, 0x70c0ff, 25, 20);
+      FX2.push(tt => { notes2d(tt, headPos(ME, .6, .6), 1, 6); notes2d(tt, headPos(BAKER, .6), .7, 3, .6); if (tt > T0 + tG) { const [x, y, z] = scr(MEDAL.localToWorld(V3(0, 0, 0))); if (z < 1) { sparks(x, y, T0 + tG, tt, 24, '#ffd23a', 380); glints(tt, MEDAL.localToWorld(V3(0, 0, .1)), 1, .7); } } }); } }
+  else if (i === 18) { // moral
+    lookParty(); warm = .3; vig = .36; only(ME); const hp = V3(0, 0, 4.25); act(ME, hp.x, hp.z, 0, 'idle', t, .9, 'happy'); fluteOn(ME, 1, t); medalOn(ME); folk(t, 'ring', { act: 'dance', clear: 2.0 }); confetti(V3(0, 0, 6), t, 22, .6); const tH = W0('HEARD');
+    cm(k / Di, [0, 2.6, 11], [0, 2.5, 9.4], [0, 2.9, 4.2], [0, 3.0, 4.2], 42, 40); pl(0, 0, 6, 9, 0xffc070, 35, 20);
+    FX2.push(tt => { notes2d(tt, headPos(ME, .6, .6), .9, 5); stamp('THEY BANNED MUSIC…', tt, T0 + .05, 430, '#ffffff', -.04, tH - .1, 66); stamp('…UNTIL THEY HEARD IT.', tt, T0 + tH - .05, 430, '#ffd23a', -.04, Di - tH + .2, 70); }); }
+  else if (i === 19) { // CTA
+    lookParty(); warm = .3; only(ME, MAYOR); MAYOR.hairG.visible = false; const hp = V3(.6, 0, 7.2); act(ME, hp.x, hp.z, -.1, 'wave', t, 0, 'grin'); medalOn(ME); hold(ME, FLUTE, 'L', V3(0, .05, .15)); FLUTE.rotation.set(Math.PI / 2, 0, 0);
+    act(MAYOR, -1.8, 6.2, .2, 'idle', t, 0, 'happy'); danceP(MAYOR, t, 1); folk(t, 'ring', { act: 'dance', clear: 2.0 }); confetti(V3(0, 0, 7), t, 22, .6);
+    cm(k / 6, [0, 2.8, 15.5], [0, 2.6, 16.5], [-.4, 2.6, 6.8], [-.4, 2.7, 6.8], 44, 46); pl(0, 0, 6, 11, 0xffc070, 40, 30);
+    FX2.push(tt => { tagCard(tt, T0 + .3, 'WHAT WOULD YOU PLAY?', 'COMMENT 1 WORD', 300, 'rgba(232,48,62,.96)', T0 + VO[19] + .8); instCards(tt, T0 + .7, T0 + VO[19] + .8, 1040); }); }
+  WATER.visible = true;
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); folkApply(); ratsApply(); confApply(); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+// rat piles on tables/heads: list of [centre, count, radius, height]; uses the first rats of the pool, the rest stay where rats() put them
+function ratPiles(t, L) { RATG.visible = true; const prev = RATA; let off = 0; const extra = []; L.forEach(([c, n, r, h]) => { extra.push([off, off + n, c, r, h]); off += n; });
+  RATA = [t, 'mixed', { prev, extra }]; }
+const _ratsApply0 = ratsApply;
+ratsApply = function () { if (!RATG.visible || !RATA) return; if (RATA[1] !== 'mixed') return _ratsApply0(); const [t, , o] = RATA; const prev = o.prev; const lim = o.extra.length ? o.extra[o.extra.length - 1][1] : 0;
+  if (prev) { RATA = prev; _ratsApply0(); } else { RATA = [t, 'flood', { t0: -99, n: 0 }]; _ratsApply0(); }
+  // overwrite the first `lim` instances with piled rats
+  for (const [a, b, c, r, h] of o.extra) for (let i = a; i < b; i++) { const a0 = R(i) * 6.28, rr = Math.sqrt(R(i + 5)) * r, sd = R(i * 7) * 6.28; _o3.position.set(c.x + Math.sin(a0) * rr, c.y + R(i + 2) * h + Math.abs(Math.sin(t * 10 + sd)) * .05, c.z + Math.cos(a0) * rr); _o3.rotation.set(0, sd + Math.sin(t * 3 + sd) * .6, 0); _o3.scale.setScalar(.45 + R(i * 3) * .2); _o3.updateMatrix(); const B = _o3.matrix.clone();
+    RTB.setMatrixAt(i, partM(B, 0, .36, 0, 0, 0, 0, .9, .78, 1.35)); RTH.setMatrixAt(i, partM(B, 0, .52, .56, 0, 0, 0, 1, .95, 1.15)); for (const j of [0, 1]) { const sx = j ? 1 : -1; RTE.setMatrixAt(i * 2 + j, partM(B, sx * .2, .8, .5, 0, sx * .35, 0, 1, 1, 1)); RTY.setMatrixAt(i * 2 + j, partM(B, sx * .11, .62, .8, 0, 0, 0, 1, 1.25, 1)); }
+    RTN.setMatrixAt(i, partM(B, 0, .5, .88, 0, 0, 0, 1, 1, 1)); RTT.setMatrixAt(i, partM(B, 0, .32, -.95, 1.15, 0, Math.sin(t * 6 + sd) * .4, 1, 1, 1)); }
+  [RTB, RTH, RTE, RTY, RTN, RTT].forEach(m => m.instanceMatrix.needsUpdate = true); RATA = [t, 'mixed', o]; };
