@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_61 — "THE SMALL LEDGES" [SHORT LOOP] #7, 16 s, no narrator, ONE fixed wide shot, INTERACTIVE C / R.
+// A cliff on black. The wide COMFORT ledge runs sideways forever (grey walkers with phones, nowhere up).
+// Above: tiny RISK ledges. Every one the hero grabs flashes and turns gold -> LEARN. He slips once (one-hand hang), grabs again.
+// Summit lights gold. The walkers below are still walking sideways.
+const T_ = 16, CROSS = 15.3, S = 1.0;
+const CY = 1720;                         // COMFORT ledge top
+const LED = [[540, CY], [410, 1496], [625, 1272], [430, 1048], [640, 824], [540, 600]]; // [x, top y]; last = summit
+const SUMY = 600, SX0 = 360, SX1 = 720;
+// climb schedule: start times of climb i (ledge i -> i+1)
+const C0 = [1.0, 2.3, 3.6, 6.55, 7.85];
+const CD = 1.15;                         // normal climb duration
+const SLIP_G = 3.6 + .45, SLIP = 4.25, REGRAB = 5.35, PULL3 = 5.55;  // climb 3 (index 2) special
+const C3END = PULL3 + .7;
+const SUMMIT = C0[4] + CD, GOLDT = SUMMIT + .05, LOOKDN = 12.1, OFFER = 12.7;
+function grabT(i) { return i === 2 ? REGRAB : C0[i] + .45; }
+// ---------- poses (units, feet at 0, front view) ----------
+const PS = P.stand;
+const CROUCH = { h: [0, -132], n: [0, -112], hip: [0, -54], le: [-22, -84], re: [22, -84], lh: [-26, -58], rh: [26, -58], lk: [-22, -34], rk: [22, -34], lf: [-18, 0], rf: [18, 0] };
+const HANG = { h: [0, -170], n: [0, -152], hip: [0, -86], le: [-30, -186], re: [30, -186], lh: [-34, -222], rh: [34, -222], lk: [-8, -45], rk: [9, -44], lf: [-7, -2], rf: [8, 0] };
+const PULL = { h: [0, -196], n: [0, -172], hip: [0, -104], le: [-34, -166], re: [34, -166], lh: [-14, -196], rh: [14, -196], lk: [-16, -66], rk: [14, -58], lf: [-6, -24], rf: [10, -18] };
+const MANT = { h: [0, -126], n: [0, -106], hip: [-2, -50], le: [-30, -74], re: [30, -74], lh: [-22, -40], rh: [22, -40], lk: [-24, -30], rk: [20, -34], lf: [-16, 0], rf: [16, 0] };
+const REACH = { h: [0, -180], n: [0, -156], hip: [0, -86], le: [-14, -192], re: [14, -192], lh: [-10, -226], rh: [12, -228], lk: [-10, -42], rk: [10, -42], lf: [-14, 0], rf: [14, 0] };
+// one hand hang (right hand holds), left arm flails, legs kick
+const ONEH = { h: [-4, -172], n: [2, -154], hip: [4, -86], le: [-34, -150], re: [30, -188], lh: [-62, -136], rh: [38, -222], lk: [-14, -46], rk: [16, -42], lf: [-24, -6], rf: [18, 2] };
+const OFFERP = { h: [4, -166], n: [2, -146], hip: [0, -80], le: [-20, -112], re: [34, -118], lh: [-24, -78], rh: [66, -104], lk: [-12, -40], rk: [12, -40], lf: [-18, 0], rf: [18, 0] };
+const brz = (p, t, a = 1) => { const id = idle2(t, a), o = {}; for (const k in p) o[k] = [p[k][0] + id[k][0] - PS[k][0], p[k][1] + id[k][1] - PS[k][1]]; return o; };
+const ease3 = u => u * u * (3 - 2 * u);
+// ---------- hero ----------
+function climb(i, k, t) { // k = seconds since climb start; returns {x,y,p,mood,look}
+  const [x0, y0] = LED[i], [x1, y1] = LED[i + 1]; const hangY = y1 + 222 * S; let x, y, p, mood = 'determined', look = [0, -4];
+  if (k < .25) { const u = sm(k / .25); x = x0; y = y0; p = mix(PS, CROUCH, u); }
+  else if (k < .45) { const u = (k - .25) / .2; const e = ease3(u); x = lerp(x0, x1, e); y = lerp(y0, hangY, e) - 34 * Math.sin(u * Math.PI); p = mix(CROUCH, REACH, sm(u * 1.6)); p = mix(p, HANG, sm((u - .6) / .4)); }
+  else if (k < .6) { const u = (k - .45) / .15; x = x1; y = hangY + 10 * Math.sin(u * Math.PI); p = HANG; mood = 'angry'; }
+  else if (k < 1.05) { const u = (k - .6) / .45; const e = ease3(u); x = x1;
+    if (u < .5) { const v = sm(u / .5); p = mix(HANG, PULL, v); y = lerp(hangY, y1 + 196 * S, v); }
+    else { const v = sm((u - .5) / .5); p = mix(PULL, MANT, v); y = lerp(y1 + 196 * S, y1, v); }
+    p = tremble(p, t, 1.3); mood = 'angry'; }
+  else { const u = sm((k - 1.05) / .1); x = x1; y = y1; p = mix(MANT, PS, u); }
+  return { x, y, p, mood, look };
+}
+function hero(t) {
+  // which phase
+  if (t < C0[0]) { const p = brz(PS, t, .6); return { x: LED[0][0], y: CY, p, mood: 'neutral', look: [0, -4] }; }
+  for (let i = 0; i < 5; i++) {
+    const s0 = C0[i];
+    if (i === 2) {
+      if (t >= s0 && t < C3END) {
+        const k = t - s0; const [x1, y1] = LED[3]; const hangY = y1 + 222 * S;
+        if (t < SLIP_G + .15) return climb(2, k, t);
+        if (t < SLIP) { const p = tremble(HANG, t, 1.6); return { x: x1, y: hangY, p, mood: 'angry', look: [0, -4] }; }
+        if (t < REGRAB) { // one-hand hang, swing
+          const u = t - SLIP; const drop = 26 * Math.sin(Math.min(u / .18, 1) * Math.PI / 2); const ang = .42 * Math.exp(-u * 1.4) * Math.sin(u * 7.5) + .06 * Math.sin(u * 3);
+          let p = mix(HANG, ONEH, sm(u / .12)); p = tremble(p, t, 2.2);
+          const kick = Math.sin(u * 15) * 8; p.lf = [p.lf[0] + kick, p.lf[1]]; p.rf = [p.rf[0] - kick, p.rf[1]];
+          return { x: x1 - 26 * S, y: hangY + drop * (1 - sm((u - .7) / .4)) , p, mood: u < .5 ? 'shock' : 'angry', look: [-2, -4], rot: ang, piv: 'rh' }; }
+        if (t < PULL3) { const u = sm((t - REGRAB) / .2); const p = tremble(mix(ONEH, HANG, u), t, 1.6); return { x: lerp(x1 - 26 * S, x1, u), y: hangY, p, mood: 'angry', look: [0, -4] }; }
+        // pull up (0.6s)
+        const r = climb(2, .6 + (t - PULL3) / .7 * .55, t); return r;
+      }
+      if (t >= C3END && t < C0[3]) return { x: LED[3][0], y: LED[3][1], p: brz(PS, t, 1.2), mood: 'determined', look: [1, -4] };
+      continue;
+    }
+    if (t >= s0 && t < s0 + CD) return climb(i, t - s0, t);
+    const nxt = i === 1 ? C0[2] : C0[i + 1];
+    if (i < 4 && t >= s0 + CD && t < nxt) return { x: LED[i + 1][0], y: LED[i + 1][1], p: brz(PS, t, .9), mood: 'determined', look: [0, -4] };
+  }
+  // summit
+  const k = t - SUMMIT; let p, mood = 'happy', look = [0, -1];
+  if (t < LOOKDN) { const u = sm(cl((k - .15) / .5)); p = mix(PS, brz(K.victory, t, .5), u); }
+  else if (t < OFFER) { const u = sm((t - LOOKDN) / .5); p = mix(brz(K.victory, t, .5), brz(P.sad, t, .4), u); mood = 'smile'; look = [0, 4]; }
+  else { const u = sm((t - OFFER) / .5); p = mix(brz(P.sad, t, .4), brz(OFFERP, t, .4), u); mood = 'smile'; look = [1, 4]; }
+  return { x: LED[5][0], y: SUMY, p, mood, look };
+}
+// ---------- world ----------
+function rockOutline() { return [[-20, 780], [120, 740], [250, 690], [330, 640], SX0 !== 0 && [SX0, SUMY], [SX1, SUMY], [770, 650], [880, 700], [990, 745], [1100, 790]]; }
+const CRK = []; { for (let i = 0; i < 26; i++) { const x = rnd(i * 3 + 1) * 1080, y = 700 + rnd(i * 3 + 2) * 1000; const pts = [[x, y]]; let a = 1.2 + rnd(i) * 1.4, px = x, py = y; for (let j = 0; j < 5; j++) { a += (rnd(i * 9 + j) - .5) * .9; px += Math.cos(a) * 40; py += Math.sin(a) * 40; pts.push([px, py]); } CRK.push(pts); } }
+const STARS = []; for (let i = 0; i < 70; i++) STARS.push([rnd(i + 900) * 1080, rnd(i + 1900) * 640, .5 + rnd(i + 2900) * 1.6]);
+function WL(pts, a = 1, w = 5, col = 'rgba(235,238,255,.9)', blur = 14, gl) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = gl || col; g.shadowBlur = blur; g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); g.stroke(); g.restore(); }
+function cliff(t, gold) {
+  for (const [x, y, r] of STARS) { g.fillStyle = `rgba(220,225,255,${.25 + .2 * Math.sin(t * 2 + x)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const ol = rockOutline().filter(Boolean);
+  g.save(); g.beginPath(); g.moveTo(-20, H + 20); ol.forEach(p => g.lineTo(...p)); g.lineTo(1100, H + 20); g.closePath();
+  const gr = g.createLinearGradient(0, SUMY, 0, H); gr.addColorStop(0, '#171a26'); gr.addColorStop(.5, '#0e1018'); gr.addColorStop(1, '#040406'); g.fillStyle = gr; g.fill(); g.clip();
+  g.strokeStyle = 'rgba(150,160,210,.10)'; g.lineWidth = 2; for (const c2 of CRK) { g.beginPath(); g.moveTo(...c2[0]); c2.forEach(p => g.lineTo(...p)); g.stroke(); }
+  // gold light spilling down from the summit
+  if (gold > 0) { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(540, SUMY, 10, 540, SUMY, 900); rg.addColorStop(0, `rgba(255,200,110,${.30 * gold})`); rg.addColorStop(.4, `rgba(255,170,80,${.10 * gold})`); rg.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = rg; g.fillRect(0, SUMY - 10, W, 1000); }
+  g.restore();
+  WL(ol, .85, 5, gold > .05 ? `rgba(255,${lerp(238, 210, gold) | 0},${lerp(255, 130, gold) | 0},.95)` : 'rgba(235,238,255,.85)', 16, gold > .05 ? 'rgba(255,190,100,.9)' : 'rgba(200,210,255,.6)');
+  if (gold > 0) { // summit rays + sparks
+    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .2 + Math.sin(t * .7 + i) * .03; const L = 360 + 80 * rnd(i); g.globalAlpha = .13 * gold; g.strokeStyle = '#ffcf80'; g.lineWidth = 26 + 20 * rnd(i + 3); g.beginPath(); g.moveTo(540, SUMY - 10); g.lineTo(540 + Math.cos(a) * L, SUMY - 10 + Math.sin(a) * L); g.stroke(); }
+    for (let i = 0; i < 30; i++) { const ph = (t * .22 + rnd(i)) % 1; const x = 380 + rnd(i + 7) * 320, y = SUMY + 10 - ph * 300; g.globalAlpha = .8 * gold * Math.sin(ph * Math.PI); g.fillStyle = '#ffe2a0'; g.beginPath(); g.arc(x, y, 1.5 + 2 * rnd(i + 2), 0, 7); g.fill(); } g.restore(); }
+}
+function comfort(t) {
+  // the endless wide ledge
+  g.save(); const gr = g.createLinearGradient(0, CY, 0, CY + 70); gr.addColorStop(0, '#2a2d3c'); gr.addColorStop(1, '#141620'); g.fillStyle = gr; g.fillRect(-20, CY, W + 40, 70); g.restore();
+  WL([[-20, CY], [W + 20, CY]], 1, 6); WL([[-20, CY + 70], [W + 20, CY + 70]], .35, 3);
+  // moving chevrons: sideways forever
+  g.save(); g.font = '900 34px Mont'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = 'rgba(200,205,225,.38)';
+  for (let i = -1; i < 14; i++) { const x = ((i * 90 + t * 70) % 1260) - 90; if (x > 330 && x < 750) continue; g.fillText('›', x, CY + 36); } g.restore();
+  g.save(); g.font = '900 46px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(225,228,245,.9)'; g.shadowColor = 'rgba(200,210,255,.6)'; g.shadowBlur = 12; g.fillText('COMFORT', 540, CY + 37); g.restore();
+}
+function walkers(t, front) {
+  for (let i = 0; i < 6; i++) { const sp = 95 + 12 * rnd(i + 40); const x = ((i * 205 + 60 + t * sp) % 1300) - 110; const ph = (x + i * 37) / (S * 50) * Math.PI;
+    const p = gait(ph, .12); p.h = [p.h[0] + 8, p.h[1] + 8]; p.n = [p.n[0] + 4, p.n[1] + 3]; p.rh = [16, -112]; p.re = [20, -96]; p.lh = [12, -110]; p.le = [-6, -98];
+    g.save(); fig3(x, CY, S * .94, p, { color: '#8d909e', glow: 'rgba(150,155,175,.35)', mood: 'neutral', look: [2, 4], face: 1, shadow: false, lw: 7 });
+    // phone glow
+    const hx = x + 16 * S, hy = CY - 118 * S; const rg = g.createRadialGradient(hx, hy, 1, hx, hy, 34); rg.addColorStop(0, 'rgba(160,200,255,.55)'); rg.addColorStop(1, 'rgba(160,200,255,0)'); g.fillStyle = rg; g.fillRect(hx - 34, hy - 34, 68, 68); g.fillStyle = 'rgba(200,225,255,.9)'; g.fillRect(hx - 4, hy - 8, 9, 15);
+    g.restore(); }
+}
+function ledge(i, t) {
+  const [x, y] = LED[i]; const gt = grabT(i - 1); const k = t - gt; const gold = sm(cl(k / .35)); const w = 140, th = 26;
+  const slipK = i === 3 ? cl((t - SLIP) / .1) * (1 - cl((t - SLIP - .5) / .4)) : 0;
+  g.save(); g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2 - 10, y + th); g.lineTo(x - w / 2 + 14, y + th); g.closePath(); const gr = g.createLinearGradient(0, y, 0, y + th); gr.addColorStop(0, gold > 0 ? `rgb(${lerp(40, 120, gold) | 0},${lerp(42, 90, gold) | 0},${lerp(56, 40, gold) | 0})` : '#2a2d3c'); gr.addColorStop(1, '#12141c'); g.fillStyle = gr; g.fill(); g.restore();
+  const col = gold > 0 ? `rgba(255,${lerp(238, 205, gold) | 0},${lerp(255, 120, gold) | 0},.97)` : 'rgba(235,238,255,.9)';
+  WL([[x - w / 2, y], [x + w / 2, y]], 1, 5 + 2 * gold, col, 14 + 16 * gold, gold > 0 ? 'rgba(255,190,90,.95)' : 'rgba(200,210,255,.6)');
+  // grab flash
+  if (k > 0 && k < .5) { g.save(); g.globalCompositeOperation = 'lighter'; const r = 40 + 160 * k; const rg = g.createRadialGradient(x, y, 2, x, y, r); rg.addColorStop(0, `rgba(255,240,200,${.9 * (1 - k / .5)})`); rg.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); }
+  // label: RISK -> LEARN
+  const side = x < 540 ? -1 : 1; const lx = x + side * (w / 2 + 82), ly = y + 14;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (gold < 1) { g.globalAlpha = 1 - gold; g.font = '900 34px Mont'; g.fillStyle = slipK > 0 ? '#ff3b2f' : 'rgba(225,228,245,.82)'; g.shadowColor = slipK > 0 ? '#ff3b2f' : 'rgba(200,210,255,.5)'; g.shadowBlur = 10; g.fillText('RISK', lx + (slipK > 0 ? (rnd(Math.floor(t * 40)) - .5) * 8 : 0), ly); }
+  if (gold > 0) { g.globalAlpha = gold; const sc = lerp(1.6, 1, backOut(cl(k / .35))); g.translate(lx, ly); g.scale(sc, sc); g.font = '900 36px Mont'; g.fillStyle = '#ffd27a'; g.shadowColor = 'rgba(255,190,90,.95)'; g.shadowBlur = 18; g.fillText('LEARN', 0, 0); }
+  g.restore();
+  // crumble at the slip
+  if (i === 3 && t > SLIP && t < SLIP + 1.4) { const u = t - SLIP; g.save(); g.fillStyle = 'rgba(200,205,225,.85)'; for (let j = 0; j < 12; j++) { const vx = (rnd(j) - .5) * 120, vy = 40 + rnd(j + 5) * 80; const px = x - 30 + rnd(j + 9) * 40 + vx * u, py = y + 8 + vy * u + 420 * u * u; g.globalAlpha = 1 - u / 1.4; g.fillRect(px, py, 4 + rnd(j + 2) * 5, 4 + rnd(j + 3) * 5); } g.restore(); }
+}
+function summitLabel(t, gold) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 30px Mont'; g.globalAlpha = .7 + .3 * gold; g.fillStyle = gold > .1 ? '#ffd27a' : 'rgba(225,228,245,.75)'; g.shadowColor = gold > .1 ? 'rgba(255,190,90,.9)' : 'rgba(200,210,255,.4)'; g.shadowBlur = 14; g.fillText('THE TOP', 430, SUMY + 62); g.restore(); }
+function drawHero(h, t, gold) {
+  g.save();
+  if (h.piv) { const px = h.x + h.p[h.piv][0] * S, py = h.y + h.p[h.piv][1] * S; g.translate(px, py); g.rotate(h.rot || 0); g.translate(-px, -py); }
+  fig3(h.x, h.y, S, h.p, { mood: h.mood, look: h.look, face: 0, shadow: false, hair: 'tuft', accent: RED, t, wind: .25 + .4 * gold, glow: gold > .2 ? 'rgba(255,215,150,.85)' : 'rgba(255,255,255,.75)' });
+  g.restore();
+}
+// ---------- text ----------
+const SMB = document.createElement('canvas'); SMB.width = W / 8; SMB.height = H / 8; const smx = SMB.getContext('2d');
+function bloomCheap(a) { smx.clearRect(0, 0, W / 8, H / 8); smx.drawImage(c, 0, 0, W / 8, H / 8); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(SMB, 0, 0, W, H); g.restore(); }
+function head(t, at, end, lines, ar, { pop = true } = {}) { if (t < at - .01 || t > end + .3) return; const o = t > end ? 1 - (t - end) / .3 : 1;
+  g.save(); g.globalAlpha = o; g.textBaseline = 'middle'; let wi = 0; const Y0t = lines.length === 1 ? 170 : 115;
+  lines.forEach((ln, li) => { let size = ln.size || 92; g.font = `900 ${size}px Mont`; const ws = ln.w; { const t0 = ws.reduce((a, w) => a + g.measureText(w).width, 0) + g.measureText(' ').width * (ws.length - 1); if (t0 > 980) { size = Math.floor(size * 980 / t0); g.font = `900 ${size}px Mont`; } } const sp = g.measureText(' ').width * (ln.gap || 1); const tot = ws.reduce((a, w) => a + g.measureText(w).width, 0) + sp * (ws.length - 1); let x = W / 2 - tot / 2; const y = Y0t + li * (ln.lh || 100);
+    ws.forEach((w, j) => { const k = pop ? cl((t - at - wi * .09) / .2) : 1; const ww = g.measureText(w).width; const red = j === ln.red; if (k > 0) { g.save(); g.globalAlpha = o * k; g.translate(x + ww / 2, y); const sc = lerp(1.5, 1, backOut(k)); g.scale(sc, sc); g.textAlign = 'center'; g.fillStyle = red ? '#ff3b2f' : '#fff'; g.shadowColor = red ? '#ff3b2f' : 'rgba(255,255,255,.5)'; g.shadowBlur = red ? 34 : 14; g.fillText(w, 0, 0); g.restore(); } x += ww + sp; wi++; }); });
+  const ak = pop ? cl((t - at - .25) / .35) : 1; g.globalAlpha = o * ak * .95; g.font = '800 52px CairoAR'; g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#eee'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 10;
+  const yA = Y0t + lines.reduce((a, l) => a + (l.lh || 100), 0) - 10 - (lines.length === 1 ? 30 : 0); g.fillText(ar, W / 2, yA + (1 - ak) * 12); g.restore(); }
+const Q1 = [{ w: ['COMFORT', 'OR', 'RISK?'], red: 2 }, { w: ['C', '/', 'R'], size: 104, gap: 1.6, lh: 104 }];
+const QA = 'الراحة أم المخاطرة؟ اكتب C أو R';
+function text(t) {
+  head(t, 0, 3.3, Q1, QA, { pop: false });
+  head(t, 3.55, 6.4, [{ w: ['THE', 'WIDE', 'LEDGES'] }, { w: ['NEVER', 'GO', 'UP.'], red: 2 }], 'الحوافُّ الواسعة… لا تصعدُ أبدًا.');
+  head(t, 6.65, 9.4, [{ w: ['EVERY', 'RISK'] }, { w: ['BECOMES', 'A', 'LESSON.'], red: 2 }], 'كلُّ مخاطرةٍ… تصبحُ درسًا.');
+  head(t, 9.65, 12.6, [{ w: ['CLIMB', 'SMALL.'], red: 1, size: 120, lh: 130 }], 'اصعَدْ… ولو بخطواتٍ صغيرة.');
+  head(t, 12.95, CROSS, Q1, QA);
+}
+// ---------- render ----------
+function render(t) {
+  SHAKE = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#050508'; g.fillRect(0, 0, W, H);
+  cam5(t, { z: 1, x: 540, y: 960, drift: 0 });
+  const gold = sm(cl((t - GOLDT) / .7));
+  cliff(t, gold);
+  summitLabel(t, gold);
+  for (let i = 1; i <= 4; i++) ledge(i, t);
+  comfort(t);
+  walkers(t);
+  const h = hero(t);
+  drawHero(h, t, gold);
+  impact(t, SLIP, 9); impact(t, GOLDT, 12);
+  g.restore();
+  if (gold > 0) { const fl = cl(1 - (t - GOLDT) / .6); if (fl > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,200,120,${.25 * fl})`; g.fillRect(0, 0, W, H); g.restore(); } }
+  text(t);
+  bloomCheap(.22);
+  film(t, { vig: .45, grain: .045, leak: 0, warm: 0, bloom: 0 });
+  g.save(); g.globalAlpha = .55; g.font = '900 30px Mont'; g.fillStyle = '#9a9aa6'; g.textAlign = 'center'; g.fillText('@stronger_u_ar', W / 2, 1860); g.restore();
+}
+window.KT = { C0, CD, SLIP_G, SLIP, REGRAB, PULL3, C3END, SUMMIT, GOLDT, LOOKDN, OFFER, GR: [0, 1, 2, 3, 4].map(grabT), CROSS, T: T_ };
+const F0 = document.createElement('canvas'); F0.width = W; F0.height = H; let BUF0 = null;
+window.frame = (t) => { if (t > CROSS - .01) { if (!BUF0) { render(0); F0.getContext('2d').drawImage(c, 0, 0); BUF0 = 1; } render(t); const k = sm((t - CROSS) / (T_ - .05 - CROSS)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.drawImage(F0, 0, 0); g.restore(); } else render(t); return c.toDataURL('image/jpeg', .9); };
+window.ready = document.fonts.ready.then(() => 1);
+</script></body></html>
