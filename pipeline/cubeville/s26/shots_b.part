@@ -1,0 +1,166 @@
+// ================= s26 helpers =================
+let SUND = [16, 34, 22];
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); camAt(V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)), lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); ch.armL.rotation.set(0, 0, 0); ch.armR.rotation.set(0, 0, 0); }); PERCY.hairG.visible = true; }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; RAIN.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); lightsOff(); FX2 = []; SIGNUP.visible = false; MACH.visible = false; bridgeBreak(0); PIERS.forEach(p => p.visible = true); river(-1.2, 0); INSM.opacity = 0; swordGlow(0); swordInStone(0); }
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+function lookNight() { lookTown('night'); paintSky('#050818', '#101c40', '#24345e'); scene.fog = new THREE.Fog(0x18223e, 40, 190); hemi.intensity = .75; hemi.color.set(0x8a9ae0); hemi.groundColor.set(0x2a3048); sun.intensity = 1.0; sun.color.set(0xa8b8ff); rim.intensity = 1.6; rim.color.set(0x9ab8ff); renderer.toneMappingExposure = .95; bloom3.strength = .2; winLit(.8); LAMPM.emissiveIntensity = 1.6; SUND = [16, 30, 22]; }
+const FWD = V3(Math.sin(.35), 0, Math.cos(.35)), RGT = V3(Math.cos(.35), 0, -Math.sin(.35)); // stone front / right
+const SP = (f, r = 0) => SWP.clone().addScaledVector(FWD, f).addScaledVector(RGT, r);
+const HILT = V3(SWP.x, 2.8, SWP.z), ROCKTOP = 1.62;
+const toStone = (x, z) => face(x, z, SWP.x, SWP.z);
+// crowd: arc around the stone (open toward the river)
+const stoneRing = (i) => { const row = i % 3, a = -2.05 + (Math.floor(i / 3) / 17) * 4.1 + (R(i) - .5) * .08, r = 7.0 + row * 1.4 + (R(i + 3) - .5) * .4; const x = SWP.x + Math.sin(a + .35) * r, z = SWP.z + Math.cos(a + .35) * r; return [x, z, toStone(x, z)]; };
+const ringFn = (i) => stoneRing(i);
+function puller(ch, t, eff, mood, sh = 1, f = .75) { const p = SP(f); act(ch, p.x, p.z, face(p.x, p.z, SWP.x, SWP.z), 'idle', t, ROCKTOP, mood); pullP(ch, t, eff, sh); }
+// bridge: hanging spot (near edge of segment 1) and the prone spot
+const EDGEZ = -17.0; const PIERS = BRG.children.filter(c => !BSEG.some(q => q.g === c));
+const _bb0 = bridgeBreak; bridgeBreak = function (k) { _bb0(k); if (k > .05) PIERS.forEach(p => p.visible = false); };
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, cold = 0;
+  DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: the sword in the stone, 500 years
+    only(ME); const tF = W0('FIVE'); swordGlow(.35 + .25 * Math.sin(t * 2), t); const mp = SP(2.9, 1.9); act(ME, mp.x, mp.z, face(mp.x, mp.z, SP(10, 2.5).x, SP(10, 2.5).z) - .75, 'idle', t, 0, 'wow'); ME.headG.rotation.x = -.35; ME.headG.rotation.y = -.35;
+    cm(k / Di, [SP(12, 2.5).x, 1.6, SP(12, 2.5).z], [SP(9, 1.2).x, 2.2, SP(9, 1.2).z], [SP(1.6, 1.0).x, 2.9, SP(1.6, 1.0).z], [SP(1.8, 1.1).x, 2.5, SP(1.8, 1.1).z], 44, 42);
+    flareAt(0, HILT.clone().add(V3(0, .3, 0)), 2.2, .5 + .2 * Math.sin(t * 3), '#ffe2a0'); emit(GLD, HILT.clone().add(V3(0, -.6, 0)), V3(0, 2.2, 0), t, .5, { col: 'gold', spread: 1.2, size: .22, rate: .5, cone: true });
+    FX2.push(tt => { stamp('STUCK.', tt, T0 + W0('STUCK') - .05, 430, '#ffffff', -.05, tF - W0('STUCK'), 96); stamp('500 YEARS', tt, T0 + tF - .05, 430, '#ffd23a', .04, Di - tF + .3, 110); glints(tt, HILT.clone().add(V3(0, .35, 0)), .8, 1.2); }); }
+  else if (i === 1) { // ONE PULL on your 12th birthday — how many would YOU need?
+    folk(t, 'fn', { pos: ringFn, act: 'talk' }); swordGlow(.3, t); const tM = W0('MANY');
+    cm(k / Di, [SWP.x - 4, 9, SWP.z + 13], [SWP.x - 1, 6.5, SWP.z + 10], [SWP.x, 1.5, SWP.z], [SWP.x, 2.2, SWP.z], 46, 42);
+    FX2.push(tt => { stamp('ONE PULL.', tt, T0 + W0('ONE') - .05, 430, '#ffffff', -.05, tM - W0('ONE') - .1, 96); tagCard(tt, T0 + tM - .1, 'HOW MANY PULLS?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + Di - .1); numCards(tt, T0 + tM + .3, T0 + Di - .1, 1050); }); }
+  else if (i === 2) { // TANK pulls so hard his pants rip
+    only(TANK); folk(t, 'fn', { pos: ringFn, act: k > W0('RIPPED.') ? 'laugh' : 'wow' }); const tP = W0('PULLED'), tR = W0('RIPPED.');
+    const eff = k < tP ? .4 : 1; puller(TANK, t, eff, k > tR + .1 ? 'scared' : k > tP ? 'angry' : 'determined', k > tP ? 2 : .3, .7);
+    if (k > tR) { TANK.torsoG.rotation.x = .25; TANK.armL.rotation.set(.9, 0, -.2); TANK.armR.rotation.set(.9, 0, .2); TANK.legL.rotation.x = TANK.legR.rotation.x = 0; }
+    if (k > tP && k < tR) shake = .08; const c = SP(.7);
+    if (k < tR - .05) cm(k / (tR - .05), [c.x - FWD.x * 11 + RGT.x * 3.5, 4.6, c.z - FWD.z * 11 + RGT.z * 3.5], [c.x - FWD.x * 9 + RGT.x * 2.5, 4.4, c.z - FWD.z * 9 + RGT.z * 2.5], [c.x, 3.9, c.z], [c.x, 4.0, c.z], 42, 40);
+    else cm((k - tR) / (Di - tR), [c.x + FWD.x * 9 + RGT.x * 3, 3.6, c.z + FWD.z * 9 + RGT.z * 3], [c.x + FWD.x * 10.5 + RGT.x * 3.5, 4.0, c.z + FWD.z * 10.5 + RGT.z * 3.5], [c.x, 3.2, c.z], [c.x, 3.4, c.z], 42, 44);
+    FX2.push(tt => { nameTag(tt, T0 + .1, T0 + tP - .1, 'TANK', 'STRONGEST KID', 470); if (tt > T0 + tP && tt < T0 + tR) sweat(tt, headPos(TANK, .5), 1, 1); pop('RIIIP!', headPos(TANK, -.8), tt, T0 + tR, '#ff4a5a', 110, 1.6, 0, 40); pop('HA HA HA!', V3(SWP.x - 4, 4.5, SWP.z + 4), tt, T0 + tR + .4, '#ffffff', 64, 1.4, 0, -30); }); }
+  else if (i === 3) { // PERCY's 20-rope machine: SNAP SNAP SNAP
+    only(PERCY); folk(t, 'fn', { pos: ringFn, act: k > W0('SNAP,') ? 'laugh' : 'wow' }); const tS1 = W0('SNAP,'), tS2 = W0('SNAP,', 1), tS3 = W0('SNAP!');
+    const snapK = k < tS1 ? 0 : k < tS2 ? .33 : k < tS3 ? .66 : cl(.66 + (k - tS3) * 2); machAt(t, snapK, k * 6 * (snapK < 1 ? 1 : 0));
+    const cp = MACH.localToWorld(V3(3.4, 0, 1.3)); act(PERCY, cp.x, cp.z, face(cp.x, cp.z, SWP.x, SWP.z) - 1.2, 'idle', t, 0, k > tS3 ? 'scared' : k > tS1 ? 'wow' : 'smirk');
+    if (snapK < 1) { PERCY.armR.rotation.set(-1.4 + Math.sin(k * 6) * .5, 0, -.1); PERCY.armL.rotation.set(-1.2 + Math.sin(k * 6) * .5, 0, .1); } else { pose2(PERCY, 'sit', t); PERCY.torsoG.rotation.x = -.3; PERCY.hairG.visible = false; const u = cl((k - tS3) / .9); TOPHAT.visible = true; TOPHAT.position.set(cp.x + u * 1.5, 2.2 + Math.sin(u * Math.PI) * 2.5, cp.z + u * 1); TOPHAT.rotation.set(u * 6, 0, u * 3); TOPHAT.scale.setScalar(.7); }
+    cm(k / Di, [SWP.x + FWD.x * 16 + RGT.x * 2, 6.5, SWP.z + FWD.z * 16 + RGT.z * 2], [SWP.x + FWD.x * 14 + RGT.x * 3.5, 5.0, SWP.z + FWD.z * 14 + RGT.z * 3.5], [SWP.x + RGT.x * 1.5, 3.8, SWP.z + RGT.z * 1.5], [SWP.x + RGT.x * 1.8, 3.2, SWP.z + RGT.z * 1.8], 46, 46);
+    if ([tS1, tS2, tS3].some(x => k > x && k < x + .25)) shake = .12;
+    FX2.push(tt => { nameTag(tt, T0 + .1, T0 + W0('TWENTY') - .1, 'PERCY', 'RICHEST KID', 470); stamp('20 ROPES', tt, T0 + W0('TWENTY') - .05, 470, '#ffd23a', -.04, tS1 - W0('TWENTY'), 90);
+      [tS1, tS2, tS3].forEach((x, j) => { pop('SNAP!', MACH.localToWorld(V3((j - 1) * 1.4, 5.2 - j * .4, .6)), tt, T0 + x, j === 2 ? '#ff4a5a' : '#ffffff', 90, .9, 0, 0, (j - 1) * .15); spark3(MACH.localToWorld(V3((j - 1) * .5, 6.3, 0)), T0 + x, 18, '#fff0c0', 420); }); }); }
+  else if (i === 4) { // LANCE in real armor: CLANK. NOTHING.
+    only(LANCE); folk(t, 'fn', { pos: ringFn, act: k > W0('NOTHING.') ? 'laugh' : 'talk' }); const tC = W0('CLANK.'), tN = W0('NOTHING.');
+    if (k < tC - .4) { const p = SP(4.2, 1.0); act(LANCE, p.x, p.z, toStone(p.x, p.z), 'idle', t, 0, 'determined'); hold(LANCE, SHIELD, 'L', V3(0, .3, .3)); LANCE.armL.rotation.set(-1.3, 0, .3); LANCE.armR.rotation.set(-1.0 + Math.sin(t * 8) * .9, 0, -.4); LANCE.g.position.y += Math.abs(Math.sin(t * 8)) * .1;
+      cm(k / (tC - .4), [p.x + FWD.x * 10 - RGT.x * 2.5, 2.6, p.z + FWD.z * 10 - RGT.z * 2.5], [p.x + FWD.x * 8.5 - RGT.x * 1.5, 2.6, p.z + FWD.z * 8.5 - RGT.z * 1.5], [p.x, 2.2, p.z], [p.x, 2.3, p.z], 42, 40); }
+    else { const fall = cl((k - tC) / .35); puller(LANCE, t, 1 - fall, fall > 0 ? 'scared' : 'angry', 1.5, .8); if (fall > 0) { const p = SP(.8 + fall * 2.2); LANCE.torsoG.rotation.x = 0; pose2(LANCE, 'sit', t); LANCE.g.position.set(p.x, (ROCKTOP + .95) * (1 - fall) + Math.sin(fall * Math.PI) * .8, p.z); LANCE.g.rotation.x = -(1 - fall) * .6 * Math.sin(fall * Math.PI); LANCE.armL.rotation.set(0, 0, -1.2); LANCE.armR.rotation.set(0, 0, 1.2); LANCE.headG.rotation.z = Math.sin(t * 6) * .2; } if (k > tC && k < tC + .3) shake = .16;
+      const c = SP(1.6); cm((k - tC + .4) / (Di - tC + .4), [c.x + FWD.x * 7 - RGT.x * 7, 3.2, c.z + FWD.z * 7 - RGT.z * 7], [c.x + FWD.x * 8 - RGT.x * 8.5, 3.6, c.z + FWD.z * 8 - RGT.z * 8.5], [SP(2.2).x, 2.2, SP(2.2).z], [SP(2.6).x, 1.4, SP(2.6).z], 42, 44); }
+    FX2.push(tt => { nameTag(tt, T0 + .1, T0 + W0('ARMOR.') - .1, 'LANCE', 'FUTURE KNIGHT', 470); pop('CLANK!', LANCE.g.position.clone().add(V3(0, 1.2, 0)), tt, T0 + tC + .3, '#c8d8ff', 96, 1.0); stamp('NOTHING.', tt, T0 + tN - .05, 470, '#ff4a5a', -.05, Di - tN + .2, 100); }); }
+  else if (i === 5) { // ARLO: smallest kid, carries water for everyone
+    const tA = W0('ARLO.'), tC = W0('CARRY'), tE = W0('EVERYONE.');
+    if (k < tC - .1) { only(ME, TANK); const u = k / (tC - .1), x = lerp(-6, 1.5, u), z = 8.5; act(ME, x, z, Math.PI / 2, 'walk', t * 1.2, 0, 'happy'); yokeOn(ME, t); act(TANK, 4.5, 7.2, face(4.5, 7.2, x, z), 'idle', t, 0, 'smirk');
+      folk(t, 'chat', { act: 'talk' }); camAt(V3(x + 5, 2.0, z + 8.5), V3(x + .8, 1.8, z), 44); }
+    else { only(ME, TANK, LANCE, PERCY); const hp = V3(2.2, 0, 9.0); act(ME, hp.x, hp.z, .5, 'idle', t, 0, 'grin'); yokeOn(ME, t, .3);
+      [[TANK, V3(4.6, 0, 7.6)], [LANCE, V3(-.2, 0, 7.4)], [PERCY, V3(2.6, 0, 6.6)]].forEach(([ch, p], j) => { act(ch, p.x, p.z, face(p.x, p.z, hp.x, hp.z), 'idle', t, 0, 'happy'); hold(ch, BUCK[j], 'R', V3(0, .1, .1)); BUCK[j].scale.setScalar(.8); ch.armR.rotation.set(-2.6 + Math.sin(t * 3 + j) * .1, 0, -.1); ch.headG.rotation.x = -.3; });
+      folk(t, 'chat', { act: 'talk' }); cm((k - tC + .1) / (Di - tC + .1), [2.6, 2.6, 19.5], [2.8, 2.8, 18.0], [2.3, 2.0, 8.0], [2.3, 2.1, 8.0], 46, 44); }
+    FX2.push(tt => { nameTag(tt, T0 + tA - .1, T0 + tC - .2, 'ARLO', 'SMALLEST KID IN TOWN', 470); if (tt > T0 + tE - .3) stamp('WATER BOY', tt, T0 + tE - .3, 470, '#8ad0ff', -.04, Di - tE + .5, 90); }); }
+  else if (i === 6) { // birthday: the whole town came to watch me fail
+    only(ME, TANK); folk(t, 'fn', { pos: ringFn, act: 'laugh' }); const tF = W0('FAIL.');
+    const u = cl(k / (Di * .8)); const p = SP(lerp(3.6, 1.9, u)); act(ME, p.x, p.z, toStone(p.x, p.z) + Math.PI * 0, u < 1 ? 'walk' : 'idle', t, 0, 'nervous'); ME.headG.rotation.x = u < 1 ? .1 : -.25;
+    const tp = SP(4.6, -2.6); act(TANK, tp.x, tp.z, face(tp.x, tp.z, p.x, p.z), 'idle', t, 0, 'grin'); laugh(TANK, t);
+    const c = SP(2.8); cm(k / Di, [c.x + FWD.x * 9, 10, c.z + FWD.z * 9], [c.x + FWD.x * 7.5, 6.5, c.z + FWD.z * 7.5], [c.x - FWD.x * 1.5, 1.0, c.z - FWD.z * 1.5], [c.x - FWD.x * 1, 1.6, c.z - FWD.z * 1], 46, 44);
+    FX2.push(tt => { stamp('HAPPY 12TH, ARLO', tt, T0 + .2, 420, '#ffd23a', -.04, tF - .3, 70); bubble('GOOD LUCK, TINY!', headPos(TANK, 1.0), tt, T0 + 1.0, 1.6, 0, -160, 46); if (tt > T0 + tF) stamp('…FAIL?', tt, T0 + tF - .05, 470, '#ff4a5a', .05, Di - tF + .2, 100); pop('HA HA!', V3(SWP.x - 3, 4.5, SWP.z + 5), tt, T0 + .4, '#ffffff', 64, 1.3, 0, -30); }); }
+  else if (i === 7) { // the storm hits… the old bridge cracks
+    lookStorm(); rain(t); vig = .4; const tS = W0('STORM'), tC = W0('CRACKED.'); river(-1.3, cl((k - tS) / 2) * .8); windAt(V3(0, 3, -10), t, .6);
+    if (k < tS - .1) { only(ME); act(ME, SP(1.9).x, SP(1.9).z, toStone(SP(1.9).x, SP(1.9).z), 'idle', t, 0, 'nervous'); const p = SP(1.9); cm(k / (tS - .1), [p.x + FWD.x * 7, 2.4, p.z + FWD.z * 7], [p.x + FWD.x * 6, 2.3, p.z + FWD.z * 6], [p.x, 2.1, p.z], [p.x, 2.1, p.z], 40, 38); ME.armL.rotation.set(-1.4, 0, .3); ME.armR.rotation.set(-1.4, 0, -.3); }
+    else { only(SIS); bridgeBreak(cl((k - tC + .2) / 3) * .06); act(SIS, 0, -19.5, 0, 'idle', t, .6, k > tC ? 'scared' : 'wow'); SIS.armL.rotation.set(0, 0, -.6); SIS.armR.rotation.set(0, 0, .6);
+      cm((k - tS + .1) / (Di - tS + .1), [9, 5.5, -6], [5.5, 2.6, -12.5], [0, 0, -18], [0, 1.0, -19.5], 44, 40); if (k > tC && k < tC + .5) shake = .2; }
+    FX2.push(tt => { rain2d(tt, .7); bolt2d(tt, T0 + tS - .05, 620); flash2(cl(1 - (tt - T0 - tS + .05) / .25) * .7 * (tt > T0 + tS - .05)); stamp('STORM!', tt, T0 + tS - .05, 430, '#8ad0ff', -.05, tC - tS, 100); if (tt > T0 + tC) { pop('CRAAACK!', V3(0, 2.6, -18), tt, T0 + tC, '#ff4a5a', 100, Di - tC + .2); } }); }
+  else if (i === 8) { // Percy's little sister on it — the middle falls, she hangs on the edge
+    lookStorm(); rain(t); vig = .42; const tF = W0('FELL'), tH = W0('HANGING'); river(-1.6, .85); const bk = cl((k - tF + .3) / 1.4); bridgeBreak(.06 + bk * .94);
+    only(SIS); if (k < tF + .4) { const u = cl((k - tF + .3) / .7); const z = lerp(-19.5, EDGEZ - .4, sm4(u)); act(SIS, 0, z, Math.PI, u > 0 && u < 1 ? 'run' : 'idle', t, .6 - (u > .8 ? (u - .8) * 9 : 0), 'scared'); if (u >= 1) hangP(SIS, t); }
+    else { act(SIS, 0, EDGEZ - .35, Math.PI, 'idle', t, -1.2 + Math.sin(t * 3) * .04, 'scared'); hangP(SIS, t); }
+    if (k < tH - .2) cm(k / (tH - .2), [7, 3.2, -11.5], [5.5, 2.4, -13], [0, .4, -18], [0, -.1, -17.8], 44, 42);
+    else { cm((k - tH + .2) / (Di - tH + .2), [5.2, 1.4, -21.5], [4.4, 1.0, -20.8], [0, -.1, EDGEZ - .3], [0, -.2, EDGEZ - .3], 42, 40); }
+    if (k > tF && k < tF + .6) shake = .25;
+    FX2.push(tt => { rain2d(tt, .6); if (tt > T0 + tF) pop('SPLASH!', V3(0, 0, -19), tt, T0 + tF + .9, '#8ad0ff', 90, 1.0); bubble('HELP!!', headPos(SIS, .8), tt, T0 + tH - .1, Di - tH + .2, 0, -170, 56); }); }
+  else if (i === 9) { // too heavy / ropes gone / nobody can reach her
+    lookStorm(); rain(t); vig = .42; river(-1.6, .85); bridgeBreak(1); const tR = W0('ROPES'), tN = W0('NOBODY');
+    if (k < tR - .15) { only(TANK, SIS); act(SIS, 0, EDGEZ - .35, Math.PI, 'idle', t, -1.2, 'scared'); hangP(SIS, t); const st = cl(k / .7), back = cl((k - 1.4) / .5); const z = lerp(-12.2, -13.9, st) + back * 1.4; act(TANK, 0, z, Math.PI, back > 0 ? 'idle' : 'walk', t, .6, back > 0 ? 'scared' : 'determined');
+      BSEG[0].g.position.y = .45 - .25 * Math.sin(cl((k - .7) / .6) * Math.PI) * (back < 1 ? 1 : 0); cm(k / (tR - .15), [7.0, 3.4, -6.0], [6.2, 3.2, -6.8], [0, 1.9, -13.6], [0, 1.9, -13.6], 42, 42);
+      FX2.push(tt => { pop('CREEEAK!', V3(0, 1.4, -14.2), tt, T0 + .8, '#ffd23a', 84, 1.2); stamp('TOO HEAVY.', tt, T0 + W0('TOO') - .05, 470, '#ff4a5a', -.05, tR - W0('TOO'), 96); }); }
+    else if (k < tN - .1) { only(PERCY); const p = V3(-2.8, 0, -11.6); act(PERCY, p.x, p.z, 0, 'idle', t, 0, 'sad'); PERCY.armL.rotation.set(-1.3, 0, .4); PERCY.armR.rotation.set(-1.3, 0, -.4); hold(PERCY, BUCK[0], 'R'); BUCK[0].visible = false;
+      cm((k - tR + .15) / (tN - tR), [p.x + 1.2, 2.4, p.z + 7.5], [p.x + .8, 2.3, p.z + 6.6], [p.x, 2.0, p.z], [p.x, 2.0, p.z], 40, 40); FX2.push(tt => stamp('ROPES: GONE.', tt, T0 + tR - .05, 470, '#ffffff', -.05, tN - tR, 90)); }
+    else { only(SIS, TANK, PERCY, LANCE); act(SIS, 0, EDGEZ - .35, Math.PI, 'idle', t, -1.2, 'scared'); hangP(SIS, t); folk(t, 'bank', { act: 'wow' });
+      [[TANK, -3, -12.2], [PERCY, -1.6, -11.4], [LANCE, 2.4, -12.0]].forEach(([ch, x, z]) => { act(ch, x, z, Math.PI, 'idle', t, 0, 'scared'); ch.armR.rotation.set(-1.9, 0, -.2); });
+      cm((k - tN + .1) / (Di - tN + .1), [-1.5, 6.5, -2], [-1, 8.5, 1], [0, 0, -15], [0, -.3, -16], 44, 46); FX2.push(tt => stamp('NOBODY COULD REACH HER.', tt, T0 + tN - .05, 470, '#ff4a5a', -.03, Di - tN + .2, 64)); }
+    FX2.push(tt => rain2d(tt, .6)); }
+  else if (i === 10) { // something LONG… something STRONG… only one thing
+    lookStorm(); rain(t); vig = .45; river(-1.6, .85); bridgeBreak(1); const tL = W0('LONG.'), tS = W0('STRONG.'), tO = W0('ONLY');
+    if (k < tO - .1) { only(ME); const p = SP(5.5, -1.5); act(ME, p.x, p.z, face(p.x, p.z, 0, -16) + Math.sin(k * 2.5) * .6 * (k < tS ? 1 : 0), 'idle', t, 0, 'determined'); ME.headG.rotation.y = Math.sin(k * 3) * .4 * (k < tS ? 1 : 0);
+      const fx = Math.sin(face(p.x, p.z, 0, -16)), fz = Math.cos(face(p.x, p.z, 0, -16)); cm(k / (tO - .1), [p.x + fx * 7.5, 2.4, p.z + fz * 7.5], [p.x + fx * 6.0, 2.3, p.z + fz * 6.0], [p.x, 2.2, p.z], [p.x, 2.2, p.z], 40, 38); }
+    else { only(); swordGlow(cl((k - tO) / .6), t); flareAt(0, HILT.clone().add(V3(0, .2, 0)), 3, .8 * cl((k - tO) / .5), '#ffe2a0'); const c0 = SP(4.5, .8); cm((k - tO + .1) / (Di - tO + .1), [c0.x, 2.2, c0.z], [SP(2.6, .5).x, 2.9, SP(2.6, .5).z], [SWP.x, 2.6, SWP.z], [SWP.x, 2.9, SWP.z], 44, 36); emit(GLD, HILT, V3(0, 1.6, 0), t, cl((k - tO) / .5), { col: 'gold', spread: .5, size: .18, rate: 1.2 }); }
+    FX2.push(tt => { rain2d(tt, .55); stamp('LONG.', tt, T0 + tL - .05, 470, '#ffffff', -.05, tS - tL, 96); stamp('STRONG.', tt, T0 + tS - .05, 470, '#ffffff', .04, tO - tS, 96); if (tt > T0 + tO) glints(tt, HILT.clone().add(V3(0, .35, 0)), 1, 1.4); }); }
+  else if (i === 11) { // grabbed the sword… slid out like BUTTER
+    lookStorm(); rain(t); vig = .36; river(-1.6, .85); bridgeBreak(1); const tG = W0('GRABBED'), tS = W0('SLID'), tB = W0('BUTTER.');
+    only(ME); folk(t, 'fn', { pos: ringFn, act: k > tS ? 'wow' : 'stern' }); const out = sm4(cl((k - tS) / 1.1)); const glow = cl((k - tS + .2) / .5);
+    if (k < tG - .1) { const u = cl(k / (tG - .1)), p = SP(lerp(5.0, .75, u)); act(ME, p.x, p.z, toStone(p.x, p.z), 'run', t, ROCKTOP * sm4(cl((u - .7) / .3)), 'determined'); swordInStone(0); swordGlow(.5, t);
+      cm(k / (tG - .1), [SP(-8, 4).x, 3.6, SP(-8, 4).z], [SP(-7, 3).x, 3.4, SP(-7, 3).z], [SP(2, 0).x, 2.2, SP(2, 0).z], [SWP.x, 2.8, SWP.z], 44, 42); }
+    else { const p = SP(.75); act(ME, p.x, p.z, toStone(p.x, p.z), 'idle', t, ROCKTOP, out > .5 ? 'wow' : 'determined'); swordGlow(.45 + glow * .2, t);
+      if (k < tS) { pullP(ME, t, .3, 0); swordInStone(0); } else { ME.armR.rotation.set(-1.3 - out * 1.75, 0, -.1); ME.armL.rotation.set(-1.3 - out * 1.7, 0, .1); swordInHand(ME, 'R', .8); ME.headG.rotation.x = -.35 * out; }
+      flareAt(0, (k < tS ? HILT : handPos(ME, 'R')).clone().add(V3(0, k < tS ? .3 : 1.6, 0)), 2 + glow * 2.5, .35 + glow * .3, '#ffe2a0'); ringAt(0, SWP.clone().add(V3(0, 1.7, 0)), cl((k - tS) / 1.2), 9, 0xffe2a0, true); if (k > tS) emit(GLD, SWP.clone().add(V3(0, 1.8, 0)), V3(0, 4, 0), t, glow * .45, { col: 'gold', spread: 1.8, size: .22, rate: 1.0, cone: true });
+      pl(0, SWP.x, 4, SWP.z, 0xffd890, 18 * glow, 18); if (k > tS && k < tS + .4) shake = .1;
+      cm((k - tG + .1) / (Di - tG + .1), [SP(-7.5, 2.5).x, 3.8, SP(-7.5, 2.5).z], [SP(-8.5, 3.5).x, 3.1, SP(-8.5, 3.5).z], [p.x, 3.5, p.z], [p.x, 3.9, p.z], 40, 44); }
+    FX2.push(tt => { rain2d(tt, .4); if (tt > T0 + tS) { flash2(cl(1 - (tt - T0 - tS) / .3) * .6); stamp('SHHHING!', tt, T0 + tS, 430, '#ffffff', -.05, tB - tS, 84); } if (tt > T0 + tB) stamp('LIKE BUTTER.', tt, T0 + tB - .05, 430, '#ffd23a', .04, Di - tB + .3, 100); }); }
+  else if (i === 12) { // ran onto the bridge, lay down, held it out, she grabbed, pulled her UP
+    lookStorm(); rain(t); vig = .38; warm = .08; river(-1.6, .85); bridgeBreak(1); swordGlow(.8, t); const tL = W0('LAY'), tH = W0('HELD'), tG = W0('GRABBED'), tP = W0('PULLED'), tU = W0('UP!');
+    if (k < tL - .1) { only(ME); const u = cl(k / (tL - .1)), z = lerp(-8, -14.2, u), x = lerp(4.5, 0, sm4(u)); act(ME, x, z, Math.PI + (1 - u) * .5, 'run', t, z < -12.8 ? .6 : 0, 'determined'); swordInHand(ME, 'R', .8); ME.armR.rotation.set(.4, 0, .2);
+      camAt(V3(x + 4.5, 2.2, z + 7.5), V3(x, 1.6, z - 2), 44); FX2.push(tt => streakFx(tt)); }
+    else { only(ME, SIS); const lieK = sm4(cl((k - tL + .1) / .4)); const reach = cl((k - tH + .2) / .5); const lift = sm4(cl((k - tP) / (tU - tP + .6)));
+      // Arlo prone on segment 1, head at the edge, facing -z
+      act(ME, 0, EDGEZ + 2.05, Math.PI, 'idle', t, .88, lift > .2 ? 'determined' : 'shout'); ME.g.rotation.x = Math.PI / 2 * lieK; ME.armR.rotation.set(-2.6 - .45 * reach + lift * .8, 0, .1); ME.armL.rotation.set(-2.6 - .45 * reach + lift * .8, 0, -.25); ME.headG.rotation.x = -.6; swordInHand(ME, 'R', .8);
+      const sy = -1.2 + lift * 1.8; act(SIS, 0, EDGEZ - .35 + lift * .3, Math.PI, 'idle', t, sy, k > tG + .2 ? (lift > .8 ? 'happy' : 'determined') : 'scared'); hangP(SIS, t, 1 - lift); if (k > tG) { SIS.armR.rotation.set(-.3, 0, 2.6); }
+      if (lift >= 1) { SIS.g.position.y = .62; SIS.armL.rotation.set(0, 0, -.4); SIS.armR.rotation.set(0, 0, .4); SIS.legL.rotation.x = SIS.legR.rotation.x = 0; }
+      flareAt(0, handPos(ME, 'R').add(V3(0, -.6, -.3)), .8, .22, '#ffe2a0'); pl(0, 0, 2, EDGEZ - 1, 0xffd890, 25, 10);
+      if (k < tG - .1) cm((k - tL + .1) / (tG - tL), [7.0, 1.8, EDGEZ + 1.0], [6.0, 1.2, EDGEZ - .2], [0, .2, EDGEZ], [0, -.1, EDGEZ - .2], 44, 42);
+      else cm((k - tG + .1) / (Di - tG + .1), [5.8, .6, EDGEZ - 4.2], [6.4, 1.8, EDGEZ - 5.2], [0, -.1, EDGEZ], [0, .9, EDGEZ + .6], 42, 44);
+      if (k > tU && k < tU + .3) shake = .1;
+      FX2.push(tt => { stamp('GRAB IT!', tt, T0 + tH - .05, 430, '#ffd23a', -.05, tG - tH, 84); if (tt > T0 + tP) stamp('PULL!', tt, T0 + tP - .05, 430, '#ffffff', .05, tU - tP + .1, 110); if (tt > T0 + tU) stamp('UP!', tt, T0 + tU - .05, 430, '#ffd23a', -.04, Di - tU + .2, 130); }); }
+    FX2.push(tt => rain2d(tt, .5)); }
+  else if (i === 13) { // silence… the keeper reads the words under the stone
+    lookMorn(); warm = .2; bridgeBreak(1); river(-1.2, .3); swordGlow(.6, t); const tO = W0('OLD'), tW = W0('WORDS');
+    if (k < tO - .1) { only(ME, SIS, PERCY); folk(t, 'bank', { act: 'wow' }); act(ME, .5, -11.4, 0, 'idle', t, 0, 'blink'); swordInHand(ME, 'R', .8); ME.armR.rotation.set(0, 0, .15); act(SIS, -.9, -11.6, .4, 'idle', t, 0, 'happy'); act(PERCY, -2.0, -10.8, face(-2, -10.8, -.9, -11.6), 'idle', t, 0, 'wow'); PERCY.armL.rotation.set(-1.4, 0, .4); PERCY.armR.rotation.set(-1.4, 0, -.4);
+      cm(k / (tO - .1), [-.6, 2.0, -4.5], [-.6, 2.2, -5.6], [-.4, 1.4, -11.2], [-.4, 1.5, -11.2], 42, 40); FX2.push(tt => pop('…', V3(-2, 3.4, -10), tt, T0 + .3, '#ffffff', 90, 1.4)); }
+    else { only(KEEPER); folk(t, 'fn', { pos: ringFn, act: 'wow' }); swordInStone(0); SWORD.visible = false; const p = SP(2.1, 1.5); act(KEEPER, p.x, p.z, face(p.x, p.z, SP(1.3, -.2).x, SP(1.3, -.2).z), 'idle', t, 0, 'wow'); KEEPER.torsoG.rotation.x = .18; KEEPER.headG.rotation.x = .05; KEEPER.armR.rotation.set(-1.0, 0, -.1);
+      INSM.opacity = cl((k - tW + .3) / .8); pl(0, SP(2.2).x, 1.4, SP(2.2).z, 0xffd890, 5 * INSM.opacity, 6);
+      cm((k - tO + .1) / (Di - tO + .1), [SP(10, -3).x, 3.4, SP(10, -3).z], [SP(8.5, -2.5).x, 2.2, SP(8.5, -2.5).z], [SP(1.6, .2).x, 1.6, SP(1.6, .2).z], [SP(1.4, .1).x, 1.1, SP(1.4, .1).z], 42, 40); } }
+  else if (i === 14) { // "I come out for the one who pulls for someone else."
+    lookMorn(); warm = .25; vig = .4; bridgeBreak(1); swordInStone(0); SWORD.visible = false; INSM.opacity = 1; pl(0, SP(2.2).x, 1.4, SP(2.2).z, 0xffd890, 5, 6); only();
+    { STONE.updateMatrixWorld(true); const pp = STONE.localToWorld(INSP.position.clone()); cm(k / Di, [pp.x + FWD.x * 8, pp.y + 1.0, pp.z + FWD.z * 8], [pp.x + FWD.x * 7, pp.y + .7, pp.z + FWD.z * 7], [pp.x, pp.y + .9, pp.z], [pp.x, pp.y + .7, pp.z], 40, 38); }
+    FX2.push(tt => { twinkles(tt, SP(1.4).add(V3(0, .7, 0)), .7, 260, 8); inscCard(tt, T0 + .1, T0 + Di + .2); }); }
+  else if (i === 15) { // now the strongest kids carry water with me
+    lookSun(); warm = .1; const u = k / Di, z = lerp(12, 7, u), x = 0; only(ME, TANK, LANCE, PERCY); folk(t, 'chat', { act: 'talk' });
+    act(ME, x, z, Math.PI, 'walk', t * 1.1, 0, 'grin'); yokeOn(ME, t, .5); [[TANK, -2.0, .6], [LANCE, 2.0, .3], [PERCY, -3.8, 1.6]].forEach(([ch, dx, dz], j) => { act(ch, x + dx, z + dz, Math.PI, 'walk', t * 1.1 + j, 0, 'happy'); hold(ch, BUCK[j], 'R', V3(0, .05, .1)); BUCK[j].scale.setScalar(.8); ch.armR.rotation.x = .1; ch.armL.rotation.x = Math.sin(t * 8.8 + j) * .4; });
+    // swap: Arlo walks toward the camera (-z heading is away). heading PI = toward -z; camera in front at -z
+    camAt(V3(lerp(1.2, .4, u), 2.4, z - 11.5), V3(-.8, 1.8, z), 44);
+    FX2.push(tt => { stamp('NOW?', tt, T0 + .05, 430, '#ffffff', -.04, W0('STRONGEST') - .1, 90); if (tt > T0 + W0('STRONGEST')) stamp('WE CARRY WATER.', tt, T0 + W0('CARRY') - .1, 430, '#8ad0ff', .03, Di - W0('CARRY') + .3, 80); }); }
+  else if (i === 16) { // moral
+    lookMorn(); warm = .3; vig = .34; only(ME); const hp = SP(3.0, -.6); act(ME, hp.x, hp.z, face(hp.x, hp.z, hp.x + FWD.x, hp.z + FWD.z), 'idle', t, 0, 'happy'); swordInHand(ME, 'R', .8); ME.armR.rotation.set(-.2, 0, .25); swordGlow(.4, t); folk(t, 'fn', { pos: ringFn, act: 'cheer' }); const tW = W0('WHO');
+    cm(k / Di, [hp.x + FWD.x * 8.5, 2.4, hp.z + FWD.z * 8.5], [hp.x + FWD.x * 7, 2.2, hp.z + FWD.z * 7], [hp.x, 2.4, hp.z], [hp.x, 2.3, hp.z], 42, 40);
+    FX2.push(tt => { stamp('NEVER HOW HARD YOU PULL…', tt, T0 + .05, 430, '#ffffff', -.04, tW - .1, 62); stamp("…IT'S WHO YOU PULL FOR.", tt, T0 + tW - .05, 430, '#ffd23a', .03, Di - tW + .3, 66); }); }
+  else if (i === 17) { // CTA
+    lookMorn(); warm = .25; only(ME, SIS, TANK); const hp = SP(3.2, -.4); act(ME, hp.x, hp.z, face(hp.x, hp.z, hp.x + FWD.x, hp.z + FWD.z), 'wave', t, 0, 'grin'); swordInHand(ME, 'L', .8); ME.armL.rotation.set(-.2, 0, -.25);
+    act(SIS, hp.x - RGT.x * 1.4, hp.z - RGT.z * 1.4, face(0, 0, FWD.x, FWD.z), 'idle', t, 0, 'happy'); act(TANK, hp.x + RGT.x * 1.9 - FWD.x * .6, hp.z + RGT.z * 1.9 - FWD.z * .6, face(0, 0, FWD.x, FWD.z), 'thumb', t, 0, 'grin'); folk(t, 'fn', { pos: ringFn, act: 'cheer' }); confetti(SWP, t, 22, .6);
+    cm(k / 6, [hp.x + FWD.x * 8, 2.4, hp.z + FWD.z * 8], [hp.x + FWD.x * 9, 2.5, hp.z + FWD.z * 9], [hp.x, 2.3, hp.z], [hp.x, 2.4, hp.z], 44, 46);
+    FX2.push(tt => { tagCard(tt, T0 + .3, 'HOW MANY PULLS?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + VO[17] + .8); numCards(tt, T0 + .7, T0 + VO[17] + .8, 1050); }); }
+  WATER.visible = true;
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); folkApply(); confApply(); rainApply(); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function streakFx(t) { speedLines(t, .5, W / 2, 900); }
+function inscCard(t, t0, t1) { const k = t - t0; if (k < 0 || t > t1) return; const e = backOut(cl(k / .4)); g.save(); g.translate(W / 2, 470); g.scale(e, e); g.rotate(-.02);
+  g.fillStyle = 'rgba(30,24,16,.82)'; rrect(-470, -150, 940, 300, 30); g.fill(); g.lineWidth = 6; g.strokeStyle = '#ffd23a'; g.stroke(); g.font = '900 60px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe9a8'; g.shadowColor = '#ffb030'; g.shadowBlur = 24;
+  g.fillText('"I COME OUT FOR THE ONE', 0, -50); g.fillText('WHO PULLS FOR', 0, 25); g.fillStyle = '#ffd23a'; g.fillText('SOMEONE ELSE."', 0, 100); g.restore(); }
