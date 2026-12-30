@@ -252,6 +252,18 @@ strands = []
 for k in range(int(os.environ.get('NHAIR', 4200))):
     u = R(-1, 1); lift = R(0, .06) * (1 - .4 * abs(u)); start = R(0, .3) ** 2
     strands.append(catmull(top_path(u, lift, start), NPT))
+# center fill so the front reads as one smooth mass
+for k in range(int(os.environ.get('NCENTER', 4000))):
+    u = R(-.45, .45); lift = R(.04, .1)
+    pts = top_path(u, lift, R(0, .25) ** 2)
+    pts[1] = pts[1] + (pts[1] - HC).normalized() * R(.01, .04)
+    strands.append(catmull(pts, NPT))
+# extra volume at the upper-front corners of the head
+for k in range(int(os.environ.get('NCORNER', 6000))):
+    u = R(.35, 1.0) * (1 if R(0, 1) > .5 else -1); lift = R(.05, .13)
+    pts = top_path(u, lift, R(0, .25) ** 2)
+    pts[1] = pts[1] + (pts[1] - HC).normalized() * R(.02, .06)   # puff at the front
+    strands.append(catmull(pts, NPT))
 for sgn in (-1, 1):
     for k in range(int(os.environ.get('NSIDE', 900))):
         strands.append(catmull(side_path(sgn, R(0, 1), R(0, .04)), NPT))
