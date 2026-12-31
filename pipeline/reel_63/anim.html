@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="lib.js"></script><script src="../lib4.js"></script>
+<script>
+// reel_63 — "365" (ONE-IDEA + INTERACTIVE, posted 2026-12-31): two rooms, two identical calendars. Every day one page tears off.
+// One man feeds his pages to his phone (its glow grows, he greys out and slumps); the other feeds his pages to one small seed
+// (it grows slowly, then explodes into a gold tree that breaks through the roof). Midnight Dec 31: pull out — fireworks over one
+// building, one window dim blue, one window gold. "2027 has 365 pages. What will yours say? Comment ONE word for your 2027."
+CAPY = 330;
+const LN = TL.cap.map(c => c[2]);
+const SPK = ["Three hundred sixty-five.", "", "Two rooms. One calendar each. Three hundred sixty-five pages.", "", "", "", "Day one hundred. Nothing looked different.", "Day two hundred. The phone got brighter. He got dimmer.", "Day three hundred. The seed broke through the roof.", "Midnight. December thirty-first.", "", "Twenty twenty-seven has three hundred sixty-five pages.", "", "Comment one word for your twenty twenty-seven."];
+function wAt(i, word, nth = 0) { const s = (SPK[i] || LN[i]).toLowerCase(); let p = -1; for (let n = 0; n <= nth; n++) p = s.indexOf(word.toLowerCase(), p + 1); return ST[i] + VOFF + VO[i] * .92 * (Math.max(0, p) / s.length); }
+const eio = t => t < 0 ? 0 : t > 1 ? 1 : (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const hx = c => { const v = parseInt(c.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+function mixC(a, b, k) { const A = hx(a), B = hx(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], cl(k)))).join(',')})`; }
+const R_ = '#ff3b2f', GLD = '#ffe3a6';
+
+// ---------- key times ----------
+const TI = .5;
+const T2 = ST[2] - .15, PAGEW = wAt(3, 'page'), PHONEW = wAt(4, 'phone'), SEEDW = wAt(5, 'seed');
+const HUNW = wAt(6, 'hundred'), DIFFW = wAt(6, 'different');
+const D200W = wAt(7, 'hundred'), BRIGHTW = wAt(7, 'brighter'), DIMW = wAt(7, 'dimmer');
+const D300W = wAt(8, 'hundred'), BROKEW = wAt(8, 'broke'), ROOFW = wAt(8, 'roof');
+const MID = ST[9] + .05, DECW = wAt(9, 'december');
+const SAMEW = wAt(10, 'same'), PAGES2 = wAt(10, 'pages'), STORW = wAt(10, 'stories');
+const T11 = ST[11] - .15, Y27 = wAt(11, 'has'), P365 = wAt(11, 'three'), YOURSW = wAt(12, 'yours');
+const T13 = ST[13] - .15, COMM1 = wAt(1, 'comment'), COMM2 = wAt(13, 'comment'), WORD2 = wAt(13, 'word');
+const END = ST[13] + VO[13] + .45;
+const CD = [MID - 1.2, MID - .8, MID - .4]; // countdown 3 2 1
+
+// ---------- day function (pages torn) ----------
+// key (time, day) points; between: power-ease
+const DK = [[0, 1], [ST[3] + .3, 1], [ST[3] + .9, 2], [ST[3] + 1.4, 3], [ST[3] + 1.85, 4], [ST[4] + .2, 6], [ST[5] - .2, 24], [ST[5] + 2.2, 45], [HUNW - .9, 70], [HUNW + .05, 100], [D200W - .9, 112], [D200W + .05, 200], [D300W - .9, 215], [D300W + .05, 300], [ST[8] + VO[8] + .15, 330], [CD[0] - .05, 364], [MID, 365]];
+function dayF(t) { if (t <= DK[0][0]) return 1; for (let i = 0; i < DK.length - 1; i++) { const [t1, d1] = DK[i], [t2, d2] = DK[i + 1]; if (t <= t2) { const u = (t - t1) / (t2 - t1); return lerp(d1, d2, d2 - d1 > 20 ? eio(u) : u); } } return 365; }
+// tear times of pages (page j torn when day passes j+1)
+const TEAR = []; { let last = 1; for (let t = 0; t < MID + .01; t += 1 / 240) { const d = Math.floor(dayF(t) + 1e-6); while (last < d && last < 365) { TEAR.push(t); last++; } } }
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], ML = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function dateOf(d) { d = Math.max(1, Math.min(365, Math.floor(d))); let m = 0; while (d > ML[m]) { d -= ML[m]; m++; } return [MON[m], d]; }
+// growth of the seed: compounding — tiny at 100, small at 200, through the roof by 300
+const growK = t => { const d = dayF(t); return Math.pow(cl((d - 1) / 364), 2.1); };
+const dimK = t => cl((dayF(t) - 8) / 240);
+
+// ---------- geometry ----------
+const CEIL = 690, FLR = 1430, AX0 = 30, AX1 = 530, BX0 = 550, BX1 = 1050;
+const CALA = [420, 850], CALB = [660, 850];
+const PHN = () => null;
+const AXP = 190, BXP = 700, POTX = 890;
+function mkRng(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function genTree(seed, len0, maxd, spread, shrink, gnarl) {
+  const R = mkRng(seed), L = [];
+  (function br(x, y, a, len, d, t0) {
+    const x2 = x + Math.sin(a) * len, y2 = y - Math.cos(a) * len, dur = len / 260;
+    const bx = (x + x2) / 2 + (R() - .5) * len * gnarl, by = (y + y2) / 2 + (R() - .5) * len * gnarl * .4;
+    L.push({ x, y, bx, by, x2, y2, d, t0, t1: t0 + dur, tip: d === maxd });
+    if (d >= maxd) return;
+    const n = d < 2 ? 2 + (R() < .5 ? 1 : 0) : 2;
+    for (let i = 0; i < n; i++) { const f = n === 3 && i === 2 ? .6 + R() * .2 : .82 + R() * .18;
+      const side = n === 2 ? (i ? 1 : -1) : (i === 0 ? -1 : i === 1 ? 1 : (R() - .5) * .6);
+      const na = a * .7 + side * spread * (.7 + R() * .6) + (R() - .5) * .2;
+      const px = lerp(x, x2, f), py = lerp(y, y2, f);
+      br(px, py, na, len * shrink * (.85 + R() * .3), d + 1, t0 + dur * f); }
+  })(0, 0, 0, len0, 0, 0);
+  const mx = Math.max(...L.map(s => s.t1)); L.forEach(s => { s.t0 /= mx; s.t1 /= mx; }); return L;
+}
+const TREE = genTree(63, 250, 6, .42, .78, .25);
+const LEAVES = []; { const R = mkRng(631); TREE.forEach(s => { if (s.d >= 3) { const n = s.tip ? 4 : 1; for (let i = 0; i < n; i++) LEAVES.push({ s, f: .5 + R() * .5, dx: (R() - .5) * 40, dy: (R() - .5) * 34, r: 6 + R() * 8, ph: R() * 6.28 }); } }); }
+
+// ---------- drawing helpers ----------
+function calendar(x, y, s, mon, day, { a = 1, glow = 1, tint = '#ffffff', year = '' } = {}) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(s, s);
+  g.fillStyle = '#0d0f18'; rrect(-75, -85, 150, 170, 12); g.fill();
+  g.strokeStyle = tint; g.lineWidth = 4; g.shadowColor = tint; g.shadowBlur = 16 * glow; g.stroke();
+  g.shadowBlur = 0; g.save(); rrect(-75, -85, 150, 170, 12); g.clip(); g.fillStyle = R_; g.fillRect(-75, -85, 150, 44); g.restore();
+  g.fillStyle = '#fff'; g.font = '900 28px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mon + (year ? ' ' + year : ''), 0, -62);
+  g.font = '900 82px Mont'; g.fillStyle = tint; g.shadowColor = tint; g.shadowBlur = 10 * glow; g.fillText(String(day), 0, 22);
+  // binder rings
+  g.shadowBlur = 0; g.strokeStyle = '#c9cfe6'; g.lineWidth = 5; for (const rx of [-40, 40]) { g.beginPath(); g.moveTo(rx, -96); g.lineTo(rx, -74); g.stroke(); }
+  g.restore(); }
+// a page in flight (torn sheet)
+function flyPage(x, y, s, rot, a, col) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.fillStyle = 'rgba(16,18,28,.95)'; g.beginPath(); g.moveTo(-60, -60); for (let i = 0; i <= 8; i++) g.lineTo(-60 + i * 15, -60 + (i % 2 ? 6 : -2)); g.lineTo(60, 60); g.lineTo(-60, 60); g.closePath(); g.fill();
+  g.strokeStyle = col; g.lineWidth = 4; g.shadowColor = col; g.shadowBlur = 14; g.stroke(); g.restore(); }
+function couch(x, a = 1) { g.save(); g.globalAlpha *= a; g.strokeStyle = 'rgba(160,170,210,.55)'; g.lineWidth = 5; g.fillStyle = '#10121c'; g.lineJoin = 'round';
+  rrect(x - 120, FLR - 80, 240, 46, 14); g.fill(); g.stroke(); rrect(x - 130, FLR - 150, 40, 116, 14); g.fill(); g.stroke(); rrect(x - 110, FLR - 168, 220, 70, 18); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - 100, FLR - 34); g.lineTo(x - 100, FLR); g.moveTo(x + 100, FLR - 34); g.lineTo(x + 100, FLR); g.stroke(); g.restore(); }
+function pot(x, a = 1) { g.save(); g.globalAlpha *= a; g.fillStyle = '#1a1214'; g.strokeStyle = 'rgba(255,200,150,.7)'; g.lineWidth = 5; g.shadowColor = 'rgba(255,180,120,.6)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x - 44, FLR - 70); g.lineTo(x + 44, FLR - 70); g.lineTo(x + 32, FLR); g.lineTo(x - 32, FLR); g.closePath(); g.fill(); g.stroke(); rrect(x - 50, FLR - 82, 100, 16, 6); g.fill(); g.stroke(); g.restore(); }
+function phoneGlow(x, y, k, t) { // k 0..1 brightness
+  g.save(); g.globalCompositeOperation = 'lighter'; const r = 70 + 420 * k; const pg = g.createRadialGradient(x, y, 4, x, y, r); pg.addColorStop(0, `rgba(150,200,255,${.35 + .45 * k})`); pg.addColorStop(.35, `rgba(90,150,255,${.12 + .25 * k})`); pg.addColorStop(1, 'rgba(60,120,255,0)'); g.fillStyle = pg; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore();
+  g.save(); g.translate(x, y); g.rotate(-.5); g.fillStyle = '#dff0ff'; g.shadowColor = '#9cd0ff'; g.shadowBlur = 20 + 30 * k; rrect(-9, -16, 18, 32, 4); g.fill(); g.restore(); }
+function tree(t, x, y, k, clipTop) {
+  if (k <= 0.001) return;
+  // canopy glow
+  const full = sm(cl((k - .35) / .6));
+  g.save(); g.globalCompositeOperation = 'lighter'; const cy = y - 120 - 640 * k, r = 90 + 560 * k; const rg = g.createRadialGradient(x, cy, 10, x, cy, r); rg.addColorStop(0, `rgba(255,205,110,${.06 + .26 * full})`); rg.addColorStop(.5, `rgba(255,170,70,${.03 + .1 * full})`); rg.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = rg; g.fillRect(x - r, cy - r, 2 * r, 2 * r); g.restore();
+  const S = .45 + 1.25 * Math.pow(k, .8);
+  g.save(); g.translate(x, y); g.scale(S, S); g.lineCap = 'round'; g.lineJoin = 'round';
+  const sway = s => Math.sin(t * 1.1 + s.d) * s.d * .9 * k;
+  for (const pass of [0, 1]) { g.save(); if (!pass) g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = pass ? 'rgba(255,236,180,1)' : 'rgba(255,170,70,.22)'; g.shadowColor = 'rgba(255,190,90,.95)'; g.shadowBlur = pass ? (k > .3 ? 0 : 10) : 0;
+    for (const s of TREE) { const u = cl((k - s.t0) / (s.t1 - s.t0)); if (u <= 0) continue; const w = Math.max(1.6, 24 * Math.pow(.66, s.d)) * (pass ? .5 : 2.6);
+      const sw = sway(s); const ex = lerp(s.x, s.x2, u) + sw, ey = lerp(s.y, s.y2, u); const mx = lerp(s.x, s.bx, u) + sw * .5, my = lerp(s.y, s.by, u);
+      g.lineWidth = w / Math.sqrt(S); g.beginPath(); g.moveTo(s.x + (s.d ? sway({ d: s.d - 1 }) : 0), s.y); g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); }
+    g.restore(); }
+  // leaves
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const L of LEAVES) { const u = cl((k - L.s.t1 + .02) / .08); if (u <= 0) continue; const s = L.s, sw = sway(s); const lx = lerp(s.x, s.x2, L.f) + sw + L.dx, ly = lerp(s.y, s.y2, L.f) + L.dy;
+    const al = u * (.55 + .35 * Math.sin(t * 2 + L.ph)), rr = L.r * u / Math.sqrt(S); g.fillStyle = '#ffb850'; g.globalAlpha = al * .25; g.beginPath(); g.arc(lx, ly, rr * 2.2, 0, 7); g.fill(); g.globalAlpha = al; g.fillStyle = '#ffd27a'; g.beginPath(); g.ellipse(lx, ly, rr, rr * .6, L.ph, 0, 7); g.fill(); }
+  g.restore(); g.restore(); }
+// firework burst
+function firework(x, y, t0, t, col, n = 46, r = 420) { const k = t - t0; if (k < -0.7 || k > 2.2) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (k < 0) { const u = (k + .7) / .7; const yy = lerp(y + 900, y, eout(u)); g.fillStyle = `rgb(${col})`; g.shadowColor = `rgb(${col})`; g.shadowBlur = 16; g.beginPath(); g.arc(x, yy, 6, 0, 7); g.fill(); g.strokeStyle = `rgba(${col},.5)`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy + 120); g.stroke(); g.restore(); return; }
+  const fl = cl(1 - k / .25); if (fl > 0) { const fg = g.createRadialGradient(x, y, 0, x, y, r * .7); fg.addColorStop(0, `rgba(${col},${.5 * fl})`); fg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = fg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < n; i++) { const an = i / n * 6.283 + rnd(i + t0) * .2, sp = r * (.75 + rnd(i * 3 + t0) * .3); const e = eout(cl(k / 1.1)); const px = x + Math.cos(an) * sp * e, py = y + Math.sin(an) * sp * e + 90 * k * k;
+    const a = cl(1 - (k - .6) / 1.5) * (k > 1.3 ? (.5 + .5 * Math.sin(k * 40 + i)) : 1); g.globalAlpha = a; g.strokeStyle = `rgb(${col})`; g.lineWidth = 5;
+    const px2 = x + Math.cos(an) * sp * eout(cl((k - .12) / 1.1)), py2 = y + Math.sin(an) * sp * eout(cl((k - .12) / 1.1)) + 90 * Math.max(0, k - .12) ** 2; g.beginPath(); g.moveTo(px2, py2); g.lineTo(px, py); g.stroke(); }
+  g.restore(); }
+const FW = [[MID + .05, 540, -560, '255,90,70'], [MID + .5, 120, -380, '255,210,120'], [MID + .9, 960, -460, '140,200,255'], [MID + 1.5, 330, -760, '255,170,90'], [MID + 1.9, 780, -820, '255,120,160'], [MID + 2.5, -80, -600, '255,230,150'], [MID + 3.0, 1140, -640, '255,90,70'], [MID + 3.5, 560, -900, '255,210,120'], [MID + 4.1, 200, -520, '140,200,255'], [MID + 4.6, 900, -700, '255,170,90'], [MID + 5.2, 420, -820, '255,120,160'], [MID + 5.8, 1000, -480, '255,230,150']];
+
+// ---------- characters ----------
+const SITP = { h: [12, -132], n: [4, -110], hip: [-12, -52], le: [20, -84], re: [26, -82], lh: [34, -112], rh: [38, -110], lk: [30, -52], rk: [36, -50], lf: [30, 0], rf: [38, 0] };
+const HUNCH = { h: [30, -104], n: [14, -92], hip: [-12, -50], le: [24, -66], re: [30, -64], lh: [40, -92], rh: [44, -90], lk: [30, -52], rk: [36, -50], lf: [30, 0], rf: [38, 0] };
+const WATER = { h: [8, -170], n: [4, -148], hip: [0, -82], le: [-14, -112], re: [30, -128], lh: [-18, -78], rh: [62, -122], lk: [-11, -41], rk: [11, -41], lf: [-17, 0], rf: [17, 0] };
+const KNEEL = { h: [22, -128], n: [14, -108], hip: [-4, -54], le: [24, -80], re: [30, -82], lh: [50, -66], rh: [56, -70], lk: [30, -40], rk: [-24, -6], lf: [30, 0], rf: [-56, 0] };
+const LOOKUP = { ...P.stand, h: [-4, -174], le: [-18, -118], re: [22, -118] };
+function guyA(t) { const k = dimK(t); const p = mix(SITP, HUNCH, sm(k)); const bob = Math.sin(t * 1.3) * 1.5; p.h = [p.h[0], p.h[1] + bob];
+  const col = mixC('#fbfaf6', '#5d6272', k); const glow = `rgba(255,255,255,${.75 - .6 * k})`;
+  const x = AXP, y = FLR - 30; // sitting on the couch
+  // thumb scroll
+  const sc = Math.sin(t * 11) * 2.5; p.rh = [p.rh[0] + sc * .3, p.rh[1] + sc];
+  fig3(x, y, 1.5, p, { face: 1, mood: k > .55 ? 'tired' : 'neutral', look: [2, 3], color: col, glow, hair: 'spike', t, shadow: false, blink: (t % 3.3) < .12 });
+  const hp = [x + p.rh[0] * 1.5 + 4, y + p.rh[1] * 1.5 - 14]; return hp; }
+function guyB(t, gk) {
+  const x = BXP, y = FLR; let p, mood = 'determined', look = [2, 1], face = 1;
+  if (t < SEEDW - .6) { p = idle2(t); mood = 'calm'; }
+  else if (t < D300W) { const ph = ((t - SEEDW) % 2.6) / 2.6; p = ph < .5 ? mix(idle2(t), WATER, sm(ph / .2)) : mix(WATER, idle2(t), sm((ph - .5) / .3)); mood = 'determined'; }
+  else if (t < MID) { const u = sm((t - D300W) / .8); p = mix(idle2(t), LOOKUP, u); mood = u > .5 ? 'happy' : 'determined'; look = [1, -3]; }
+  else { const u = sm((t - MID) / .6); p = mix(LOOKUP, mix(K.victory, idle2(t), .2), u); mood = 'happy'; look = [0, -2]; }
+  if (gk > .5) aura(x, y, 1.5, t, (gk - .5) * .6, '255,205,120');
+  fig3(x, y, 1.5, p, { face, mood, look, hair: 'tuft', accent: R_, t, glow: gk > .6 ? 'rgba(255,214,140,.95)' : 'rgba(255,255,255,.75)', color: gk > .6 ? '#fff6e2' : undefined });
+  // watering can when watering
+  const hnd = [x + p.rh[0] * 1.5, y + p.rh[1] * 1.5];
+  if (t > SEEDW - .6 && t < D300W) { g.save(); g.translate(hnd[0], hnd[1]); g.rotate(.35); g.strokeStyle = 'rgba(200,220,255,.85)'; g.lineWidth = 4; g.shadowColor = 'rgba(200,220,255,.8)'; g.shadowBlur = 10; rrect(-4, -2, 34, 24, 5); g.stroke(); g.beginPath(); g.moveTo(30, 4); g.lineTo(52, -8); g.stroke(); g.restore(); }
+  return hnd; }
+
+// ---------- camera ----------
+function camAt(t) {
+  const K_ = [[T2, 1.3, 540, 1000], [T2 + .5, 1.0, 540, 1010], [ST[3] - .1, 1.0, 540, 1010], [ST[3] + .6, 1.12, 540, 1030],
+    [ST[4] - .2, 1.12, 540, 1030], [ST[4] + .3, 1.75, 300, 1110], [ST[5] - .25, 1.75, 300, 1110], [ST[5] + .3, 1.75, 790, 1110], [ST[6] - .35, 1.75, 790, 1110],
+    [ST[6] + .15, 1.0, 540, 1010], [ST[7] - .3, 1.0, 540, 1010], [ST[7] + .2, 1.6, 300, 1100], [ST[8] - .35, 1.6, 300, 1100], [ST[8] + .2, 1.05, 760, 900], [ST[8] + VO[8] + .2, 1.05, 760, 860],
+    [CD[0] - .2, 1.0, 540, 980], [MID, 1.02, 540, 980], [MID + 2.6, .44, 540, 620], [T11, .4, 540, 600]];
+  let i = 0; while (i < K_.length - 2 && K_[i + 1][0] <= t) i++;
+  const [t1, z1, x1, y1] = K_[i], [t2, z2, x2, y2] = K_[i + 1]; const u = eio(cl((t - t1) / (t2 - t1)));
+  // zoom in log space for smooth pull-out
+  return { z: Math.exp(lerp(Math.log(z1), Math.log(z2), u)), x: lerp(x1, x2, u), y: lerp(y1, y2, u) }; }
+
+// ================= HOOK =================
+function hookScene(t) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#05040a'); bg.addColorStop(1, '#120a0e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  bokeh5(t, .5, '255,120,100', 18, .4);
+  const z0 = t < TI ? lerp(1.5, 1.0, eio(t / TI)) : 1 + .03 * sm((t - TI) / 5);
+  cam5(t, { z: z0, x: W / 2, y: 960, drift: .6 }); impact(t, TI, 28, .5);
+  g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(540, 900, 10, 540, 900, 700); lg.addColorStop(0, `rgba(255,60,40,${.1 + .25 * cl(t / TI)})`); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(-200, 100, 1480, 1600); g.restore();
+  // page underneath (JAN 1 2027), revealed after the rip
+  if (t > TI) calendar(540, 900, 4.2, 'JAN', 1, { a: cl((t - TI) / .2) * .22, glow: .5, tint: '#ffb3a8', year: '2027' });
+  // the top page: DEC 31 being torn by a hand
+  if (t < TI + .9) { const k = cl((t - TI) / .9); const e = k * k;
+    const px = 540 + e * 900, py = 900 - e * 700 + Math.sin(k * 3) * 60, rot = e * 1.6, s = 4.2 * (1 + e * .6);
+    if (t < TI) { const tr = tremble({ a: [0, 0] }, t, 6 * cl(t / TI)).a; calendar(540 + tr[0], 900 + tr[1], 4.2, 'DEC', 31, { glow: 1.2 });
+      // tear line growing along the binding
+      g.save(); g.strokeStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 18; g.lineWidth = 4; g.beginPath(); const n = Math.floor(2 + cl(t / TI) * 14); g.moveTo(540 - 315, 900 - 357 + 185); for (let i = 1; i <= n; i++) g.lineTo(540 - 315 + i * 40, 900 - 172 + (i % 2 ? 10 : -6)); g.stroke(); g.restore();
+      // the hand (line stickman arm) pulling the corner
+      g.save(); g.strokeStyle = '#fbfaf6'; g.lineWidth = 26; g.lineCap = 'round'; g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = 26; g.beginPath(); g.moveTo(1200, 1500); g.quadraticCurveTo(980, 1380, 840 + tr[0] * 2, 1230 + tr[1]); g.stroke(); g.beginPath(); g.arc(830 + tr[0] * 2, 1222 + tr[1], 26, 0, 7); g.fillStyle = '#fbfaf6'; g.fill(); g.restore(); }
+    else { g.save(); g.translate(px, py); g.rotate(rot); g.translate(-540, -900); g.globalAlpha = 1 - k * .5; calendar(540, 900, s, 'DEC', 31, { glow: 1 }); g.restore(); }
+  }
+  shards(540, 520, TI, t, 26, '#ffffff'); sparks(540, 560, TI, t, 30, '#ffb08a', 900); shock(540, 900, (t - TI) / .6, '255,80,60', 760);
+  // word chips for the ask (one word for 2027)
+  const CH = ['FOCUS', 'HEALTH', 'PEACE', 'BUILD', 'FAMILY', 'DISCIPLINE', 'FREEDOM', 'GROWTH'];
+  CH.forEach((w, i) => { const at = COMM1 + .05 + i * .12, k = cl((t - at) / .35); if (k <= 0) return; const col = i % 2, row = Math.floor(i / 2); const x = 300 + col * 480 + (row % 2 ? 40 : -40), y = 1250 + row * 88 + Math.sin(t * 1.5 + i) * 6;
+    g.save(); g.globalAlpha = k * cl((T2 - t) / .2); g.translate(x, y); g.scale(backOut(k), backOut(k)); g.font = '900 42px Mont'; const ww = g.measureText(w).width + 56; g.fillStyle = 'rgba(14,16,28,.9)'; rrect(-ww / 2, -34, ww, 68, 34); g.fill(); g.strokeStyle = 'rgba(255,225,170,.85)'; g.lineWidth = 3; g.shadowColor = 'rgba(255,200,120,.8)'; g.shadowBlur = 16; g.stroke(); g.shadowBlur = 0; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 0, 3); g.restore(); });
+  g.restore();
+  return { vig: .7, warm: 0 };
+}
+
+// ================= ROOMS + BUILDING =================
+function skyBg(t) { // world sky above the roof + distant city
+  const nightK = cl((t - MID + .3) / 1.0);
+  const gr = g.createLinearGradient(0, -2600, 0, CEIL); gr.addColorStop(0, '#020309'); gr.addColorStop(.7, '#0a0d26'); gr.addColorStop(1, mixC('#141838', '#2a1a3c', nightK)); g.fillStyle = gr; g.fillRect(-2500, -2600, 6100, CEIL + 2600);
+  g.save(); for (let i = 0; i < 260; i++) { const x = -1600 + rnd(i + 7) * 4300, y = -2500 + rnd(i + 3) * (CEIL + 2300), tw = .5 + .5 * Math.sin(t * (1 + rnd(i) * 2) + i); g.globalAlpha = (.2 + .6 * tw) * (.4 + rnd(i + 1) * .6); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 1.2 + rnd(i + 2) * 2.4, 0, 7); g.fill(); } g.restore();
+  moon(-120, -300, 50, 1);
+  // distant skyline behind the building
+  g.save(); let x = -2400, i = 0; while (x < 3600) { const w = 140 + rnd(i * 3.3) * 200, h = 300 + rnd(i * 7.1) * 900; g.fillStyle = i % 2 ? '#0b0d1a' : '#0e1020'; g.fillRect(x, CEIL + 300 - h, w - 8, h + 4000);
+    for (let wy = CEIL + 340 - h; wy < CEIL + 3000; wy += 60) for (let wx = x + 20; wx < x + w - 40; wx += 44) if (rnd(wx * .31 + wy * 1.3) > .8) { g.fillStyle = 'rgba(255,210,140,.35)'; g.fillRect(wx, wy, 18, 26); }
+    x += w; i++; } g.restore(); }
+function building(t) {
+  // facade: our floor is the top floor; 3 floors below
+  g.fillStyle = '#0a0b12'; g.fillRect(-300, CEIL - 30, 1680, 4000);
+  g.strokeStyle = 'rgba(170,180,230,.35)'; g.lineWidth = 6; g.strokeRect(-300, CEIL - 30, 1680, 4000);
+  // roof ledge
+  g.fillStyle = '#151824'; g.fillRect(-330, CEIL - 46, 1740, 30);
+  // lower floors' windows
+  for (let f = 1; f <= 3; f++) for (let w = 0; w < 5; w++) { const wx = -250 + w * 330, wy = CEIL + f * 900 + 40; const lit = rnd(f * 9 + w) > .5; g.fillStyle = lit ? 'rgba(255,205,140,.22)' : 'rgba(30,34,52,.9)'; g.fillRect(wx, wy, 250, 380); g.strokeStyle = 'rgba(170,180,230,.25)'; g.lineWidth = 4; g.strokeRect(wx, wy, 250, 380); }
+  // side columns on our floor
+  for (const wx of [-250, 1100]) { g.fillStyle = 'rgba(30,34,52,.9)'; g.fillRect(wx, CEIL + 120, 230, 500); g.strokeStyle = 'rgba(170,180,230,.25)'; g.strokeRect(wx, CEIL + 120, 230, 500); }
+}
+function roomA(t) {
+  const k = dimK(t);
+  g.save(); g.beginPath(); g.rect(AX0, CEIL, AX1 - AX0, FLR - CEIL); g.clip();
+  const bg = g.createLinearGradient(0, CEIL, 0, FLR); bg.addColorStop(0, mixC('#14161f', '#0a0d1c', k)); bg.addColorStop(1, mixC('#1d1f2a', '#0c1024', k)); g.fillStyle = bg; g.fillRect(AX0, CEIL, AX1 - AX0, FLR - CEIL);
+  // floor
+  g.fillStyle = '#0c0d14'; g.fillRect(AX0, FLR - 6, AX1 - AX0, 40);
+  couch(AXP + 30);
+  const d = Math.floor(dayF(t)), [m, dd] = dateOf(d); calendar(CALA[0], CALA[1], .95, m, dd, { tint: mixC('#ffffff', '#8a90a8', k), glow: 1 - .5 * k });
+  const hp = guyA(t); phoneGlow(hp[0], hp[1], .15 + .85 * k + .03 * Math.sin(t * 7), t);
+  // blue wash
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(60,110,255,${.25 * k})`; g.fillRect(AX0, CEIL, AX1 - AX0, FLR - CEIL); g.restore();
+  g.restore();
+  return hp; }
+function roomB(t) {
+  const gk = growK(t);
+  g.save(); g.beginPath(); g.rect(BX0, CEIL, BX1 - BX0, FLR - CEIL); g.clip();
+  const bg = g.createLinearGradient(0, CEIL, 0, FLR); bg.addColorStop(0, mixC('#14161f', '#2a1c14', gk)); bg.addColorStop(1, mixC('#1d1f2a', '#33221a', gk)); g.fillStyle = bg; g.fillRect(BX0, CEIL, BX1 - BX0, FLR - CEIL);
+  g.fillStyle = '#0c0d14'; g.fillRect(BX0, FLR - 6, BX1 - BX0, 40);
+  const d = Math.floor(dayF(t)), [m, dd] = dateOf(d); calendar(CALB[0], CALB[1], .95, m, dd, { glow: 1 });
+  g.restore();
+  return gk; }
+function roofHole(t, gk) { // broken roof above the tree once it breaks through
+  const br = cl((gk - .5) / .12); if (br <= 0) return;
+  g.save(); g.fillStyle = '#05060c'; g.beginPath(); g.moveTo(POTX - 150 * br, CEIL - 50); for (let i = 0; i <= 10; i++) g.lineTo(POTX - 150 * br + i * 30 * br, CEIL + 6 + (i % 2 ? 18 : -10) * br); g.lineTo(POTX + 150 * br, CEIL - 50); g.closePath(); g.fill(); g.restore();
+  const bt = TEAR[299] || D300W; // debris burst at break-through
+  for (let i = 0; i < 18; i++) { const k = t - (BROKEW - .2); if (k < 0 || k > 1.6) break; const an = -Math.PI / 2 + (rnd(i) - .5) * 2.2, sp = 300 + rnd(i + 4) * 500; const px = POTX + Math.cos(an) * sp * k, py = CEIL + Math.sin(an) * sp * k + 900 * k * k; g.save(); g.globalAlpha = cl(1.4 - k); g.fillStyle = '#9aa0b8'; g.translate(px, py); g.rotate(k * 6 + i); g.fillRect(-9, -6, 18 + rnd(i) * 14, 12); g.restore(); }
+}
+function pagesInFlight(t, hpA, gk) {
+  // which pages are in the air: tear time within [t-0.9, t]
+  let lo = 0, hi = TEAR.length; while (lo < hi) { const m = (lo + hi) >> 1; if (TEAR[m] < t - .9) lo = m + 1; else hi = m; }
+  const ids = []; for (let j = lo; j < TEAR.length && TEAR[j] <= t; j++) ids.push(j);
+  const step = Math.max(1, Math.ceil(ids.length / 14));
+  for (let q = 0; q < ids.length; q += step) { const j = ids[q], k = (t - TEAR[j]) / .9; const e = eio(k);
+    // A: to the phone
+    { const sx = CALA[0], sy = CALA[1] - 40, tx = hpA[0], ty = hpA[1]; const x = lerp(sx, tx, e) + Math.sin(k * 5 + j) * 30 * (1 - k), y = lerp(sy, ty, e) - Math.sin(Math.PI * k) * 120;
+      flyPage(x, y, .55 * (1 - .7 * e), (rnd(j) - .5) * 4 * k, cl((1 - k) * 3) * cl(k * 8), mixC('#ffffff', '#8cc4ff', e)); if (k > .85) shock(tx, ty, (k - .85) / .15, '150,200,255', 60); }
+    // B: to the seed
+    { const sx = CALB[0], sy = CALB[1] - 40, tx = POTX, ty = FLR - 90; const x = lerp(sx, tx, e) + Math.sin(k * 5 + j) * 30 * (1 - k), y = lerp(sy, ty, e) - Math.sin(Math.PI * k) * 160;
+      flyPage(x, y, .55 * (1 - .7 * e), (rnd(j + 9) - .5) * 4 * k, cl((1 - k) * 3) * cl(k * 8), mixC('#ffffff', '#ffd27a', e)); if (k > .85) shock(tx, ty, (k - .85) / .15, '255,215,140', 70); }
+  }
+}
+function worldScene(t) {
+  const Cm = camAt(t);
+  impact(t, MID, 26, .6); impact(t, BROKEW, 22, .5); [HUNW, D200W, D300W].forEach(x => impact(t, x, 10, .3));
+  cam5(t, { z: Cm.z, x: Cm.x, y: Cm.y, drift: .6 });
+  skyBg(t);
+  FW.forEach(f => firework(f[1], f[2], f[0], t, f[3], 46, 380));
+  building(t);
+  const gk = growK(t);
+  const hpA = roomA(t); roomB(t);
+  // room walls/frames
+  g.save(); g.strokeStyle = 'rgba(200,210,255,.55)'; g.lineWidth = 6; g.shadowColor = 'rgba(180,200,255,.6)'; g.shadowBlur = 10; g.strokeRect(AX0, CEIL, AX1 - AX0, FLR - CEIL); g.strokeRect(BX0, CEIL, BX1 - BX0, FLR - CEIL); g.restore();
+  roofHole(t, gk);
+  // B's things: pot + tree (tree unclipped above the roof), guy
+  g.save(); g.beginPath(); g.rect(BX0, CEIL, BX1 - BX0, FLR - CEIL); if (gk > .5) g.rect(POTX - 2000, -4000, 4000, CEIL + 4000); g.clip();
+  tree(t, POTX, FLR - 78, gk);
+  g.restore();
+  pot(POTX);
+  if (gk < .02) { g.save(); g.fillStyle = '#ffd27a'; g.shadowColor = '#ffb850'; g.shadowBlur = 14; g.beginPath(); g.ellipse(POTX, FLR - 84, 7, 5, 0, 0, 7); g.fill(); g.restore(); }
+  g.save(); g.beginPath(); g.rect(BX0, CEIL, BX1 - BX0, FLR - CEIL); g.clip(); guyB(t, gk); g.restore();
+  pagesInFlight(t, hpA, gk);
+  // window glows when pulled out
+  const out = cl((MID + .6 - t) * -1 / 1.2);
+  if (out > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const a1 = g.createRadialGradient(280, 1060, 10, 280, 1060, 600); a1.addColorStop(0, `rgba(80,130,255,${.25 * out})`); a1.addColorStop(1, 'rgba(80,130,255,0)'); g.fillStyle = a1; g.fillRect(-400, 400, 1300, 1300);
+    const b1 = g.createRadialGradient(820, 900, 10, 820, 900, 900); b1.addColorStop(0, `rgba(255,190,100,${.3 * out})`); b1.addColorStop(1, 'rgba(255,190,100,0)'); g.fillStyle = b1; g.fillRect(-200, -200, 2000, 2000); g.restore(); }
+  g.restore();
+  const gold = cl((gk - .4) / .5);
+  return { vig: .62, warm: .06 * gold, leak: .1 * gold, leakCol: '255,190,110' };
+}
+
+// ================= 2027 PAGE =================
+function newPage(t) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#05050c'); bg.addColorStop(1, '#140c10'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  bokeh5(t, .55, '255,200,120', 20, .4);
+  const k = t - T11; cam5(t, { z: lerp(1.25, 1.0, eio(cl(k / 1.2))) + .02 * k, x: 540, y: 980, drift: .6 });
+  g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(540, 920, 10, 540, 920, 700); lg.addColorStop(0, 'rgba(255,200,120,.22)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(-200, 100, 1480, 1600); g.restore();
+  // page stack edge (365 pages)
+  g.save(); for (let i = 18; i >= 1; i--) { g.strokeStyle = `rgba(255,225,170,${.12 + .02 * (18 - i)})`; g.lineWidth = 2; rrect(540 - 300 + i * 2, 960 - 340 + i * 5, 600, 700, 40); g.stroke(); } g.restore();
+  const blank = cl((t - YOURSW + .4) / .4);
+  calendar(540, 960, 3.9, 'JAN', blank > .5 ? ' ' : 1, { tint: GLD, glow: 1.2, year: '2027' });
+  // blank page writing line + blinking cursor
+  if (blank > 0) { g.save(); g.globalAlpha = blank; g.strokeStyle = 'rgba(255,225,170,.35)'; g.lineWidth = 3; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(330, 880 + i * 90); g.lineTo(750, 880 + i * 90); g.stroke(); }
+    if ((t * 2) % 1 < .6) { g.fillStyle = R_; g.shadowColor = R_; g.shadowBlur = 20; g.fillRect(340, 820, 10, 56); } g.restore(); }
+  // the hero with the red scarf walks in and looks up at the page
+  const wk = cl((t - T11 - .2) / 1.6); const hx_ = lerp(1180, 900, 1 - Math.pow(1 - wk, 1.6)); const ph = (hx_ - 1180) / (64 * 1.6) * Math.PI * 2;
+  const p = wk < 1 ? mix(gait(-ph, 0), idle2(t), cl((wk - .85) / .15)) : mix(idle2(t), LOOKUP, cl((t - YOURSW + .6) / .5));
+  fig3(hx_, 1600, 1.6, p, { face: -1, mood: t > YOURSW ? 'determined' : 'calm', look: [-2, -2], hair: 'tuft', accent: R_, t, reflect: true });
+  g.restore();
+  return { vig: .7, warm: .06 };
+}
+function arrowDown(x, y, t, a) { if (a <= 0) return; const b = Math.sin(t * 6) * 10; g.save(); g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 16; g.beginPath(); g.moveTo(x, y - 40 + b); g.lineTo(x, y + 30 + b); g.moveTo(x - 30, y + 2 + b); g.lineTo(x, y + 32 + b); g.lineTo(x + 30, y + 2 + b); g.stroke(); g.restore(); }
+function askScene(t) {
+  const F = newPage(t);
+  const k = cl((t - T13 - .05) / .45), e = backOut(k); if (k <= 0) return F;
+  g.save(); g.globalAlpha = .6 * k; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore();
+  g.save(); g.translate(540, 1000); g.scale(e, e);
+  g.fillStyle = 'rgba(12,14,26,.94)'; rrect(-440, -170, 880, 340, 56); g.fill(); g.strokeStyle = 'rgba(255,225,170,.9)'; g.lineWidth = 4; g.shadowColor = 'rgba(255,200,120,.8)'; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 0;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 58px Mont'; g.fillStyle = '#c9cfe6'; g.fillText('MY 2027 =', 0, -82);
+  const W8 = ['FOCUS', 'PEACE', 'BUILD', 'HEALTH', 'FAMILY', 'GROWTH', 'FREEDOM', 'DISCIPLINE'];
+  const settle = COMM2 + 2.0, v = t < settle ? W8[Math.floor(t * 9) % W8.length] : '?'; const pp = t > settle ? 1 + .35 * Math.max(0, 1 - (t - settle) / .25) : 1;
+  g.save(); g.translate(0, 48); g.scale(pp, pp); g.font = `900 ${v.length > 7 ? 96 : 124}px Mont`; g.fillStyle = R_; g.shadowColor = R_; g.shadowBlur = 30; g.fillText(v, 0, 0); g.restore();
+  g.restore(); return F; }
+
+// ================= main =================
+function sceneOf(t) { if (t < T2) return 0; if (t < T11) return 1; if (t < T13) return 2; return 3; }
+function render(t) {
+  SHAKE = 0; const sc = sceneOf(t), i = sceneIdx(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const F = [hookScene, worldScene, newPage, askScene][sc](t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  whip(t, T2, .3, 1); zoomBlur(t, HUNW, .3, .06); zoomBlur(t, D200W, .3, .06); zoomBlur(t, D300W, .3, .06); zoomBlur(t, BROKEW, .4, .14); zoomBlur(t, MID, .5, .2); whip(t, T11, .3, -1);
+  flash(t, TI, .3, .5, '255,80,60'); flash(t, MID, .4, .4, '255,240,210'); flash(t, BROKEW, .3, .3, '255,225,160');
+  film(t, { vig: F.vig, grain: .05, leak: F.leak || 0, leakCol: F.leakCol || '255,190,120', warm: F.warm, bloom: .22 });
+  { const pg = g.createLinearGradient(0, 1480, 0, 1820); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = pg; g.fillRect(0, 1480, W, 440); }
+  if (sc === 0) { slam5('365', t, TI, { x: 540, y: 980, size: 330, col: R_, accent: '#ffffff', dur: T2 - TI - .4, out: .2 });
+    strip5('BEFORE YOU WRITE YOUR GOALS', t, ST[1] + .1, { y: 1620, col: '#ffffff', fg: '#111', size: 46, dur: T2 - ST[1] - .45 }); strip5('COMMENT ONE WORD FOR 2027', t, COMM1 - .1, { y: 1755, col: R_, fg: '#fff', size: 52, dur: T2 - COMM1 - .3, from: 1 }); }
+  if (sc === 1) {
+    if (i === 2) { strip5('2 ROOMS · 2 CALENDARS', t, ST[2] + .2, { y: 1640, col: '#ffffff', fg: '#111', size: 50, dur: ST[3] - ST[2] - .5 }); slam5('365 PAGES', t, wAt(2, 'three') - .05, { y: 1780, size: 120, col: R_, accent: '#ffffff', dur: ST[3] - wAt(2, 'three') - .3, out: .15 }); }
+    if (i === 3) slam5('1 DAY = 1 PAGE', t, PAGEW - .2, { y: 1720, size: 104, col: '#ffffff', accent: R_, dur: ST[4] - PAGEW - .1, out: .15 });
+    if (i === 4) slam5('→ PHONE', t, PHONEW - .1, { y: 1720, size: 130, col: '#8cc4ff', accent: R_, dur: ST[5] - PHONEW - .25, out: .15 });
+    if (i === 5) slam5('→ SEED', t, SEEDW - .1, { y: 1720, size: 140, col: GLD, accent: R_, dur: ST[6] - SEEDW - .3, out: .15 });
+    if (i === 6) { slam5('DAY 100', t, HUNW - .05, { y: 1650, size: 120, col: '#ffffff', accent: R_, dur: ST[7] - HUNW - .3, out: .15 }); strip5('NO DIFFERENCE', t, DIFFW - .2, { y: 1790, col: R_, fg: '#fff', size: 52, dur: ST[7] - DIFFW - .1 }); }
+    if (i === 7) { slam5('DAY 200', t, D200W - .05, { y: 1650, size: 120, col: '#ffffff', accent: R_, dur: ST[8] - D200W - .3, out: .15 }); strip5('HE GOT DIMMER', t, DIMW - .25, { y: 1790, col: R_, fg: '#fff', size: 52, dur: ST[8] - DIMW - .15 }); }
+    if (i === 8) { slam5('DAY 300', t, D300W - .05, { y: 1650, size: 120, col: GLD, accent: R_, dur: CD[0] - D300W - .5, out: .15 }); slam5('THROUGH THE ROOF', t, ROOFW - .45, { y: 1790, size: 64, col: R_, accent: GLD, dur: CD[0] - ROOFW - .1, out: .15 }); }
+    CD.forEach((c, j) => slam5(String(3 - j), t, c, { y: 1720, size: 220, col: j === 2 ? R_ : '#ffffff', accent: R_, dur: .3, out: .08 }));
+    if (i === 9 || (i === 8 && t > CD[0])) { if (t > CD[0] - .3) strip5(t < MID ? '23:59' : '00:00', t, CD[0] - .3, { y: 1560, col: t < MID ? '#ffffff' : R_, fg: t < MID ? '#111' : '#fff', size: 56, dur: ST[10] - CD[0] }); if (t > MID) slam5('MIDNIGHT', t, MID, { y: 1740, size: 150, col: R_, accent: GLD, dur: ST[10] - MID - .2, out: .15 }); }
+    if (i === 10) { strip5('SAME YEAR · SAME PAGES', t, SAMEW - .1, { y: 1640, col: '#ffffff', fg: '#111', size: 50, dur: T11 - SAMEW - .2 }); slam5('2 STORIES', t, STORW - .2, { y: 1785, size: 140, col: R_, accent: GLD, dur: T11 - STORW - .1, out: .1 }); }
+  }
+  if (sc === 2) {
+    if (i === 11) { strip5('2027 =', t, Y27 - .2, { y: 1640, col: '#ffffff', fg: '#111', size: 56, dur: ST[12] - Y27 - .2 }); slam5('365 PAGES', t, P365 - .05, { y: 1780, size: 130, col: R_, accent: GLD, dur: ST[12] - P365 - .3, out: .15 }); }
+    if (i === 12) slam5('WHAT WILL YOURS SAY?', t, ST[12] + .05, { y: 1740, size: 78, col: '#ffffff', accent: R_, dur: T13 - ST[12] + .05, out: .1 });
+  }
+  if (sc === 3 && t < END) { strip5('COMMENT ONE WORD', t, COMM2 - .15, { y: 1640, col: R_, fg: '#fff', size: 60, dur: END - COMM2 }); arrowDown(W / 2, 1790, t, cl((t - COMM2 - .3) / .3) * cl((END - t) / .3)); }
+  if (t > END) { g.save(); g.globalAlpha = cl((t - END) / .4) * .62; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); cta(t, t - END); } else captions(t);
+  { const f = cl((TOTAL - .1 - t) / .5); if (f < 1) { g.globalAlpha = 1 - f; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
+}
+window.EV = { TI, T2, PAGEW, PHONEW, SEEDW, HUNW, D200W, D300W, BROKEW, ROOFW, MID, CD, SAMEW, STORW, T11, P365, YOURSW, T13, COMM2, WORD2, END, TEAR: TEAR.filter((x, j) => j < 6 || j % 6 === 0), FW: FW.map(f => f[0]), DIMW, BRIGHTW };
+</script></body></html>
