@@ -181,12 +181,12 @@ shell = bpy.context.object; shell.name = 'hairshell'
 bm = bmesh.new(); bm.from_mesh(shell.data); dead = []
 for v in bm.verts:
     d = v.co.copy(); th = math.atan2(d.x, -d.y); a = abs(th) / math.pi
-    hem = .62 - .3 * (a / .55) if a < .55 else max(-.6, .32 - (a - .55) * 3.2)
+    hem = .6 - .6 * (a / .55) if a < .55 else max(-.6, -(a - .55) * 2.4)
     if d.z < hem: dead.append(v); continue
-    v.co = d * (surf(d) + .006)
+    v.co = d * (surf(d) + .025)
 bmesh.ops.delete(bm, geom=dead, context='VERTS'); bm.to_mesh(shell.data); bm.free()
 shell.modifiers.new('sol', 'SOLIDIFY').thickness = .06; shell.modifiers.new('sub', 'SUBSURF').levels = 1
-shell.data.materials.append(mat('shell', (.003, .003, .004), .5)); bpy.ops.object.shade_smooth()
+shell.data.materials.append(mat('shell', (.004, .004, .006), 1.0)); bpy.ops.object.shade_smooth()
 mw = shell.matrix_world.copy(); shell.parent = HEADP; shell.matrix_world = mw
 
 # round, chunky profile
@@ -223,80 +223,26 @@ def wavy(ctrl, w, wave=.07, freq=2.2, curl=None, ph=0, prof=(1, 1.1, 1, .8, .5, 
     o = bpy.data.objects.new('curl', cu); S.collection.objects.link(o); o.data.materials.append(HAIR)
     o.parent = HEADP; o.matrix_parent_inverse = HEADP.matrix_world.inverted()
 
-# ===== professional strand hair: Blender hair curves + procedural hair node assets =====
-def catmull(pts, n):
-    out = []
-    P = [pts[0]] + pts + [pts[-1]]
-    segs = len(pts) - 1
-    for k in range(n):
-        t = k / (n - 1) * segs; i = min(int(t), segs - 1); f = t - i
-        p0, p1, p2, p3 = P[i], P[i + 1], P[i + 2], P[i + 3]
-        out.append(.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f ** 3))
-    return out
-def onhead(d, lift):
-    d = Vector(d); return HC + d.normalized() * (surf(d) + lift)
-def top_path(u, lift, start):
-    sx = u * .72
-    ctrl = [((sx * .85, -1, .66), .012), ((sx * .9, -.5, 1), .035 + lift), ((sx * 1.0, .3, 1), .04 + lift),
-            ((sx * 1.1, 1, .3), .04 + lift), ((sx * 1.25, 1, -.4), .06 + lift), ((sx * 1.4, .9, -1.0), .18 + lift), ((sx * 1.55, .75, -1.32), .28 + lift)]
-    pts = [onhead(d, l) for d, l in ctrl]
-    if start > 0:  # root further back on the scalp (natural hairline density)
-        pts[0] = pts[0].lerp(pts[1], start)
-    return pts
-def side_path(sgn, v, lift):
-    yy = -.45 + v * .5
-    ctrl = [((sgn * .7, yy - .05, .72), .012), ((sgn * 1, yy + .25, .3), .035 + lift), ((sgn * 1, yy + .6, -.35), .06 + lift), ((sgn * .9, yy + .8, -1.05), .2 + lift)]
-    return [onhead(d, l) for d, l in ctrl]
-NPT = 22
-strands = []
-for k in range(int(os.environ.get('NHAIR', 4200))):
-    u = R(-1, 1); lift = R(0, .06) * (1 - .4 * abs(u)); start = R(0, .3) ** 2
-    strands.append(catmull(top_path(u, lift, start), NPT))
-# center fill so the front reads as one smooth mass
-for k in range(int(os.environ.get('NCENTER', 4000))):
-    u = R(-.45, .45); lift = R(.04, .1)
-    pts = top_path(u, lift, R(0, .25) ** 2)
-    pts[1] = pts[1] + (pts[1] - HC).normalized() * R(.01, .04)
-    strands.append(catmull(pts, NPT))
-# extra volume at the upper-front corners of the head
-for k in range(int(os.environ.get('NCORNER', 6000))):
-    u = R(.35, 1.0) * (1 if R(0, 1) > .5 else -1); lift = R(.05, .13)
-    pts = top_path(u, lift, R(0, .25) ** 2)
-    pts[1] = pts[1] + (pts[1] - HC).normalized() * R(.02, .06)   # puff at the front
-    strands.append(catmull(pts, NPT))
+# 1) slicked-back top: thin sleek strands hugging the skull, growing out of the hairline, long down the back
+for row in range(2):
+    N = 16
+    for i in range(N):
+        x = -1 + 2 * i / (N - 1) + R(-.02, .02); sx = x * .72
+        wavy([((sx * .85, -1, .5), .0 + row * .01),
+              ((sx * .9, -.5, 1), .05 + row * .03),
+              ((sx * 1.0, .3, 1), .06 + row * .03),
+              ((sx * 1.1, 1, .3), .06 + row * .03),
+              ((sx * 1.25, 1, -.4), .08 + row * .03),
+              ((sx * 1.4, .9, -1.0), .2 + row * .03),
+              ((sx * 1.6, .75, -1.3), .3)],
+             R(.1, .125), wave=R(.01, .02), freq=1.1, ph=R(0, 6.28),
+             curl=(sx * 1.4, .3, .5), prof=(.35, .9, 1, 1, .9, .7, .4, 0))
+# 2) sides: combed back from the temples over the ears
 for sgn in (-1, 1):
-    for k in range(int(os.environ.get('NSIDE', 900))):
-        strands.append(catmull(side_path(sgn, R(0, 1), R(0, .04)), NPT))
-hc = bpy.data.hair_curves.new('vk_hair'); hc.add_curves([NPT] * len(strands))
-flat = [c for st in strands for p in st for c in (p.x, p.y, p.z)]
-hc.position_data.foreach_set('vector', flat)
-HOBJ = bpy.data.objects.new('vk_hair', hc); S.collection.objects.link(HOBJ)
-HOBJ.parent = HEADP; HOBJ.matrix_parent_inverse = HEADP.matrix_world.inverted()
-LIBP = os.path.join(os.path.dirname(bpy.__file__) if False else '', '')
-import glob
-LIB = glob.glob('/usr/local/lib/python3.13/*-packages/bpy/*/datafiles/assets/nodes/procedural_hair_node_assets.blend')[0]
-NG = ['Clump Hair Curves', 'Frizz Hair Curves', 'Set Hair Curve Profile', 'Smooth Hair Curves', 'Hair Curves Noise']
-with bpy.data.libraries.load(LIB) as (src, dst): dst.node_groups = NG
-def hmod(name, **vals):
-    m = HOBJ.modifiers.new(name, 'NODES'); m.node_group = bpy.data.node_groups[name]
-    for it in m.node_group.interface.items_tree:
-        if getattr(it, 'in_out', '') == 'INPUT' and it.name in vals: getattr(m.properties.inputs, it.identifier).value = vals[it.name]
-hmod('Hair Curves Noise', Factor=1.0, Distance=.012, Scale=8.0)
-hmod('Clump Hair Curves', Factor=.6, Shape=.5, **{'Tip Spread': .01, 'Guide Distance': .045, 'Distance Threshold': .06})
-hmod('Frizz Hair Curves', Factor=.15, Distance=.006)
-hmod('Smooth Hair Curves', Amount=.4, Iterations=3)
-hmod('Set Hair Curve Profile', Radius=.011, Shape=.3)
-HM = bpy.data.materials.new('hairpro'); HM.use_nodes = True; nt = HM.node_tree
-for n in list(nt.nodes):
-    if n.type == 'BSDF_PRINCIPLED': nt.nodes.remove(n)
-hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
-try: hb.parametrization = 'COLOR'
-except Exception: pass
-hb.inputs['Color'].default_value = (.012, .012, .016, 1)
-for k, v in (('Roughness', .25), ('Radial Roughness', .4), ('Coat', .1)):
-    if k in hb.inputs: hb.inputs[k].default_value = v
-nt.links.new(hb.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
-hc.materials.append(HM)
+    for j in range(5):
+        yy = -.45 + j * .1
+        wavy([((sgn * .62, yy, .85), .0), ((sgn * 1, yy + .25, .3), .05), ((sgn * 1, yy + .6, -.35), .09), ((sgn * .9, yy + .8, -1.05), .24)],
+             R(.1, .12), wave=.015, freq=1, ph=R(0, 6.28), curl=(sgn * 1, .2, .5), prof=(.35, 1, .9, .6, 0))
 
 # cigarette at mouth corner
 CG = empty('CG', (.2, -.6, 4.55), HEADP)
@@ -338,9 +284,7 @@ emn.inputs['Strength'].default_value = .6
 nt.links.new(emn.outputs['Emission'], nt.nodes['Material Output'].inputs['Surface']); bd.data.materials.append(bm)
 
 # ---------- render settings ----------
-S.render.engine = os.environ.get('ENGINE', 'CYCLES')
-S.cycles.samples = int(os.environ.get('SAMP', 48)); S.cycles.use_denoising = True
-S.cycles.device = 'CPU'
+S.render.engine = 'BLENDER_EEVEE'
 S.render.resolution_x, S.render.resolution_y = 1080, 1920
 S.render.resolution_percentage = 50
 try:
