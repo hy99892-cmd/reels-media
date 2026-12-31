@@ -1,0 +1,166 @@
+// ================= s27 helpers =================
+let SUND = [16, 34, 22];
+let CK = 1.55;
+function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); const L = V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)); const P = V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); P.sub(L).multiplyScalar(CK).add(L); P.y = Math.max(.25, P.y); camAt(P, L, lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); ch.armL.rotation.set(0, 0, 0); ch.armR.rotation.set(0, 0, 0); }); MAYOR.hairG.visible = true; }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; SNOW.visible = false; SLAN.visible = SLP.visible = false; SLA = null; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); LANS.forEach(L => { L.visible = false; scene.add(L); }); lightsOff(); FX2 = []; SIGNUP.visible = false; iceBreak(0); crack(0); WATER.visible = false; }
+function lookNight(lit = 1) { lookTown('night'); paintSky('#040716', '#0e1a3e', '#2a2c5a'); starPts.material.opacity = .9; scene.fog = new THREE.Fog(0x1a2240, 40, 190); hemi.intensity = .8; hemi.color.set(0x9aa8e8); hemi.groundColor.set(0x3a4060); sun.intensity = 1.0; sun.color.set(0xb0c0ff); rim.intensity = 1.7; rim.color.set(0xffc890); renderer.toneMappingExposure = .95; bloom3.strength = .32; winLit(.9 * lit); LAMPM.emissiveIntensity = 1.8 * lit; SUND = [16, 30, 22]; }
+function lookDark() { lookTown('night'); paintSky('#020308', '#060a18', '#0c1228'); starPts.material.opacity = 0; scene.fog = new THREE.Fog(0x0a0e1c, 14, 70); hemi.intensity = .2; hemi.color.set(0x6a80c0); hemi.groundColor.set(0x141a28); sun.intensity = .25; sun.color.set(0x8aa0ff); rim.intensity = .8; rim.color.set(0x8ab0ff); renderer.toneMappingExposure = .85; scene.environmentIntensity = .05; bloom3.strength = .3; winLit(0, 0); LAMPM.emissiveIntensity = 0; SUND = [16, 30, 22]; }
+const HP = V3(0, 0, 5.4), ZP = V3(-3.6, 0, 5.0), MP = V3(3.8, 0, 4.8);
+const crowdFn = (i) => { const row = i % 3, j = Math.floor(i / 6), side = Math.floor(i / 3) % 2, a = ((side ? 48 : 212) + j / 8 * 100 + (R(i) - .5) * 5) * DEG, r = 8.2 + row * 1.4 + (R(i + 3) - .5) * .5; const x = Math.sin(a) * r, z = 3 + Math.cos(a) * r; return [x, z, face(x, z, 0, 5)]; };
+const bankFn = (i) => { const x = -6 + (i % 18) * 1.3 + (R(i) - .5) * .4, z = RZ0 + 2.2 + Math.floor(i / 18) * 1.3; return [x, z, Math.PI + (R(i) - .5) * .5]; };
+const MOP = V3(IX + .4, -.02, IZ - 2.2); // Mo on the ice
+function fireworks(t, t0, n = 6, cy = 16) { for (let j = 0; j < n; j++) { const tt = t0 + j * .55; const k = (t - tt) / 1.4; if (k < 0 || k > 1) continue; const p = V3(-14 + R(j + 40) * 28, cy + R(j + 41) * 10, -6 - R(j + 42) * 16), col = ['#ff6a8a', '#ffd23a', '#6ad0ff', '#9aff8a', '#ff9a3a', '#d08aff'][j % 6]; flareAt(1 + j % 5, p, 4 * (1 - k), .7 * (1 - k), col); spark3(p, tt, 34, col, 380); } }
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .26, cold = 0;
+  CK = 1.55; DOF.on = false; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookNight(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: midnight, the sky fills with lanterns; Nilo holds his
+    only(ME, ZARA, MAYOR); skyLans(t, 'rise', { t0: -6, spread: 14 }); snow(t, 0, .35); folk(t, 'fn', { pos: crowdFn, act: 'wow' }); warm = .15;
+    act(ME, HP.x, HP.z, 0, 'idle', t, 0, 'wow'); lanCarry(HL, ME, t); ME.headG.rotation.x = -.45;
+    act(ZARA, ZP.x, ZP.z, .3, 'idle', t, 0, 'happy'); ZARA.headG.rotation.x = -.5; act(MAYOR, MP.x, MP.z, -.3, 'idle', t + 1, 0, 'wow'); MAYOR.headG.rotation.x = -.5;
+    pl(0, HP.x, 2.4, HP.z + 1, 0xffb060, 14, 9);
+    CK = 1; cm(k / Di, [.8, 1.0, HP.z + 8.2], [.3, 1.1, HP.z + 10.2], [0, 2.0, HP.z], [0, 7.5, HP.z - 10], 46, 54);
+    FX2.push(tt => { stamp("NEW YEAR'S EVE", tt, T0 + W0('NEW') - .05, 430, '#ffffff', -.05, W0('ONE') - W0('NEW'), 90); stamp('ONE WISH.', tt, T0 + W0('ONE') - .05, 430, '#ffd23a', .04, Di - W0('ONE') + .3, 110); }); }
+  else if (i === 1) { // mine never leaves the ground — HOW MANY WISHES?
+    only(ME); skyLans(t, 'rise', { t0: -6 - 7.3, spread: 14 }); snow(t, 0, .35); const tN = W0('NEVER'), tM = W0('MANY');
+    act(ME, HP.x, HP.z, 0, 'idle', t, 0, k < tN ? 'determined' : 'sad'); const u = cl((k - .3) / (tN + .4)); const y = .34 + Math.max(0, Math.sin(u * Math.PI)) * .7;
+    lanAt(HL, V3(HP.x + .2, y, HP.z + 1.3), t, .3); ME.headG.rotation.x = .35; if (k > tN + .7) { ME.armL.rotation.set(0, 0, -.4); ME.armR.rotation.set(0, 0, .4); ME.headG.rotation.z = .12; }
+    if (k > tN + .5 && k < tN + .8) shake = .05; pl(0, HP.x, 1.2, HP.z + 2.2, 0xffb060, 12, 8);
+    cm(k / Di, [1.8, .9, HP.z + 6.5], [1.0, 1.2, HP.z + 5.6], [0, 1.2, HP.z + .6], [0, 1.5, HP.z + .6], 44, 42);
+    FX2.push(tt => { pop('thud.', HL.position.clone(), tt, T0 + tN + .55, '#ffffff', 60, .9); tagCard(tt, T0 + tM - .1, 'HOW MANY WISHES?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + Di - .1); numCards(tt, T0 + tM + .3, T0 + Di - .1, 1050); }); }
+  else if (i === 2) { // Zara wished for a pony — her lantern ROCKETS
+    only(ZARA); skyLans(t, 'rise', { t0: -6 - 12.8, spread: 14 }); snow(t, 0, .3); folk(t, 'fn', { pos: crowdFn, act: k > W0('SHOT') ? 'cheer' : 'talk' }); const tS = W0('SHOT'), tP = W0('PONY.');
+    act(ZARA, ZP.x, ZP.z, .25, 'idle', t, 0, k > tS ? 'grin' : 'happy'); const u = Math.max(0, k - tS); const ly = 2.9 + u * u * 6 + u * 3;
+    if (k < tS) { lanHold(ZL, ZARA, t); } else { lanAt(ZL, V3(ZP.x + .3, ly, ZP.z + .3), t, .2); ZARA.armL.rotation.set(0, 0, -2.6); ZARA.armR.rotation.set(0, 0, 2.6); ZARA.headG.rotation.x = -.6; emit(GLD, ZL.position.clone(), V3(0, -3, 0), t, 1, { col: 'lan', spread: .3, size: .35, rate: 2.2 }); }
+    if (k > tP + .1) { PONY.visible = true; const e = backOut(cl((k - tP - .1) / .35)); PONY.position.set(ZP.x - 2.1, 0, ZP.z + .6); PONY.rotation.y = .5 + Math.sin(t * 3) * .05; PONY.scale.setScalar(.75 * e); dustAt(PONY.position.clone(), (k - tP - .1) / .6, 8, 1.4); }
+    const c = ZP; if (k < tS) cm(k / tS, [c.x + 1.5, 1.2, c.z + 6.5], [c.x + 1.1, 1.3, c.z + 5.8], [c.x - .6, 1.8, c.z], [c.x - .6, 2.0, c.z], 44, 42);
+    else cm((k - tS) / (Di - tS), [c.x + 1.2, .8, c.z + 6.4], [c.x + 1.0, .6, c.z + 6.8], [c.x - .4, 2.6, c.z], [c.x, 9, c.z - 3], 44, 50);
+    FX2.push(tt => { stamp('ZARA: A PONY', tt, T0 + .05, 430, '#ff9ab8', -.04, tS - .1, 86); stamp('WHOOSH!', tt, T0 + tS, 430, '#ffd23a', .05, Di - tS + .3, 110); }); }
+  else if (i === 3) { // the mayor wished for more hair — the lantern takes his hat
+    only(MAYOR); skyLans(t, 'rise', { t0: -6 - 17, spread: 14 }); snow(t, 0, .3); folk(t, 'fn', { pos: crowdFn, act: k > W0('HAT') ? 'laugh' : 'talk' }); const tF = W0('FLEW'), tH = W0('TOOK');
+    const c = MP; act(MAYOR, c.x, c.z, -.25, 'idle', t, 0, k > tH + .2 ? 'shout' : 'happy'); const u = Math.max(0, k - tF);
+    if (k < tF) { lanHold(ML, MAYOR, t); } else { const ly = 3.9 + u * u * 4.5 + u * 2.2; lanAt(ML, V3(c.x, ly, c.z), t, .2); emit(GLD, ML.position.clone(), V3(0, -3, 0), t, 1, { col: 'lan', spread: .3, size: .35, rate: 2.2 });
+      if (k > tH) { MAYOR.hairG.visible = false; TOPHAT.visible = true; TOPHAT.position.copy(ML.position).add(V3(0, -1.0 - Math.min(1, (k - tH)) * .2, 0)); TOPHAT.rotation.z = Math.sin(t * 8) * .3; TOPHAT.scale.setScalar(.95 * .9); }
+      MAYOR.armL.rotation.set(0, 0, -2.4 - Math.sin(t * 9) * .2); MAYOR.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 9) * .2); MAYOR.headG.rotation.x = -.5; }
+    if (k < tH) cm(k / tH, [c.x - 1.2, 1.6, c.z + 7.5], [c.x - 1.0, 1.8, c.z + 6.8], [c.x, 2.6, c.z], [c.x, 3.2, c.z], 44, 44);
+    else cm((k - tH) / (Di - tH), [c.x - .9, 1.5, c.z + 6.0], [c.x - .6, 1.2, c.z + 5.4], [c.x, 3.4, c.z], [c.x, 5.6, c.z], 44, 48);
+    FX2.push(tt => { stamp('MORE HAIR', tt, T0 + W0('MORE') - .05, 430, '#ffffff', -.04, tH - W0('MORE'), 96); stamp('MY HAT!', tt, T0 + tH + .3, 430, '#ff6a5a', .05, Di - tH, 110); }); }
+  else if (i === 4) { // mine: I can never write just one wish… up… BONK
+    only(ME); skyLans(t, 'sky', {}); snow(t, 0, .3); const tU = W0('UP…'), tB = W0('BONK.');
+    act(ME, HP.x, HP.z, 0, 'idle', t, 0, k < tU ? 'happy' : k < tB ? 'wow' : 'squint'); pl(0, HP.x, 2.2, HP.z + 1.4, 0xffb060, 14, 9);
+    if (k < tU - .2) { lanCarry(HL, ME, t); NOTE.visible = true; ME.armR.add(NOTE); NOTE.position.set(0, -1.25 + Math.sin(k * 7) * .08, .3); NOTE.rotation.set(-.4, 0, 0); NOTE.scale.setScalar(.7 / .66); ME.armR.rotation.set(-1.5 + Math.sin(k * 7) * .25, 0, .1); ME.headG.rotation.x = .3; }
+    else { const u = cl((k - tU + .2) / (tB - tU + .2)); const ly = 2.5 + Math.sin(u * Math.PI) * 1.4 - (u > .5 ? (u - .5) * .4 : 0); const hy = 2.55; const y = k > tB ? hy + Math.max(0, .5 - (k - tB) * 1.2) * Math.abs(Math.sin((k - tB) * 16)) : Math.max(hy, ly);
+      lanAt(HL, V3(HP.x, y + .6, HP.z), t, .3); ME.headG.rotation.x = -.45; ME.armL.rotation.set(0, 0, -.5); ME.armR.rotation.set(0, 0, .5);
+      if (k > tB) { ME.torsoG.position.y = 1.28 - .12 * Math.max(0, 1 - (k - tB) * 3); ME.headG.rotation.x = .15; ME.headG.rotation.z = Math.sin((k - tB) * 9) * .15; ME.armL.rotation.set(0, 0, -.9); ME.armR.rotation.set(0, 0, .9); } }
+    if (k > tB && k < tB + .25) shake = .07;
+    cm(k / Di, [.8, 2.1, HP.z + 5.4], [.4, 2.4, HP.z + 6.6], [0, 2.3, HP.z], [0, 2.9, HP.z], 44, 46);
+    FX2.push(tt => { stamp('JUST ONE?', tt, T0 + W0('JUST') - .05, 430, '#ffffff', -.04, tU - W0('JUST'), 96); stamp('BONK!', tt, T0 + tB, 430, '#ffd23a', .06, Di - tB + .3, 140); if (tt > T0 + tB + .1) twinkles(tt, headPos(ME, .9), .9, 90, 6); }); }
+  else if (i === 5) { // I'm Nilo — "LANTERN ROCK"
+    only(ME); skyLans(t, 'sky', {}); snow(t, 0, .3); folk(t, 'fn', { pos: crowdFn, act: 'laugh' }); act(ME, HP.x, HP.z, 0, 'sit', t, 0, k < 1.6 ? 'nervous' : 'happy'); lanAt(HL, V3(HP.x + .9, .36, HP.z + .5), t, 0);
+    ME.armR.rotation.set(-.7, 0, .5); ME.headG.rotation.z = -.1; pl(0, HP.x + .9, 1.4, HP.z + 1.2, 0xffb060, 14, 8);
+    cm(k / Di, [-2.2, 1.3, HP.z + 6.4], [-1.4, 1.5, HP.z + 5.6], [0, 1.0, HP.z], [0, 1.1, HP.z], 44, 42);
+    FX2.push(tt => { nameTag(tt, T0 + .1, T0 + W0('WHOLE') + .3, 'NILO', 'THAT\'S ME', 470); if (tt > T0 + W0('LANTERN') - .1) stamp('"LANTERN ROCK"', tt, T0 + W0('LANTERN') - .1, 430, '#ffd23a', .04, Di - W0('LANTERN') + .4, 96); }); }
+  else if (i === 6) { // midnight: the snowstorm swallows every lantern, the lights go out
+    const tS = W0('SNOWSTORM'), tW = W0('WENT'); const dark = cl((k - tW) / .5); if (dark > .5) lookDark(); else lookNight(1 - dark * 1.6);
+    skyLans(t, 'storm', { t0: -30, spread: 14, ts: ST[i] + tS - .2 }); snow(t, cl((k - tS + .3) / 1.2) * 1.4, 1); windAt(V3(0, 6, 0), t, cl((k - tS) / 1) * .7);
+    only(ME); act(ME, HP.x, HP.z, 0, 'idle', t, 0, 'scared'); lanAt(HL, V3(HP.x + .9, .36, HP.z + .5), t, .5); ME.headG.rotation.x = -.4; folk(t, 'fn', { pos: crowdFn, act: 'wow' });
+    if (k > tW) { pl(0, HP.x + .9, 1.4, HP.z + 1.2, 0xffb060, 16, 9); }
+    CK = 1; cm(k / Di, [3, 1.0, HP.z + 10], [1.5, 1.6, HP.z + 8.5], [0, 7, HP.z - 6], [0, 1.6, HP.z], 50, 46); vig = .3 + dark * .25;
+    FX2.push(tt => { snow2d(tt, cl((tt - T0 - tS) / 1), 1.2); if (tt > T0 + tW) stamp('LIGHTS OUT.', tt, T0 + tW, 430, '#ffffff', -.05, Di - tW + .3, 110); });
+    if (k > tW - .05 && k < tW + .15) shake = .04; }
+  else if (i === 7) { // little Mo crying on the frozen river
+    lookDark(); only(MO); snow(t, 1.2, .9); const tF = W0('FROZEN'); vig = .5;
+    act(MO, MOP.x, MOP.z, face(MOP.x, MOP.z, IX - 3, RZ0 + 3), 'idle', t, MOP.y, 'sad'); cry(MO, t); rim.intensity = 2.2; rim.color.set(0x7aa8ff);
+    pl(1, MOP.x - 1.5, 2.5, MOP.z + 2.5, 0x6a90ff, 6, 9);
+    if (k < tF - .1) cm(k / (tF - .1), [MOP.x - 2.5, 1.6, MOP.z + 5.8], [MOP.x - 2.0, 1.3, MOP.z + 5.0], [MOP.x, 1.0, MOP.z], [MOP.x, .9, MOP.z], 44, 40);
+    else cm((k - tF) / (Di - tF), [IX - 8, 3.6, RZ0 + 9], [IX - 7, 4.2, RZ0 + 10], [MOP.x, .6, MOP.z], [MOP.x, .4, MOP.z], 46, 46);
+    FX2.push(tt => { snow2d(tt, .8, 1.1); stamp('LITTLE MO', tt, T0 + W0('LITTLE') - .05, 430, '#9ad0ff', -.04, tF - W0('LITTLE'), 96); stamp('THE FROZEN RIVER', tt, T0 + tF - .05, 430, '#ffffff', .04, Di - tF + .3, 80); }); }
+  else if (i === 8) { // the ice is cracking — nobody can see him
+    lookDark(); only(MO); snow(t, 1.2, .9); vig = .5; const tN = W0('NOBODY'); crack(cl(k / 1.6) * .95, MOP.x, MOP.z + .6);
+    act(MO, MOP.x, MOP.z, face(MOP.x, MOP.z, MOP.x, MOP.z + 5), 'idle', t, MOP.y, 'scared'); MO.headG.rotation.x = .35; MO.armL.rotation.set(0, 0, -.5); MO.armR.rotation.set(0, 0, .5); pl(1, MOP.x - 1, 2.5, MOP.z + 3, 0x6a90ff, 6, 9);
+    if (k < tN - .1) { cm(k / (tN - .1), [MOP.x + 1.2, .35, MOP.z + 5.2], [MOP.x + .8, .3, MOP.z + 4.6], [MOP.x, .5, MOP.z + .5], [MOP.x, .6, MOP.z], 46, 44); shake = .02; }
+    else { folk(t, 'fn', { pos: bankFn, act: 'wow' }); cm((k - tN) / (Di - tN), [IX - 2, 1.8, RZ0 - 3.5], [IX - 3, 1.9, RZ0 - 3.2], [IX - 3, 2.2, RZ0 + 3], [IX - 4, 2.2, RZ0 + 3], 44, 44); }
+    FX2.push(tt => { snow2d(tt, .8, 1.1); pop('CRACK', MOP.clone().add(V3(.8, .3, .8)), tt, T0 + .35, '#bfe8ff', 70, .8); pop('crack…', MOP.clone().add(V3(-.8, .3, 1.2)), tt, T0 + 1.4, '#bfe8ff', 56, .8); if (tt > T0 + tN) stamp('WHERE IS HE?', tt, T0 + tN, 430, '#ffffff', -.04, Di - tN + .3, 90); }); }
+  else if (i === 9) { // every lantern gone — except one: mine was too heavy to blow away
+    lookDark(); only(ME); snow(t, 1.4, 1); const tE = W0('EXCEPT'), tM = W0('MINE'), tH = W0('HEAVY'); vig = .45;
+    lanAt(HL, V3(HP.x + .9, .36, HP.z + .5), t, .15); pl(0, HP.x + .9, 1.5, HP.z + 1.3, 0xffb060, 10, 11); flareAt(0, HL.position.clone(), 1.6, .22, '#ffb060');
+    act(ME, HP.x - .3, HP.z - .4, face(HP.x - .3, HP.z - .4, HP.x + .9, HP.z + .5), 'idle', t, 0, k < tM ? 'scared' : 'determined'); ME.headG.rotation.x = .3;
+    if (k > tH + .4) { act(ME, HP.x, HP.z, .2, 'idle', t, 0, 'determined'); lanHold(HL, ME, t); pl(0, HL.position.x, HL.position.y + .3, HL.position.z + .8, 0xffb060, 10, 11); flareAt(0, HL.position.clone(), 1.6, .22, '#ffb060'); }
+    if (k < tE) { CK = 1; cm(k / tE, [-3.5, 7.5, HP.z + 8.5], [-2.8, 6.2, HP.z + 7.5], [.4, .4, HP.z], [.4, .6, HP.z], 46, 44); }
+    else cm((k - tE) / (Di - tE), [HP.x + 1.8, .7, HP.z + 4.8], [HP.x + 1.2, 1.0, HP.z + 4.2], [HP.x + .5, .9, HP.z + .2], [HP.x + .2, 1.6, HP.z], 44, 42);
+    FX2.push(tt => { snow2d(tt, .9, 1.3); stamp('EXCEPT ONE.', tt, T0 + tE - .05, 430, '#ffd23a', -.04, tH - tE, 110); if (tt > T0 + tH) stamp('TOO HEAVY.', tt, T0 + tH - .05, 430, '#ffffff', .04, Di - tH + .3, 110); }); }
+  else if (i === 10) { // held it up high and ran onto the ice — crack, crack
+    lookDark(); only(ME, MO); snow(t, 1.3, 1); vig = .42; const tR = W0('RAN'), tC1 = W0('CRACK.'), tC2 = W0('CRACK.', 1);
+    const u = cl((k - tR + .4) / (Di - tR + .4)); const x = lerp(IX - 2.6, IX - .4, u), z = lerp(RZ0 + 3.2, RZ0 - 2.6, u), y = z < RZ0 ? -.02 : 0;
+    act(ME, x, z, face(x, z, MOP.x, MOP.z), k > tR - .4 ? 'run' : 'idle', t, y, 'determined'); lanHold(HL, ME, t); pl(0, HL.position.x, HL.position.y, HL.position.z + .5, 0xffb060, 10, 12); flareAt(0, HL.position.clone(), 1.6, .24, '#ffb060');
+    act(MO, MOP.x, MOP.z, face(MOP.x, MOP.z, x, z), 'idle', t, MOP.y, 'sad'); cry(MO, t); crack(.95, MOP.x, MOP.z + .6);
+    if (k > tC1 - .1) crack(.95, MOP.x, MOP.z + .6);
+    cm(k / Di, [x - 3.2, 1.4, z + 5.2], [x - 2.4, 1.2, z + 4.4], [x, 2.2, z], [x + .6, 1.6, z - 1.5], 46, 44);
+    if ((k > tC1 && k < tC1 + .15) || (k > tC2 && k < tC2 + .15)) shake = .05;
+    FX2.push(tt => { snow2d(tt, .8, 1.1); pop('CRACK!', V3(x + .6, .2, z - .4), tt, T0 + tC1, '#bfe8ff', 80, .7, -170, 0); pop('CRACK!', V3(x - .4, .2, z - .8), tt, T0 + tC2, '#bfe8ff', 90, .7, 200, -60); }); }
+  else if (i === 11) { // Mo sees the light, runs to me — I pull him back as the ice breaks
+    lookDark(); only(ME, MO); snow(t, 1.2, .9); vig = .4; const tS = W0('SAW'), tP = W0('PULLED'), tB = W0('BROKE!'); const NP = V3(IX - .4, -.02, RZ0 - 2.6);
+    if (k < tP - .1) { // Mo runs toward Nilo, face lit
+      const u = cl((k - tS - .2) / (tP - tS - .3)); const mx = lerp(MOP.x, NP.x + .2, u), mz = lerp(MOP.z, NP.z - 1.1, u);
+      act(MO, mx, mz, face(mx, mz, NP.x, NP.z), u > 0 && u < 1 ? 'run' : 'idle', t, -.02, u > 0 ? 'happy' : 'wow'); act(ME, NP.x, NP.z, face(NP.x, NP.z, MOP.x, MOP.z), 'idle', t, -.02, 'determined'); lanHold(HL, ME, t); crack(.95, MOP.x, MOP.z + .6);
+      pl(0, HL.position.x, HL.position.y, HL.position.z - 1, 0xffb060, 10, 12); flareAt(0, HL.position.clone(), 1.6, .24, '#ffb060');
+      cm(k / (tP - .1), [mx + 3.0, 1.1, mz + 2.6], [mx + 2.6, 1.2, mz + 2.2], [mx - .3, 1.1, mz + .4], [mx - .3, 1.2, mz + .4], 44, 42); }
+    else { // pull back, slabs drop behind
+      const u = cl((k - tP) / .9), e = sm4(u); const bx = NP.x - e * .6, bz = NP.z + e * 3.2; act(ME, bx, bz, face(bx, bz, MOP.x, MOP.z), 'idle', t, bz > RZ0 ? 0 : -.02, 'shout'); pullBack(ME, t);
+      act(MO, bx + .95, bz - .5, face(bx + .95, bz - .5, MOP.x, MOP.z), 'idle', t, bz - .5 > RZ0 ? 0 : -.02, 'scared'); MO.armL.rotation.set(-1.6, 0, .2); MO.armR.rotation.set(-1.6, 0, -.2);
+      lanAt(HL, V3(bx - 1.3, .34, bz + .6), t, 0); pl(0, bx - 1.3, 1.6, bz + 1, 0xffb060, 10, 11); iceBreak(cl((k - tB + .3) / 1.6), MOP.x, MOP.z + .2); crack(.95 * (1 - cl((k - tB) / .8)), MOP.x, MOP.z + .6);
+      if (k > tB - .2) emit(SPR, V3(MOP.x, 0, MOP.z + .5), V3(0, 2.2, 0), t, cl((tB + 1.2 - k) / 1), { col: 'snow', spread: 2, size: .25, rate: 2, grav: 2 });
+      if (k > tB - .2 && k < tB + .4) shake = .06;
+      CK = 1; cm((k - tP) / (Di - tP), [IX + 1.2, 3.0, RZ1 - 1.5], [IX + 1.0, 3.6, RZ1 - 2.6], [IX - .4, .5, RZ0 - 2.2], [IX - .6, .5, RZ0 - 1.2], 46, 46); }
+    FX2.push(tt => { snow2d(tt, .7, 1.0); if (tt > T0 + tB) stamp('SAVED.', tt, T0 + tB, 430, '#ffd23a', -.04, Di - tB + .3, 120); }); }
+  else if (i === 12) { // grandma opens my lantern — 37 wishes
+    lookNight(.9); only(ME, GRAN, MO); snow(t, 0, .3); folk(t, 'fn', { pos: crowdFn, act: 'wow' }); warm = .2; const tO = W0('OPENED'), tT = W0('THIRTY');
+    const GP = V3(.9, 0, 5.6); act(GRAN, GP.x, GP.z, face(GP.x, GP.z, -1, 9), 'idle', t, 0, k < tT ? 'neutral' : 'wow'); lanCarry(HL, GRAN, t); act(ME, -1.0, 6.8, face(-1, 6.8, GP.x, GP.z), 'idle', t, 0, 'nervous');
+    act(MO, -.3, 7.6, face(-.3, 7.6, GP.x, GP.z), 'idle', t, 0, 'happy'); hug(MO);
+    if (k > tO + .3) { HL.userData.pap.forEach((p, j) => { const u = cl((k - tO - .3 - j * .05) / .6); p.position.y = .55 + R(j + 3) * .18 + u * (1.4 + R(j) * 1.2); p.position.x = Math.cos(R(j + 11) * 6.28) * (R(j + 5) * .3 + u * (.6 + R(j + 8) * .8)); p.position.z = Math.sin(R(j + 11) * 6.28) * (R(j + 5) * .3 + u * (.6 + R(j + 8) * .8)); p.rotation.y = R(j + 11) * 6.28 + u * t * .5; }); }
+    pl(0, GP.x, 2.6, GP.z + 1.5, 0xffb060, 16, 9);
+    cm(k / Di, [GP.x + 2.2, 2.0, GP.z + 6.4], [GP.x + 1.4, 2.3, GP.z + 5.6], [GP.x - .6, 2.2, GP.z], [GP.x - .4, 2.8, GP.z], 44, 42);
+    FX2.push(tt => { if (tt > T0 + tT - .1) countUp(tt, T0 + tT - .1, 37, 470); });
+    // reset paper positions for later shots
+    }
+  else if (i === 13) { // the wishes
+    lookNight(1); snow(t, 0, .3); warm = .25; const tK = W0('KNEES'), tMy = W0('MAYOR'), tMo = W0('MO');
+    if (k < tMy - .1) { only(GRAN); act(GRAN, 0, 5.4, 0, 'idle', t, 0, 'wow'); NOTE.visible = true; GRAN.armR.add(NOTE); NOTE.position.set(0, -1.35, .3); NOTE.rotation.set(-.2, 0, 0); NOTE.scale.setScalar(1.2); GRAN.armR.rotation.set(-1.4, 0, .1); GRAN.armL.rotation.set(-.3, 0, -.1); GRAN.headG.rotation.x = .2;
+      cm(k / (tMy - .1), [.6, 2.5, 8.6], [.4, 2.6, 8.2], [0, 2.6, 5.4], [0, 2.6, 5.4], 42, 40); }
+    else if (k < tMo - .1) { only(MAYOR); act(MAYOR, MP.x, MP.z, -.2, 'idle', t, 0, 'wow'); MAYOR.hairG.visible = false; TOPHAT.visible = true; MAYOR.armL.add(TOPHAT); TOPHAT.position.set(0, -1.3, .45); TOPHAT.rotation.set(1.3, 0, 0); TOPHAT.scale.setScalar(1); MAYOR.armL.rotation.set(-1.2, 0, -.5); MAYOR.armR.rotation.set(-2.3, 0, .2);
+      const u = (k - tMy + .1) / (tMo - tMy); cm(u, [MP.x - .9, 3.0, MP.z + 5.0], [MP.x - .6, 3.2, MP.z + 4.6], [MP.x, 3.2, MP.z], [MP.x, 3.3, MP.z], 42, 40); }
+    else { only(ME, MO); act(ME, 0, 5.4, 0, 'idle', t, 0, 'grin'); act(MO, .55, 6.4, Math.PI, 'idle', t, 0, 'happy'); hug(MO); ME.armL.rotation.set(-1.2, 0, .7); ME.armR.rotation.set(-1.2, 0, -.7); lanAt(HL, V3(-1.2, .36, 6.0), t, 0); pl(0, -1.2, 1.6, 6.8, 0xffb060, 14, 8);
+      cm((k - tMo + .1) / (Di - tMo), [1.0, 1.7, 11.2], [.7, 1.9, 10.8], [.2, 1.9, 5.9], [.2, 2.0, 5.9], 42, 40); }
+    folk(t, 'fn', { pos: crowdFn, act: 'chat' });
+    FX2.push(tt => { wishCard(tt, T0 + tK - .3, T0 + tMy - .2, ["GRANDMA'S KNEES STOP HURTING"], 470); wishCard(tt, T0 + tMy - .15, T0 + tMo - .2, ['THE MAYOR GETS HIS HAIR BACK'], 470); wishCard(tt, T0 + tMo - .15, T0 + Di, ['MO ALWAYS FINDS HIS WAY HOME'], 470); }); }
+  else if (i === 14) { // not one wish was for me — my lantern flies higher than any ever
+    lookNight(1); snow(t, 0, .2); warm = .3; only(ME, MO, GRAN); const tN = W0('NIGHT,'), tF = W0('FLEW'), tH = W0('HIGHER'); folk(t, 'fn', { pos: crowdFn, act: k > tF ? 'cheer' : 'wow' });
+    act(ME, 0, 5.4, 0, 'idle', t, 0, k < tN ? 'nervous' : 'wow'); act(MO, -1.1, 5.8, .3, 'idle', t, 0, 'happy'); act(GRAN, 1.3, 5.2, -.3, 'idle', t, 0, 'happy');
+    const u = Math.max(0, k - tN); const ly = 2.6 + u * u * .9 + u * .6; lanAt(HL, V3(.1, ly, 5.8), t, .2); HL.scale.setScalar(.66 + u * .06); pl(0, .1, ly, 6.6, 0xffb060, 18, 10); flareAt(0, HL.position.clone(), 2 + u * .5, .35, '#ffc070');
+    if (k > tN) { skyLans(t, 'rise', { t0: ST[i] + tN + .3, spread: 3, cz: 2, glow: 1.1 }); ME.headG.rotation.x = MO.headG.rotation.x = GRAN.headG.rotation.x = -.5; fireworks(t, ST[i] + tF, 6, 18); emit(GLD, HL.position.clone(), V3(0, -2.5, 0), t, .8, { col: 'lan', spread: .4, size: .3, rate: 1.6 }); }
+    if (k < tN) { lanCarry(HL, ME, t); cm(k / tN, [.6, 1.8, 10.6], [.4, 1.9, 10.2], [0, 2.0, 5.4], [0, 2.1, 5.4], 42, 40); }
+    else { CK = 1; cm((k - tN) / (Di - tN), [.6, 1.2, 15.0], [.4, .8, 15.6], [0, 2.6, 5.4], [0, 10 + (k - tN) * 1.2, 1], 46, 56); }
+    FX2.push(tt => { stamp('NOT ONE FOR ME.', tt, T0 + .1, 430, '#ffffff', -.04, tN - .2, 86); if (tt > T0 + tH) stamp('HIGHER THAN EVER.', tt, T0 + tH - .05, 430, '#ffd23a', .04, Di - tH + .3, 92); }); }
+  else if (i === 15) { // moral
+    lookNight(1); snow(t, 0, .2); warm = .3; vig = .34; only(ME, MO, GRAN); skyLans(t, 'sky', {}); folk(t, 'fn', { pos: crowdFn, act: 'cheer' }); const tO = W0('OTHERS');
+    act(ME, 0, 5.4, 0, 'idle', t, 0, 'happy'); act(MO, -1.1, 5.8, .3, 'idle', t, 0, 'happy'); act(GRAN, 1.3, 5.2, -.3, 'idle', t, 0, 'happy'); ME.headG.rotation.x = MO.headG.rotation.x = -.15;
+    lanAt(HL, V3(-2, 26 + k * 2, -10), t, .2); HL.scale.setScalar(2.2); fireworks(t, ST[i] - 1.5, 7, 20);
+    cm(k / Di, [0, 2.0, 12.0], [0, 2.1, 11.2], [0, 2.6, 5.4], [0, 2.8, 5.4], 46, 44);
+    FX2.push(tt => { stamp('FOR YOURSELF: FAST.', tt, T0 + .05, 430, '#ffffff', -.04, tO - .1, 78); stamp('FOR OTHERS: THE WAY HOME.', tt, T0 + tO - .05, 430, '#ffd23a', .03, Di - tO + .3, 66); }); }
+  else if (i === 16) { // CTA
+    lookNight(1); snow(t, 0, .2); warm = .25; only(ME, MO, ZARA); skyLans(t, 'sky', {}); folk(t, 'fn', { pos: crowdFn, act: 'cheer' }); fireworks(t, ST[i] - .5, 8, 20);
+    act(ME, 0, 5.4, 0, 'wave', t, 0, 'grin'); act(MO, -1.1, 5.8, .3, 'idle', t, 0, 'happy'); act(ZARA, 1.4, 5.1, -.3, 'wave', t + 1, 0, 'happy'); PONY.visible = true; PONY.position.set(3.4, 0, 4.4); PONY.rotation.y = -.6; PONY.scale.setScalar(.75);
+    cm(k / 6, [.3, 2.1, 12.0], [.3, 2.3, 12.6], [0, 2.4, 5.4], [0, 2.6, 5.4], 44, 46);
+    FX2.push(tt => { tagCard(tt, T0 + .3, 'HOW MANY WISHES?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + VO[16] + .8); numCards(tt, T0 + .7, T0 + VO[16] + .8, 1050); }); }
+  if (i !== 12) HL.userData.pap.forEach((p, j) => { const a = R(j + 11) * 6.28, r = R(j + 5) * .3; p.position.set(Math.cos(a) * r, .55 + R(j + 3) * .18, Math.sin(a) * r); p.rotation.set((R(j) - .5) * .9, a, (R(j + 2) - .5) * .9); });
+  else HL.userData.pap.forEach(p => p.visible = true);
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); folkApply(); confApply(); skyApply(); snowApply(); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
