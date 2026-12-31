@@ -18,7 +18,7 @@ function loki(scale = .88) {
     const me = new THREE.Mesh(ge, MT[m.mat] || MT.coat); me.castShadow = m.mat !== 'face'; me.receiveShadow = m.mat !== 'hair'; if (m.mat === 'face') me.renderOrder = 2; me.frustumCulled = false; N[m.parent].add(me); }
   { const tn = new THREE.Mesh(new THREE.CylinderGeometry(.46, .5, .5, 32), MT.pants); tn.rotation.x = Math.PI / 2; tn.position.set(0, .06, -.02); N.HEADP.add(tn); } // black turtleneck fills the collar
   // cigarette: one solid white stick held by the lips (starts inside the mouth), ash ring + glowing ember
-  const cg = new THREE.Group(); cg.position.set(.075, -.53, .452); cg.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(.42, -1, -.06).normalize()); N.HEADP.add(cg);
+  const cg = new THREE.Group(); cg.position.set(.085, -.535, .452); cg.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(.8, -.66, -.2).normalize()); N.HEADP.add(cg);
   const cyl = (r, l, y, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 20), m); c.position.y = y; c.castShadow = true; cg.add(c); return c; };
   cyl(.034, .13, .055, S(0xfaf6ec, .65, 0, { emissive: 0xffffff, emissiveIntensity: .1 })); cyl(.0335, .27, .255, S(0xffffff, .65, 0, { emissive: 0xffffff, emissiveIntensity: .12 })); cyl(.033, .035, .407, S(0x5a5a5e, 1));
   const EMB = S(0xff5a1a, .6, 0, { emissive: 0xff4a10, emissiveIntensity: 2.6 }); cyl(.0325, .03, .438, EMB); const tip = new THREE.Object3D(); tip.position.y = .46; cg.add(tip);

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Mont';src:url(fonts/montserrat-latin-900-normal.woff2);font-weight:900}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-700-normal.woff2);font-weight:700}@font-face{font-family:'CairoAR';src:url(fonts/cairo-arabic-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:#000}canvas{display:block;position:absolute;left:0;top:0}#g3{visibility:hidden}</style></head>
+<body><canvas id="g3" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas>
+<script src="tl.js"></script><script src="../../three_post.js"></script><script src="lib.js"></script><script src="../../world.js"></script><script src="../../avatar.js"></script><script src="../loki_model.js"></script><script src="../face_data.js"></script><script src="../loki.js"></script><script src="../street.js"></script><script src="../fx.js"></script>
+<script>
+// LOKI 02 — "The rain that never touches him"
+const LK = loki(.88), T = ST;
+const DROP = 36.4, WT = FX.warp([[0, 1], [4.6, 1], [4.9, .55], [9.3, .55], [9.6, 1], [25.8, 1], [27, .62], [33.6, .62], [34.4, .3], [40.8, .3], [41.3, .8]], TOTAL), RT = FX.warp([[0, 1], [4.6, 1], [4.8, .3], [9.3, .3], [9.6, 1], [33, 1], [34, .012], [40.7, .012], [40.9, 1.3], [41.6, 1]], TOTAL);
+const lzw = w => -24 + 1.5 * w, lz = t => lzw(WT(t)), BZ = lz(24.1);
+FLR.material.roughness = .5; FLR.material.color.setScalar(.75); scene.fog.color.set(0x0a1222); scene.background.set(0x070c18);
+const BOY = avatar({ hairStyle: 'swoop', hair: '#4a2c16', shirtKind: 'hoodie', shirt: '#c8361e', hood: true, pants: '#2c3650', shoes: '#e8e8ea', skin: '#f3c9a0', scale: .56 });
+const RUN = Array.from({ length: 7 }, (_, i) => { const C = ['#5a6a8a', '#7a4a3a', '#4a6a5a', '#7a6a4a', '#5a4a72', '#3a4a5e', '#6a3a4a']; return avatar({ hairStyle: ['short', 'bob', 'spikyShort', 'ponytail', 'short', 'afro', 'swoop'][i], hair: ['#2a1a12', '#5a3a1e', '#1a1a1e', '#7a3a20', '#8a8a90', '#1c130e', '#3a2414'][i], shirtKind: i % 2 ? 'coat' : 'hoodie', shirt: C[i], pants: '#23262f', shoes: '#15151a', skin: ['#f3c9a0', '#c98f62', '#8a5a3a', '#e8b890'][i % 4], scale: .86 }); });
+function runners(t, on, z0, sp, spread = 2.4) { RUN.forEach((a, i) => { a.g.visible = on; if (!on) return; const z = z0 + sp * t - i * 2.1 - R(i) * 1.2, x = (i % 2 ? 1 : -1) * (.75 + R(i + 3) * spread), p = t * 11 + i * 1.7; a.g.position.set(x, .02 + Math.abs(Math.sin(p)) * .16, z); a.g.rotation.y = 0; a.legL.rotation.x = Math.sin(p) * .95; a.legR.rotation.x = -Math.sin(p) * .95; a.torsoG.rotation.x = .24; if (i % 3 === 2) { a.armL.rotation.set(Math.sin(p) * .9, 0, 0); a.armR.rotation.set(-Math.sin(p) * .9, 0, 0); } else { a.armL.rotation.set(-2.75, 0, .45); a.armR.rotation.set(-2.75, 0, -.45); } a.headG.rotation.x = .12; a.setMood('scared'); }); }
+const SHOTS = [0, T[1] - .1, 4.75, 6.35, 8.05, T[2] - .1, T[3] - .15, T[4] - .1, T[5] - .1, T[6] - .1, T[7] - .1, 32.3, 34.4, DROP, T[8] - .1, 999];
+function shot(t) { let i = 0; while (t >= SHOTS[i + 1]) i++; return [i, t - SHOTS[i], cl((t - SHOTS[i]) / (Math.min(SHOTS[i + 1], TOTAL) - SHOTS[i]))]; }
+const SILENT = [2, 3, 4, 11, 12, 13];
+function boy(t, z, sh) { const b = BOY, follow = t > T[7] - .1; b.g.visible = sh >= 6; if (!b.g.visible) return; b.torsoG.rotation.set(0, 0, 0); b.headG.rotation.set(0, 0, 0);
+  if (!follow) { const up = ease((t - T[6] - .5) / 1); b.g.position.set(3.05 - .5 * up, lerp(-.42, .1, up), BZ + .2); b.g.rotation.y = -Math.PI / 2; const s = 1 - up, sh1 = Math.sin(t * 38) * .02; b.legL.rotation.x = -1.45 * s; b.legR.rotation.x = -1.4 * s; b.armL.rotation.set(-1.0 * s - .1, 0, .55 * s); b.armR.rotation.set(-1.0 * s - .1, 0, -.55 * s); b.torsoG.rotation.x = .3 * s; b.torsoG.rotation.z = sh1 * s; const look = ease((t - T[5] - .6) / .8); b.headG.rotation.x = lerp(.35, -.35, look); b.headG.rotation.y = sh === 8 ? lerp(-.5, .7, cl((t - T[5]) / 3.6)) : -.2 * look; b.setMood(up > .2 ? 'wow' : look > .4 ? 'wow' : 'sad'); }
+  else { const w = WT(t), p = w * 5.6, zz = z - 2.05; b.g.position.set(.5, .02 + Math.abs(Math.sin(p)) * .03, zz); b.g.rotation.y = 0; b.legL.rotation.x = Math.sin(p) * .6; b.legR.rotation.x = -Math.sin(p) * .6; const hold = sh === 11 ? ease(((t - 32.9) / .7)) : sh > 11 ? 1 : 0; b.armL.rotation.set(-Math.sin(p) * .5, 0, 0); b.armR.rotation.set(lerp(Math.sin(p) * .5, -1.75, hold * (sh < 14 ? 1 : 0)), 0, -.15 * hold); b.headG.rotation.x = -.15 - .35 * hold * (sh < 14 ? 1 : 0); b.setMood(sh === 11 ? 'wow' : 'happy'); } }
+function render(t) {
+  const z = lz(t), w = WT(t), [sh, k, u] = shot(t), e = ease(u), sil = SILENT.includes(sh); LK.G.position.set(0, .02, z); LK.G.rotation.y = 0; LK.G.visible = !(sh === 0 || sh === 6 || sh === 7); LK.walk(w);
+  const gone = sh === 0 || sh === 6 || sh === 7; runners(sh === 0 ? t : sh === 1 ? k : k, sh === 0 || sh === 1 || sh === 7, sh === 0 ? -14 : sh === 1 ? z + 4 : BZ - 5, 6.4, sh === 1 ? 2.0 : 1.6); if (sh === 1) RUN.forEach(a => { a.g.position.x += Math.sign(a.g.position.x) * 1.3; }); boy(t, z, sh);
+  let aura = .3, eye = .35, R0 = gone ? 0 : 2.0, giant = 0, deb = 0, bolt = 0, crack = 0, flare = 0; const fr = sh === 11 ? ease((t - 33) / .9) : sh === 12 || (sh === 13 && t < 40.7) ? 1 : sh === 13 ? 1 - cl((t - 40.7) / .15) : 0;
+  if (sh === 2) { eye = .5; flare = .35 * ease((k - .5) / .5); } if (sh === 3) aura = .8; if (sh === 4) { aura = .7; crack = 1; } if (sh === 5) { aura = .5; bolt = .25; } if (sh === 9) { crack = .8; aura = .45; } if (sh >= 10) R0 = lerp(2.0, 3.1, sh === 10 ? ease(k / 1.4) : 1); if (sh === 11) { aura = .55 + .35 * e; deb = .35 * e; crack = .7; } if (sh === 12) { eye = 1; flare = ease((k - .35) / .5); aura = 1; bolt = .5 * e; } if (sh === 13) { aura = 1.3; eye = 1; flare = .5; giant = cl(k / 1.3); deb = .35 + .65 * ease(k / 1.2); bolt = 1; crack = 1; } if (sh === 14) { aura = .55; giant = 0; }
+  STREET.lamps(j => (sh === 12 || sh === 13 ? .28 : .8) * (Math.sin(t * 31 + j * 5) > -.97 ? 1 : .3), t);
+  const h = 3.95;
+  if (sh === 0) camAt(V3(1.3 - .5 * e, .75, 9 + .8 * e), V3(-.1, 2.1, 0), 50);
+  else if (sh === 1) camAt(V3(.35, 1.0, z + 6.6), V3(0, 2.9, z), 46);
+  else if (sh === 2) camAt(V3(-2.9 + .7 * e, 4.05, z + 2.9 + .5 * e), V3(.15, h - .08, z), 36);
+  else if (sh === 3) camAt(V3(.02 + .6 * e, 15.5 - 2.4 * e, z + 3.2 + .8 * e), V3(0, .4, z + .5), 40);
+  else if (sh === 4) camAt(V3(-2.3 + .6 * e, .9, z + 6.0 - .5 * e), V3(.1, .75, z + .5), 38);
+  else if (sh === 5) { const a = -.95 + 1.5 * e; camAt(V3(Math.sin(a) * 6.8, 2.1 + .5 * e, z + Math.cos(a) * 6.8), V3(0, 2.7, z), 46); }
+  else if (sh === 6) camAt(V3(-.6 + .5 * e, 1.5 - .15 * e, BZ + 2.9 - .3 * e), V3(3.0, 1.05, BZ + .1), 38);
+  else if (sh === 7) camAt(V3(-2.8 + .3 * e, 1.5, BZ + 2.0), V3(3.0, 1.15, BZ + .2), 44);
+  else if (sh === 8) camAt(V3(6.3 - .3 * e, 1.75, BZ + 2.7 - .5 * e), V3(.6, 2.25, BZ - .4 + .7 * (z - BZ)), 56);
+  else if (sh === 9) camAt(V3(-1.9, .5, z + 4.9), V3(.2, .8 + .5 * e, z), 42);
+  else if (sh === 10) camAt(V3(-7.3 + 1.2 * e, 1.7, z + 2.6 - 1.4 * e), V3(.1, 2.35, z - .9), 50);
+  else if (sh === 11) camAt(V3(-3.6 + .4 * e, 1.0, z + .1 - .3 * e), V3(.35, 1.75 + .3 * e, z - 1.75), 50);
+  else if (sh === 12) camAt(V3(-1.3 + .5 * e, 3.85, z + 4.5 - .8 * e), V3(.1, h + .06, z), 33);
+  else if (sh === 13) { const a = .62 - 1.0 * ease(k / 4.8); camAt(V3(Math.sin(a) * 7.4, .8 + .5 * e, z + Math.cos(a) * 7.4 + .3 * k).add(FX.shake(t, DROP + .1, .8, .16)), V3(0, 3.95, z), 56); }
+  else camAt(V3(-.9 + .6 * e, 2.0 + 1.6 * e, z - 7.4 - 4 * e), V3(.1, 2.3, z + 4), 48);
+  STREET.follow(z, gone ? 0 : aura, w * 1.02 + (sh === 13 ? 0 : 0), sh === 14 ? 10 : sh); if (gone) { KEY1.position.set(-3, 7, camera.position.z + 2); KEY1.target.position.set(1.5, 1, camera.userData.tgt.z); KEY1.intensity = 1.1; SPK.material.opacity = 0; }
+  FX.rain(RT(t), camera.userData.tgt.x, (camera.position.z + camera.userData.tgt.z) / 2, z, R0, fr); FX.cracks(w, lzw, crack); FX.debris(t, z, deb); FX.giant(t, z, giant); FX.shock(t, DROP + .08, z, 14); if (t > 40.6) FX.shock(t, 40.72, z, 16, .9); FX.eyeFlare(LK, gone ? 0 : flare, t);
+  if (sh === 11) { AUL.intensity *= .12; FLM.forEach(s => s.material.opacity *= .35); KEY1.position.set(-5, 6, z + 1); KEY1.target.position.set(.5, 1, z - 2); RL.intensity = 1; RR2.intensity = 1; } else { RL.intensity = 3.2; RR2.intensity = 2.4; }
+  LK.eyes.forEach(s => s.material.opacity = eye * (.9 + .1 * Math.sin(t * 7))); LK.EMB.emissiveIntensity = 2 + 3 * Math.sin(t * 1.3) ** 10 + (sh === 12 ? 2.5 * ease(k / .6) : 0); LK.smoke(w, 1.5, LK.G.visible ? 1 : 0);
+  HEM.intensity = .55 + (t > 5.6 && t < 6 ? 2.2 * Math.max(0, 1 - (t - 5.6) / .4) : 0) + (t > DROP && t < DROP + .4 ? 2.4 * (1 - (t - DROP) / .4) : 0) + (t > .9 && t < 1.3 ? 2 * (1 - (t - .9) / .4) : 0);
+  POSTC.render(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(C3, 0, 0, W, H); FX.zoom(Math.max(0, 1 - (t - DROP) / .5) * (t >= DROP ? 1 : 0) + Math.max(0, 1 - (t - 40.72) / .4) * (t >= 40.72 ? .8 : 0));
+  if (sh === 0) FX.sky(t, .9, 640, 3); if (sh === 13) { FX.sky(t, DROP + .15, 880, 5); FX.sky(t, 39.2, 190, 12); } if (!gone) FX.bolts(t, z, bolt, 6);
+  const barK = sil ? (sh === 2 ? ease(k / .3) : sh === 13 && t > 40.7 ? 1 - cl((t - 40.7) / .3) : 1) : 0; FX.grade(barK);
+  if (sh === 13) { FX.title('LOKI', (k - 1.5) / .25, 1360, 270); flash(t, DROP, .35, .85, '190,220,255'); }
+  if (t > TOTAL - 2.6) { const a = cl((t - TOTAL + 2.6) / .4); glowText('AURA', W / 2, 330, 190, '#fff', a); glowText('Follow @stronger_u_ar', W / 2, 470, 52, '#cfe0ff', a); }
+  captions1(t, 1360); finish(t);
+}
+window.ready = Promise.all([document.fonts.load("900 84px Mont"), document.fonts.load("800 50px CairoAR", 'سلام'), document.fonts.load("700 50px CairoAR", 'سلام'), new Promise(r => setTimeout(r, 600))]);
+</script></body></html>

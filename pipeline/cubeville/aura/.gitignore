@@ -3,3 +3,4 @@ stills/
 voice/
 mix.wav
 done.txt
+__pycache__/
