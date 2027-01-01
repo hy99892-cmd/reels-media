@@ -21,6 +21,8 @@ Name: LOKI (was Viktor Kane). ONE fixed character — never change: slicked-back
 6. "The mirror": a hall of mirrors where everyone sees their biggest fear; in his mirror there is nobody. "He made peace with him long ago."
 7. "The clock tower": the clock stops whenever he passes; the clockmaker waits 30 years to ask why; the answer: he's the only one not in a hurry. "Time waits for those who don't chase it."
 
+8. [FROM THE USER'S DM REEL theauraghost "Two Brothers", 2027-01-01] "The younger brother": a loud young man in a flashy jacket terrorises the street to be seen; his punch freezes one centimetre from Loki's face, Loki doesn't blink, the young man's neon dies; twist: he is Loki's little brother — that night he sits alone in the rain and Loki stands beside him, rain bending around both. "The loud one wants to be seen. The quiet one wants you safe."
+
 ## Done
 - loki_01 "The street where the lights go out" (37 s, cover 31000): lamps die one by one, people lower their heads, three men block him, he just keeps walking, they move; the lamps come back after he has gone. "Real power never raises its voice."
 - loki_02 "The rain that never touches him" (49 s): everyone runs from the rain, it bends around him; a boy with no umbrella; Loki only slows down and the boy walks behind him, dry. "The real ones make you feel safe."
