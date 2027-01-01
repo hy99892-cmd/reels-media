@@ -1,4 +1,5 @@
 # Mirror of the Instagram reels on YouTube + TikTok (user 2026-12-06/07)
+!! loki_01 and loki_02: always use the files videos/loki_01_v2.mp4 and videos/loki_02_v2.mp4 (audible music, same picture and covers) on every platform. The ones without _v2 are old.
 !! CURRENT RULE FOR YOUTUBE (user approved 2026-12-31): YouTube = **METRICOOL ONLY** (blogId 7617711, createScheduledPost), 1 per day at 19:00 Baghdad, max 20 per calendar month (free plan). Never use Buffer for YouTube: its 7 waiting posts are now drafts, leave them. Older Buffer/YouTube notes below are history.
 Scheduled on Metricool: 01-01 reel_26 · 01-02 cubeville_09 · 01-03 reel_27 · 01-04 reel_28 · 01-05 cubeville_10 · 01-06 reel_29 · 01-07 reel_30 · 01-08 cubeville_11 · 01-09 reel_31 (9 of 20 January posts used). Next: reel_32 (01-10), cubeville_12, reel_33, … Always call getScheduledPosts first to avoid doubles.
 PUBLISHING TOOL (since 2026-12-07): **Buffer** (MCP tools mcp__Buffer__*), organization "My organization" 6b16d32cfe0d024a331cc19c.

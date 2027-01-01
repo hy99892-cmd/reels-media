@@ -1,8 +1,8 @@
-# LOKI theme (same as loki_01) + rain, thunder. finalize2: music +20% whenever nobody speaks, voice 15% softer (user 2026-12-31)
+# LOKI theme3 (phone-audible melody) + rain/thunder in M (effects only)
 import sys; sys.path.insert(0,'/home/claude/tools'); sys.path.insert(0,'..')
 from theme import *
 tl=json.load(open('timeline.json')); ST=tl['starts']; T=tl['total']; M=Mix(T); DROP=36.4
-theme(M,T,DROP,ST[8]+.4)
+MU=theme3(T,DROP,ST[8]+.4); M.add(riser(2.2),DROP-2.2,.45); M.add(boom(),DROP,.9)
 def rainbed(ln):
     n=int(ln*SR); b,a=ss.butter(2,[700/(SR/2),6500/(SR/2)],'band'); return ss.lfilter(b,a,rng.standard_normal(n))
 r=rainbed(T); t=np.arange(len(r))/SR; e=np.interp(t,[0,4.6,4.9,9.3,9.6,33,34,40.6,40.8,T-1,T],[1,1,.4,.4,.9,.9,.0,.0,1.5,.8,0]); M.add(r*e*.22,0,.55)
@@ -19,4 +19,4 @@ while w<ww[-1]:
     if x>3.3: M.add(step(),x,.55 if 8<x<9.6 or 25.6<x<28.5 else .3)
     w+=1.02
 M.add(whoosh(1.2),4.7,.35)
-finalize2(M,'.',T-1.4)
+finalize3(MU[:M.N],M,'.',T-1.4,DROP)
