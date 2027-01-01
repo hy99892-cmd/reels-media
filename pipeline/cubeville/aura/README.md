@@ -1,4 +1,11 @@
 # AURA series — LOKI (user 2026-12-31: one of the 3 daily reels, EVERY day = a new complete aura story about him)
+
+## !! MUSIC + PICTURE RULE (user approved 2027-01-01: "جيدة جداً، تناسب اللقطة الحماسية مع الموسيقى الحماسية… كل ريلزات لوكي خلي هالتناسب موجود")
+- Music = theme4 + finalize3 in EVERY Loki reel (same signature sound).
+- The music's DROP must land on the exact frame where the big aura moment starts (giant shadow, lightning, LOKI title). Use ONE number DROP for both audio.py and anim.html (loki_02: 36.4 s).
+- Before the DROP: muffled music + calm/mysterious shots, and ~2-3 s of no speech as tension. From the DROP: at least 4-5 s with NO speech, music at full power, cuts / camera hits / lightning on the beat (one beat = 60/86.4 = 0.694 s, one bar = 2.778 s from DROP).
+- `end` of the theme = when the calm closing line starts; picture calms down at the same moment.
+- Never exciting shots on quiet music, or the loud part under quiet shots. Check before publishing: list the shot times next to DROP and end.
 Name: LOKI (was Viktor Kane). ONE fixed character — never change: slicked-back long black hair, half-lidded blue eyes, scar through one brow, small smirk, black coat with high collar, silver buttons, two white lines, blue armband, BOTH HANDS ALWAYS IN HIS POCKETS, lit WHITE cigarette in the mouth with visible smoke, slow heavy walk. He never speaks, never runs, never fights with his hands, never looks surprised. He is an original character: nothing from Marvel (no horns, green/gold, daggers, sceptre).
 - NO Blender render (2 h, blurry). Render = three.js, true 1080x1920, 30 fps, ~20 min for 37 s: `loki_model.js` (geometry exported from blender_viktor/viktor.blend by blender_viktor/export3.py), `loki.js` (rig, walk(t,k), smoke(t,vz,amt), eyes, EMB), `street.js` (night street set: STREET.lamps(fn,t), STREET.follow(z,aura,t,sh), POSTC composer).
 - New story: copy `loki_02/` (NEWEST TEMPLATE, uses the FX kit) to `loki_NN/`, edit mk.py (lines + Fusha Arabic + key words), timeline gaps, SHOTS/shot, props; build a NEW set or lighting when the story needs it (reuse loki.js unchanged).
