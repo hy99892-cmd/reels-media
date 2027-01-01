@@ -76,11 +76,46 @@ def finalize3(mu,S,d,fade_at,drop,voice=.94,gap=.80,under=.40,sfx=.45):
         e[int(max(0,s-.05)*SR):int((s+tl['vo'][i]+.15)*SR)]=1
     vo=vo/np.max(np.abs(vo))*.9*voice; sp=e>.5; ref=np.sqrt(np.mean(_hp(vo)[sp]**2))
     def smooth(x,w): w=int(w*SR); c=np.cumsum(np.concatenate([[0],x])); return (c[np.minimum(N,q+w//2)]-c[np.maximum(0,q-w//2)])/w
-    env=np.clip(smooth(e,.35),0,1); rm=np.sqrt(smooth(_hp(mu)**2,1.6))+1e-6; md=np.median(rm); mu=mu/np.maximum(rm,md*.15)*(np.clip(rm/md,.8,1.25))*ref
-    fx=S.m[:N]; fr=np.sqrt(smooth(_hp(fx)**2,.3)); fx=fx/np.percentile(fr,97)*ref*sfx
+    env=np.clip(smooth(e,.35),0,1); rm=np.sqrt(smooth(_hp(mu)**2,1.6))+1e-6; md=np.median(rm); mu=mu/np.maximum(rm,md*.15)*(np.clip(rm/md,.75,1.35))*ref
+    fx=S.m[:N]; fx=np.pad(fx,(0,N-len(fx))); fr=np.sqrt(smooth(_hp(fx)**2,.3)); fx=fx/np.percentile(fr,97)*ref*sfx
     fade=np.ones(N); f0=int(fade_at*SR); fade[f0:]=np.linspace(1,0,N-f0)
     music=mu*(gap+(under-gap)*env)*fade; out=vo+music+fx*(1-.4*env)*fade
     out*=.16/np.sqrt(np.mean(out**2)); pk=np.abs(out); g=np.arange(0,N,256); lim=np.maximum(1,np.maximum.reduceat(pk,g)/.93); lim=np.maximum(lim,np.maximum(np.roll(lim,1),np.roll(lim,-1)))
     out=np.clip(out/np.interp(q,g,np.convolve(lim,np.ones(5)/5,'same')),-.97,.97); sf.write(f"{d}/mix.wav",np.stack([out,out],1),SR); sf.write("/tmp/music_only.wav",music,SR)
     ph=_hp(out); R=lambda a:round(float(20*np.log10(np.sqrt(np.mean(a**2))+1e-9)),1); body=q<f0
     print('PHONE dB: speech',R(ph[sp]),'| no-speech',R(ph[(env<.05)&body]),'| music alone in gaps',R(_hp(music)[(env<.05)&body]),'under speech',R(_hp(music)[sp]),'| full rms',R(out),'(music in gaps must be within ~6 dB of speech)')
+
+# ===== theme4 (user 2027-01-01 asked for the "super slowed aura phonk" style) — OUR OWN melody, never copy/alter a released track =====
+def cowbell(m,ln=.9):
+    n=int(ln*SR); t=np.arange(n)/SR; f=_hz(m); sq=lambda x:np.tanh(4*np.sin(2*np.pi*x*t))
+    x=sq(f)+.55*sq(f*1.504)+.25*sq(f*2); x=ss.sosfilt(ss.butter(2,[350/(SR/2),5200/(SR/2)],'band',output='sos'),x)
+    return np.tanh(1.5*x)*(np.exp(-t*5)+.6*np.exp(-t*30))*np.minimum(1,t/.002)*.5
+def theme4(T,DROP,end,slow=.8):
+    """written at 108 bpm and then really slowed down (x.8 → 86 bpm, pitch drops with it). Muffled intro → everything opens at DROP → washed-out outro."""
+    TT=T*slow+1; D=DROP*slow; E=end*slow; bt=60/108; bar=4*bt; st=bt/4; t0=D-np.ceil(D/bar)*bar; n=int((TT-t0)/bar)+1
+    N={k:Mix(TT) for k in('bell','pad','bass','drum')}
+    mel=[[(0,76),(3,76),(6,79),(8,77),(11,76),(14,72)],[(0,74),(3,74),(6,77),(8,76),(11,74),(14,71)],[(0,72),(3,76),(6,81),(8,79),(11,77),(14,76)],[(0,71),(4,74),(7,71),(8,68),(12,71),(14,72)]]
+    roots=[45,38,41,40]; ch=[(57,60,64),(57,62,65),(53,57,60),(56,59,64)]
+    for b in range(n):
+        tb=t0+b*bar; big=D-.1<=tb<E; out=tb>=E; r=roots[b%4]
+        add=lambda k,x,t,g: N[k].add(x,t,g) if 0<=t<TT-.3 else None
+        tp=max(tb,0); ln=tb+bar-tp+.4
+        if ln>.8:
+            for m in ch[b%4]: add('pad',nt('choir_aahs',m,ln,.5,.3),tp,.8); add('pad',nt('string_ensemble_1',m+12,ln,.4,.3),tp,.4)
+        for p,m in mel[b%4]:
+            if out and p%8: continue
+            add('bell',cowbell(m+4),tb+p*st,.8 if p%8==0 else .6)           # +4: comes back down when slowed
+            if big: add('bell',cowbell(m-8),tb+p*st,.4)
+        for p in(0,3,6,10) if big else ((0,) if not out else ()): add('bass',bass3(r-8,bt*(1.1 if big else 3),-5 if p==10 and b%2 else 0),tb+p*st,.9 if big else .5)
+        if big:
+            for p in(0,3,6,10): add('drum',kick3(),tb+p*st,.9)
+            for p in(4,12): add('drum',clap(),tb+p*st,1.)
+            for p in range(16): add('drum',hh(40 if p%4==2 else 75),tb+p*st,.55 if p%4==2 else .3)
+        elif not out: add('drum',kick3(),tb,.5)
+    w=dict(bell=1.,pad=.45,bass=.6,drum=.6); m=np.zeros(N['pad'].N); i0=int(D*SR); q=np.arange(len(m)); op=np.clip((q-i0+.05*SR)/(.05*SR),0,1)*(1-np.clip((q-E*SR)/(1.5*SR),0,1))
+    for k,M in N.items():
+        x=C.reverb(M.m.astype(np.float32),.45 if k=='bell' else .25) if k!='bass' else M.m
+        if k in('bell','pad'): x=ss.sosfilt(ss.butter(2,1100/(SR/2),output='sos'),x)*(1-op)*1.25+x*op
+        a=np.abs(_hp(x))>1e-3; m+=x[:len(m)]/(np.sqrt(np.mean(_hp(x)[a]**2))+1e-9)*w[k]
+    m=np.tanh(m/np.percentile(np.abs(m),99)*1.3)
+    L=int(T*SR)+SR; return np.interp(np.arange(L)*slow,np.arange(len(m)),m)
