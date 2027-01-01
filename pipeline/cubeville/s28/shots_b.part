@@ -1,0 +1,160 @@
+// ================= s28 helpers =================
+let SUND = [16, 34, 22];
+let CK = 1.35; function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(u); const L = V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)); const P = V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); P.sub(L).multiplyScalar(CK).add(L); camAt(P, L, lerp(f0, f1, e)); }
+const A3 = (v, y) => [v.x, y, v.z];
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); ch.armL.rotation.set(0, 0, 0); ch.armR.rotation.set(0, 0, 0); }); }
+{ const hm = ME.headG.children.find(m => m.isMesh); if (hm) { hm.material = hm.material.clone(); ME.headM = hm.material; ME.skin0 = hm.material.color.clone(); } }
+function sunburn(k) { if (ME.headM) ME.headM.color.copy(ME.skin0).lerp(new THREE.Color('#ff3a2a'), cl(k) * .85); }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  lightsOff(); FX2 = []; SIGNUP.visible = false; river(-1.2, 0); GIANT.g.visible = false; crack(0); board({}); BUNT.visible = false; FBAN.visible = false; sunburn(0); }
+function lookNight() { lookTown('night'); paintSky('#050818', '#101c40', '#24345e'); scene.fog = new THREE.Fog(0x18223e, 40, 190); hemi.intensity = .75; hemi.color.set(0x8a9ae0); hemi.groundColor.set(0x2a3048); sun.intensity = 1.0; sun.color.set(0xa8b8ff); rim.intensity = 1.6; rim.color.set(0x9ab8ff); renderer.toneMappingExposure = .95; bloom3.strength = .2; winLit(.8); LAMPM.emissiveIntensity = 1.6; SUND = [16, 30, 22]; }
+function lookDusk() { lookStorm(); paintSky('#1a0a30', '#3a1a5a', '#6a3a80'); scene.fog = new THREE.Fog(0x3a2450, 45, 200); hemi.color.set(0xb8a0f0); rim.color.set(0xc890ff); rim.intensity = 2.2; hemi.intensity = 1.25; renderer.toneMappingExposure = .9; }
+const toB = (x, z) => face(x, z, SWP.x, SWP.z);
+// crowds
+const boardRing = i => { const row = i % 3, a = -1.15 + (Math.floor(i / 3) / 17) * 2.3 + (R(i) - .5) * .06, r = 7.6 + row * 1.5 + (R(i + 3) - .5) * .4; const d = FWD.clone().applyAxisAngle(V3(0, 1, 0), a); const x = SWP.x + d.x * r, z = SWP.z + d.z * r; return [x, z, toB(x, z)]; };
+const festPos = i => { const a = R(i + 11) * 6.283, r = 6 + R(i + 17) * 8.5; let x = Math.sin(a) * r, z = Math.cos(a) * r; if (z < -12) z = -12 + R(i) * 3; return [x, z, face(x, z, 0, 0) + (R(i) - .5) * 1.2]; };
+const watchPos = i => { const [x0, z0] = festPos(i); const dx = x0 - MP.x, dz = z0 - MP.z, L = Math.hypot(dx, dz) || 1, push = Math.max(0, 10 - L); const x = x0 + dx / L * push, z = z0 + dz / L * push; return [x, z, face(x, z, MP.x, MP.z)]; };
+const fleeFn = t0 => (i, t) => { const [x0, z0] = watchPos(i); const dx = x0 - MP.x, dz = z0 - MP.z, L = Math.hypot(dx, dz) || 1, d = Math.max(0, t - t0 - R(i) * .4) * (5 + R(i + 2) * 3); const x = x0 + dx / L * d, z = z0 + dz / L * d; return [x, z, Math.atan2(dx, dz)]; };
+const fleeHide = (i, x, z) => Math.hypot(x, z) > 17;
+const rowY = pos => 5.55 + (450 - lerp(SLOTY(Math.floor(pos)), SLOTY(Math.ceil(pos)), pos - Math.floor(pos))) / 900 * 9.28; // world y of a board slot
+function boardPt(pos, lx = 0) { BOARD.updateMatrixWorld(true); return BOARD.localToWorld(V3(lx, rowY(pos), .8)); }
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, cold = 0;
+  DOF.on = false; CK = 1.35; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: a giant stone ranks your power… mine said F.
+    only(ME); const tF = W0('F.'), tR = W0('RANKS'); board({ hot: k > tF ? .5 + .5 * Math.sin(t * 9) : 0, glow: .3 });
+    const mp = SP(3.0, 2.7); act(ME, mp.x, mp.z, .35 - .5, 'idle', t, 0, k > tF ? 'sad' : 'nervous'); ME.headG.rotation.y = k > tF ? .4 : 0; ME.headG.rotation.x = k > tF ? -.1 : 0;
+    if (k < tF) { CK = 1; cm(k / tF, A3(SP(14, 2.5), 4.2), A3(SP(11.5, 2.2), 3.6), A3(SP(0, 0), 5.6), A3(SP(0, .6), 4.4), 50, 48); }
+    else { const fp = boardPt(6, -.2); cm((k - tF) / (Di - tF), A3(SP(8, 3.5), 2.2), A3(SP(7, 3.2), 2.0), [fp.x, 1.9, fp.z], [fp.x, 1.8, fp.z], 44, 42); }
+    FX2.push(tt => { stamp('RANKED.', tt, T0 + tR - .05, 430, '#ffffff', -.05, tF - tR, 96); manga('F', tt, T0 + tF - .04, W / 2, 600, '#ff4a5a', 460, Di - tF + .3, -.1); }); }
+  else if (i === 1) { // what rank would the stone give YOU?
+    folk(t, 'fn', { pos: boardRing, act: 'talk' }); board({ glow: .4 }); const tC = W0('COMMENT');
+    cm(k / Di, A3(SP(20, -5), 13), A3(SP(16, -4), 9.5), A3(SP(1, 0), 4.5), A3(SP(1, 0), 5.0), 46, 44);
+    FX2.push(tt => { tagCard(tt, T0 + .2, "WHAT'S YOUR RANK?", 'COMMENT ONE LETTER', 300, 'rgba(232,48,62,.96)', T0 + Di - .1); letterCards(tt, T0 + .6, T0 + Di - .1, 1040); }); }
+  else if (i === 2) { // BLAZE: S, fire out of his hands
+    only(BLAZE); folk(t, 'fn', { pos: boardRing, act: 'wow' }); const bp = SP(6.5, -3.0), tS = W0('SHOOTS'); const cp = SP(13, -6.0); act(BLAZE, bp.x, bp.z, face(bp.x, bp.z, cp.x, cp.z) + .5, 'idle', t, 0, k > tS ? 'grin' : 'smirk');
+    const a = cl((k - tS + .2) / .3); if (k > tS - .2) { BLAZE.armL.rotation.set(-.35 * a, 0, -2.55 * a); BLAZE.armR.rotation.set(-.35 * a, 0, 2.55 * a); for (const s of ['L', 'R']) emit(FIREP, handPos(BLAZE, s), V3(0, 7, 0).add(FWD.clone().multiplyScalar(1.5)), t, a, { col: 'fire', spread: .35, size: .75, rate: 2.6, cone: true }); pl(0, bp.x, 4, bp.z, 0xff8a3a, 30 * a, 14); }
+    cm(k / Di, A3(cp, 2.6), A3(SP(12, -5.2), 3.2), [bp.x, 2.2, bp.z], [bp.x, 3.0, bp.z], 44, 46); if (k > tS && k < tS + .3) shake = .08;
+    FX2.push(tt => { nameTag(tt, T0 + .05, T0 + Di, 'BLAZE', 'RANK S', 470); pop('FWOOOSH!', V3(bp.x, 6.5, bp.z), tt, T0 + tS + .1, '#ff8a2a', 90, 1.2); }); }
+  else if (i === 3) { // NOVA: S too, lightning like it's nothing
+    only(NOVA); folk(t, 'fn', { pos: boardRing, act: 'wow' }); lookStorm(); board({ glow: .3 }); const np = SP(6.8, 3.2), tT = W0('THROWS'); const cp = SP(13.5, 5.5); act(NOVA, np.x, np.z, face(np.x, np.z, cp.x, cp.z) - .4, 'idle', t, 0, k > tT ? 'smirk' : 'happy');
+    const a = cl((k - tT + .2) / .25); if (k > tT - .2) { upCast(NOVA, t, a); emit(BOLTP, handPos(NOVA, 'R'), V3(0, 2, 0), t, a, { col: 'bolt', spread: .6, size: .35, rate: 2 }); pl(0, np.x, 5, np.z, 0xb0a0ff, 40 * a * (.6 + .4 * Math.sin(t * 40)), 16); }
+    cm(k / Di, A3(cp, 2.4), A3(SP(12.5, 4.8), 2.0), [np.x, 2.4, np.z], [np.x, 3.4, np.z], 44, 46); if (k > tT && k < tT + .25) shake = .1;
+    FX2.push(tt => { nameTag(tt, T0 + .05, T0 + Di, 'NOVA', 'RANK S', 470); if (tt > T0 + tT) { boltP(handPos(NOVA, 'R'), V3(np.x + 3, 30, np.z - 4), tt, .9, 0); boltP(handPos(NOVA, 'R'), V3(np.x - 6, 26, np.z - 6), tt, .6 * (Math.sin(tt * 23) > 0), 7); flash2((tt - T0 - tT) < .2 ? .35 : 0); } pop('KRAKOOM!', V3(np.x, 6.5, np.z), tt, T0 + tT + .15, '#fff27a', 90, 1.2); }); }
+  else if (i === 4) { // me? REN. last name. F minus. three years in a row.
+    const tL = W0('LAST'), tF = W0('F'), tT = W0('THREE'); board({ hot: k > tF ? .5 + .5 * Math.sin(t * 9) : 0 });
+    if (k < tL) { only(ME); const mp = SP(3.2, 2.6); act(ME, mp.x, mp.z, .35 - .35, 'wave', t, 0, 'nervous'); cm(k / tL, A3(SP(9.5, 3.4), 2.2), A3(SP(8.5, 3.0), 2.1), A3(mp, 1.7), A3(mp, 1.7), 42, 40); }
+    else { const fp = boardPt(6, -1.1), u = (k - tL) / (Di - tL); CK = 2.1; cm(u, A3(SP(4.2, -.9), 1.4), A3(SP(3.6, -.5), 1.3), [fp.x, fp.y + .1, fp.z], [fp.x, fp.y - .1, fp.z], 42, 40); }
+    FX2.push(tt => { nameTag(tt, T0 + .1, T0 + tL - .1, 'REN', 'RANK F−', 470, '#ff6a6a'); if (tt > T0 + tF) stamp('F MINUS.', tt, T0 + tF - .05, 430, '#ff4a5a', -.05, tT - tF, 110); if (tt > T0 + tT) stamp('3 YEARS IN A ROW', tt, T0 + tT - .05, 430, '#ffffff', .04, Di - tT + .3, 76); }); }
+  else if (i === 5) { // every morning the kids read the board out loud… it ends with me
+    const tE = W0('ENDS'), rd = Math.min(6, 1 + Math.floor(cl(k / (tE - .1)) * 5.99)); board({ read: k < tE ? rd : -1, hot: k > tE ? .5 + .5 * Math.sin(t * 9) : 0 });
+    if (k < tE) { folk(t, 'fn', { pos: boardRing, act: 'talk' }); cm(k / tE, A3(SP(14, -1.5), 3.6), A3(SP(12.5, -.8), 4.4), A3(SP(0, 0), 5.2), A3(SP(0, 0), 4.6), 44, 44); }
+    else { only(ME); folk(t, 'fn', { pos: boardRing, act: 'laugh' }); const mp = SP(3.4, 3.2); act(ME, mp.x, mp.z, .35 - .2, 'idle', t, 0, 'sad'); ME.headG.rotation.x = .25; cm((k - tE) / (Di - tE), A3(SP(9.5, 4.6), 2.0), A3(SP(8.8, 4.2), 1.9), A3(mp, 1.5), A3(mp, 1.5), 42, 40); }
+    FX2.push(tt => { const L = ['S!', 'A!', 'B!', 'C!', 'D!']; L.forEach((l, j) => pop(l, V3(SP(7, (j - 2) * 2.5).x, 3.2 + (j % 2) * .6, SP(7, (j - 2) * 2.5).z), tt, T0 + j * (tE / 5.5), '#ffffff', 70, .8)); if (tt > T0 + tE) { bubble('…F MINUS!', headPos(ME, 1.4), tt, T0 + tE, 1.4, 40, -200, 54); pop('HA HA HA!', V3(SP(6, -3).x, 3.5, SP(6, -3).z), tt, T0 + tE + .4, '#ffd23a', 70, 1.3); } }); }
+  else if (i === 6) { // tried to fly: stuck in a tree. tried to glow: sunburn.
+    const tG = W0('GLOW.'), tS = W0('SUNBURN.'), tK = W0('STUCK');
+    if (k < tG - .35) { only(ME); const tp = V3(TP.x + .4, 0, TP.z - 1.0); act(ME, tp.x, tp.z, face(tp.x, tp.z, 4.5, 5), 'idle', t, 2.05 + Math.sin(t * 3) * .05, 'scared'); hangP(ME, t); CK = 1; cm(k / (tG - .35), [4.0, 2.6, 5.2], [4.6, 3.0, 5.6], [tp.x, 3.6, tp.z], [tp.x, 3.9, tp.z], 44, 42);
+      FX2.push(tt => { stamp('FLY?', tt, T0 + .1, 430, '#ffffff', -.05, tK - .1, 100); if (tt > T0 + tK) stamp('STUCK.', tt, T0 + tK - .05, 430, '#ff4a5a', .04, tG - tK, 110); pop('CRUNCH!', V3(TP.x, 5.6, TP.z), tt, T0 + .25, '#7ae08a', 70, .9); }); }
+    else { only(ME); const mp = SP(10.5, 4.5), kk = k - tG + .35; act(ME, mp.x, mp.z, face(mp.x, mp.z, SP(16, 7).x, SP(16, 7).z), 'idle', t, 0, k > tS ? 'shout' : 'squint'); ME.armL.rotation.set(0, 0, -1.9); ME.armR.rotation.set(0, 0, 1.9); sunburn(cl((k - tS + .3) / .4));
+      flareAt(0, V3(mp.x, 2.2, mp.z), 3 + Math.sin(t * 6) * .5, .25 * cl(kk / .4) * (k > tS ? .2 : 1), '#fff2b0'); cm(kk / (Di - tG + .35), A3(SP(16, 6.5), 2.0), A3(SP(15, 6.2), 1.8), A3(mp, 2.3), A3(mp, 2.3), 42, 40);
+      FX2.push(tt => { stamp('GLOW?', tt, T0 + tG - .3, 300, '#fff2b0', -.05, tS - tG + .2, 100); if (tt > T0 + tS) { stamp('SUNBURN.', tt, T0 + tS - .05, 430, '#ff4a5a', .05, Di - tS + .3, 110); pop('OUCH!', headPos(ME, 1.1), tt, T0 + tS + .2, '#ffffff', 80, 1.0); } }); } }
+  else if (i === 7) { // festival day… the plaza cracked open. BOOM!
+    BUNT.visible = FBAN.visible = true; const tC = W0('CRACKED'), tB = W0('BOOM!'); const ck = cl((k - tC + .1) / 1.2); crack(ck); confetti(V3(0, 0, 2), t, 22, k < tC ? .8 : .2);
+    folk(t, 'fn', { pos: festPos, act: k < tC ? 'cheer' : 'wow' }); only(ME, PIP); const mp = SP(7.8, 1.5); act(ME, mp.x, mp.z, .35 + .9, 'idle', t, 0, k > tC ? 'scared' : 'happy'); act(PIP, PIPP.x, PIPP.z, .35 + .4, 'idle', t, 0, k > tC ? 'scared' : 'happy');
+    if (k < tC - .1) cm(k / (tC - .1), [-9, 6.5, 12], [-7, 5.0, 10], [4, 2.5, 2], [6, 2.0, 3], 46, 44);
+    else { cm((k - tC) / (Di - tC), [-2.5, 7.5, 12.5], [-3.5, 9.5, 13.5], [MP.x, 0, MP.z], [MP.x, .5, MP.z], 46, 50); if (k < tB + .6) shake = .22 * (k > tB ? 1.6 : 1); emit(DSP, MP, V3(0, 3, 0), t, ck, { col: 'smoke', spread: 2.5, size: 2.2, rate: 1 }); emit(PURP, MP, V3(0, 6, 0), t, ck, { col: 'purp', spread: 2, size: .35, rate: 1.4, cone: true }); pl(0, MP.x, 1, MP.z, 0xb060ff, 30 * ck, 18); }
+    FX2.push(tt => { stamp('FESTIVAL DAY!', tt, T0 + .2, 430, '#ffd23a', -.04, tC - .3, 90); manga('BOOM!', tt, T0 + tB - .05, W / 2, 560, '#c890ff', 210, 1.2); }); }
+  else if (i === 8) { // a giant monster climbed out. every S rank fired at once.
+    lookDusk(); vig = .36; crack(1); const tO = W0('OUT.'), tE = W0('EVERY'), tF = W0('FIRED'); const rise = cl(k / (tO + .3)); monster(t, rise, .95, { heat: 1.0, roar: k > tO - .3 ? cl((k - tO + .3) / .3) * (k < tE ? 1 : .3) : 0, armsUp: cl(rise * 1.2) * (k < tE ? .5 : 0) }); folk(t, 'fn', { pos: watchPos, act: 'wow' });
+    emit(PURP, MP.clone().add(V3(0, 1, 0)), V3(0, 7, 0), t, (1 - rise) * .8 + .3, { col: 'purp', spread: 3, size: .4, rate: 1.2, cone: true }); pl(0, MP.x, 3, MP.z, 0xb060ff, 30, 24);
+    if (k < tE - .1) { CK = 1; cm(k / (tE - .1), [-3.5, 1.2, -9.5], [-2.5, 2.0, -8.5], A3(MP, 4), A3(MP, 8.5), 48, 52); if (k < tO + .4) shake = .18; }
+    else { only(BLAZE, NOVA, FROST); const fa = cl((k - tF + .1) / .25); SRK.forEach(([ch, p], j) => { act(ch, p.x, p.z, face(p.x, p.z, MP.x, MP.z), 'idle', t, 0, 'determined'); if (fa > 0) bothCast(ch, t, fa); });
+      if (fa > 0) { emit(FIREP, handPos(BLAZE, 'R'), mChest().sub(handPos(BLAZE, 'R')), t, fa, { col: 'fire', spread: .3, size: .8, rate: 2.6 }); emit(ICEP, handPos(FROST, 'R'), mChest().sub(handPos(FROST, 'R')), t, fa, { col: 'ice', spread: .3, size: .6, rate: 2.6 }); emit(BOLTP, mChest(), V3(0, 1, 0), t, fa, { col: 'bolt', spread: 2, size: .5, rate: 2 }); }
+      CK = 1; cm((k - tE + .1) / (Di - tE + .1), [-2.5, 2.6, -9.0], [-1.5, 2.2, -9.5], A3(MP, 5.5), A3(MP, 6.5), 50, 52); }
+    FX2.push(tt => { pop('ROOOAAAR!', mChest().add(V3(0, 4, 0)), tt, T0 + tO - .2, '#e0a0ff', 100, 1.4); if (tt > T0 + tF) { boltP(handPos(NOVA, 'R'), mChest(), tt, .9, 3); manga('FIRE!', tt, T0 + tF, W / 2, 470, '#ffd23a', 150, Di - tF + .2, .06); } }); }
+  else if (i === 9) { // FIRE. LIGHTNING. ICE. every hit made it BIGGER.
+    lookDusk(); vig = .38; crack(1); const tF = W0('FIRE.'), tL = W0('LIGHTNING.'), tI = W0('ICE.'), tB = W0('BIGGER.'); const hits = [tF, tL, tI]; const nh = hits.filter(x => k > x + .1).length;
+    const gr = .95 + [0, .17, .34, .5][nh] + (k > tB ? cl((k - tB) / .5) * .05 : 0) + (nh > 0 ? Math.max(0, .06 - (k - hits[nh - 1] - .1) * .2) : 0); monster(t, 1, gr, { heat: 1 + nh * .12, roar: k > tB ? .8 : .2, look: Math.sin(t * 1.3) * .2 }); folk(t, 'fn', { pos: watchPos, act: 'wow' });
+    only(BLAZE, NOVA, FROST); SRK.forEach(([ch, p], j) => { act(ch, p.x, p.z, face(p.x, p.z, MP.x, MP.z), 'idle', t, 0, nh === 3 ? 'scared' : 'determined'); const on = k > hits[j] - .15 && k < hits[j] + .7; if (on) bothCast(ch, t); });
+    if (k > tF - .15 && k < tF + .7) emit(FIREP, handPos(BLAZE, 'R'), mChest().sub(handPos(BLAZE, 'R')), t, 1, { col: 'fire', spread: .3, size: .9, rate: 2.8 });
+    if (k > tI - .15 && k < tI + .7) emit(ICEP, handPos(FROST, 'R'), mChest().sub(handPos(FROST, 'R')), t, 1, { col: 'ice', spread: .3, size: .7, rate: 2.8 });
+    hits.forEach((x, j) => { if (k > x && k < x + .5) { flareAt(j, mChest(), 6, (1 - (k - x) / .5) * .8, ['#ffa040', '#fff27a', '#aef0ff'][j]); shake = .15; } });
+    pl(0, MP.x, 6, MP.z, 0xb060ff, 30, 30);
+    const u = k / Di; CK = 1; cm(u, [-4, 1.6, -10], [-6, 2.4, -6], A3(MP, 7.0), A3(MP, 9.0), 52, 56);
+    FX2.push(tt => { if (tt > T0 + tL - .15 && tt < T0 + tL + .7) boltP(handPos(NOVA, 'R'), mChest(), tt, 1, 5); hits.forEach((x, j) => manga(['FIRE!', 'ZAP!', 'FREEZE!'][j], tt, T0 + x, W / 2 + (j - 1) * 120, 470 + j * 40, ['#ff8a2a', '#fff27a', '#aef0ff'][j], 130, .8, (j - 1) * .1)); if (tt > T0 + tB) { manga('BIGGER!', tt, T0 + tB - .05, W / 2, 560, '#c890ff', 190, Di - tB + .3); } if (nh > 0) growCounter(tt, T0 + tF + .1, T0 + Di, ['1', '1.2', '1.4', '1.6'][nh], 300); }); }
+  else if (i === 10) { // everyone ran. except little Pip. too small to run.
+    lookDusk(); vig = .4; crack(1); const tX = W0('EXCEPT'), tT = W0('TOO'); monster(t, 1, 1.45, { heat: 1.3, walk: 0, look: Math.sin(t) * .3, roar: .3 }); pl(0, MP.x, 6, MP.z, 0xb060ff, 30, 30);
+    if (k < tX - .1) { folk(t, 'fn', { pos: fleeFn(T0 - .3), act: 'wow', hide: fleeHide }); only(BLAZE, NOVA, FROST, PIP); SRK.forEach(([ch, p], j) => { const d = k * 6, aw = p.clone().sub(MP).setY(0).normalize(); act(ch, p.x + aw.x * d, p.z + aw.z * d, Math.atan2(aw.x, aw.z), 'run', t * 1.3 + j, 0, 'scared'); }); act(PIP, PIPP.x, PIPP.z, .35, 'idle', t, 0, 'scared'); cowerP(PIP, t);
+      CK = 1; cm(k / (tX - .1), [-4, 7.5, -10], [-3, 5.5, -9], A3(SP(9, -1.5), 4.5), A3(SP(9, -1.5), 4.0), 50, 50); }
+    else { only(PIP); act(PIP, PIPP.x, PIPP.z, .35, 'idle', t, 0, 'scared'); cowerP(PIP, t); const u = (k - tX + .1) / (Di - tX + .1); CK = 1.5; cm(u, A3(SP(8.8, 3.8), 1.1), A3(SP(8.9, 3.0), 1.0), A3(PIPP, 2.1), A3(PIPP, 2.2), 44, 42); }
+    FX2.push(tt => { stamp('EVERYONE RAN.', tt, T0 + .1, 430, '#ffffff', -.04, tX - .2, 90); if (tt > T0 + tX) stamp('EXCEPT PIP.', tt, T0 + tX - .05, 330, '#ffd23a', .04, Di - tX + .3, 100); }); }
+  else if (i === 11) { // I had NO POWER. so I just stood in front of her. and I didn't move.
+    lookDusk(); vig = .4; crack(1); const tS = W0('STOOD'), tD = W0("DIDN'T"); monster(t, 1, 1.45, { heat: 1.3, look: 0, roar: .2 }); pl(0, MP.x, 6, MP.z, 0xb060ff, 30, 30); only(ME, PIP);
+    act(PIP, PIPP.x, PIPP.z, .35, 'idle', t, 0, 'scared'); cowerP(PIP, t);
+    if (k < tS) { const u = cl(k / tS), p = SP(lerp(3.5, 7.6, u), lerp(3.5, -1.6, u)); act(ME, p.x, p.z, face(p.x, p.z, RENP.x, RENP.z) || .35, u < .98 ? 'run' : 'idle', t * 1.4, 0, 'determined'); cm(u, A3(SP(4, 7), 2.2), A3(SP(5.5, 5.5), 2.0), A3(p, 1.6), A3(RENP, 1.8), 44, 44); }
+    else { act(ME, RENP.x, RENP.z, .35, 'idle', t, 0, 'determined'); shieldP(ME, cl((k - tS) / .3));
+      if (k < tD - .1) { CK = 1; cm((k - tS) / (tD - tS), [-3, 1.4, -9.5], [-2.5, 1.8, -8.6], A3(SP(10, -1.6), 4.5), A3(SP(10, -1.6), 5.5), 48, 50); }
+      else { CK = 1.9; GIANT.g.visible = false; pl(1, SP(11, -1).x, 3, SP(11, -1).z, 0xb060ff, 14, 10); cm((k - tD + .1) / (Di - tD + .1), A3(SP(10.6, 1.4), 1.8), A3(SP(10.3, 1.0), 1.7), A3(RENP, 1.95), A3(RENP, 1.9), 42, 38); } windAt(V3(RENP.x, 1.5, RENP.z), t, .5); }
+    FX2.push(tt => { stamp('NO POWER.', tt, T0 + .05, 430, '#ff4a5a', -.05, tS - .1, 100); if (tt > T0 + tD) stamp("…I DIDN'T MOVE.", tt, T0 + tD - .05, 430, '#ffffff', .04, Di - tD + .3, 90); }); }
+  else if (i === 12) { // its fist came down… and stopped… right above my head.
+    lookDusk(); vig = .44; crack(1); const tC = W0('CAME'), tS = W0('STOPPED…'), tA = W0('ABOVE'); const sw = k < tC ? 0 : sm4(cl((k - tC) / (tS - tC))); const lean = .5 * sw, sit = .42 * sw;
+    monster(t, 1, 1.45, { heat: 1.35, roar: k < tS ? .6 : .1, lean, sit }); GIANT.armR.rotation.set(lerp(-2.9, -.93, sw) + (k > tS ? Math.sin(t * 30) * .01 : 0), 0, .12); GIANT.armL.rotation.set(-.3, 0, -.3);
+    { const f = giantPt(GIANT.armR, V3(0, -4.9, 0)), tgt = V3(RENP.x, 0, RENP.z).addScaledVector(FWD, .6); const d = tgt.sub(f).setY(0).multiplyScalar(sw); GIANT.g.position.add(d); }
+    pl(0, MP.x, 6, MP.z, 0xb060ff, 30, 30); only(ME, PIP); act(PIP, PIPP.x, PIPP.z, .35, 'idle', t, 0, 'scared'); cowerP(PIP, t); act(ME, RENP.x, RENP.z, .35, 'idle', t, 0, k > tS ? 'determined' : 'determined'); shieldP(ME); windAt(V3(RENP.x, 1.5, RENP.z), t, k > tS ? 1 : .4);
+    if (k > tS && k < tS + .8) ringAt(0, V3(RENP.x, 3.2, RENP.z), (k - tS) / .8, 10, 0xe0a0ff, true);
+    if (k < tA - .05) { CK = 1; cm(k / (tA - .05), [-3.5, 1.2, -9.5], [-3, 1.4, -8.6], A3(SP(9, -1.6), 6.0), A3(SP(8, -1.6), 3.4), 50, 48); }
+    else { CK = 1; cm((k - tA + .05) / (Di - tA + .05), A3(SP(2.2, -5.0), 1.2), A3(SP(2.6, -4.6), 1.0), A3(SP(8.5, -1.6), 3.6), A3(SP(8.5, -1.6), 3.9), 52, 50); }
+    if (k > tS - .05 && k < tS + .2) shake = .25;
+    FX2.push(tt => { if (tt > T0 + tS) manga('FWOOM!', tt, T0 + tS, W / 2, 470, '#e0a0ff', 150, .9); if (tt > T0 + tA) stamp('STOPPED.', tt, T0 + tA - .05, 430, '#ffffff', -.04, Di - tA + .3, 110); }); }
+  else if (i === 13) { // it grew from attacks. I wasn't attacking. nothing to eat → shrank into a grumpy little pebble
+    lookDusk(); vig = .38; const tW = W0("WASN'T"), tN = W0('NOTHING'), tS = W0('SHRANK'), tG = W0('GRUMPY'); const fade = cl((k - tN) / (tS - tN)), shr = sm4(cl((k - tS) / 1.3)); crack(1 - shr);
+    const gr = lerp(1.45, .04, shr); monster(t, 1, gr, { heat: lerp(1.3, .35, fade) * (1 + Math.sin(t * 17) * .2 * fade * (1 - shr)), lean: .5 * (1 - fade), sit: .42 * (1 - fade), eyes: k > tN ? (shr > .9 ? 'angry' : 'sad') : 'angry', roar: 0 });
+    if (shr < .02) { GIANT.armR.rotation.set(lerp(-.93, -.2, fade), 0, .12); const f = giantPt(GIANT.armR, V3(0, -4.9, 0)); GIANT.g.position.add(V3(RENP.x, 0, RENP.z).sub(f).setY(0).multiplyScalar(1 - fade)); }
+    else { const pp = SP(lerp(12, 9.0, shr), lerp(-2.5, -2.4, shr)); GIANT.g.position.set(pp.x, 0, pp.z); GIANT.g.rotation.y = RYM + shr * .2; }
+    pl(0, GIANT.g.position.x, 3, GIANT.g.position.z, 0xb060ff, 30 * (1 - shr) + 4, 20); only(ME, PIP); act(ME, RENP.x, RENP.z, .35, 'idle', t, 0, k > tG ? 'happy' : 'determined'); shieldP(ME, 1 - cl((k - tS) / .8));
+    act(PIP, PIPP.x, PIPP.z, .35 + (k > tG ? .6 : 0), 'idle', t, 0, k > tG ? 'wow' : 'scared'); if (k < tG) cowerP(PIP, t);
+    if (k > tS && k < tS + 1.5) emit(PURP, GIANT.g.position.clone().add(V3(0, 4 * gr, 0)), V3(0, 3, 0), t, 1, { col: 'purp', spread: 3 * gr + .5, size: .5, rate: 2 });
+    if (k < tW - .1) { CK = 1; cm(k / (tW - .1), [-3.5, 1.4, -9.5], [-3.2, 1.6, -8.8], A3(SP(8.5, -1.6), 3.6), A3(SP(8.5, -1.6), 3.8), 50, 50); }
+    else if (k < tS - .1) { CK = 1.9; GIANT.g.visible = false; pl(1, SP(11, -1).x, 3, SP(11, -1).z, 0xb060ff, 14 * (1 - fade) + 3, 10); cm((k - tW + .1) / (tS - tW), A3(SP(10.6, 1.4), 1.8), A3(SP(10.3, 1.0), 1.7), A3(RENP, 1.95), A3(RENP, 1.9), 40, 36); }
+    else if (k < tG - .2) { CK = 1; cm((k - tS + .1) / (tG - tS - .1), [-6, 4.0, -12], [-5, 2.6, -11], A3(SP(10, -2), 4.0), A3(SP(9, -2), 1.4), 50, 48); }
+    else { const pp = GIANT.g.position; cm((k - tG + .2) / (Di - tG + .2), [pp.x + FWD.x * 3.2 + RGT.x * 1.2, .9, pp.z + FWD.z * 3.2 + RGT.z * 1.2], [pp.x + FWD.x * 2.8 + RGT.x * 1.0, .8, pp.z + FWD.z * 2.8 + RGT.z * 1.0], [pp.x - FWD.x * 1.2, .9, pp.z - FWD.z * 1.2], [pp.x - FWD.x * 1.2, .8, pp.z - FWD.z * 1.2], 46, 44); GIANT.g.rotation.y = RYM + Math.PI; }
+    FX2.push(tt => { if (tt > T0 + tS) manga('POOF!', tt, T0 + tS + .2, W / 2, 500, '#e0a0ff', 160, 1.0); if (tt > T0 + tG) { stamp('GRUMPY PEBBLE.', tt, T0 + tG - .05, 430, '#c890ff', -.04, Di - tG + .3, 84); bubble('hmph.', GIANT.g.position.clone().add(V3(0, .9, 0)), tt, T0 + tG + .4, Di - tG, 0, -150, 50); } }); }
+  else if (i === 14) { // the stone board cracked, my name started to climb. past C. past B. past A. past S.
+    lookDusk(); vig = .3; const tK = W0('CRACKED,'), tL = W0('CLIMB.'), tc = W0('C.'), tb = W0('B.'), ta = W0('A.'), ts = W0('S.'); const key = [[tL, 5], [tc, 4], [tb, 3], [ta, 2], [ts, 1]];
+    let pos = 6; for (let j = 0; j < key.length; j++) { const [tt0, p] = key[j]; if (k > tt0 - .35) pos = lerp(j ? key[j - 1][1] : 6, p, sm4(cl((k - tt0 + .35) / .45))); }
+    board({ pos, crack: cl((k - tK + .1) / .8), glow: .3 + .5 * cl((k - tK) / 2) }); folk(t, 'fn', { pos: boardRing, act: 'wow' });
+    const py = rowY(Math.max(1, pos)), u = k / Di; const bp = boardPt(Math.max(1, pos), -.2); CK = 1.25; cm(u, A3(SP(9.5, 1.5), 2.8), A3(SP(8.0, .8), py + .5), [bp.x, lerp(5.2, py, cl(k / 1.5)), bp.z], [bp.x, py, bp.z], 50, 46);
+    emit(GLD, boardPt(Math.max(1, pos), -.2).add(V3(0, 0, 0)), V3(0, 1.4, 0).add(FWD.clone().multiplyScalar(1)), t, cl((k - tL) / .3), { col: 'gold', spread: 1.2, size: .2, rate: 1.4 }); pl(0, bp.x + FWD.x * 2, py, bp.z + FWD.z * 2, 0xffd890, 20 * cl((k - tL) / .3), 10);
+    key.forEach(([x]) => { if (k > x - .3 && k < x) shake = .06; }); if (k > tK && k < tK + .3) shake = .15;
+    FX2.push(tt => { manga('CRACK!', tt, T0 + tK, W / 2, 520, '#ffd23a', 170, 1.0); key.slice(1).forEach(([x], j) => pop(['PAST C!', 'PAST B!', 'PAST A!', 'PAST S!'][j], bp.clone().add(V3(0, .8, 0)), tt, T0 + x, '#ffd23a', 80, .7, 240, 0, .08)); }); }
+  else if (i === 15) { // a rank nobody had ever seen. not a letter. a word. GUARDIAN.
+    lookDusk(); vig = .3; warm = .12; const tWd = W0('WORD.'), tG = W0('GUARDIAN.'); const pos = lerp(1, 0, sm4(cl(k / 1.4))); board({ pos, crack: 1, glow: .35, guard: cl((k - tG + .2) / .4) });
+    const gl = cl((k - tG + .2) / .4); BOARD.updateMatrixWorld(true); const top = BOARD.localToWorld(V3(0, 11.2, .6)); if (gl > 0) { emit(GLD, top, V3(0, 12, 0), t, gl, { col: 'gold', spread: 2.2, size: .3, rate: 1.6, cone: true }); flareAt(0, top, 6, .22 * gl, '#ffe2a0'); pl(0, top.x + FWD.x * 3, 8, top.z + FWD.z * 3, 0xffd890, 18 * gl, 24); }
+    if (k < tWd) { folk(t, 'fn', { pos: boardRing, act: 'wow' }); const bp = boardPt(0, 0); cm(k / tWd, A3(SP(7.5, -1), bp.y - 1.2), A3(SP(6.5, -.6), bp.y - .6), [bp.x, bp.y - .4, bp.z], [bp.x, bp.y, bp.z], 46, 44); }
+    else if (k < tG - .1) { only(ME, PIP); const mp = SP(5.2, 1.0), pp = SP(5.0, 2.0); act(ME, mp.x, mp.z, toB(mp.x, mp.z), 'idle', t, 0, 'wow'); ME.headG.rotation.x = -.45; act(PIP, pp.x, pp.z, toB(pp.x, pp.z), 'idle', t, 0, 'wow'); PIP.headG.rotation.x = -.5;
+      cm((k - tWd) / (tG - tWd), A3(SP(1.9, 1.6), 2.6), A3(SP(2.0, 1.5), 2.4), A3(mp, 2.0), A3(mp, 1.9), 44, 42); pl(1, SP(2, 1).x, 3, SP(2, 1).z, 0xffd890, 10, 8); }
+    else { only(ME, PIP); folk(t, 'fn', { pos: boardRing, act: 'cheer' }); const mp = SP(5.2, 1.0), pp = SP(5.0, 2.0); act(ME, mp.x, mp.z, toB(mp.x, mp.z), 'idle', t, 0, 'happy'); ME.headG.rotation.x = -.4; act(PIP, pp.x, pp.z, toB(pp.x, pp.z), 'cheer', t, 0, 'happy');
+      cm((k - tG + .1) / (Di - tG + .1), A3(SP(12, 2.5), 2.0), A3(SP(14, 3.0), 2.6), A3(SP(0, 0), 8.0), A3(SP(0, 0), 7.5), 46, 48); }
+    FX2.push(tt => { if (tt > T0 + tG) { flash2(cl(1 - (tt - T0 - tG) / .3) * .3); manga('GUARDIAN', tt, T0 + tG - .05, W / 2, 500, '#ffd23a', 150, Di - tG + .4, -.05); } }); }
+  else if (i === 16) { // moral
+    lookMorn(); warm = .28; vig = .34; board({ pos: 0, crack: 1, glow: .6, guard: 1 }); only(ME, PIP); folk(t, 'fn', { pos: boardRing, act: 'talk' }); const tN = W0('NOBODY');
+    const mp = SP(4.0, .2), pp = SP(4.2, 1.5); act(ME, mp.x, mp.z, .35 + .25, 'idle', t, 0, 'happy'); act(PIP, pp.x, pp.z, .35 - .2, 'idle', t, 0, 'happy'); PIP.armR.rotation.set(-1.1, 0, .1); PIP.armL.rotation.set(-1.1, 0, -.1);
+    monster(t, 1, .04, { heat: .5, eyes: 'angry' }); { const hp = handPos(PIP, 'R').add(handPos(PIP, 'L')).multiplyScalar(.5); GIANT.g.position.set(hp.x, hp.y - .05, hp.z); GIANT.g.rotation.y = .35; }
+    cm(k / Di, A3(SP(12, 1.5), 3.0), A3(SP(10.5, 1.2), 2.6), A3(SP(3, .8), 3.4), A3(SP(3, .8), 2.6), 46, 44);
+    FX2.push(tt => { stamp('THEY RANKED WHAT YOU CAN DO.', tt, T0 + .05, 430, '#ffffff', -.03, tN - .1, 56); if (tt > T0 + tN) stamp("NOBODY RANKED WHAT YOU'D DO", tt, T0 + tN - .05, 400, '#ffd23a', .02, Di - tN + .3, 54); if (tt > T0 + tN) stamp('FOR SOMEONE ELSE.', tt, T0 + tN + .6, 480, '#ffd23a', .02, Di - tN - .3, 64); }); }
+  else if (i === 17) { // CTA
+    lookMorn(); warm = .25; board({ pos: 0, crack: 1, glow: .6, guard: 1 }); only(ME, PIP, BLAZE, NOVA); const mp = SP(4.4, .4); act(ME, mp.x, mp.z, .35, 'wave', t, 0, 'grin');
+    act(PIP, mp.x - RGT.x * 1.3 + FWD.x * .3, mp.z - RGT.z * 1.3 + FWD.z * .3, .35, 'cheer', t, 0, 'happy'); act(BLAZE, mp.x + RGT.x * 1.9 - FWD.x * .8, mp.z + RGT.z * 1.9 - FWD.z * .8, .35 - .3, 'thumb', t, 0, 'grin'); act(NOVA, mp.x - RGT.x * 2.6 - FWD.x * .9, mp.z - RGT.z * 2.6 - FWD.z * .9, .35 + .3, 'idle', t, 0, 'happy');
+    folk(t, 'fn', { pos: boardRing, act: 'cheer' }); confetti(SWP, t, 22, .6);
+    cm(k / 6, A3(SP(12.5, .4), 2.6), A3(SP(13.5, .4), 2.8), A3(mp, 2.4), A3(mp, 2.6), 46, 48);
+    FX2.push(tt => { tagCard(tt, T0 + .3, "WHAT'S YOUR RANK?", 'COMMENT ONE LETTER', 300, 'rgba(232,48,62,.96)', T0 + VO[17] + .8); letterCards(tt, T0 + .7, T0 + VO[17] + .8, 1040); }); }
+  WATER.visible = true;
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); boardApply(); folkApply(); confApply(); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}

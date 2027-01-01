@@ -1,0 +1,54 @@
+// ================= s28 "Rank F" =================
+const SPR = mkPool(40), GLD = mkPool(48), DSP = mkPool(30, true), FIREP = mkPool(60), BOLTP = mkPool(50), ICEP = mkPool(50), PURP = mkPool(50);
+const POOLS = [SPR, GLD, DSP, FIREP, BOLTP, ICEP, PURP];
+PC.dust = ['#fff4e0', '#e8d8b8', '#c8b088', '#a89068'].map(c => new THREE.Color(c));
+PC.purp = ['#ffffff', '#e8c8ff', '#b07aff', '#6a2ad8'].map(c => new THREE.Color(c));
+// ================= CHARACTERS =================
+// hero Ren: light-brown skin, dark-green swoop hair, grey hoodie with a yellow print, black trousers, orange sneakers, white headphones round the neck (scale .66)
+const ME = avatar({ skin: '#c8946a', hairStyle: 'swoop', hair: '#2a6a4a', brow: '#1e4a34', shirt: '#8a909e', shirtKind: 'hoodie', print: '#ffd23a', pants: '#1a1e2a', shoes: '#ff7a2a', headphones: true, scale: .66 });
+const BLAZE = avatar({ skin: '#f2c8a0', hairStyle: 'spiky', hair: '#e83a1a', brow: '#a8240e', shirt: '#1a1a22', shirtKind: 'tee', print: '#ff6a1a', pants: '#8a2a1a', shoes: '#f4f4f4', scale: .74 });
+const NOVA = avatar({ skin: '#8a5a3a', hairStyle: 'bob', hair: '#f0f2ff', brow: '#d8d8ee', shirt: '#2a4ab8', shirtKind: 'hoodie', print: '#fff27a', pants: '#e8e8f4', shoes: '#fff27a', scale: .72 });
+const FROST = avatar({ skin: '#f6d8c0', hairStyle: 'afro', hair: '#8ad8ff', brow: '#4aa0d0', shirt: '#f4f8ff', shirtKind: 'coat', inner: '#7ad0ff', pants: '#2a4a6a', shoes: '#7ad0ff', scale: .72 });
+const PIP = avatar({ skin: '#e8b894', hairStyle: 'ponytail', hair: '#5a3418', brow: '#4a2a12', freckles: true, shirt: '#ff7aa8', shirtKind: 'coat', inner: '#ffd23a', pants: '#ff7aa8', shoes: '#ffd23a', scale: .44 });
+const PEOPLE = [ME, BLAZE, NOVA, FROST, PIP];
+// ================= THE RANK STONE (giant slab at SWP, front faces FWD) =================
+const SWP = V3(6.0, 0, -8.8);
+const ROCKM = smat('#fff', { map: noiseTex('#8e8a84', ['#7e7a74', '#a09c96', '#6e6a66', '#aaa6a0'], 1600, 256, 2), roughness: .95, flatShading: true });
+const BOARD = new THREE.Group(); put(BOARD, scene, SWP.x, 0, SWP.z, .35); BOARD.userData.keep = true;
+{ const sl = rbox(7.4, 10.4, 1.4, ROCKM, .3); sl.position.y = 5.5; sl.castShadow = sl.receiveShadow = true; BOARD.add(sl);
+  const base = rbox(8.6, 1.0, 2.6, ROCKM, .2); base.position.y = .5; BOARD.add(base);
+  const cap = rbox(8.0, .8, 1.9, ROCKM, .2); cap.position.y = 10.9; BOARD.add(cap);
+  for (let j = 0; j < 6; j++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.5 + R(j) * .4, 0), ROCKM); const a = j * 1.05 + .3; s.position.set(Math.sin(a) * 4.6, .3, Math.cos(a) * 1.9); s.castShadow = true; BOARD.add(s); }
+  const moss = new THREE.Mesh(new THREE.SphereGeometry(.9, 10, 6), smat('#4a8a3a', { roughness: 1, flatShading: true })); moss.scale.set(1.6, .3, 1); moss.position.set(-2.4, 11.3, .2); BOARD.add(moss); }
+const BCV = document.createElement('canvas'); BCV.width = 640; BCV.height = 900; const BX = BCV.getContext('2d');
+const BTEX = new THREE.CanvasTexture(BCV); BTEX.colorSpace = THREE.SRGBColorSpace; BTEX.anisotropy = 4;
+const BFACE = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 9.28), new THREE.MeshBasicMaterial({ map: BTEX, toneMapped: false })); BFACE.position.set(0, 5.55, .72); BOARD.add(BFACE);
+const BGL = glowSprite('#ffd890'); BGL.scale.setScalar(12); BGL.material.opacity = 0; BGL.position.set(0, 9, 1.2); BOARD.add(BGL);
+const SLOTY = j => 122 + j * 122; // slot 0 = the new top slot, 1..6 = S A B C D F
+const SLOTL = ['', 'S', 'A', 'B', 'C', 'D', 'F'], SLOTC = ['#ffd23a', '#ffd23a', '#8ad0ff', '#7ae08a', '#c8a8ff', '#c8c8c8', '#ff4a5a'];
+const ROWS = [['BLAZE', 'NOVA'], ['FROST', 'KAI'], ['MILA', 'TOM'], ['ZED', 'BO'], ['LULU', 'MAX']]; // rows at slots 1..5
+let BKEY = '';
+// st: pos (Ren's slot, 6 = bottom … 0 = top), crack 0..1, glow 0..1, guard 0..1 (GUARDIAN reveal), hot (Ren's row pulse 0..1), read (row being read 0..6)
+function boardDraw(st) { const key = [st.pos.toFixed(2), st.crack.toFixed(2), st.guard.toFixed(2), (st.hot || 0).toFixed(1), st.read ?? -1].join('|'); if (key === BKEY) return; BKEY = key; const x = BX, w = 640, h = 900;
+  x.fillStyle = '#2e2c34'; x.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${.03 + R(i) * .04})`; x.beginPath(); x.ellipse(R(i + 1) * w, R(i + 2) * h, 8 + R(i + 3) * 40, 6 + R(i + 4) * 24, R(i) * 3, 0, 7); x.fill(); }
+  x.strokeStyle = '#6a6470'; x.lineWidth = 10; x.strokeRect(14, 14, w - 28, h - 28); x.strokeStyle = '#1a181e'; x.lineWidth = 4; x.strokeRect(26, 26, w - 52, h - 52);
+  const glowT = (txt, px, py, fs, col, bl = 18, al = 'center') => { x.font = `900 ${fs}px Mont`; x.textAlign = al; x.textBaseline = 'middle'; x.shadowColor = col; x.shadowBlur = bl; x.fillStyle = col; x.fillText(txt, px, py); x.shadowBlur = 0; };
+  const pos = st.pos, g0 = st.guard;
+  if (g0 <= 0) glowT('RANK STONE', w / 2, SLOTY(0) - 8, 46, '#a8a0b8', 6);
+  for (let j = 1; j <= 6; j++) { const y = SLOTY(j); x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.roundRect(44, y - 52, w - 88, 104, 18); x.fill();
+    const rl = j === 6 ? 'F−' : SLOTL[j]; glowT(rl, 106, y + 4, j === 6 ? 72 : 84, SLOTC[j], 20); }
+  // other rows slide down one slot each once Ren passes them
+  ROWS.forEach((nm, r) => { const i = r + 1, sh = sm4(cl(i + 1 - pos)), y = SLOTY(i + sh); const rd = st.read === i; glowT(nm.join(' · '), 190, y + 4, 52, rd ? '#ffffff' : '#e8e4f0', rd ? 26 : 8, 'left'); });
+  // Ren's pill
+  { const y = pos >= 0 ? lerp(SLOTY(Math.floor(pos)), SLOTY(Math.ceil(pos)), pos - Math.floor(pos)) : SLOTY(0); const climbing = pos < 5.98; const hot = st.hot || 0;
+    x.save(); x.shadowColor = climbing ? '#ffd23a' : '#ff4a5a'; x.shadowBlur = climbing ? 40 : 12 + hot * 30; x.fillStyle = climbing ? 'rgba(255,210,58,.95)' : `rgba(${120 + hot * 100},30,40,.85)`; x.beginPath(); x.roundRect(176, y - 44, 250, 88, 44); x.fill(); x.restore();
+    glowT('REN', 301, y + 4, 60, climbing ? '#1a1208' : '#ffffff', 0); }
+  if (g0 > 0) { x.save(); x.globalAlpha = cl(g0 * 1.5); const y = SLOTY(0); x.shadowColor = '#ffd23a'; x.shadowBlur = 50; x.fillStyle = 'rgba(255,200,60,.22)'; x.beginPath(); x.roundRect(40, y - 60, w - 80, 120, 22); x.fill(); x.restore();
+    x.save(); x.globalAlpha = cl(g0 * 1.5); glowT('GUARDIAN', 455, y + 2, 64, '#fff2b0', 34); glowT('★', 100, y, 70, '#ffd23a', 30); x.restore(); }
+  // magic cracks (gold) grow from the centre
+  if (st.crack > 0) { x.save(); x.lineCap = 'round'; x.strokeStyle = '#ffe9a0'; x.shadowColor = '#ffb030'; x.shadowBlur = 24; const go = (a, b, an, L, wd, dp, seed) => { if (dp > 4 || L < 14) return; const kk = cl(st.crack * 5 - dp - seed * .8); if (kk <= 0) return; x.lineWidth = wd; x.beginPath(); x.moveTo(a, b); let q = a, r = b; for (let i = 0; i < 5 * kk; i++) { an += (R(a + i * 7 + dp + seed) - .5) * 1.1; q += Math.cos(an) * L / 5; r += Math.sin(an) * L / 5; x.lineTo(q, r); } x.stroke(); if (kk >= 1) { go(q, r, an + .6, L * .7, wd * .62, dp + 1, seed); go(q, r, an - .7, L * .6, wd * .55, dp + 1, seed + .3); } };
+    for (let j = 0; j < 6; j++) go(w / 2, 470, j * 1.05 + .3, 150, 9, 0, R(j)); x.restore(); }
+  BTEX.needsUpdate = true; }
+let BST = null; function board(st) { BST = Object.assign({ pos: 6, crack: 0, glow: 0, guard: 0, hot: 0, read: -1 }, st); }
+function boardApply() { boardDraw(BST || { pos: 6, crack: 0, guard: 0 }); BGL.material.opacity = (BST ? BST.glow : 0) * .35; }
+// ================= the POWER EATER (s21 giant recoloured purple) =================
