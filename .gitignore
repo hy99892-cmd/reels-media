@@ -24,3 +24,5 @@ pipeline/**/r1.log
 pipeline/**/r2.log
 pipeline/*/reel_*.mp4
 pipeline/cubeville/*/cubeville_*.mp4
+pipeline/reel_66/frames/
+pipeline/**/rf_*.log
