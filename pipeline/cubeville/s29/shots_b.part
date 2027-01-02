@@ -1,0 +1,172 @@
+// ================= s29 helpers =================
+let SUND = [16, 34, 22];
+let CK = 1; function cm(u, a, b, la, lb, f0 = 44, f1 = f0) { const e = sm4(cl(u)); const L = V3(lerp(la[0], lb[0], e), lerp(la[1], lb[1], e), lerp(la[2], lb[2], e)); const P = V3(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); P.sub(L).multiplyScalar(CK).add(L); camAt(P, L, lerp(f0, f1, e)); }
+function only(...a) { PEOPLE.forEach(ch => { ch.g.visible = a.includes(ch); ch.torsoG.rotation.set(0, 0, 0); ch.torsoG.position.y = 1.28; ch.headG.rotation.set(0, 0, 0); ch.g.rotation.x = ch.g.rotation.z = 0; ch.g.scale.setScalar(ch.g.userData.s0 || (ch.g.userData.s0 = ch.g.scale.x)); ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0); ch.armL.rotation.set(0, 0, 0); ch.armR.rotation.set(0, 0, 0); }); }
+for (const ch of [ROCCO, ME]) { const hm = ch.headG.children.find(m => m.isMesh); if (hm) { hm.material = hm.material.clone(); ch.headM = hm.material; ch.skin0 = hm.material.color.clone(); } }
+function resetFX() { FOLK.visible = false; FOLKA = null; CONF.visible = false; RAIN.visible = false; FLARES.forEach(f => f.visible = false); RINGS.forEach(r => r.visible = false); WIND.forEach(m => m.visible = false); DUST.forEach(d => d.visible = false); POOLS.forEach(poolOff);
+  PROPS.forEach(p => { scene.add(p); p.visible = false; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); }); lightsOff(); FX2 = []; SIGNUP.visible = false; MACH.visible = false; bridgeBreak(0); PIERS.forEach(p => p.visible = true); river(-1.2, 0); INSM.opacity = 0; swordGlow(0); SWORD.visible = false; STONE.visible = false;
+  handLight(1, .35, 0, 0); ribbon(null, null, 0, 0); BEAM.visible = BEAM2.visible = false; LUNCH.userData.bread.color.set('#e8c890'); blush(ROCCO, 0); blush(ME, 0); }
+function hold(ch, o, side = 'R', off = V3(0, 0, 0)) { inHand(o, ch, side, off); }
+function lookNight() { lookTown('night'); paintSky('#050818', '#101c40', '#24345e'); scene.fog = new THREE.Fog(0x18223e, 40, 190); hemi.intensity = .75; hemi.color.set(0x8a9ae0); hemi.groundColor.set(0x2a3048); sun.intensity = 1.0; sun.color.set(0xa8b8ff); rim.intensity = 1.6; rim.color.set(0x9ab8ff); renderer.toneMappingExposure = .95; bloom3.strength = .2; winLit(.8); LAMPM.emissiveIntensity = 1.6; SUND = [16, 30, 22]; }
+const EDGEZ = -17.0; const PIERS = BRG.children.filter(c => !BSEG.some(q => q.g === c));
+const _bb0 = bridgeBreak; bridgeBreak = function (k) { _bb0(k); if (k > .05) PIERS.forEach(p => p.visible = false); };
+// places
+const JP = V3(3.4, 0, 6.4), RP = V3(-2.6, 0, 6.2), JB = V3(3.4, 0, -11.2), JC = V3(2.5, 0, 9.0);
+const A3 = (v, y) => [v.x, y, v.z];
+const bullyRing = (i) => { const row = i % 3, a = .75 + (Math.floor(i / 3) / 17) * 4.8 + (R(i) - .5) * .08, r = 3.6 + row * 1.15 + (R(i + 3) - .5) * .3; const x = JC.x + Math.sin(a) * r, z = JC.z + Math.cos(a) * r; return [x, z, face(x, z, JC.x, JC.z)]; };
+const plazaRing = (i) => { const row = i % 3, a = 1.2 + (Math.floor(i / 3) / 17) * 3.9, r = 7.2 + row * 1.5 + (R(i + 3) - .5) * .4; const x = Math.sin(a + 1.2) * r * 0 + Math.sin(a) * r, z = Math.cos(a) * r; return [x, z, face(x, z, 0, 0)]; };
+const streetLine = (i) => { const side = i % 2 ? 1 : -1, row = Math.floor(i / 2) % 2, j = Math.floor(i / 4); const x = side * (2.6 + row * 1.2 + R(i) * .3), z = -12.5 + j * 1.25; return [x, z, side > 0 ? -Math.PI / 2 : Math.PI / 2]; };
+const bankCrowd = (i) => { const x = -9 + (i % 18) * 1.0 + (R(i + 1) - .5) * .4, row = Math.floor(i / 18); if (Math.abs(x - 0) < 1.6 && row === 0) return [x + 3.5, -12.2 + row * 1.2, Math.PI]; return [x, -12.6 + row * 1.25 + R(i) * .3, Math.PI + (R(i) - .5) * .4]; };
+function hangAt(ch, x, z, t, top = .5) { act(ch, x, z, Math.PI, 'idle', t, 0, 'scared'); hangP(ch, t); const hp = handPos(ch, 'R'); ch.g.position.y += top - hp.y; }
+function fireHands(ch, t, a, dir = V3(0, 6, 0), size = .75) { for (const s of ['L', 'R']) emit(FIREP, handPos(ch, s), dir, t, a, { col: 'fire', spread: .35, size, rate: 2.6, cone: true }); }
+function quietCounter(t, t0, t1, val) { const k = t - t0; if (k < 0 || t > t1 + .25) return; const e = backOut(cl(k / .3)), o = cl((t1 + .25 - t) / .25); g.save(); g.globalAlpha = o; g.translate(W / 2, 300); g.scale(e, e);
+  g.fillStyle = 'rgba(16,18,30,.86)'; rrect(-330, -95, 660, 190, 28); g.fill(); g.lineWidth = 5; g.strokeStyle = '#8ad0ff'; g.stroke();
+  g.font = '900 40px Mont'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#cfe8ff'; g.fillText('TIMES I STAYED QUIET', 0, -45);
+  g.font = '900 100px Mont'; g.fillStyle = '#ffffff'; g.shadowColor = '#8ad0ff'; g.shadowBlur = 20; g.fillText(String(val), 0, 35); g.restore(); }
+function goldSky(a) { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(W / 2 - 260, 0, W / 2 + 260, 0); gr.addColorStop(0, 'rgba(255,200,90,0)'); gr.addColorStop(.5, `rgba(255,220,140,${.55 * a})`); gr.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H * .55); g.restore(); }
+// ================= shots =================
+function render(t) {
+  const i = sceneIdx(t), k = Math.max(0, t - ST[i]), Di = D(i); let shake = 0, warm = 0, vig = .24, cold = 0;
+  DOF.on = false; CK = 1; setVis('PLAZA'); camera.setViewOffset(1080, 1920, 0, 190, 1080, 1920); resetFX(); lookSun(); only();
+  const W0 = (w, n = 0) => wt(i, w, n) - ST[i], T0 = ST[i];
+  if (i === 0) { // HOOK: everyone shows off their power… I keep mine WRAPPED
+    const tS = W0('SHOWS'), tK = W0('KEEP'), tW = W0('WRAPPED.');
+    if (k < tK - .1) { only(ROCCO); folk(t, 'ring', { act: 'cheer' }); act(ROCCO, 0, 3.75, 0, 'idle', t, .9, 'grin'); const a = cl((k - .15) / .3); ROCCO.armL.rotation.set(-.35 * a, 0, -2.55 * a); ROCCO.armR.rotation.set(-.35 * a, 0, 2.55 * a);
+      fireHands(ROCCO, t, a, V3(0, 7, 0), .85); pl(0, 0, 4.5, 4.5, 0xff8a3a, 40 * a, 16); confetti(V3(0, 0, 4), t, 18, .5);
+      cm(k / (tK - .1), [3.5, 1.6, 13.5], [2.2, 2.8, 11.5], [0, 3.0, 3.75], [0, 3.6, 3.75], 46, 44);
+      FX2.push(tt => { stamp('SHOW OFF!', tt, T0 + tS - .05, 430, '#ff8a2a', -.05, tK - tS, 100); pop('FWOOOSH!', V3(0, 7, 3.75), tt, T0 + .35, '#ffd23a', 90, 1.1); }); }
+    else { only(ME); lookNight(); vig = .45; act(ME, JP.x, JP.z, .25, 'idle', t, 0, 'determined'); ME.armR.rotation.set(-1.25, 0, .35); handLight(1, 1.1 + .3 * Math.sin(t * 7), .25, t); const hp = handPos(ME, 'R'); pl(0, hp.x, hp.y + .2, hp.z + .6, 0xffd890, 8, 5);
+      const u = (k - tK + .1) / (Di - tK + .1), hd = headPos(ME, .1); cm(u, [hp.x + .9, hp.y + .25, hp.z + 1.9], [hp.x + 1.6, hp.y + .7, hp.z + 4.2], A3(hp, hp.y), [lerp(hp.x, hd.x, .5), lerp(hp.y, hd.y, .55), lerp(hp.z, hd.z, .5)], 40, 40);
+      FX2.push(tt => { twinkles(tt, handPos(ME, 'R'), .8, 140, 6); if (tt > T0 + tW) stamp('WRAPPED.', tt, T0 + tW - .05, 430, '#ffd23a', -.05, Di - tW + .3, 120); }); } }
+  else if (i === 1) { // how many times could YOU stay quiet? comment a number
+    folk(t, 'ring', { act: 'talk' }); only(ME); act(ME, JP.x, JP.z, .3, 'idle', t, 0, 'neutral'); handLight(1, .6, 0, t); const tM = W0('MANY');
+    cm(k / Di, [-7, 9.5, 14.5], [-4, 6.5, 13], [1.5, 1.2, 3], [2, 1.8, 4.5], 46, 44);
+    FX2.push(tt => { tagCard(tt, T0 + tM - .1, 'HOW MANY TIMES?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + Di - .1); numCards(tt, T0 + tM + .3, T0 + Di - .1, 1050); }); }
+  else if (i === 2) { // ROCCO throws fire with one snap… never lets anyone forget it
+    const tS = W0('SNAP.'), tN = W0('NEVER'); only(ROCCO); folk(t, 'ring', { act: k > tN ? 'cheer' : 'wow' }); act(ROCCO, RP.x, RP.z, .45, 'idle', t, 0, k > tN ? 'grin' : 'smirk');
+    if (k < tN - .05) { const a = cl((k - tS + .25) / .2); ROCCO.armR.rotation.set(-1.55 * a, 0, -.15); if (a > 0) { const hp = handPos(ROCCO, 'R'); emit(FIREP, hp, V3(3.5, 3.5, 2.5), t, a, { col: 'fire', spread: .45, size: .9, rate: 2.4, cone: true }); pl(0, hp.x, hp.y + 1, hp.z + 1, 0xff8a3a, 35 * a, 14); flareAt(0, hp, 2.2, .35 * a, '#ffb060'); }
+      cm(k / (tN - .05), [RP.x + 4.5, 3.0, RP.z + 10.5], [RP.x + 3.4, 2.8, RP.z + 9.0], [RP.x + .6, 2.6, RP.z], [RP.x + .6, 2.5, RP.z], 42, 40); if (k > tS - .05 && k < tS + .25) shake = .08; }
+    else { ROCCO.armL.rotation.set(-.2, 0, -2.2 + Math.sin(t * 6) * .1); ROCCO.armR.rotation.set(-.2, 0, 2.2 - Math.sin(t * 6) * .1); ROCCO.torsoG.rotation.x = -.12; fireHands(ROCCO, t, 1, V3(0, 2.5, 0), .5); pl(0, RP.x, 3.5, RP.z + 1, 0xff8a3a, 20, 10);
+      cm((k - tN + .05) / (Di - tN + .05), [RP.x - 1.8, 1.4, RP.z + 8.5], [RP.x - 2.6, 1.2, RP.z + 7.6], [RP.x, 2.8, RP.z], [RP.x, 3.0, RP.z], 44, 46); }
+    FX2.push(tt => { nameTag(tt, T0 + .05, T0 + tN - .1, 'ROCCO', 'POWER: FIRE', 1600); pop('SNAP!', V3(RP.x + .8, 3.4, RP.z), tt, T0 + tS - .05, '#ffffff', 80, .7); pop('FWOOSH!', V3(RP.x + 2.5, 4.2, RP.z + 1.5), tt, T0 + tS + .15, '#ff8a2a', 96, 1.0); if (tt > T0 + tN) { stamp('LOOK AT ME!', tt, T0 + tN - .05, 430, '#ff8a2a', .04, Di - tN + .3, 96); } }); }
+  else if (i === 3) { // I'm JIN. my right hand glows under this old bandage
+    const tG = W0('GLOWS'); only(ME); folk(t, 'ring', { act: 'talk' }); act(ME, JP.x, JP.z, .3, 'idle', t, 0, k > tG ? 'wow' : 'neutral'); ME.armR.rotation.set(-1.15, 0, .55); ME.headG.rotation.x = k > tG ? .3 : 0; ME.headG.rotation.y = k > tG ? .25 : 0;
+    const gl = cl((k - tG + .2) / .4); handLight(1, .4 + gl * (.9 + .3 * Math.sin(t * 8)), gl * .2, t); const hp = handPos(ME, 'R'); pl(0, hp.x, hp.y + .3, hp.z + .8, 0xffd890, 10 * gl, 5);
+    if (k < tG - .1) cm(k / (tG - .1), [JP.x + 2.6, 2.6, JP.z + 8.5], [JP.x + 1.8, 2.4, JP.z + 7.2], [JP.x, 2.05, JP.z], [JP.x, 2.0, JP.z], 40, 38);
+    else cm((k - tG + .1) / (Di - tG + .1), [JP.x + 2.0, 2.3, JP.z + 5.6], [JP.x + 1.5, 2.1, JP.z + 4.8], [hp.x - .2, 1.95, hp.z - .2], [hp.x - .2, 1.85, hp.z - .2], 40, 38);
+    FX2.push(tt => { nameTag(tt, T0 + .05, T0 + tG - .15, 'JIN', 'POWER: ???', 1600); if (tt > T0 + tG) { twinkles(tt, handPos(ME, 'R'), 1, 160, 8); stamp('GLOWS.', tt, T0 + tG - .05, 430, '#ffd23a', -.05, Di - tG + .3, 110); } }); }
+  else if (i === 4) { // master made me promise: never unwrap it… until it's necessary (flashback)
+    lookMorn(); warm = .55; vig = .5; const tN = W0('NEVER'), tU = W0('UNTIL'), tX = W0('NECESSARY.'); only(ME, MASTER); const FM = V3(6.4, 0, 3.6), FJ = V3(4.9, 0, 3.6);
+    act(MASTER, FM.x, FM.z, -Math.PI / 2, 'idle', t, 0, k > tN ? 'determined' : 'happy'); act(ME, FJ.x, FJ.z, Math.PI / 2, 'idle', t, 0, k > tN ? 'wow' : 'neutral'); ME.armR.rotation.set(-1.45, 0, 0); ME.headG.rotation.x = .25;
+    const wrap = sm4(cl(k / (tN - .2))); handLight(wrap, .5, 0, t);
+    if (k < tN) { MASTER.armR.rotation.set(-1.25 + Math.sin(t * 7) * .15, 0, -.25); MASTER.armL.rotation.set(-1.2 - Math.sin(t * 7) * .15, 0, .3); MASTER.torsoG.rotation.x = .15; ribbon(handPos(MASTER, 'R'), handPos(ME, 'R'), t, 1 - wrap * .9); }
+    else { MASTER.armR.rotation.set(-2.9, 0, -.15); MASTER.armL.rotation.set(0, 0, -.1); ME.armR.rotation.set(-.6, 0, .2); }
+    if (k < tU - .1) cm(k / (tU - .1), [1.2, 2.8, 11.8], [1.8, 2.6, 10.6], [5.8, 2.1, 3.6], [5.8, 2.1, 3.6], 40, 40);
+    else { const hd = headPos(MASTER, .2); cm((k - tU + .1) / (Di - tU + .1), [hd.x - 4.6, hd.y + .2, hd.z + 4.2], [hd.x - 3.8, hd.y + .1, hd.z + 3.6], [hd.x, hd.y - .5, hd.z], [hd.x, hd.y - .4, hd.z], 40, 38); }
+    FX2.push(tt => { stamp('PROMISE.', tt, T0 + W0('PROMISE.') - .05, 430, '#ffe2a0', -.04, tN - W0('PROMISE.'), 96); if (tt > T0 + tN) stamp('NEVER UNWRAP IT…', tt, T0 + tN - .05, 430, '#ffffff', .03, tU - tN, 80); if (tt > T0 + tX) stamp('…UNTIL IT\'S NECESSARY.', tt, T0 + tX - .1, 430, '#ffd23a', -.03, Di - tX + .3, 68); }); }
+  else if (i === 5) { // Rocco pushed me into the fountain… I stayed quiet
+    const tP = W0('PUSHED'), tS = W0('STAYED'); only(ME, ROCCO); folk(t, 'ring', { act: k > tP + .5 ? 'laugh' : 'wow' }); const u = cl((k - tP - .05) / .5);
+    act(ROCCO, 1.3, 6.6, Math.PI, 'idle', t, 0, k > tP + .4 ? 'grin' : 'smirk'); if (k > tP - .3 && k < tP + .5) { const q = sm4(cl((k - tP + .3) / .25)); ROCCO.armR.rotation.set(-1.5 * q, 0, .1); ROCCO.armL.rotation.set(-1.5 * q, 0, -.1); ROCCO.torsoG.rotation.x = .25 * q; } else if (k > tP + .5) laugh(ROCCO, t);
+    if (u < 1) { const z = lerp(4.9, 2.7, sm4(u)); act(ME, 1.1, z, 0, 'idle', t, Math.sin(u * Math.PI) * .9 + u * .3, u > 0 ? 'scared' : 'neutral'); ME.g.rotation.x = -u * 1.1; ME.armL.rotation.set(-2.2 * u, 0, -.6); ME.armR.rotation.set(-2.2 * u, 0, .6); }
+    else { act(ME, 1.0, 2.6, .2, 'sit', t, 1.25, k > tS ? 'blink' : 'sad'); ME.headG.rotation.x = .2; }
+    if (u > .8) emit(SPLP, V3(1.0, .8, 2.7), V3(0, 3.5, .5), t, cl(1 - (k - tP - .55) / 1.2), { col: 'water', spread: 1.2, size: .3, rate: 2.2, cone: true });
+    cm(k / Di, [7.0, 3.0, 13.0], [5.6, 2.6, 11.5], [1.0, 1.9, 4.8], [1.0, 1.6, 3.8], 42, 40); if (k > tP + .45 && k < tP + .7) shake = .1;
+    FX2.push(tt => { pop('SPLASH!', V3(1, 2.2, 2.7), tt, T0 + tP + .5, '#8ad0ff', 96, 1.0); if (tt > T0 + tS) { stamp('I STAYED QUIET.', tt, T0 + tS - .05, 430, '#ffffff', -.04, Di - tS + .3, 84); quietCounter(tt, T0 + tS, T0 + Di, 1); } }); }
+  else if (i === 6) { // he toasted my lunch… I said thank you
+    const tT = W0('TOASTED'), tY = W0('THANK'); only(ME, ROCCO); folk(t, 'ring', { act: 'laugh' }); const P = V3(2.6, 0, 6.0);
+    act(ME, P.x, P.z, -.35, 'idle', t, 0, k > tY ? 'happy' : (k > tT + .4 ? 'blink' : 'happy')); ME.armL.rotation.set(-1.25, 0, .35); ME.armR.rotation.set(-1.25, 0, -.35);
+    const hm = handPos(ME, 'R').add(handPos(ME, 'L')).multiplyScalar(.5); LUNCH.visible = true; LUNCH.position.copy(hm).add(V3(0, .15, 0)); LUNCH.rotation.y = -.6; const burn = cl((k - tT) / .6); LUNCH.userData.bread.color.set('#e8c890').lerp(new THREE.Color('#1a1210'), burn);
+    act(ROCCO, P.x - 2.6, P.z + 1.2, face(P.x - 2.6, P.z + 1.2, P.x, P.z), 'idle', t, 0, 'grin'); const fa = k > tT - .2 && k < tT + .6 ? 1 : 0; ROCCO.armR.rotation.set(-1.45, 0, -.1); if (fa) { const rh = handPos(ROCCO, 'R'); emit(FIREP, rh, LUNCH.position.clone().sub(rh), t, 1, { col: 'fire', spread: .25, size: .6, rate: 3 }); pl(0, LUNCH.position.x, 2.2, LUNCH.position.z, 0xff8a3a, 30, 8); }
+    if (burn > 0) emit(DSP, LUNCH.position.clone().add(V3(0, .3, 0)), V3(0, 2.2, 0), t, burn, { col: 'smoke', spread: .3, size: .6, rate: 1 });
+    cm(k / Di, [P.x + 2.4, 2.6, P.z + 8.6], [P.x + 1.6, 2.5, P.z + 7.6], [P.x - 1.0, 2.0, P.z + .3], [P.x - .6, 1.95, P.z + .3], 42, 40);
+    FX2.push(tt => { pop('FWOOSH!', V3(P.x - 1.2, 2.6, P.z + .4), tt, T0 + tT - .1, '#ff8a2a', 84, .8); if (tt > T0 + tY) { bubble('…thank you.', headPos(ME, .9), tt, T0 + tY - .05, Di - tY + .2, -60, -170, 50); quietCounter(tt, T0 + tY, T0 + Di, 2); } }); }
+  else if (i === 7) { // Bandage Boy… I stayed quiet ninety-nine times
+    const tQ = W0('STAYED'), tN = W0('NINETY'); only(ME); folk(t, 'fn', { pos: bullyRing, act: 'laugh' }); act(ME, JC.x, JC.z, .2, 'idle', t, 0, 'sad'); ME.headG.rotation.x = .3; handLight(1, .45, 0, t);
+    const n = k < tQ ? 2 : Math.min(99, 3 + Math.floor(Math.pow(cl((k - tQ) / (tN - tQ + .9)), 1.6) * 96));
+    cm(k / Di, [JC.x + 6, 7.5, JC.z + 6.5], [JC.x - 3.5, 5.0, JC.z + 7.5], [JC.x, 1.0, JC.z], [JC.x, 1.4, JC.z], 46, 44);
+    FX2.push(tt => { ['BANDAGE BOY!', 'HA HA!', 'BANDAGE BOY!', 'HA HA HA!'].forEach((s, j) => { const p = bullyRing(j * 7 + 1); pop(s, V3(p[0], 3.0, p[1]), tt, T0 + .1 + j * .55, j % 2 ? '#ffd23a' : '#ffffff', 64, .9, 0, 0, (j - 1.5) * .06); }); quietCounter(tt, T0 + tQ - .1, T0 + Di, n); if (tt > T0 + tN + .6) stamp('99.', tt, T0 + tN + .55, 620, '#8ad0ff', -.05, Di - tN, 170); }); }
+  else if (i === 8) { // then the storm came. the river rose, the old bridge cracked
+    lookStorm(); rain(t); vig = .4; const tS = W0('STORM'), tR = W0('RIVER'), tC = W0('CRACKED.'); river(-1.3, cl((k - tR) / 1.6) * .85); windAt(V3(0, 3, -10), t, .6);
+    if (k < tR - .1) { only(ME); act(ME, JP.x, JP.z, .3, 'idle', t, 0, 'scared'); ME.headG.rotation.x = -.45; handLight(1, .5, 0, t); cm(k / (tR - .1), [JP.x + 1.5, 1.2, JP.z + 6.5], [JP.x + 1.2, 1.0, JP.z + 5.6], [JP.x, 2.6, JP.z], [JP.x, 3.0, JP.z], 44, 46); }
+    else { only(); bridgeBreak(cl((k - tC + .2) / 3) * .06); folk(t, 'fn', { pos: bankCrowd, act: 'wow' }); cm((k - tR + .1) / (Di - tR + .1), [9, 5.5, -5], [5.5, 2.6, -11.5], [0, 0, -18], [0, 1.0, -19.5], 44, 40); if (k > tC && k < tC + .5) shake = .2; }
+    FX2.push(tt => { rain2d(tt, .7); bolt2d(tt, T0 + tS - .05, 620); flash2(cl(1 - (tt - T0 - tS + .05) / .25) * .7 * (tt > T0 + tS - .05)); stamp('STORM!', tt, T0 + tS - .05, 430, '#8ad0ff', -.05, tC - tS, 100); if (tt > T0 + tC) pop('CRAAACK!', V3(0, 2.6, -18), tt, T0 + tC, '#ff4a5a', 100, Di - tC + .2); }); }
+  else if (i === 9) { // Rocco ran onto it to show off… his fire fizzled in the rain
+    lookStorm(); rain(t); vig = .42; river(-1.5, .85); bridgeBreak(.06); const tS = W0('SHOW'), tF = W0('FIRE'), tZ = W0('FIZZLED'); only(ROCCO); folk(t, 'fn', { pos: bankCrowd, act: 'wow' });
+    if (k < tF - .2) { const u = cl(k / (tF - .3)), z = lerp(-10.5, -19.5, sm4(u)); act(ROCCO, 0, z, Math.PI, u < 1 ? 'run' : 'idle', t * 1.2, z < -12.8 ? .6 : 0, 'grin'); cm(k / (tF - .2), [3.2, 3.2, -4.5], [2.6, 2.8, -9.5], [0, 1.6, z], [0, 2.0, -19.5], 44, 42); }
+    else { act(ROCCO, 0, -19.5, .25, 'idle', t, .6, k > tZ + .2 ? 'sad' : 'grin'); const a = cl((k - tF + .2) / .25); ROCCO.armL.rotation.set(-.35 * a, 0, -2.5 * a); ROCCO.armR.rotation.set(-.35 * a, 0, 2.5 * a); const fz = cl((k - tZ) / .5);
+      if (fz < 1) fireHands(ROCCO, t, a * (1 - fz), V3(0, 3 * (1 - fz) + .5, 0), .5 * (1 - fz) + .15); if (fz > 0) for (const s of ['L', 'R']) emit(DSP, handPos(ROCCO, s), V3(0, 2, 0), t, cl(1.6 - fz), { col: 'smoke', spread: .2, size: .5, rate: 1.4 });
+      pl(0, 0, 3.5, -18.5, 0xff8a3a, 25 * a * (1 - fz), 10); cm((k - tF + .2) / (Di - tF + .2), [3.0, 3.0, -12.4], [2.4, 2.9, -13.4], [0, 3.1, -19.5], [0, 3.0, -19.5], 40, 38); }
+    FX2.push(tt => { rain2d(tt, .6); stamp('SHOW OFF.', tt, T0 + tS - .05, 430, '#ff8a2a', -.04, tF - tS, 90); if (tt > T0 + tZ) { pop('fzzzt…', V3(0, 4.2, -19.5), tt, T0 + tZ + .1, '#cccccc', 84, 1.4); } }); }
+  else if (i === 10) { // the middle fell into the river… Rocco hanging on the edge
+    lookStorm(); rain(t); vig = .42; const tF = W0('FELL'), tH = W0('HANGING'); river(-1.6, .85); const bk = cl((k - tF + .3) / 1.4); bridgeBreak(.06 + bk * .94); only(ROCCO);
+    if (k < tF + .4) { const u = cl((k - tF + .3) / .7); const z = lerp(-19.5, EDGEZ - .4, sm4(u)); act(ROCCO, .5, z, Math.PI, u > 0 && u < 1 ? 'run' : 'idle', t, .6 - (u > .8 ? (u - .8) * 12 : 0), 'scared'); if (u >= 1) hangAt(ROCCO, .5, EDGEZ - .45, t); }
+    else { hangAt(ROCCO, .5, EDGEZ - .45, t, .5 + Math.sin(t * 3) * .04); }
+    if (k < tH - .2) cm(k / (tH - .2), [7, 3.2, -11.5], [5.5, 2.4, -13], [0, .4, -18], [0, -.1, -17.8], 44, 42);
+    else cm((k - tH + .2) / (Di - tH + .2), [6.0, 1.6, -24.5], [5.2, 1.2, -23.8], [.5, -.2, EDGEZ - .3], [.5, -.3, EDGEZ - .3], 42, 40);
+    if (k > tF && k < tF + .6) shake = .25;
+    FX2.push(tt => { rain2d(tt, .6); if (tt > T0 + tF) pop('SPLASH!', V3(0, 0, -19), tt, T0 + tF + .9, '#8ad0ff', 90, 1.0); bubble('HELP!!', headPos(ROCCO, .8), tt, T0 + tH - .1, Di - tH + .2, 0, -170, 56); }); }
+  else if (i === 11) { // nobody could reach him. I looked at my hand. THIS was necessary.
+    lookStorm(); rain(t); vig = .44; river(-1.6, .85); bridgeBreak(1); const tL = W0('LOOKED'), tT = W0('THIS');
+    if (k < tL - .1) { only(ROCCO); hangAt(ROCCO, .5, EDGEZ - .45, t); folk(t, 'fn', { pos: bankCrowd, act: 'wow' }); cm(k / (tL - .1), [-2.5, 6.5, -4], [-1.8, 8.0, -1], [0, 0, -15], [0, -.3, -16], 44, 46); FX2.push(tt => stamp('NOBODY COULD REACH HIM.', tt, T0 + .05, 470, '#ff4a5a', -.03, tL - .1, 64)); }
+    else { only(ME); const lu = cl((k - tT + .2) / .3); act(ME, JB.x, JB.z, face(JB.x, JB.z, 6.5, -4.8), 'idle', t, 0, lu > 0 ? 'determined' : 'sad'); ME.armR.rotation.set(-1.2, 0, .5); ME.headG.rotation.x = .35 * (1 - lu); ME.headG.rotation.y = .3 * (1 - lu);
+      handLight(1, .6 + lu * 1.2 + .2 * Math.sin(t * 9), lu * .3, t); const hp = handPos(ME, 'R'); pl(0, hp.x + .5, hp.y + .3, hp.z + .6, 0xffd890, 6 + 12 * lu, 5);
+      cm((k - tL + .1) / (Di - tL + .1), [JB.x + 3.2, 2.5, JB.z + 6.0], [JB.x + 2.6, 2.35, JB.z + 5.0], [JB.x + .2, 2.05, JB.z + .3], [JB.x + .1, 2.15, JB.z + .2], 40, 38);
+      FX2.push(tt => { if (tt > T0 + tT) { stamp('NECESSARY.', tt, T0 + tT - .05, 430, '#ffd23a', -.05, Di - tT + .3, 110); twinkles(tt, handPos(ME, 'R'), 1, 180, 8); } }); }
+    FX2.push(tt => rain2d(tt, .55)); }
+  else if (i === 12) { // pulled off the bandage… the light split the storm in half
+    lookStorm(); rain(t); vig = .38; river(-1.6, .85); bridgeBreak(1); const tP = W0('PULLED'), tL = W0('LIGHT'), tS = W0('SPLIT'); only(ME); const lu = cl((k - tL + .1) / .35), sp = cl((k - tS) / .8);
+    act(ME, JB.x, JB.z, face(JB.x, JB.z, 6.5, -4.8), 'idle', t, 0, 'determined');
+    if (k < tL - .1) { ME.armR.rotation.set(-1.2, 0, .5); const un = sm4(cl((k - tP + .1) / (tL - tP - .1))); handLight(1 - un, .9 + un * .5, .15 + un * .35, t); const hp = handPos(ME, 'R'); ribbon(hp, hp.clone().add(V3(-1.2 - un * 2, .6 + un * 1.5, -.8)), t, un > .02 && un < .98 ? 1 : 0); pl(0, hp.x + .4, hp.y + .3, hp.z + .6, 0xffd890, 4 + 6 * un, 5);
+      const hd = headPos(ME, 0); cm(k / (tL - .1), [hp.x + 2.0, hp.y + .6, hp.z + 3.2], [hp.x + 2.6, hp.y + .8, hp.z + 4.2], [lerp(hp.x, hd.x, .4), lerp(hp.y, hd.y, .4), lerp(hp.z, hd.z, .4)], [lerp(hp.x, hd.x, .4), lerp(hp.y, hd.y, .45), lerp(hp.z, hd.z, .4)], 40, 40); }
+    else { ME.armR.rotation.set(0, 0, 2.75 * sm4(lu)); ME.headG.rotation.x = -.35 * lu; handLight(0, 0, 1, t); const hp = handPos(ME, 'R'); beamUp(hp, lu * (.85 + .15 * Math.sin(t * 20)), 140); flareAt(0, hp, 4 + lu * 3, .7 * lu, '#ffe2a0'); ringAt(0, hp, cl((k - tL) / 1.0), 12, 0xffe2a0, true);
+      emit(GLD, hp, V3(0, 14, 0), t, lu, { col: 'gold', spread: 1.2, size: .35, rate: 1.8, cone: true }); pl(0, hp.x, hp.y + 2, hp.z + 1, 0xffd890, 90 * lu, 30); pl(1, 0, 6, -12, 0xffd890, 40 * sp, 40); hemi.intensity += sp * .8; renderer.toneMappingExposure += sp * .15;
+      cm((k - tL + .1) / (Di - tL + .1), [JB.x + 6.5, .7, JB.z + 8.0], [JB.x + 8.5, 1.0, JB.z + 10.5], [JB.x, 4.5, JB.z], [JB.x, 11, JB.z], 50, 58); if (k > tL && k < tL + .4) shake = .2; if (k > tS && k < tS + .3) shake = .15; }
+    FX2.push(tt => { rain2d(tt, .55 * (1 - sp * .8)); if (tt > T0 + tL - .1) { flash2(cl(1 - (tt - T0 - tL + .1) / .3) * .8); goldSky(sp); } if (tt > T0 + tS) stamp('SPLIT!', tt, T0 + tS - .05, 470, '#ffd23a', -.05, Di - tS + .3, 150); }); }
+  else if (i === 13) { // one jump. one hand. I pulled him out.
+    lookStorm(); rain(t); vig = .34; warm = .12; river(-1.6, .85); bridgeBreak(1); const tH = W0('HAND.'), tP = W0('PULLED'); hemi.intensity += .5; handLight(0, 0, 1, t);
+    if (k < tH - .1) { only(ME, ROCCO); hangAt(ROCCO, .6, EDGEZ - .45, t); const u = cl(k / (tH - .25)); const x = lerp(JB.x, -.5, u), z = lerp(JB.z, EDGEZ + 1.6, u), y = Math.sin(u * Math.PI) * 4.5 + u * .6;
+      act(ME, x, z, face(JB.x, JB.z, -.5, EDGEZ), u < 1 ? 'jump' : 'idle', t, y, 'determined'); ME.armR.rotation.set(-2.4, 0, .2); ME.armL.rotation.set(.6, 0, -.6); ME.legL.rotation.x = -.9 * Math.sin(u * Math.PI); ME.legR.rotation.x = -.4 * Math.sin(u * Math.PI);
+      const p = V3(x, y + 1.2, z); emit(GLD, p, V3(JB.x - x, -.5, JB.z - z).multiplyScalar(.4), t, u < 1 ? 1 : 0, { col: 'gold', spread: .5, size: .3, rate: 2.5 }); pl(0, x, y + 1.5, z, 0xffd890, 45, 16); flareAt(0, handPos(ME, 'R'), 2.5, .5, '#ffe2a0');
+      cm(k / (tH - .1), [11, 3.2, -11.5], [10, 4.2, -14], [2.2, 2.6, -13.5], [.5, 1.6, -15.5], 46, 44); if (u >= 1 && k < tH) shake = .15; FX2.push(tt => streakFx(tt)); }
+    else { only(ME, ROCCO); const lift = sm4(cl((k - tP + .1) / .6));
+      act(ME, -.5, EDGEZ + 2.05, Math.PI, 'idle', t, .88, 'determined'); ME.g.rotation.x = Math.PI / 2; ME.armR.rotation.set(-2.9 + lift * .9, 0, -.25); ME.armL.rotation.set(-2.2, 0, -.35); ME.headG.rotation.x = -.6;
+      if (lift < 1) { hangAt(ROCCO, .6, EDGEZ - .45 + lift * .2, t, .5 + lift * 2.6); ROCCO.setMood(blinkMood(k > tP ? 'wow' : 'scared', t, 1)); } else { act(ROCCO, .8, EDGEZ + .6, .3, 'idle', t, .62, 'wow'); ROCCO.armL.rotation.set(0, 0, -.4); ROCCO.armR.rotation.set(0, 0, .4); }
+      const hp = handPos(ME, 'R'); flareAt(0, hp, 1.4, .3, '#ffe2a0'); pl(0, hp.x + 1, hp.y + .5, hp.z - 1, 0xffd890, 12, 8); if (k > tP) { ringAt(0, hp, cl((k - tP) / .8), 7, 0xffe2a0, true); emit(GLD, hp, V3(0, 3, 0), t, cl(1 - (k - tP) / 1.2), { col: 'gold', spread: 1, size: .25, rate: 2, cone: true }); }
+      cm((k - tH + .1) / (Di - tH + .1), [6.8, 1.4, EDGEZ - 6.0], [7.6, 2.6, EDGEZ - 7.0], [.3, .6, EDGEZ], [.3, 1.6, EDGEZ + .5], 42, 44); if (k > tP && k < tP + .3) shake = .12; }
+    FX2.push(tt => { rain2d(tt, .3); stamp('ONE JUMP.', tt, T0 + .05, 430, '#ffd23a', -.05, tH - .1, 100); if (tt > T0 + tH) stamp('ONE HAND.', tt, T0 + tH - .05, 430, '#ffffff', .04, tP - tH, 100); if (tt > T0 + tP) stamp('OUT!', tt, T0 + tP - .05, 430, '#ffd23a', -.04, Di - tP + .3, 130); }); }
+  else if (i === 14) { // then I wrapped it back up… and walked home
+    lookNight(); vig = .42; river(-1.4, .4); bridgeBreak(1); const tW = W0('WALKED');
+    if (k < tW - .1) { only(ME); const P = V3(.9, 0, -11.2); act(ME, P.x, P.z, 0, 'idle', t, 0, 'blink'); ME.armR.rotation.set(-1.2, 0, .45); ME.armL.rotation.set(-1.0, 0, -.35 + Math.sin(t * 8) * .25); ME.headG.rotation.x = .35;
+      const wr = sm4(cl(k / (tW - .3))); handLight(wr, .5, (1 - wr) * .8, t); ribbon(handPos(ME, 'L'), handPos(ME, 'R'), t, wr < .97 ? 1 : 0); const hp = handPos(ME, 'R'); pl(0, hp.x, hp.y + .4, hp.z + .8, 0xffd890, 10 * (1 - wr) + 4, 5);
+      cm(k / (tW - .1), [P.x + 1.6, 2.5, P.z + 6.6], [P.x + 1.2, 2.4, P.z + 5.8], [P.x, 2.0, P.z], [P.x, 1.9, P.z], 40, 38); }
+    else { only(ME); folk(t, 'fn', { pos: streetLine, act: 'wow' }); const u = (k - tW + .1) / (Di - tW + .1), z = lerp(-10.5, -4.5, u); act(ME, 0, z, 0, 'walk', t * .9, 0, 'neutral'); handLight(1, .4, 0, t);
+      camAt(V3(lerp(.8, .4, u), 2.3, -15.2 + u * 1.5), V3(0, 1.4, z + 2), 44); }
+    FX2.push(tt => rain2d(tt, .2)); }
+  else if (i === 15) { // next morning Rocco at my door… didn't push… gave me a brand new bandage
+    lookMorn(); warm = .25; vig = .3; const tD = W0('DIDN\'T'), tG = W0('GAVE'); only(ME, ROCCO); const JD = V3(.3, 0, 13.6), RD = V3(.3, 0, 11.5);
+    const wu = cl(k / (tD - .3)); act(ROCCO, lerp(3.2, RD.x, sm4(wu)), lerp(8.2, RD.z, sm4(wu)), face(3.2, 8.2, JD.x, JD.z) * (1 - wu) + 0 * wu, wu < 1 ? 'walk' : 'idle', t, 0, k > tD ? 'sad' : 'neutral'); ROCCO.headG.rotation.x = k > tD ? .3 : 0; blush(ROCCO, cl((k - tD) / .6) * .5);
+    act(ME, JD.x, JD.z, Math.PI, 'idle', t, 0, k > tG + .3 ? 'happy' : (k > tD ? 'wow' : 'nervous')); if (k < tD) { ME.armR.rotation.set(-.8, 0, .4); ME.armL.rotation.set(-.8, 0, -.4); }
+    if (k > tG - .3) { const q = sm4(cl((k - tG + .3) / .4)); ROCCO.armL.rotation.set(-1.3 * q, 0, .3 * q); ROCCO.armR.rotation.set(-1.3 * q, 0, -.3 * q); const hm = handPos(ROCCO, 'R').add(handPos(ROCCO, 'L')).multiplyScalar(.5); ROLL.visible = true; ROLL.position.copy(hm).add(V3(0, .15, 0)); ROLL.scale.setScalar(1.2); }
+    if (k < tG - .2) cm(k / (tG - .2), [9.0, 3.0, 10.0], [8.2, 2.8, 11.0], [1.2, 2.2, 11.0], [.3, 2.2, 12.4], 42, 40);
+    else cm((k - tG + .2) / (Di - tG + .2), [10.8, 3.3, 11.4], [10.1, 3.2, 12.0], [.3, 2.65, 12.55], [.3, 2.55, 12.6], 40, 38);
+    FX2.push(tt => { stamp('NEXT MORNING.', tt, T0 + .05, 430, '#ffd23a', -.04, tD - .2, 90); if (tt > T0 + tG) { bubble('…here. a new one.', headPos(ROCCO, .9), tt, T0 + tG + .3, Di - tG, 60, -170, 46); twinkles(tt, ROLL.position, .8, 120, 6); } }); }
+  else if (i === 16) { // moral
+    lookMorn(); warm = .3; vig = .34; only(ME, ROCCO, KID1, KID2); folk(t, 'fn', { pos: plazaRing, act: 'talk' }); const tK = W0('KNOWING'), u = k / Di, z = lerp(12, 8, u);
+    act(ME, .9, z, Math.PI, 'walk', t * 1.05, 0, 'happy'); handLight(1, .5, 0, t); act(ROCCO, -1.2, z + .3, Math.PI, 'walk', t * 1.05 + 1, 0, 'grin'); act(KID1, 2.6, z + 1.2, Math.PI, 'walk', t * 1.1 + 2, 0, 'happy'); act(KID2, -3.0, z + 1.4, Math.PI, 'walk', t * 1.1 + 3, 0, 'happy');
+    ROCCO.armR.rotation.set(-1.0, 0, -.1); const rh = handPos(ROCCO, 'R'); emit(FIREP, rh, V3(0, 1, 0), t, 1, { col: 'fire', spread: .1, size: .3, rate: 2 }); pl(0, rh.x, rh.y + .5, rh.z, 0xff8a3a, 6, 4);
+    camAt(V3(lerp(1.2, .5, u), 2.3, z - 8.5), V3(-.2, 1.9, z), 42);
+    FX2.push(tt => { stamp("STRENGTH ISN'T SHOWING IT.", tt, T0 + .05, 430, '#ffffff', -.03, tK - W0('STRENGTH', 1) + .6, 62); if (tt > T0 + W0('STRENGTH', 1)) stamp('IT\'S KNOWING WHEN.', tt, T0 + W0('STRENGTH', 1) - .05, 520, '#ffd23a', .03, Di - W0('STRENGTH', 1) + .3, 80); }); }
+  else if (i === 17) { // CTA
+    lookMorn(); warm = .25; only(ME, ROCCO, KID1, KID2); const hp = V3(1.5, 0, 6.5); act(ME, hp.x, hp.z, .15, 'wave', t, 0, 'grin'); handLight(1, .6, 0, t);
+    act(ROCCO, hp.x - 2.0, hp.z - .5, .35, 'thumb', t, 0, 'grin'); act(KID1, hp.x + 1.9, hp.z - .4, -.2, 'cheer', t, 0, 'happy'); act(KID2, hp.x - 3.7, hp.z - 1.0, .4, 'cheer', t + 1, 0, 'happy'); folk(t, 'ring', { act: 'cheer' }); confetti(V3(0, 0, 5), t, 20, .6);
+    cm(k / 6, [hp.x - .6, 2.4, hp.z + 8.5], [hp.x - .8, 2.6, hp.z + 9.5], [hp.x - .8, 2.0, hp.z], [hp.x - .8, 2.2, hp.z], 44, 46);
+    FX2.push(tt => { tagCard(tt, T0 + .3, 'HOW MANY TIMES?', 'COMMENT A NUMBER', 300, 'rgba(232,48,62,.96)', T0 + VO[17] + .8); numCards(tt, T0 + .7, T0 + VO[17] + .8, 1050); }); }
+  WATER.visible = true;
+  { const tg = camera.userData.tgt || V3(0, 0, 0); sun.target.position.set(tg.x, tg.y - 2, tg.z); sun.position.set(tg.x + SUND[0], tg.y + SUND[1], tg.z + SUND[2]); }
+  shakeCam(t, shake); riverApply(t); folkApply(); confApply(); rainApply(); render3d(); blit3d();
+  coldFX(cold); warmFX(warm); vignette(vig);
+  FX2.forEach(f => f(t));
+  for (let j = 1; j < ST.length; j++) flash(t, ST[j] - .15, .16, .28);
+  const end = ST[ST.length - 1] + VO[VO.length - 1] + .3; if (t < end) captions1(t); else endCta(t, t - end); finish(t);
+}
+function streakFx(t) { speedLines(t, .5, W / 2, 900); }

@@ -1,0 +1,22 @@
+import json
+S=[
+("In this town, everyone shows off their power. I keep mine wrapped.",1.02,"In this town, EVERYONE SHOWS OFF their POWER. I KEEP MINE WRAPPED.","في هذه المدينة، يتباهى الجميعُ بقوّتِهم… أمّا أنا فأُبقي قوّتي ملفوفة.",["EVERYONE","SHOWS","OFF","POWER.","KEEP","MINE","WRAPPED."]),
+("How many times could you stay quiet? Comment a number!",1.04,"How MANY TIMES could YOU STAY QUIET? COMMENT a NUMBER!","كم مرّةً تستطيعُ أن تصمت؟ اكتبْ رقمًا في التعليقات!",["MANY","TIMES","YOU","STAY","QUIET?","COMMENT","NUMBER!"]),
+("Rocco throws fire with one snap. And he never lets anyone forget it.",1.04,"ROCCO THROWS FIRE with ONE SNAP. And he NEVER LETS ANYONE FORGET it.","روكو يُطلقُ النارَ بطقطقةِ إصبع… ولا يدَعُ أحدًا ينسى ذلك.",["ROCCO","THROWS","FIRE","ONE","SNAP.","NEVER","FORGET"]),
+("I'm Jin. My right hand glows under this old bandage.",1.0,"I'm JIN. My RIGHT HAND GLOWS under this OLD BANDAGE.","أنا جِن… يدي اليُمنى تتوهّجُ تحتَ هذه الضمادةِ القديمة.",["JIN.","RIGHT","HAND","GLOWS","OLD","BANDAGE."]),
+("My master made me promise. Never unwrap it, until it's necessary.",.96,"My MASTER made me PROMISE. NEVER UNWRAP it… UNTIL it's NECESSARY.","جعلني معلّمي أَعِد: لا تفكَّها أبدًا… إلّا عندَ الضرورة.",["MASTER","PROMISE.","NEVER","UNWRAP","UNTIL","NECESSARY."]),
+("So when Rocco pushed me into the fountain, I stayed quiet.",1.04,"So when ROCCO PUSHED me into the FOUNTAIN, I STAYED QUIET.","فحينَ دفعني روكو إلى النافورة… صمتُّ.",["ROCCO","PUSHED","FOUNTAIN,","STAYED","QUIET."]),
+("When he toasted my lunch, I said thank you.",1.04,"When he TOASTED my LUNCH… I said THANK YOU.","وحينَ أحرقَ غدائي… قلتُ له: شكرًا.",["TOASTED","LUNCH…","THANK","YOU."]),
+("They called me Bandage Boy. I stayed quiet ninety nine times.",1.02,"They CALLED me BANDAGE BOY. I STAYED QUIET NINETY NINE TIMES.","نادَوني «فتى الضمادة»… وصمتُّ تسعًا وتسعين مرّة.",["CALLED","BANDAGE","BOY.","STAYED","QUIET","NINETY","NINE","TIMES."]),
+("Then the storm came. The river rose, and the old bridge cracked.",1.02,"Then the STORM CAME. The RIVER ROSE, and the OLD BRIDGE CRACKED.","ثمّ جاءت العاصفة… ارتفعَ النهر، وتشقّقَ الجسرُ القديم.",["STORM","CAME.","RIVER","ROSE,","BRIDGE","CRACKED."]),
+("Rocco ran onto it to show off. But his fire just fizzled in the rain.",1.04,"ROCCO RAN onto it to SHOW OFF. But his FIRE just FIZZLED in the RAIN.","ركضَ روكو إليه ليتباهى… لكنّ نارَه انطفأَت تحتَ المطر.",["ROCCO","RAN","SHOW","OFF.","FIRE","FIZZLED","RAIN."]),
+("The middle fell into the river, and Rocco was hanging on the edge!",1.04,"The MIDDLE FELL into the RIVER… and ROCCO was HANGING on the EDGE!","سقطَ وسطُ الجسرِ في النهر… وبقيَ روكو معلّقًا على الحافّة!",["MIDDLE","FELL","RIVER…","ROCCO","HANGING","EDGE!"]),
+("Nobody could reach him. I looked at my hand. This was necessary.",.96,"NOBODY could REACH him. I LOOKED at my HAND. THIS was NECESSARY.","لم يستطعْ أحدٌ الوصولَ إليه… نظرتُ إلى يدي. هذه هي الضرورة.",["NOBODY","REACH","LOOKED","HAND.","THIS","NECESSARY."]),
+("I pulled off the bandage, and the light split the storm in half.",1.0,"I PULLED OFF the BANDAGE… and the LIGHT SPLIT the STORM in HALF.","نزعتُ الضمادة… فشقَّ النورُ العاصفةَ نصفين.",["PULLED","OFF","BANDAGE…","LIGHT","SPLIT","STORM","HALF."]),
+("One jump. One hand. I pulled him out.",.98,"ONE JUMP. ONE HAND. I PULLED him OUT.","قفزةٌ واحدة… يدٌ واحدة… وسحبتُه إلى الأعلى.",["ONE","JUMP.","ONE","HAND.","PULLED","OUT."]),
+("Then I wrapped it back up, and walked home.",.94,"Then I WRAPPED it BACK UP… and WALKED HOME.","ثمّ لففتُها من جديد… وعدتُ إلى البيت.",["WRAPPED","BACK","UP…","WALKED","HOME."]),
+("Next morning, Rocco was at my door. He didn't push me. He gave me a brand new bandage.",1.02,"NEXT MORNING, ROCCO was at my DOOR. He DIDN'T PUSH me. He GAVE me a BRAND NEW BANDAGE.","في الصباح، كان روكو عندَ بابي… لم يدفعني. بل أعطاني ضمادةً جديدة.",["NEXT","MORNING,","ROCCO","DOOR.","DIDN'T","PUSH","GAVE","NEW","BANDAGE."]),
+("Strength isn't showing it. Strength is knowing when.",.9,"STRENGTH ISN'T SHOWING it. STRENGTH is KNOWING WHEN.","القوّةُ ليست أن تُظهرَها… القوّةُ أن تعرفَ متى.",["STRENGTH","ISN'T","SHOWING","STRENGTH","KNOWING","WHEN."]),
+("So, how many times could you stay quiet? Comment a number!",1.04,"So… how MANY TIMES could YOU STAY QUIET? COMMENT a NUMBER!","إذن… كم مرّةً تستطيعُ أن تصمت؟ اكتبْ رقمًا في التعليقات!",["MANY","TIMES","YOU","STAY","QUIET?","COMMENT","NUMBER!"]),
+]
+json.dump([list(s) for s in S],open('script.json','w'),ensure_ascii=False,indent=0); json.dump([[s[0],s[1]] for s in S],open('lines.json','w'))
